@@ -1331,9 +1331,10 @@ function crawlableBody(route, heroUrl = null) {
       ? ''
       : `<img src="${BASE}/og-image.png" alt="Biswajit Power Hub electric scooter showroom at Chunakhali Bus Stand Berhampore Murshidabad" width="1200" height="600" loading="lazy" decoding="async" style="width:100%;max-width:100%;height:auto;border-radius:12px;background:#e0e0e0;margin:1rem 0;" />`;
 
-  // Visible HTML (not noscript): React createRoot replaces #root on client load.
-  // Google and curl verification read this initial HTML without executing JavaScript.
+  // In the HTML for crawlers that do not run JavaScript. Visually clipped so visitors
+  // do not see this plain page (or the logo graphic) flash before React mounts.
   return `
+<div id="seo-static" style="position:absolute;left:0;top:0;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);contain:strict">
 ${homeLcp}
 <nav aria-label="Showroom CTAs" style="display:flex;flex-wrap:wrap;gap:0.5rem;padding:0.75rem 1rem;background:#fff;border-bottom:1px solid #E5E7EE;">
   <a href="tel:+919635505436" style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0.75rem 1.25rem;background:#DE0039;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;">Call: 096355 05436</a>
@@ -1379,6 +1380,7 @@ ${homeLcp}
 <div role="navigation" aria-label="Call or WhatsApp the showroom" style="position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:0.5rem;padding:0.5rem;padding-bottom:calc(0.5rem + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E5E7EE;">
   <a href="tel:+919635505436" style="flex:1;display:flex;min-height:48px;align-items:center;justify-content:center;background:#DE0039;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;">Call</a>
   <a href="https://wa.me/919635505436" style="flex:1;display:flex;min-height:48px;align-items:center;justify-content:center;background:#0d8043;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;">WhatsApp</a>
+</div>
 </div>`;
 }
 
