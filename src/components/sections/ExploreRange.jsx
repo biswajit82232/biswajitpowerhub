@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
+import { riseProps } from '@/lib/motion';
 import { DealerProductCard } from '@/features/scooters/DealerProductCard';
 import { ScooterCardSkeleton } from '@/components/ui/Skeleton';
 import { useSitePhotos } from '@/context/SitePhotosContext';
@@ -83,13 +85,22 @@ export function ExploreRange({ scooters = [], loading = false, title }) {
                 type="button"
                 onClick={() => setTab(tabItem.id)}
                 className={cn(
-                  'rounded-full border px-4 py-2 text-xs font-semibold transition sm:px-5 sm:text-sm',
+                  'relative rounded-full border px-4 py-2 text-xs font-semibold sm:px-5 sm:text-sm',
                   activeTab === tabItem.id
-                    ? 'border-ink bg-ink text-white'
+                    ? 'border-transparent text-white'
                     : 'border-navy/40 bg-white text-navy hover:border-navy',
                 )}
               >
-                {RANGE_TAB_KEYS[tabItem.id] ? t(RANGE_TAB_KEYS[tabItem.id]) : tabItem.label}
+                {activeTab === tabItem.id ? (
+                  <motion.span
+                    layoutId="range-tab"
+                    className="absolute inset-0 rounded-full bg-ink"
+                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                  />
+                ) : null}
+                <span className="relative z-10">
+                  {RANGE_TAB_KEYS[tabItem.id] ? t(RANGE_TAB_KEYS[tabItem.id]) : tabItem.label}
+                </span>
               </button>
             ))}
           </div>
@@ -101,13 +112,14 @@ export function ExploreRange({ scooters = [], loading = false, title }) {
           {loading
             ? Array.from({ length: 6 }).map((_, i) => <ScooterCardSkeleton key={i} />)
             : filtered.length > 0
-              ? filtered.map((s) => (
+              ? filtered.map((s, index) => (
+                  <motion.div key={s.id} {...riseProps((index % 3) * 0.08)}>
                   <DealerProductCard
-                    key={s.id}
                     scooter={s}
                     imageOverride={photos?.models?.[s.id]?.url}
                     tags={getScooterDiscoveryTags(s, insights)}
                   />
+                  </motion.div>
                 ))
               : (
                   <p className="col-span-full mt-2 text-center text-sm text-muted">

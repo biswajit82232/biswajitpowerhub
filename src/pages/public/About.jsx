@@ -11,6 +11,8 @@ import { breadcrumbList, postalAddressSchema, openingHoursSchema } from '@/lib/s
 import { Breadcrumbs } from '@/components/common/Breadcrumbs';
 import { trackEvent, EVENT } from '@/lib/tracking';
 import { useMemo } from 'react';
+import { motion } from 'framer-motion';
+import { riseProps } from '@/lib/motion';
 import { useLocale } from '@/context/LocaleContext';
 
 const PERK_ICONS = [Wrench, ShieldCheck, BatteryCharging];
@@ -87,9 +89,9 @@ export default function About() {
           />
           <Reveal>
             <p className="mt-4 text-xs font-medium uppercase tracking-[0.22em] text-go">{t('about.eyebrow')}</p>
-            <h1 className="mt-2 font-display text-4xl font-normal tracking-tight text-white sm:text-6xl">
+            <motion.h1 className="mt-2 font-display text-4xl font-normal tracking-tight text-white sm:text-6xl" {...riseProps(0.08)}>
               {t('about.h1')}
-            </h1>
+            </motion.h1>
             <p className="mt-3 max-w-xl text-base text-white/80">
               {t('about.heroSub')}
             </p>

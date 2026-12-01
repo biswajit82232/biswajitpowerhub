@@ -1,4 +1,6 @@
+import { motion } from 'framer-motion';
 import { SITE_FAQS } from '@/data/seoContent';
+import { riseProps } from '@/lib/motion';
 import { useSite } from '@/context/SiteSettingsContext';
 import { useLocale } from '@/context/LocaleContext';
 
@@ -12,11 +14,12 @@ export function DealerFaq({ faqs, title }) {
   return (
     <section className="bg-white py-10 sm:py-14" aria-labelledby="dealer-faq-heading">
       <div className="container-px">
-        <h2 id="dealer-faq-heading" className="dealer-section-title text-center">
+        <motion.h2 id="dealer-faq-heading" className="dealer-section-title text-center" {...riseProps()}>
           {heading}
-        </h2>
+        </motion.h2>
         <div className="mx-auto mt-8 max-w-3xl space-y-2">
-          {list.map((f) => (
+          {list.map((f, index) => (
+            <motion.div key={f.question} {...riseProps(Math.min(index, 6) * 0.05)}>
             <details
               key={f.question}
               className="group border border-line bg-white open:shadow-soft"
@@ -31,6 +34,7 @@ export function DealerFaq({ faqs, title }) {
                 {bn && f.bnAnswer ? f.bnAnswer : f.answer}
               </p>
             </details>
+            </motion.div>
           ))}
         </div>
       </div>

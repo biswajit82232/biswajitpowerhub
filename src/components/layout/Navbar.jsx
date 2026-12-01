@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
+import { EASE_OUT } from '@/lib/motion';
 import { MapPin, Menu, Phone, X } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import { SITE, telUrl } from '@/config/site';
@@ -58,14 +59,20 @@ export function Navbar() {
             <NavLink
               key={link.to}
               to={link.to}
-              className={({ isActive }) =>
-                cn(
-                  'whitespace-nowrap rounded-full px-3 py-2 text-[13px] font-medium text-ink transition xl:px-3.5',
-                  isActive ? 'bg-ink text-white' : 'hover:bg-black/5',
-                )
-              }
+              className="relative whitespace-nowrap rounded-full px-3 py-2 text-[13px] font-medium xl:px-3.5"
             >
-              {t(link.key)}
+              {({ isActive }) => (
+                <>
+                  {isActive ? (
+                    <motion.span
+                      layoutId="nav-pill"
+                      className="absolute inset-0 rounded-full bg-ink"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                    />
+                  ) : null}
+                  <span className={cn('relative z-10', isActive ? 'text-white' : 'text-ink')}>{t(link.key)}</span>
+                </>
+              )}
             </NavLink>
           ))}
         </nav>
@@ -97,7 +104,7 @@ export function Navbar() {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.35, ease: EASE_OUT }}
             className="pointer-events-auto mt-2 max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-[28px] bg-white p-3 shadow-soft ring-1 ring-black/5 lg:hidden"
           >
             <div className="flex flex-col">

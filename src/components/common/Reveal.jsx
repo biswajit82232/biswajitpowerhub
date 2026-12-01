@@ -25,7 +25,7 @@ export function Reveal({ children, delay = 0, y = 12, className, as = 'div', onc
       className={className}
       initial={false}
       animate={visible ? { opacity: 1, y: 0 } : { opacity: 0, y }}
-      transition={{ duration: reduceMotion ? 0 : 0.4, delay: visible ? delay : 0, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: reduceMotion ? 0 : 0.6, delay: visible ? delay : 0, ease: [0.21, 0.65, 0.36, 1] }}
     >
       {children}
     </MotionTag>
@@ -66,8 +66,8 @@ export function RevealGroup({ children, className, stagger = 0.08, once = true, 
 }
 
 export const revealItemVariants = {
-  hidden: { opacity: 0, y: 14 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] } },
+  hidden: { opacity: 0, y: 24 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.21, 0.65, 0.36, 1] } },
 };
 
 export function RevealItem({ children, className, as = 'div' }) {

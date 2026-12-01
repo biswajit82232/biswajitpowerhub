@@ -5,6 +5,7 @@ import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { ScrollToTop } from '@/components/common/ScrollToTop';
 import { MobileLocalCTA } from '@/components/common/MobileLocalCTA';
+import { BootIntro } from '@/components/common/BootIntro';
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics';
 import { ErrorBoundary, SoftBoundary } from '@/components/common/ErrorBoundary';
 import { RouteLoader } from '@/components/ui/Loading';
@@ -80,6 +81,7 @@ export function PublicLayout() {
       >
         Skip to content
       </a>
+      <BootIntro />
       <Navbar />
       <main
         id="main-content"

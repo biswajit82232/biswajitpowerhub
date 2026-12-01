@@ -1,4 +1,6 @@
+import { motion } from 'framer-motion';
 import { ArrowUpRight, MessageCircle, Phone } from 'lucide-react';
+import { EASE_OUT } from '@/lib/motion';
 import { Link } from 'react-router-dom';
 import { SITE, telUrl, whatsappUrl } from '@/config/site';
 import { useSite } from '@/context/SiteSettingsContext';
@@ -16,14 +18,20 @@ export function MobileLocalCTA() {
 
   return (
     <>
-      <a
+      <motion.a
         href={directions}
         className="fixed right-0 top-1/2 z-40 hidden -translate-y-1/2 rounded-l-2xl bg-ink px-2 py-4 text-[10px] font-semibold uppercase tracking-[0.18em] text-white [writing-mode:vertical-rl] lg:inline-flex"
+        initial={{ x: 20, opacity: 0 }}
+        animate={{ x: 0, opacity: 1 }}
+        transition={{ duration: 0.5, delay: 0.55, ease: EASE_OUT }}
       >
         {t('dock.visit')}
-      </a>
-      <div
+      </motion.a>
+      <motion.div
         className="fixed bottom-3 right-3 z-40 flex items-center gap-2 rounded-full bg-white py-1.5 pl-1.5 pr-1.5 shadow-soft ring-1 ring-black/5 sm:bottom-5 sm:right-5"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.55, delay: 0.35, ease: EASE_OUT }}
         role="navigation"
         aria-label="Call or WhatsApp the showroom"
       >
@@ -56,7 +64,7 @@ export function MobileLocalCTA() {
         >
           <MessageCircle className="h-5 w-5" />
         </a>
-      </div>
+      </motion.div>
     </>
   );
 }

@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { riseProps } from '@/lib/motion';
 import { ScooterImage } from '@/components/common/ScooterImage';
 import { SalePriceStack } from '@/components/common/SaleMark';
 import { useFinance } from '@/context/FinanceSettingsContext';
@@ -35,23 +37,27 @@ export function HomeModelPrices({ scooters = [] }) {
   return (
     <section className="border-b border-line bg-surface-alt py-16 sm:py-20" aria-labelledby="prices-heading">
       <div className="container-px">
-        <h2 id="prices-heading" className="dealer-section-title">
+        <motion.h2 id="prices-heading" className="dealer-section-title" {...riseProps()}>
           {t('home.prices')}
-        </h2>
+        </motion.h2>
         <p className="mt-3 max-w-lg text-sm text-muted sm:text-base">
           {t('home.pricesHint')}
         </p>
         <ul className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-          {board.map((scooter) => {
+          {board.map((scooter, index) => {
             const priceQuote = quote(getStartingPrice(scooter), scooter.id);
             const emi = emiFrom({ price: priceQuote.sale, settings });
             const role = roleById.get(String(scooter.id));
             const imgSrc = photos?.models?.[scooter.id]?.url || scooter.images?.[0];
             return (
-              <li key={scooter.id}>
+              <motion.li
+                key={scooter.id}
+                {...riseProps(index * 0.08)}
+                whileHover={{ y: -6, scale: 1.02 }}
+              >
                 <Link
                   to={`/scooters/${scooter.id}`}
-                  className="group flex h-full flex-col overflow-hidden rounded-[24px] bg-white ring-1 ring-black/5 transition duration-300 hover:-translate-y-1"
+                  className="group flex h-full flex-col overflow-hidden rounded-[24px] bg-white ring-1 ring-black/5"
                 >
                   <ScooterImage
                     src={imgSrc}
@@ -82,7 +88,7 @@ export function HomeModelPrices({ scooters = [] }) {
                     </span>
                   </span>
                 </Link>
-              </li>
+              </motion.li>
             );
           })}
         </ul>
