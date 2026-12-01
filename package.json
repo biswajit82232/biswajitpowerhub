@@ -3,6 +3,9 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
   "description": "BISWAJIT POWER HUB — Premium EV dealership website & business management platform.",
   "scripts": {
     "dev": "vite",
