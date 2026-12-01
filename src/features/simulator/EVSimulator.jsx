@@ -54,7 +54,7 @@ function SpendBar({ label, pct, variant = 'petrol' }) {
         <motion.div
           className={cn(
             'h-full rounded-full',
-            isPetrol ? 'bg-navy/50' : 'bg-brand-gradient',
+            isPetrol ? 'bg-ink/35' : 'bg-[#81C032]',
           )}
           animate={{ width: `${Math.min(fill, 100)}%` }}
           transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
@@ -70,21 +70,21 @@ function CompareCard({ side, monthly, perKm }) {
   return (
     <div
       className={cn(
-        'relative overflow-hidden border p-4 sm:p-5',
+        'relative overflow-hidden rounded-[24px] p-4 sm:p-5',
         isEv
-          ? 'border-brand-200 bg-brand-50/60'
-          : 'border-line bg-surface-alt',
+          ? 'bg-[#F6F7F4]'
+          : 'bg-white ring-1 ring-black/5',
       )}
     >
       <p
         className={cn(
           'text-xs font-semibold uppercase tracking-widest',
-          isEv ? 'text-brand-600' : 'text-muted',
+          isEv ? 'text-[#3F6B12]' : 'text-muted',
         )}
       >
         {isEv ? 'Electric' : 'Petrol'}
       </p>
-      <p className="mt-2 font-display text-2xl font-extrabold tracking-tight text-heading sm:text-3xl">
+      <p className="mt-2 font-display text-2xl font-normal tracking-tight text-ink sm:text-3xl">
         <CountValue value={monthly} prefix="₹" />
         <span className="text-base font-semibold text-muted">/mo</span>
       </p>
@@ -136,7 +136,7 @@ function DetailsPanel({ petrolPrice, petrolMileage, electricityRate, result }) {
 
 const MATCH_STYLES = {
   excellent: 'bg-brand-50 text-brand-700 ring-brand-200',
-  good: 'bg-navy/5 text-navy ring-navy/20',
+  good: 'bg-[#F6F7F4] text-ink ring-black/5',
   fair: 'bg-amber-50 text-amber-900 ring-amber-200',
   stretch: 'bg-orange-50 text-orange-900 ring-orange-200',
 };
@@ -305,17 +305,17 @@ export function EVSimulator({ scooters = [], settings, loading = false }) {
         {/* Hero savings */}
         <div className="relative overflow-hidden px-4 py-8 text-center sm:px-8 sm:py-10">
           <div className="relative">
-            <span className="inline-flex items-center gap-1.5 border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-brand-700">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F6F7F4] px-3 py-1 text-xs font-medium uppercase tracking-wide text-[#3F6B12]">
               <Sparkles className="h-3.5 w-3.5" />
               That&apos;s what you keep every year
             </span>
-            <p className="mt-4 font-display text-[2.5rem] font-extrabold leading-none tracking-tight text-navy sm:text-6xl">
+            <p className="mt-4 font-display text-[2.5rem] font-normal leading-none tracking-tight text-ink sm:text-6xl">
               <CountValue
                 key={`save-${scooterId}-${dailyDistance}`}
                 value={result.annualSavings}
                 prefix="₹"
                 duration={900}
-                className="text-brand-600"
+                className="text-ink"
               />
             </p>
             <p className="mt-2 text-sm text-muted sm:text-base">
@@ -334,7 +334,7 @@ export function EVSimulator({ scooters = [], settings, loading = false }) {
 
         {/* Same distance cost comparison */}
         <div className="border-t border-line px-4 py-6 sm:px-6 sm:py-8">
-          <p className="mb-1 text-center font-display text-lg font-bold tracking-tight text-navy sm:text-xl">
+          <p className="mb-1 text-center font-display text-2xl font-normal tracking-tight text-ink">
             Same trip. Different cost.
           </p>
           <p className="mx-auto mb-4 max-w-md text-center text-xs leading-relaxed text-muted sm:text-sm">
@@ -359,7 +359,7 @@ export function EVSimulator({ scooters = [], settings, loading = false }) {
             </p>
           )}
           <div className="flex flex-wrap justify-center gap-2">
-            <span className="inline-flex items-center gap-1.5 border border-line bg-white px-3 py-1.5 text-xs font-semibold text-navy">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-medium text-ink ring-1 ring-black/5">
               <Zap className="h-3.5 w-3.5 text-brand-500" />
               {charging.label}
             </span>
@@ -396,7 +396,7 @@ export function EVSimulator({ scooters = [], settings, loading = false }) {
                 <tr className="bg-brand-50/50">
                   <td className="px-4 py-3 font-medium text-muted">You save</td>
                   <td className="px-4 py-3 text-muted">—</td>
-                  <td className="px-4 py-3 font-display text-lg font-extrabold text-brand-600">
+                  <td className="px-4 py-3 font-display text-lg font-normal text-ink">
                     {formatINR(result.annualSavings)}
                   </td>
                 </tr>

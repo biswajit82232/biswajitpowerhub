@@ -157,7 +157,7 @@ export default function Home() {
       <section className="bg-surface-alt">
         <div className="container-px flex flex-col items-start gap-2 py-8 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-body">{t('home.communityLine')}</p>
-          <Link to="/community" className="text-sm font-semibold text-navy underline-offset-2 hover:underline">
+          <Link to="/community" className="text-sm font-medium text-ink underline-offset-2 hover:underline">
             {t('home.communityLink')}
           </Link>
         </div>

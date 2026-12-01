@@ -94,7 +94,7 @@ function CompactSlot({ scooter, options, onChange, onRemove, canRemove, offers }
         <button
           type="button"
           onClick={onRemove}
-          className="shrink-0 rounded-dealer p-1 text-muted ring-1 ring-line transition hover:bg-surface-alt hover:text-navy"
+          className="shrink-0 rounded-dealer p-1 text-muted ring-1 ring-line transition hover:bg-surface-alt hover:text-ink"
           aria-label={`Remove ${scooter.name}`}
         >
           <X className="h-3.5 w-3.5" />
@@ -326,7 +326,7 @@ export default function Compare() {
                 </div>
               )}
             </div>
-            <p className="border border-line bg-surface-alt px-4 py-3 text-center text-sm text-navy">
+            <p className="rounded-2xl bg-[#F6F7F4] px-4 py-3 text-center text-sm text-ink">
               {t('cmp.needOne')}
             </p>
           </div>

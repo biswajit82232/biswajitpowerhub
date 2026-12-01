@@ -68,13 +68,13 @@ export function AdminInstallBanner() {
   }
 
   return (
-    <div className="mb-4 flex flex-col gap-2.5 rounded-xl bg-gradient-to-r from-brand-600 to-teal-600 p-3 text-white shadow-card sm:mb-5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:rounded-2xl sm:p-4">
+    <div className="mb-4 flex flex-col gap-2.5 rounded-[24px] bg-[#121417] p-3 text-white sm:mb-5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:p-4">
       <div className="flex items-start gap-2.5 sm:gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/20 sm:h-10 sm:w-10 sm:rounded-xl">
           <Smartphone className="h-4 w-4 sm:h-5 sm:w-5" />
         </span>
         <div className="min-w-0">
-          <p className="font-display text-xs font-bold sm:text-sm">Install Admin App</p>
+          <p className="font-display text-xs font-normal tracking-tight sm:text-sm">Install Admin App</p>
           <p className="mt-0.5 text-[11px] leading-snug text-white/85 sm:text-xs sm:leading-relaxed">{hint}</p>
         </div>
       </div>
@@ -84,7 +84,7 @@ export function AdminInstallBanner() {
             type="button"
             onClick={onInstall}
             disabled={installing}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-xs font-bold text-brand-700 transition hover:bg-white/90 disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#81C032] px-3.5 py-2 text-xs font-medium text-[#142006] transition hover:brightness-110 disabled:opacity-60"
           >
             <Download className="h-3.5 w-3.5" />
             {installing ? 'Installing…' : 'Install'}

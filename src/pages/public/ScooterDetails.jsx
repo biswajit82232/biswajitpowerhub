@@ -45,12 +45,12 @@ import { SalePriceStack } from '@/components/common/SaleMark';
 function Spec({ icon: Icon, label, value }) {
   return (
     <div className="flex items-start gap-3 rounded-2xl bg-[#F6F7F4] p-4">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-dealer bg-navy/10 text-navy">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-ink">
         <Icon className="h-4.5 w-4.5" strokeWidth={2.2} />
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-xs font-medium uppercase tracking-wide text-muted">{label}</p>
-        <p className="break-words text-sm font-bold leading-snug text-navy">{value}</p>
+        <p className="break-words text-sm font-medium leading-snug text-ink">{value}</p>
       </div>
     </div>
   );
@@ -222,7 +222,7 @@ function ScooterDetailsPage({ id, initialVariantId }) {
               {priceQuote.onSale ? (
                 <SalePriceStack quote={priceQuote} size="xl" />
               ) : (
-                <span className="break-words font-display text-3xl font-extrabold text-heading sm:text-4xl">{formatINR(display.price)}</span>
+                <span className="break-words font-display text-3xl font-normal tracking-tight text-ink sm:text-4xl">{formatINR(display.price)}</span>
               )}
               <p className="mt-1 text-sm text-muted">{t('pdp.onRoad')}{display.selectedVariant ? ` · ${display.selectedVariant.name}` : ''}</p>
             </div>
@@ -250,7 +250,7 @@ function ScooterDetailsPage({ id, initialVariantId }) {
 
             {scooter.colors?.length > 0 && (
               <div className="mt-6">
-                <h3 className="flex items-center gap-2 font-display text-lg font-bold text-heading">
+                <h3 className="flex items-center gap-2 font-display text-2xl font-normal tracking-tight text-ink">
                   <Palette className="h-5 w-5 text-brand-500" /> {t('pdp.colours')}
                 </h3>
                 <div className="mt-3 flex flex-wrap gap-2">
@@ -302,7 +302,7 @@ function ScooterDetailsPage({ id, initialVariantId }) {
             <p className="mt-8 break-words leading-relaxed text-body">{scooter.description}</p>
             <div className="mt-6 space-y-6 text-sm leading-relaxed text-body sm:text-base">
               <div>
-                <h2 className="font-display text-xl font-extrabold text-heading sm:text-2xl">
+                <h2 className="font-display text-2xl font-normal tracking-tight text-ink">
                   Why riders in Berhampore choose the {scooter.name}
                 </h2>
                 <p className="mt-3">
@@ -329,7 +329,7 @@ function ScooterDetailsPage({ id, initialVariantId }) {
                 </p>
               </div>
               <div>
-                <h2 className="font-display text-xl font-extrabold text-heading sm:text-2xl">
+                <h2 className="font-display text-2xl font-normal tracking-tight text-ink">
                   Price, range &amp; showroom support in Murshidabad
                 </h2>
                 <p className="mt-3">
@@ -346,13 +346,13 @@ function ScooterDetailsPage({ id, initialVariantId }) {
             <PremiumPerksStrip />
 
             {/* Battery upgrade */}
-            <div className="mt-4 overflow-hidden border border-line bg-surface-alt p-5 sm:p-6">
+            <div className="mt-4 overflow-hidden rounded-[28px] bg-[#F6F7F4] p-5 sm:p-6">
               <div className="flex items-start gap-3 sm:gap-4">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center border-2 border-navy text-navy sm:h-11 sm:w-11">
-                  <BatteryCharging className="h-5 w-5" strokeWidth={2.2} />
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-ink">
+                  <BatteryCharging className="h-5 w-5" strokeWidth={1.8} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <h3 className="font-display text-base font-bold tracking-tight text-navy sm:text-lg">{t('pdp.moreRange')}</h3>
+                  <h3 className="font-display text-lg font-normal tracking-tight text-ink">{t('pdp.moreRange')}</h3>
                   <p className="mt-1.5 text-sm leading-relaxed text-body">
                     Increase mileage with a higher AH battery — custom modifications tailored to your daily riding needs.
                   </p>
@@ -389,13 +389,13 @@ function ScooterDetailsPage({ id, initialVariantId }) {
         <div className="mt-14 grid min-w-0 gap-8 lg:grid-cols-5 lg:gap-12">
           <div className="order-2 min-w-0 lg:order-1 lg:col-span-3">
             <div>
-              <h3 className="flex items-center gap-2 font-display text-lg font-bold text-heading">
+              <h3 className="flex items-center gap-2 font-display text-2xl font-normal tracking-tight text-ink">
                 <Sparkles className="h-5 w-5 text-brand-500" /> {t('pdp.features')}
               </h3>
               <ul className="mt-4 grid grid-cols-1 gap-3">
                 {scooter.features?.map((f) => (
                   <li key={f} className="flex items-start gap-2.5 break-words text-sm text-body">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center bg-brand-50 text-brand-500">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[#3F6B12]">
                       <Check className="h-3.5 w-3.5" strokeWidth={3} />
                     </span>
                     {f}
@@ -405,12 +405,12 @@ function ScooterDetailsPage({ id, initialVariantId }) {
             </div>
 
             {scooter.benefits?.length > 0 && (
-              <div className="mt-8 border border-line bg-surface-alt p-6">
-                <h3 className="font-display text-lg font-bold tracking-tight text-navy">Why Riders Love It</h3>
+              <div className="mt-8 rounded-[28px] bg-[#F6F7F4] p-6">
+                <h3 className="font-display text-2xl font-normal tracking-tight text-ink">Why Riders Love It</h3>
                 <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {scooter.benefits.map((b) => (
                     <li key={b} className="flex items-start gap-2.5 break-words text-sm font-medium text-body">
-                      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center bg-brand-500 text-white">
+                      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink text-white">
                         <Check className="h-3.5 w-3.5" strokeWidth={3} />
                       </span>
                       {b}

@@ -88,7 +88,7 @@ export function ExploreRange({ scooters = [], loading = false, title }) {
                   'relative rounded-full border px-4 py-2 text-xs font-semibold sm:px-5 sm:text-sm',
                   activeTab === tabItem.id
                     ? 'border-transparent text-white'
-                    : 'border-navy/40 bg-white text-navy hover:border-navy',
+                    : 'border-line bg-white text-ink hover:border-ink',
                 )}
               >
                 {activeTab === tabItem.id ? (

@@ -115,7 +115,7 @@ export function InventoryToolbar({
 
 function SummaryChip({ label, count, active, onClick, tone = 'neutral' }) {
   const tones = {
-    neutral: active ? 'bg-navy text-white' : 'bg-surface-alt text-body hover:bg-slate-100',
+    neutral: active ? 'bg-ink text-white' : 'bg-[#F6F7F4] text-ink hover:bg-[#EEF1EA]',
     success: active ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100',
     warning: active ? 'bg-amber-500 text-white' : 'bg-amber-50 text-amber-800 hover:bg-amber-100',
     danger: active ? 'bg-red-500 text-white' : 'bg-red-50 text-red-600 hover:bg-red-100',

@@ -124,7 +124,7 @@ export function WhatsAppQuoteMenu({
                   }}
                   className={cn(
                     'rounded px-1.5 py-0.5 text-[10px] font-bold uppercase',
-                    lang === id ? 'bg-navy text-white' : 'text-muted',
+                    lang === id ? 'bg-ink text-white' : 'text-muted',
                   )}
                 >
                   {id === 'bn' ? 'বাং' : 'EN'}

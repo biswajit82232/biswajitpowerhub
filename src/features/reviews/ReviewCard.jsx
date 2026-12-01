@@ -34,7 +34,7 @@ export function ReviewCard({ review, className }) {
         “{review.review}”
       </blockquote>
       <figcaption className="mt-4 border-t border-line pt-4">
-        <p className="break-words text-sm font-bold tracking-tight text-navy">{review.name}</p>
+        <p className="break-words text-sm font-medium tracking-tight text-ink">{review.name}</p>
         {review.scooter && (
           <p className="mt-1 break-words text-xs text-muted">
             Owns the{' '}

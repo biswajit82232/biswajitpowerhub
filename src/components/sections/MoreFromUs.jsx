@@ -27,10 +27,10 @@ export function MoreFromUs() {
               to={to}
               className="group flex flex-col items-center text-center transition hover:opacity-90"
             >
-              <span className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-navy text-navy transition group-hover:border-brand-500 group-hover:text-brand-500 sm:h-24 sm:w-24">
+              <span className="flex h-20 w-20 items-center justify-center rounded-full bg-[#F6F7F4] text-ink transition group-hover:bg-ink group-hover:text-white sm:h-24 sm:w-24">
                 <Icon className="h-9 w-9 sm:h-11 sm:w-11" strokeWidth={1.5} />
               </span>
-              <span className="mt-4 text-sm font-bold tracking-tight text-body sm:text-base">
+              <span className="mt-4 font-display text-sm font-normal tracking-tight text-ink sm:text-base">
                 {t(labelKey)}
               </span>
               <span className="mt-1 text-xs text-muted">{t(descKey)}</span>

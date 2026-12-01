@@ -85,12 +85,12 @@ export default function BestElectricScooters() {
           <>
             <ul className="space-y-3 md:hidden">
               {rows.map((r) => (
-                <li key={r.slug} className="border border-line bg-white p-4 shadow-soft">
+                <li key={r.slug} className="rounded-[24px] bg-[#F6F7F4] p-4">
                   <div className="flex items-start justify-between gap-3">
-                    <h3 className="font-display text-base font-bold tracking-tight text-navy">
+                    <h3 className="font-display text-lg font-normal tracking-tight text-ink">
                       {r.model}
                     </h3>
-                    <p className={`shrink-0 text-right font-display text-base font-extrabold ${r.onSale ? 'text-red-600' : 'text-body'}`}>
+                    <p className={`shrink-0 text-right font-display text-base font-normal ${r.onSale ? 'text-red-600' : 'text-ink'}`}>
                       {r.price}
                       {r.onSale ? <span className="block text-xs font-medium text-muted line-through">{r.listPrice}</span> : null}
                     </p>
@@ -119,9 +119,9 @@ export default function BestElectricScooters() {
               ))}
             </ul>
 
-            <div className="hidden overflow-x-auto border border-line md:block">
+            <div className="hidden overflow-x-auto rounded-[24px] bg-[#F6F7F4] md:block">
               <table className="w-full min-w-[640px] text-left text-sm">
-                <thead className="bg-surface-alt text-navy">
+                <thead className="text-ink">
                   <tr>
                     <th className="px-3 py-3 font-bold tracking-tight">Model</th>
                     <th className="px-3 py-3 font-bold tracking-tight">Price</th>
@@ -134,7 +134,7 @@ export default function BestElectricScooters() {
                 <tbody>
                   {rows.map((r) => (
                     <tr key={r.slug} className="border-t border-line">
-                      <td className="px-3 py-3 font-semibold text-navy">{r.model}</td>
+                      <td className="px-3 py-3 font-medium text-ink">{r.model}</td>
                       <td className={`px-3 py-3 whitespace-nowrap ${r.onSale ? 'font-bold text-red-600' : ''}`}>
                         {r.price}
                         {r.onSale ? <span className="block text-xs font-medium text-muted line-through">{r.listPrice}</span> : null}

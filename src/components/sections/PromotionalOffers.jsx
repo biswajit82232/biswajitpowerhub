@@ -92,7 +92,7 @@ function OfferDetailsModal({ offer, site, open, onClose }) {
               {t('off.special')}
             </p>
           )}
-          <h3 className="mt-1 font-display text-2xl font-extrabold text-navy">
+          <h3 className="mt-1 font-display text-2xl font-normal tracking-tight text-ink">
             {offerHeadline(offer, t)}
           </h3>
           {offerSupport(offer) ? (
@@ -227,7 +227,7 @@ function OfferBanner({ offer, site, onOpen }) {
         href={whatsappUrl(waMsg, site)}
         target="_blank"
         rel="noopener noreferrer"
-        className="my-auto mr-3 inline-flex h-9 shrink-0 items-center gap-1 rounded-lg border border-line bg-white px-3 text-[11px] font-semibold text-navy"
+        className="my-auto mr-3 inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-[#F6F7F4] px-3 text-[11px] font-medium text-ink"
         onClick={() =>
           trackEvent(EVENT.WHATSAPP_CLICK, {
             from: 'promo-banner',

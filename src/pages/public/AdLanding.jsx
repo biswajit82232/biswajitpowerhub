@@ -105,7 +105,7 @@ export default function AdLanding() {
           loading="lazy"
         />
 
-        <div className="mt-6 flex flex-wrap justify-center gap-3 text-sm font-semibold text-navy">
+        <div className="mt-6 flex flex-wrap justify-center gap-3 text-sm font-medium text-ink">
           {perks.map((p) => (
             <span key={p.id || p.title} className="inline-flex items-center gap-1.5 border border-line bg-white px-3 py-2">
               <Check className="h-4 w-4 text-brand-500" />
@@ -117,7 +117,7 @@ export default function AdLanding() {
         <p className="mt-8 text-center text-xs text-muted">
           {site.address.full}
         </p>
-        <p className="mt-2 text-center text-sm font-bold text-navy">
+        <p className="mt-2 text-center text-sm font-medium text-ink">
           {site.name}
         </p>
       </main>

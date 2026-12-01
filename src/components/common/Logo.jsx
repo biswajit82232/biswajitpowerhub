@@ -41,12 +41,12 @@ export function Logo({ to = '/', className, compact = false, light = false }) {
       <span className="flex min-w-0 flex-col leading-none">
         <span
           className={cn(
-            'font-display text-[0.95rem] font-extrabold tracking-tight sm:text-base',
+            'font-display text-[0.95rem] font-normal tracking-tight sm:text-base',
             light ? 'text-white' : 'text-heading',
           )}
         >
           BISWAJIT{' '}
-          <span className={light ? 'text-go' : 'text-brand-500'}>POWER HUB</span>
+          <span className={light ? 'text-go' : 'text-[#3F6B12]'}>POWER HUB</span>
         </span>
         {!compact && (
           <span

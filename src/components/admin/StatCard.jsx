@@ -19,7 +19,7 @@ export function StatCard({ icon: Icon, label, value, prefix = '', suffix = '', t
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-[10px] font-semibold uppercase tracking-wide text-muted">{label}</p>
-          <p className="font-display text-lg font-extrabold leading-tight text-heading">
+          <p className="font-display text-lg font-normal tracking-tight leading-tight text-heading">
             <AnimatedCounter value={value} prefix={prefix} suffix={suffix} />
           </p>
         </div>
@@ -32,7 +32,7 @@ export function StatCard({ icon: Icon, label, value, prefix = '', suffix = '', t
             <Icon className="h-5 w-5" strokeWidth={2.2} />
           </span>
         </div>
-        <p className="mt-4 font-display text-3xl font-extrabold text-heading">
+        <p className="mt-4 font-display text-3xl font-normal tracking-tight text-heading">
           <AnimatedCounter value={value} prefix={prefix} suffix={suffix} />
         </p>
         <p className="mt-1 text-sm font-medium text-muted">{label}</p>

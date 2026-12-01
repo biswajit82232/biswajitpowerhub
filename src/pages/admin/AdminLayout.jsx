@@ -22,7 +22,7 @@ function AdminMark({ onNavigate }) {
       to="/admin"
       end
       onClick={onNavigate}
-      className="font-display text-base font-extrabold tracking-tight text-heading"
+      className="font-display text-base font-normal tracking-tight text-ink"
     >
       Admin
     </NavLink>
@@ -92,8 +92,8 @@ function NavItems({ onNavigate, compact, badges }) {
                     'tap-target flex min-h-10 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition active:scale-[0.98]',
                     compact && 'min-h-11 py-3 text-[0.9375rem]',
                     isActive
-                      ? 'bg-navy text-white [&_.nav-badge]:bg-white/25'
-                      : 'text-body hover:bg-brand-50 hover:text-brand-700',
+                      ? 'bg-ink text-white [&_.nav-badge]:bg-white/25'
+                      : 'text-body hover:bg-[#F6F7F4] hover:text-ink',
                   )
                 }
               >

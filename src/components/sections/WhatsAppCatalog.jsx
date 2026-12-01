@@ -90,7 +90,7 @@ export function WhatsAppCatalog() {
                       className="aspect-[4/3] w-full bg-surface-alt"
                       fit="cover"
                     />
-                    <p className="mt-2 font-display text-xs font-bold tracking-tight text-navy sm:text-sm">
+                    <p className="mt-2 font-display text-sm font-normal tracking-tight text-ink">
                       {scooter.name}
                     </p>
                     {price ? (
@@ -113,7 +113,7 @@ export function WhatsAppCatalog() {
 
         <p className="mt-4 text-xs text-muted sm:text-sm">
           {t('social.catalogHint')}{' '}
-          <Link to="/scooters" className="font-semibold text-navy underline-offset-2 hover:underline">
+          <Link to="/scooters" className="font-medium text-ink underline-offset-2 hover:underline">
             {t('social.catalogSite')}
           </Link>
         </p>

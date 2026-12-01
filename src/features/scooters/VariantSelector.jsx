@@ -61,7 +61,7 @@ export function VariantSelector({ scooter, selectedId, onChange }) {
                 )}
               </div>
 
-              <p className={`mt-2 font-display text-2xl font-extrabold leading-none ${priced.onSale ? 'text-red-600' : 'text-heading'}`}>
+              <p className={`mt-2 font-display text-2xl font-normal leading-none tracking-tight ${priced.onSale ? 'text-red-600' : 'text-ink'}`}>
                 {formatINR(priced.sale)}
               </p>
               {priced.onSale ? (

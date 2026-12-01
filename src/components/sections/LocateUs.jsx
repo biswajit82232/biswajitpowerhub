@@ -30,32 +30,32 @@ export function LocateUs() {
         <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
           <div className="grid flex-1 gap-5 sm:grid-cols-3">
             <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-alt text-navy">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F6F7F4] text-ink">
                 <MapPin className="h-5 w-5" />
               </span>
               <p className="text-sm leading-relaxed text-body">{site.address.full}</p>
             </div>
             <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-alt text-navy">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F6F7F4] text-ink">
                 <Phone className="h-5 w-5" />
               </span>
               <a
                 href={telUrl(undefined, site)}
-                className="text-sm font-semibold text-navy hover:underline"
+                className="text-sm font-semibold text-ink hover:underline"
                 onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'locate-us' })}
               >
                 {formatPhoneDisplay(site.phones[0])}
               </a>
             </div>
             <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-alt text-navy">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F6F7F4] text-ink">
                 <MessageCircle className="h-5 w-5" />
               </span>
               <a
                 href={whatsappUrl(undefined, site)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sm font-semibold text-navy hover:underline"
+                className="text-sm font-semibold text-ink hover:underline"
                 onClick={() => trackEvent(EVENT.WHATSAPP_CLICK, { from: 'locate-us' })}
               >
                 {t('home.whatsappUs')}
@@ -74,22 +74,22 @@ export function LocateUs() {
         </div>
 
         <div className="mt-8 border-t border-line pt-5">
-          <p className="text-sm font-semibold text-navy">{t('home.serving')}</p>
+          <p className="text-sm font-semibold text-ink">{t('home.serving')}</p>
           <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm">
             {towns.map((town) => (
               <li key={town.slug}>
-                <Link to={town.path} className="text-body underline-offset-2 hover:text-navy hover:underline">
+                <Link to={town.path} className="text-body underline-offset-2 hover:text-ink hover:underline">
                   {town.name}
                 </Link>
               </li>
             ))}
             <li>
-              <Link to="/areas-we-serve" className="font-semibold text-navy underline-offset-2 hover:underline">
+              <Link to="/areas-we-serve" className="font-semibold text-ink underline-offset-2 hover:underline">
                 {t('home.allAreas')}
               </Link>
             </li>
             <li>
-              <Link to="/electric-scooter-near-me-berhampore" className="font-semibold text-navy underline-offset-2 hover:underline">
+              <Link to="/electric-scooter-near-me-berhampore" className="font-semibold text-ink underline-offset-2 hover:underline">
                 {t('home.nearMe')}
               </Link>
             </li>
