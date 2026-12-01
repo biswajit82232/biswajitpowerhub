@@ -177,7 +177,7 @@ export default function Reviews() {
         <Reveal className="mx-auto mt-14 max-w-xl">
           <h2 className="dealer-section-title !text-left">{t('com.join')}</h2>
           <div className="mt-6 border border-line bg-surface-alt p-5 sm:p-6">
-            <p className="text-sm font-bold uppercase tracking-wide text-navy">{t('com.google')}</p>
+            <p className="text-sm font-bold tracking-tight text-navy">{t('com.google')}</p>
             <p className="mt-1 text-sm text-body">
               Bought from our Chunakhali showroom? Your Google review helps other Berhampore and
               Murshidabad riders find Biswajit Power Hub.
@@ -192,7 +192,7 @@ export default function Reviews() {
             </Button>
           </div>
           <div className="mt-6 border border-line bg-white p-6 shadow-soft sm:p-7">
-            <h3 className="flex items-center gap-2 font-display text-lg font-bold uppercase tracking-wide text-navy">
+            <h3 className="flex items-center gap-2 font-display text-lg font-bold tracking-tight text-navy">
               <PenLine className="h-5 w-5 text-brand-500" /> {t('com.shareTitle')}
             </h3>
             <p className="mt-1 text-sm text-muted">

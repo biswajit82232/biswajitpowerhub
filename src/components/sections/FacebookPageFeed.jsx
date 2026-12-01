@@ -65,7 +65,7 @@ export function FacebookPageFeed({ pageUrl }) {
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [pageUrl]);
+  }, [pageUrl, boxRef]);
 
   if (!src || !pageUrl) return null;
 
@@ -78,7 +78,7 @@ export function FacebookPageFeed({ pageUrl }) {
       <div className="container-px">
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_min(500px,100%)] lg:gap-10">
           <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand-500">
+            <p className="text-sm font-semibold text-muted">
               {t('social.facebook')}
             </p>
             <h2 id="facebook-feed-heading" className="dealer-section-title mt-2 !text-left">

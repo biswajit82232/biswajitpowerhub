@@ -99,7 +99,7 @@ export default function AccessoryDetails() {
   return (
     <>
       <SEO
-        title={`${accessory.name} | Biswajit Power Hub, Berhampore`}
+        title={`${accessory.name} | Biswajit Power Hub`}
         description={
           accessory.description ||
           `${accessory.name} — ${accessory.category} for electric scooters at Biswajit Power Hub, Berhampore.`
@@ -160,7 +160,7 @@ export default function AccessoryDetails() {
               <Badge tone={stock.tone}>{t(`stock.${accessory.stock}`)}</Badge>
             </div>
 
-            <h1 className="mt-4 font-display text-display-md font-extrabold uppercase tracking-wide text-navy">
+            <h1 className="mt-4 font-display text-display-md font-extrabold tracking-tight text-navy">
               {accessory.name}
             </h1>
 
@@ -169,7 +169,7 @@ export default function AccessoryDetails() {
             )}
 
             <div className="mt-6 border border-line bg-white p-5">
-              <p className="text-xs font-bold uppercase tracking-wide text-muted">{t('cmp.price')}</p>
+              <p className="text-xs font-bold tracking-tight text-muted">{t('cmp.price')}</p>
               <p className="font-display text-4xl font-extrabold text-navy">
                 {formatINR(accessory.price)}
               </p>
@@ -177,7 +177,7 @@ export default function AccessoryDetails() {
 
             {accessory.description && (
               <div className="mt-6">
-                <h2 className="flex items-center gap-2 font-display text-lg font-bold uppercase tracking-wide text-navy">
+                <h2 className="flex items-center gap-2 font-display text-lg font-bold tracking-tight text-navy">
                   <Tag className="h-5 w-5 text-brand-500" />
                   {t('acc.about')}
                 </h2>

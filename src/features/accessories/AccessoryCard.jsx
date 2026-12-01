@@ -24,16 +24,16 @@ export function AccessoryCard({ accessory, index = 0 }) {
           className="aspect-[4/3] w-full bg-surface-alt"
           fit="cover"
         />
-        <span className="absolute left-3 top-3 bg-navy px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+        <span className="absolute left-3 top-3 bg-navy px-2 py-0.5 text-[10px] font-bold tracking-tight text-white">
           {accessory.category}
         </span>
-        <span className="absolute right-3 top-3 bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-navy ring-1 ring-line">
+        <span className="absolute right-3 top-3 bg-white px-2 py-0.5 text-[10px] font-bold tracking-tight text-navy ring-1 ring-line">
           {t(`stock.${accessory.stock}`)}
         </span>
       </Link>
 
       <div className="flex flex-1 flex-col px-3 pb-4 pt-2">
-        <h3 className="font-display text-sm font-bold uppercase tracking-wide text-navy sm:text-base">
+        <h3 className="font-display text-sm font-bold tracking-tight text-navy sm:text-base">
           {accessory.name}
         </h3>
         {accessory.compatibility && (

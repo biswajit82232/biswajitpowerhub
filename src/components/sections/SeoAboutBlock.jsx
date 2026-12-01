@@ -54,7 +54,7 @@ export function SeoAboutBlock() {
         </div>
 
         <div className="mt-6">
-          <p className="text-xs font-bold uppercase tracking-wide text-muted">Serving Murshidabad</p>
+          <p className="text-xs font-bold tracking-tight text-muted">Serving Murshidabad</p>
           <ul className="mt-2 flex flex-wrap gap-2">
             {towns.map((t) => (
               <li key={t.slug}>

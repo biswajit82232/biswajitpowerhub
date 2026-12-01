@@ -1,10 +1,12 @@
-import { lazyRetry as lazy } from '@/lib/lazyRetry';
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { SEO } from '@/components/common/SEO';
 import { HeroCarousel } from '@/components/sections/HeroCarousel';
-import { ExploreRange } from '@/components/sections/ExploreRange';
 import { PromotionalOffers } from '@/components/sections/PromotionalOffers';
 import { HomeModelPrices } from '@/components/sections/HomeModelPrices';
+import { ShowroomFacts } from '@/components/sections/ShowroomFacts';
+import { LocateUs } from '@/components/sections/LocateUs';
+import { DealerFaq } from '@/components/sections/DealerFaq';
+import { Link } from 'react-router-dom';
 import { useAsync } from '@/hooks/useAsync';
 import { getScooters } from '@/features/scooters/scooterService';
 import { useFinance } from '@/context/FinanceSettingsContext';
@@ -22,80 +24,13 @@ import {
 import { SCOOTERS } from '@/data/scooters';
 import { buildSiteFaqs, formatCatalogFromPrice } from '@/lib/catalogCopy';
 import { SITE_FAQS } from '@/data/seoContent';
-import { SoftBoundary } from '@/components/common/ErrorBoundary';
-
-const MoreFromUs = lazy(() =>
-  import('@/components/sections/MoreFromUs').then((m) => ({ default: m.MoreFromUs })),
-);
-const LocateUs = lazy(() =>
-  import('@/components/sections/LocateUs').then((m) => ({ default: m.LocateUs })),
-);
-const SeoAboutBlock = lazy(() =>
-  import('@/components/sections/SeoAboutBlock').then((m) => ({ default: m.SeoAboutBlock })),
-);
-const DealerFaq = lazy(() =>
-  import('@/components/sections/DealerFaq').then((m) => ({ default: m.DealerFaq })),
-);
-const GoogleReviewsWidget = lazy(() =>
-  import('@/components/sections/GoogleReviewsWidget').then((m) => ({
-    default: m.GoogleReviewsWidget,
-  })),
-);
-
-function HomeChunk({ children }) {
-  return (
-    <SoftBoundary>
-      <Suspense fallback={null}>{children}</Suspense>
-    </SoftBoundary>
-  );
-}
-
-/** Below-fold home blocks — deferred so first paint / TBT stay light. */
-function DeferredHomeTail({ faqs }) {
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    let idleId;
-    let timeoutId;
-    const enable = () => setReady(true);
-    if ('requestIdleCallback' in window) {
-      idleId = window.requestIdleCallback(enable, { timeout: 2200 });
-    } else {
-      timeoutId = window.setTimeout(enable, 900);
-    }
-    return () => {
-      if (idleId != null && 'cancelIdleCallback' in window) window.cancelIdleCallback(idleId);
-      if (timeoutId != null) window.clearTimeout(timeoutId);
-    };
-  }, []);
-
-  if (!ready) return null;
-
-  return (
-    <>
-      <HomeChunk>
-        <MoreFromUs />
-      </HomeChunk>
-      <HomeChunk>
-        <LocateUs />
-      </HomeChunk>
-      <HomeChunk>
-        <SeoAboutBlock />
-      </HomeChunk>
-      <HomeChunk>
-        <DealerFaq faqs={faqs} />
-      </HomeChunk>
-      <HomeChunk>
-        <GoogleReviewsWidget />
-      </HomeChunk>
-    </>
-  );
-}
+import { useLocale } from '@/context/LocaleContext';
 
 export default function Home() {
+  const { t } = useLocale();
   const { site } = useSite();
   const { photos } = useSitePhotos();
-  const { data: allScooters, loading: scootersLoading } = useAsync(() => getScooters(), []);
+  const { data: allScooters } = useAsync(() => getScooters(), []);
   const { settings: financeSettings } = useFinance();
   const { offers: saleOffers } = useSaleOffers();
   const catalog = allScooters?.length ? allScooters : SCOOTERS;
@@ -107,8 +42,6 @@ export default function Home() {
 
   const heroSrc = photos?.hero?.url || financeSettings?.heroImageUrl || null;
   const heroPreload = heroSrc ? heroImageSources(heroSrc) : null;
-  // Prefer seed catalog immediately — skeleton→card swap was a major CLS culprit.
-  const showModelSkeletons = scootersLoading && !(allScooters?.length || SCOOTERS.length);
 
   const homeSchemas = useMemo(() => {
     // Homepage LocalBusiness is NAP + hours only. Nested Review + AggregateRating
@@ -193,11 +126,20 @@ export default function Home() {
         preloadImageSizes={heroPreload?.sizes}
       />
 
-      <HeroCarousel heroImageUrl={financeSettings?.heroImageUrl} />
-      <PromotionalOffers compact />
+      <HeroCarousel heroImageUrl={financeSettings?.heroImageUrl} fromPrice={fromPrice} />
       <HomeModelPrices scooters={modelGrid} />
-      <ExploreRange scooters={modelGrid} loading={showModelSkeletons} />
-      <DeferredHomeTail faqs={faqs} />
+      <ShowroomFacts />
+      <PromotionalOffers compact />
+      <LocateUs />
+      <DealerFaq faqs={faqs} />
+      <section className="border-b border-line bg-white">
+        <div className="container-px flex flex-col items-start gap-2 py-8 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-body">{t('home.communityLine')}</p>
+          <Link to="/community" className="text-sm font-semibold text-navy underline-offset-2 hover:underline">
+            {t('home.communityLink')}
+          </Link>
+        </div>
+      </section>
     </>
   );
 }

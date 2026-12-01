@@ -55,7 +55,7 @@ export default function About() {
   return (
     <>
       <SEO
-        title="About Biswajit Power Hub — EV Dealer in Berhampore, Murshidabad"
+        title="About Biswajit Power Hub — EV Dealer, Berhampore"
         description="Trusted electric scooter showroom in Berhampore, Murshidabad. No licence EVs, battery upgrades, test rides at Chunakhali Bus Stand."
         path="/about"
         jsonLd={jsonLd}
@@ -87,7 +87,7 @@ export default function About() {
           />
           <Reveal>
             <p className="mt-4 text-xs font-bold uppercase tracking-[0.2em] text-brand-200">{t('about.eyebrow')}</p>
-            <h1 className="mt-2 font-display text-3xl font-extrabold uppercase tracking-wide text-white sm:text-4xl">
+            <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
               {t('about.h1')}
             </h1>
             <p className="mt-3 max-w-xl text-base text-white/80">

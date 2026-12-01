@@ -3,6 +3,9 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
   "description": "BISWAJIT POWER HUB — Premium EV dealership website & business management platform.",
   "scripts": {
     "dev": "vite",
@@ -31,14 +34,14 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-helmet-async": "^2.0.5",
-    "react-router-dom": "^6.26.2",
+    "react-router-dom": "^7.18.7",
     "web-push": "^3.6.7"
   },
   "devDependencies": {
     "@types/react": "^18.3.5",
     "@types/react-dom": "^18.3.0",
-    "@vitejs/plugin-basic-ssl": "^1.1.0",
-    "@vitejs/plugin-react": "^4.3.1",
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
     "autoprefixer": "^10.4.20",
     "eslint": "^9.9.1",
     "eslint-plugin-react": "^7.35.0",
@@ -49,6 +52,6 @@
     "rollup-plugin-visualizer": "^5.14.0",
     "sharp": "^0.35.3",
     "tailwindcss": "^3.4.11",
-    "vite": "^5.4.21"
+    "vite": "^8.4.0"
   }
 }

@@ -110,7 +110,7 @@ export function SeoLandingLayout({
           <div className="container-px relative py-12 sm:py-16 lg:py-20">
             <Breadcrumbs items={breadcrumbs} />
             <Reveal>
-              <h1 className="mt-4 max-w-4xl font-display text-3xl font-extrabold uppercase tracking-wide text-navy sm:text-4xl lg:text-5xl">
+              <h1 className="mt-4 max-w-4xl font-display text-3xl font-extrabold tracking-tight text-navy sm:text-4xl">
                 {h1}
               </h1>
               {intro ? (
@@ -125,13 +125,13 @@ export function SeoLandingLayout({
 
         <div className="container-px py-12 sm:py-16">
           <Reveal>
-            <div className="prose-seo mx-auto max-w-[800px] space-y-6 px-0 text-body [&_p_a]:font-semibold [&_p_a]:text-brand-600 [&_p_a]:underline-offset-2 hover:[&_p_a]:underline [&_li_a]:font-semibold [&_li_a]:text-brand-600 [&_li_a]:underline-offset-2 hover:[&_li_a]:underline [&_h2]:mt-10 [&_h2]:border-b [&_h2]:border-line [&_h2]:pb-3 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-extrabold [&_h2]:uppercase [&_h2]:tracking-wide [&_h2]:text-navy [&_h2]:sm:text-3xl [&_li]:leading-relaxed [&_p]:leading-relaxed [&_strong]:text-navy [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
+            <div className="prose-seo mx-auto max-w-[800px] space-y-6 px-0 text-body [&_p_a]:font-semibold [&_p_a]:text-navy [&_p_a]:underline-offset-2 hover:[&_p_a]:underline [&_li_a]:font-semibold [&_li_a]:text-navy [&_li_a]:underline-offset-2 hover:[&_li_a]:underline [&_h2]:mt-10 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:tracking-tight [&_h2]:text-navy [&_li]:leading-relaxed [&_p]:leading-relaxed [&_strong]:text-navy [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
               {children}
             </div>
           </Reveal>
 
-          <div className="mx-auto mt-12 max-w-[800px] border border-line bg-surface-alt p-6 shadow-soft sm:p-8">
-            <p className="font-display text-lg font-bold uppercase tracking-wide text-navy sm:text-xl">{t('seo.visit')}</p>
+          <div className="mx-auto mt-12 max-w-[800px] rounded-lg border border-line bg-surface-alt p-6 sm:p-8">
+            <p className="font-display text-lg font-bold tracking-tight text-navy sm:text-xl">{t('seo.visit')}</p>
             <p className="mt-1 text-sm text-muted">
               {t('seo.visitBefore')}
               <Link to="/scooters" className="font-semibold text-brand-600 hover:underline">

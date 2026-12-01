@@ -334,7 +334,7 @@ export function EVSimulator({ scooters = [], settings, loading = false }) {
 
         {/* Same distance cost comparison */}
         <div className="border-t border-line px-4 py-6 sm:px-6 sm:py-8">
-          <p className="mb-1 text-center font-display text-lg font-bold uppercase tracking-wide text-navy sm:text-xl">
+          <p className="mb-1 text-center font-display text-lg font-bold tracking-tight text-navy sm:text-xl">
             Same trip. Different cost.
           </p>
           <p className="mx-auto mb-4 max-w-md text-center text-xs leading-relaxed text-muted sm:text-sm">
@@ -415,7 +415,7 @@ export function EVSimulator({ scooters = [], settings, loading = false }) {
             href={whatsappUrl(waMessage, site)}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex w-full items-center justify-center gap-2.5 rounded-dealer bg-[#25D366] px-6 py-4 text-base font-bold text-white shadow-soft transition hover:brightness-105 active:scale-[0.99]"
+            className="flex w-full items-center justify-center gap-2.5 rounded-dealer bg-[#0d8043] px-6 py-4 text-base font-bold text-white shadow-soft transition hover:brightness-105 active:scale-[0.99]"
           >
             <MessageCircle className="h-5 w-5" />
             WhatsApp Enquiry

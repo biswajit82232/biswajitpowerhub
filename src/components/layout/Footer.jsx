@@ -20,7 +20,7 @@ const linkClass =
 function FooterLinkColumn({ title, links, extra, t }) {
   return (
     <div>
-      <h3 className="text-[10px] font-bold uppercase tracking-[0.14em] text-navy sm:text-xs sm:tracking-[0.16em]">
+      <h3 className="text-sm font-semibold text-navy">
         {title}
       </h3>
       <ul className="mt-2 space-y-0.5 sm:mt-3 sm:space-y-1">
@@ -46,9 +46,7 @@ export function Footer() {
 
   return (
     <footer className="relative mt-auto overflow-x-hidden border-t border-line bg-white pb-[calc(4.5rem+env(safe-area-inset-bottom))] text-body lg:pb-0">
-      <div className="h-1 bg-brand-500" />
-
-      <div className="container-px py-6 sm:py-10 lg:py-12">
+      <div className="container-px py-8 sm:py-12">
         <div className="mb-5 sm:mb-8 lg:mb-0 lg:hidden">
           <Logo compact className="origin-left scale-90 sm:scale-100" />
           <address className="mt-2 not-italic text-xs leading-relaxed text-muted sm:mt-3 sm:text-sm">

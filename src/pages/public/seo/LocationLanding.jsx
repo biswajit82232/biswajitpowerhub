@@ -156,7 +156,7 @@ export default function LocationLanding({ location }) {
 
       {faqs.length > 0 && (
         <div className="not-prose mt-10 space-y-2 border border-line bg-surface-alt p-4 sm:p-6">
-          <p className="font-display text-lg font-bold uppercase tracking-wide text-navy">FAQ</p>
+          <p className="font-display text-lg font-bold tracking-tight text-navy">FAQ</p>
           {faqs.map((f) => (
             <details key={f.question} className="border border-line bg-white open:shadow-soft">
               <summary className="cursor-pointer list-none px-4 py-3 font-display text-sm font-bold text-navy">

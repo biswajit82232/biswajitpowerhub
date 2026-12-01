@@ -48,7 +48,7 @@ export default function Guides() {
         <div className="container-px py-10 sm:py-14">
           <Breadcrumbs items={[{ name: t('crumb.home'), to: '/' }, { name: t('page.guides') }]} />
           <Reveal>
-            <h1 className="mt-4 font-display text-3xl font-extrabold uppercase tracking-wide text-navy sm:text-4xl">
+            <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-navy sm:text-4xl">
               {t('guides.h1')}
             </h1>
             <p className="mt-4 max-w-2xl text-base text-body sm:text-lg">
@@ -68,7 +68,7 @@ export default function Guides() {
                 <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-500">
                   {post.category}
                 </p>
-                <h2 className="mt-2 font-display text-lg font-bold uppercase tracking-wide text-navy sm:text-xl">
+                <h2 className="mt-2 font-display text-lg font-bold tracking-tight text-navy sm:text-xl">
                   {post.title}
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-body">{post.description}</p>

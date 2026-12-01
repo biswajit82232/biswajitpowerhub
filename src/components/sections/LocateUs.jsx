@@ -17,47 +17,43 @@ export function LocateUs() {
 
   return (
     <section
-      className="relative overflow-hidden bg-navy py-10 text-white sm:py-12"
+      className="border-b border-line bg-white py-12 sm:py-14"
       aria-labelledby="locate-heading"
     >
-      <div
-        className="pointer-events-none absolute inset-0 bg-locate-pattern opacity-40"
-        aria-hidden
-      />
-      <div className="container-px relative z-10">
-        <h2 id="locate-heading" className="font-display text-lg font-bold uppercase tracking-wide text-white md:text-[30px]">
+      <div className="container-px">
+        <h2 id="locate-heading" className="dealer-section-title">
           {t('home.locate')}
         </h2>
 
         <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
           <div className="grid flex-1 gap-5 sm:grid-cols-3">
             <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-navy">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-alt text-navy">
                 <MapPin className="h-5 w-5" />
               </span>
-              <p className="text-sm leading-relaxed text-white/95">{site.address.full}</p>
+              <p className="text-sm leading-relaxed text-body">{site.address.full}</p>
             </div>
             <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-navy">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-alt text-navy">
                 <Phone className="h-5 w-5" />
               </span>
               <a
                 href={telUrl(undefined, site)}
-                className="text-sm font-semibold text-white hover:underline"
+                className="text-sm font-semibold text-navy hover:underline"
                 onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'locate-us' })}
               >
                 {formatPhoneDisplay(site.phones[0])}
               </a>
             </div>
             <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-navy">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-alt text-navy">
                 <MessageCircle className="h-5 w-5" />
               </span>
               <a
                 href={whatsappUrl(undefined, site)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sm font-semibold text-white hover:underline"
+                className="text-sm font-semibold text-navy hover:underline"
                 onClick={() => trackEvent(EVENT.WHATSAPP_CLICK, { from: 'locate-us' })}
               >
                 {t('home.whatsappUs')}
@@ -75,23 +71,23 @@ export function LocateUs() {
           </Button>
         </div>
 
-        <div className="mt-6 border-t border-white/15 pt-5">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-white/70">{t('home.serving')}</p>
+        <div className="mt-8 border-t border-line pt-5">
+          <p className="text-sm font-semibold text-navy">{t('home.serving')}</p>
           <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm">
             {towns.map((town) => (
               <li key={town.slug}>
-                <Link to={town.path} className="text-white/90 underline-offset-2 hover:underline">
+                <Link to={town.path} className="text-body underline-offset-2 hover:text-navy hover:underline">
                   {town.name}
                 </Link>
               </li>
             ))}
             <li>
-              <Link to="/areas-we-serve" className="font-semibold text-white underline-offset-2 hover:underline">
+              <Link to="/areas-we-serve" className="font-semibold text-navy underline-offset-2 hover:underline">
                 {t('home.allAreas')}
               </Link>
             </li>
             <li>
-              <Link to="/electric-scooter-near-me-berhampore" className="font-semibold text-white underline-offset-2 hover:underline">
+              <Link to="/electric-scooter-near-me-berhampore" className="font-semibold text-navy underline-offset-2 hover:underline">
                 {t('home.nearMe')}
               </Link>
             </li>

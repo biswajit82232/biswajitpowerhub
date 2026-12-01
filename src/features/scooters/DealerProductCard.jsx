@@ -33,7 +33,7 @@ export function DealerProductCard({ scooter, imageOverride, tags = [], className
 
   return (
     <article
-      className={cn('flex h-full flex-col bg-white text-center [content-visibility:auto] [contain-intrinsic-size:auto_36rem]', className)}
+      className={cn('flex h-full flex-col rounded-lg bg-white text-center ring-1 ring-line [content-visibility:auto] [contain-intrinsic-size:auto_36rem]', className)}
     >
       <Link to={`/scooters/${scooter.id}`} className="relative block bg-white px-2 pt-2">
         <ScooterImage
@@ -66,7 +66,7 @@ export function DealerProductCard({ scooter, imageOverride, tags = [], className
       </Link>
 
       <div className="flex flex-1 flex-col px-2 pb-5 pt-3">
-        <h3 className="font-display text-base font-bold uppercase tracking-wide text-navy sm:text-lg">
+        <h3 className="font-display text-base font-bold tracking-tight text-navy sm:text-lg">
           {scooter.name}
         </h3>
 

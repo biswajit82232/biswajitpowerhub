@@ -31,12 +31,15 @@ function normalizeEvent(row) {
 export async function fetchRawEvents(limit = 8000) {
   if (isSupabaseConfigured && supabase) {
     try {
-      const { data, error } = await withTimeout(
-        supabase.rpc('get_analytics_events', { p_limit: limit }),
-        FETCH_TIMEOUT_MS,
-        'Analytics events timed out',
-      );
-      if (!error) return (data || []).map(normalizeEvent);
+      const { data: auth } = await supabase.auth.getSession();
+      if (auth?.session) {
+        const { data, error } = await withTimeout(
+          supabase.rpc('get_analytics_events', { p_limit: limit }),
+          FETCH_TIMEOUT_MS,
+          'Analytics events timed out',
+        );
+        if (!error) return (data || []).map(normalizeEvent);
+      }
 
       const pub = await withTimeout(
         supabase.rpc('get_public_popularity_events', { p_limit: limit }),

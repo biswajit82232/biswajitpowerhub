@@ -8,7 +8,7 @@ import { breadcrumbList } from '@/lib/schemaHelpers';
 function LegalSection({ title, children }) {
   return (
     <section className="border-b border-line pb-8 last:border-0 last:pb-0">
-      <h2 className="font-display text-lg font-bold uppercase tracking-wide text-navy">{title}</h2>
+      <h2 className="font-display text-lg font-bold tracking-tight text-navy">{title}</h2>
       <div className="mt-3 space-y-3 text-sm leading-relaxed text-body">{children}</div>
     </section>
   );
@@ -35,8 +35,8 @@ export default function Terms() {
       <section className="border-b border-line bg-white">
         <div className="container-px py-10 sm:py-12">
           <Reveal>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand-500">Legal</p>
-            <h1 className="mt-2 font-display text-display-lg font-extrabold uppercase tracking-wide text-navy">
+            <p className="text-sm font-semibold text-muted">Legal</p>
+            <h1 className="mt-2 font-display text-display-lg font-extrabold tracking-tight text-navy">
               Terms &amp; Conditions
             </h1>
             <p className="mt-3 max-w-2xl text-body">

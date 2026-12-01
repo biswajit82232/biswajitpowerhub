@@ -38,7 +38,7 @@ function DesktopNavItem({ link, t }) {
       <NavLink
         to={link.to}
         className={cn(
-          'relative whitespace-nowrap px-3 py-2 text-[13px] font-semibold uppercase tracking-wide transition-colors xl:px-3.5 xl:text-sm',
+          'relative whitespace-nowrap px-3 py-2 text-[13px] font-semibold transition-colors xl:px-3.5 xl:text-sm',
           isActive ? 'text-navy' : 'text-body hover:text-navy',
           isActive &&
             'after:absolute after:bottom-0 after:left-3 after:right-3 after:h-[2px] after:bg-brand-500',
@@ -58,7 +58,7 @@ function DesktopNavItem({ link, t }) {
       <Link
         to={link.to}
         className={cn(
-          'relative inline-flex items-center gap-1 whitespace-nowrap px-3 py-2 text-[13px] font-semibold uppercase tracking-wide transition-colors xl:px-3.5 xl:text-sm',
+          'relative inline-flex items-center gap-1 whitespace-nowrap px-3 py-2 text-[13px] font-semibold transition-colors xl:px-3.5 xl:text-sm',
           isActive ? 'text-navy' : 'text-body hover:text-navy',
           isActive &&
             'after:absolute after:bottom-0 after:left-3 after:right-3 after:h-[2px] after:bg-brand-500',
@@ -135,7 +135,7 @@ export function Navbar() {
       <nav className="container-px flex h-[var(--header-height)] min-w-0 items-center justify-between gap-2">
         <Link
           to="/"
-          className="min-w-0 max-w-[calc(100%-3rem)] shrink font-display text-sm font-extrabold uppercase tracking-wide text-navy sm:text-base"
+          className="min-w-0 max-w-[calc(100%-3rem)] shrink font-display text-sm font-extrabold tracking-tight text-navy sm:text-base"
           aria-label={SITE.name}
         >
           Biswajit <span className="text-brand-500">Power Hub</span>
@@ -197,7 +197,7 @@ export function Navbar() {
                       <button
                         type="button"
                         onClick={() => setMobileProductOpen((v) => !v)}
-                        className="flex w-full items-center justify-between rounded-dealer px-4 py-3.5 text-left text-sm font-bold uppercase tracking-wide text-navy"
+                        className="flex w-full items-center justify-between rounded-lg px-4 py-3.5 text-left text-sm font-semibold text-navy"
                       >
                         {navLabel(link, t)}
                         <ChevronDown
@@ -229,7 +229,7 @@ export function Navbar() {
                       to={link.to}
                       className={({ isActive }) =>
                         cn(
-                          'rounded-dealer px-4 py-3.5 text-sm font-bold uppercase tracking-wide transition-colors',
+                          'rounded-lg px-4 py-3.5 text-sm font-semibold transition-colors',
                           isActive ? 'bg-brand-50 text-brand-600' : 'text-navy hover:bg-surface-alt',
                         )
                       }

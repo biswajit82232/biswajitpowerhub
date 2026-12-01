@@ -5,9 +5,9 @@ const TONES = {
   accent: 'bg-accent-50 text-accent-700 ring-accent-100',
   success: 'bg-emerald-50 text-emerald-700 ring-emerald-100',
   warning: 'bg-amber-50 text-amber-700 ring-amber-100',
-  danger: 'bg-red-50 text-red-600 ring-red-100',
+  danger: 'bg-red-50 text-red-700 ring-red-100',
   neutral: 'bg-slate-100 text-slate-600 ring-slate-200',
-  hot: 'bg-red-50 text-red-600 ring-red-100',
+  hot: 'bg-red-50 text-red-700 ring-red-100',
   warm: 'bg-amber-50 text-amber-700 ring-amber-100',
   cold: 'bg-sky-50 text-sky-700 ring-sky-100',
 };

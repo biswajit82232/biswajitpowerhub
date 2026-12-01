@@ -49,7 +49,7 @@ export function SaleOfferSticker({ offer, to, className }) {
           <span className="text-[8px] font-black uppercase tracking-[0.14em] text-navy-900 sm:text-[10px] sm:tracking-[0.16em]">
             {eyebrow}
           </span>
-          <span className="rounded-full bg-navy-900 px-1.5 py-0.5 text-[7px] font-bold uppercase tracking-wide text-amber-300 sm:text-[9px]">
+          <span className="rounded-full bg-navy-900 px-1.5 py-0.5 text-[7px] font-bold tracking-tight text-amber-300 sm:text-[9px]">
             {isSale ? 'Sale' : isFree ? 'With scooty' : 'Limited'}
           </span>
         </span>

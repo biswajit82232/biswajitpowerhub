@@ -76,7 +76,7 @@ function NavItems({ onNavigate, compact, badges }) {
       {NAV_GROUPS.map((group) => (
         <div key={group.label || 'top'}>
           {group.label && (
-            <p className="mb-1 px-3.5 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-muted">
+            <p className="mb-1 px-3.5 text-xs font-semibold text-muted">
               {group.label}
             </p>
           )}
@@ -92,7 +92,7 @@ function NavItems({ onNavigate, compact, badges }) {
                     'tap-target flex min-h-10 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition active:scale-[0.98]',
                     compact && 'min-h-11 py-3 text-[0.9375rem]',
                     isActive
-                      ? 'bg-brand-gradient text-white shadow-soft [&_.nav-badge]:bg-white/25'
+                      ? 'bg-navy text-white [&_.nav-badge]:bg-white/25'
                       : 'text-body hover:bg-brand-50 hover:text-brand-700',
                   )
                 }

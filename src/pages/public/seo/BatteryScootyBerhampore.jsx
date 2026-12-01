@@ -87,7 +87,7 @@ export default function BatteryScootyBerhampore() {
 
   return (
     <SeoLandingLayout
-      title={`Battery Scooty in Berhampore | E-Scooty Showroom${fromPrice ? ` From ${fromPrice}` : ''}`}
+      title={`Battery Scooty in Berhampore | E-Scooty${fromPrice ? ` From ${fromPrice}` : ''}`}
       description={`Battery scooty / e-scooty showroom in Berhampore at Chunakhali Bus Stand${fromPrice ? ` — from ${fromPrice}` : ''}. No licence models, free test ride, EMI. Call 096355 05436.`}
       path={path}
       h1={`Battery Scooty in Berhampore — Local E-Scooty Showroom at Chunakhali${fromPrice ? ` (From ${fromPrice})` : ''}`}

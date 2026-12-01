@@ -109,7 +109,7 @@ function OfferDetailsModal({ offer, site, open, onClose }) {
           <button
             type="button"
             onClick={onCopy}
-            className="mx-auto flex items-center gap-2 rounded-xl bg-brand-50 px-4 py-2.5 text-sm font-bold uppercase tracking-wide text-brand-700 ring-1 ring-brand-100"
+            className="mx-auto flex items-center gap-2 rounded-xl bg-brand-50 px-4 py-2.5 text-sm font-bold tracking-tight text-brand-700 ring-1 ring-brand-100"
           >
             <Tag className="h-4 w-4" />
             {t('home.code')} {offer.promoCode}
@@ -182,35 +182,31 @@ function OfferBanner({ offer, site, onOpen }) {
   const Icon = look.Icon;
 
   return (
-    <div className={cn('relative flex min-h-[4.75rem] items-stretch overflow-hidden text-white sm:rounded-2xl sm:shadow-soft', look.card)}>
-      <span
-        className="pointer-events-none absolute inset-y-0 right-0 w-[4.75rem] bg-black/15 lg:hidden"
-        aria-hidden
-      />
+    <div className={cn('relative flex min-h-[4.75rem] items-stretch overflow-hidden rounded-lg', look.card)}>
       <button
         type="button"
         onClick={() => onOpen(offer)}
         className="flex min-w-0 flex-1 items-center gap-3 py-3 pl-4 pr-2 text-left sm:pl-5"
-        aria-label={`View details: ${headline}${support ? ` — ${support}` : ''}`}
       >
+        <span className="sr-only">View details: </span>
         {img ? (
           <img
             src={img}
             alt=""
             width={48}
             height={48}
-            className="h-12 w-12 shrink-0 rounded-xl object-cover ring-2 ring-white/40"
+            className="h-12 w-12 shrink-0 rounded-lg object-cover ring-1 ring-line"
             loading="lazy"
             decoding="async"
           />
         ) : (
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/15">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-surface-alt">
             <Icon className="h-6 w-6" aria-hidden />
           </span>
         )}
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5">
-            <span className="truncate text-[10px] font-black uppercase tracking-[0.12em] text-white/80">
+            <span className="truncate text-[10px] font-semibold tracking-wide text-muted">
               {look.isFree ? t('off.freeChip') : look.eyebrow}
             </span>
             {offer.promoCode ? (
@@ -223,7 +219,7 @@ function OfferBanner({ offer, site, onOpen }) {
             {headline}
           </span>
           {support ? (
-            <span className="mt-0.5 line-clamp-1 block text-xs font-semibold text-white/90">{support}</span>
+            <span className="mt-0.5 line-clamp-1 block text-xs font-semibold text-body">{support}</span>
           ) : null}
         </span>
       </button>
@@ -231,7 +227,7 @@ function OfferBanner({ offer, site, onOpen }) {
         href={whatsappUrl(waMsg, site)}
         target="_blank"
         rel="noopener noreferrer"
-        className="my-auto mr-[4.75rem] inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-white px-3 text-[11px] font-black uppercase tracking-wide text-navy shadow-sm lg:mr-4"
+        className="my-auto mr-3 inline-flex h-9 shrink-0 items-center gap-1 rounded-lg border border-line bg-white px-3 text-[11px] font-semibold text-navy"
         onClick={() =>
           trackEvent(EVENT.WHATSAPP_CLICK, {
             from: 'promo-banner',
@@ -271,15 +267,15 @@ function OfferStrip({ offer, site, onOpen }) {
   const Icon = look.Icon;
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-soft ring-1 ring-black/5 max-lg:mr-[4.75rem]">
+    <div className="flex h-full flex-col overflow-hidden rounded-lg bg-white ring-1 ring-line">
       <button
         type="button"
         onClick={() => onOpen(offer)}
-        className={cn('flex w-full flex-1 flex-col p-4 text-left text-white', look.card)}
-        aria-label={`View details: ${headline}${support ? ` — ${support}` : ''}`}
+        className={cn('flex w-full flex-1 flex-col p-4 text-left', look.card)}
       >
+        <span className="sr-only">View details: </span>
         <span className="flex items-start justify-between gap-2">
-          <span className="text-[10px] font-black uppercase tracking-[0.14em] text-white/80">
+          <span className="text-[10px] font-semibold tracking-wide text-muted">
             {look.eyebrow}
           </span>
           {look.chip ? (
@@ -307,7 +303,7 @@ function OfferStrip({ offer, site, onOpen }) {
           <span className="min-w-0">
             <span className="block font-display text-xl font-black leading-tight">{headline}</span>
             {support ? (
-              <span className="mt-1 block text-sm font-semibold text-white/90">{support}</span>
+              <span className="mt-1 block text-sm font-semibold text-body">{support}</span>
             ) : null}
           </span>
         </span>
@@ -440,7 +436,7 @@ export function PromotionalOffers({ compact = false, showEmpty = false }) {
     return (
       <section id="offers" className="scroll-mt-[var(--header-offset)] bg-white py-3 sm:py-5">
         <div className="container-px">
-          <h2 className="mb-2 text-xs font-black uppercase tracking-[0.16em] text-navy">
+          <h2 className="dealer-section-title mb-3">
             {t('off.active')}
           </h2>
         </div>

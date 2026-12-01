@@ -119,7 +119,7 @@ export function ServiceBookingForm({ scooters = [], defaultKind = 'free_1', onSu
                 <span className="flex items-center justify-between gap-2">
                   <span className="text-sm font-bold text-heading">{t(`svc.${kind.id === 'paid' ? 'paidLabel' : kind.id.replace('_', '')}`)}</span>
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold tracking-tight ${
                       kind.id === 'paid'
                         ? 'bg-navy/10 text-navy'
                         : 'bg-emerald-50 text-emerald-700'

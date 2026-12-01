@@ -19,7 +19,7 @@ export function DealerPageHero({
         {eyebrow ? (
           <p
             className={cn(
-              'text-xs font-bold uppercase tracking-[0.2em] text-brand-500',
+              'text-sm font-semibold text-muted',
               breadcrumbs?.length ? 'mt-4' : '',
             )}
           >
@@ -28,7 +28,7 @@ export function DealerPageHero({
         ) : null}
         <h1
           className={cn(
-            'font-display text-2xl font-extrabold uppercase tracking-wide text-navy sm:text-3xl',
+            'font-display text-2xl font-extrabold tracking-tight text-navy sm:text-3xl',
             eyebrow || breadcrumbs?.length ? 'mt-2' : '',
           )}
         >

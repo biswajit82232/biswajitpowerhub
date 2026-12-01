@@ -302,7 +302,7 @@ export function FirstVisitNoLicencePrompt() {
                 <button
                   type="button"
                   onClick={browseGuide}
-                  className="text-xs font-bold uppercase tracking-wide text-brand-600 hover:text-brand-700"
+                  className="text-xs font-bold tracking-tight text-brand-600 hover:text-brand-700"
                 >
                   {t('prompt.browse')}
                 </button>

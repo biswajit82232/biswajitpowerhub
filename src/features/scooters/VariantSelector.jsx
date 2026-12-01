@@ -49,7 +49,7 @@ export function VariantSelector({ scooter, selectedId, onChange }) {
                     {variant.name}
                   </span>
                   {isBestRange && (
-                    <span className="ml-2 inline-flex rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-sky-700 ring-1 ring-sky-100">
+                    <span className="ml-2 inline-flex rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-bold tracking-tight text-sky-700 ring-1 ring-sky-100">
                       Max range
                     </span>
                   )}
