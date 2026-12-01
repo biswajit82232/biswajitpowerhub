@@ -3,3 +3,7 @@ project_id = "njismcewpiwjmotzwbkn"
 
 [db]
 major_version = 15
+
+[auth]
+# Admins are created by hand (Dashboard -> Authentication -> Users). The site never calls signUp.
+enable_signup = false

@@ -38,6 +38,12 @@ The SEO overhaul in this repo is correct for **non-www** (`https://biswajitpower
 
 Enable **leaked password protection** in Supabase → Authentication → Providers → Email (HaveIBeenPwned). This cannot be flipped via SQL.
 
+Turn **off public sign-ups**: Supabase → Authentication → Sign In / Providers → disable "Allow new users to sign up". The site never calls `signUp`; admins are added by hand under Authentication → Users and must also be in `admin_allowlist`. RLS already limits every admin table to `is_admin()`, so this is defence in depth. `supabase/config.toml` carries the same setting (`enable_signup = false`) for `supabase config push`.
+
+## Content Security Policy
+
+`vercel.json` sends an **enforcing** `Content-Security-Policy`. If you add a new third-party script, API or iframe, add its host to the matching directive (`script-src`, `connect-src`, `frame-src`) or the browser will block it. Check the browser console for "violates the following Content Security Policy directive" after changes.
+
 ## Manual checks (not claimed done in-repo)
 
 - Mid-range Android on throttled 4G; NVDA/VoiceOver on admin; lawyer-grade ToS/DPDP registration; Search Console cannibalization; live [Rich Results Test](https://search.google.com/test/rich-results).
