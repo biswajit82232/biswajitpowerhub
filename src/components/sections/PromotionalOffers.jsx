@@ -191,8 +191,8 @@ function OfferBanner({ offer, site, onOpen }) {
         type="button"
         onClick={() => onOpen(offer)}
         className="flex min-w-0 flex-1 items-center gap-3 py-3 pl-4 pr-2 text-left sm:pl-5"
-        aria-label={`View details: ${headline}${support ? ` — ${support}` : ''}`}
       >
+        <span className="sr-only">View details: </span>
         {img ? (
           <img
             src={img}
@@ -276,8 +276,8 @@ function OfferStrip({ offer, site, onOpen }) {
         type="button"
         onClick={() => onOpen(offer)}
         className={cn('flex w-full flex-1 flex-col p-4 text-left text-white', look.card)}
-        aria-label={`View details: ${headline}${support ? ` — ${support}` : ''}`}
       >
+        <span className="sr-only">View details: </span>
         <span className="flex items-start justify-between gap-2">
           <span className="text-[10px] font-black uppercase tracking-[0.14em] text-white/80">
             {look.eyebrow}

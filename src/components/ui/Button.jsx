@@ -17,7 +17,7 @@ const VARIANTS = {
   outline:
     'bg-transparent text-navy ring-1 ring-navy/40 hover:bg-navy-50',
   whatsapp:
-    'bg-[#25d366] text-white shadow-soft hover:brightness-105',
+    'bg-[#0d8043] text-white shadow-soft hover:brightness-110',
   directions:
     'bg-navy text-white shadow-soft hover:bg-navy-600',
   danger:
