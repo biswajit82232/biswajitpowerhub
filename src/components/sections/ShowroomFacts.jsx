@@ -12,12 +12,13 @@ export function ShowroomFacts() {
   ];
 
   return (
-    <section className="border-b border-line bg-surface-alt py-12 sm:py-14" aria-label={t('home.factLicence')}>
-      <ul className="container-px grid gap-8 sm:grid-cols-3">
-        {facts.map((fact) => (
+    <section className="border-y border-line bg-surface py-16 sm:py-20" aria-label={t('home.factLicence')}>
+      <ul className="container-px grid gap-10 sm:grid-cols-3">
+        {facts.map((fact, index) => (
           <li key={fact.title}>
-            <h2 className="font-display text-lg font-bold tracking-tight text-navy">{fact.title}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-body">{fact.body}</p>
+            <p className="font-display text-sm tracking-[0.2em] text-[#8A6A32]">0{index + 1}</p>
+            <h2 className="mt-3 font-display text-2xl font-medium tracking-tight text-ink">{fact.title}</h2>
+            <p className="mt-3 max-w-xs text-sm leading-relaxed text-body">{fact.body}</p>
           </li>
         ))}
       </ul>

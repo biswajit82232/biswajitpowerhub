@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    --header-height: 64px;
+    --header-height: 72px;
     --header-offset: calc(var(--header-height) + env(safe-area-inset-top, 0px));
   }
 
@@ -94,15 +94,15 @@
 
   .dealer-section-title {
     font-family: Montserrat, system-ui, sans-serif;
-    font-size: 1.25rem;
-    font-weight: 700;
-    letter-spacing: -0.015em;
-    line-height: 1.25;
-    color: #00368F;
+    font-size: 1.75rem;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    color: #0C1220;
   }
   @media (min-width: 768px) {
     .dealer-section-title {
-      font-size: 1.5rem;
+      font-size: 2.25rem;
     }
   }
 
