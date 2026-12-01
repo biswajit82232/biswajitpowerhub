@@ -39,7 +39,7 @@ export function WhatsAppCatalog() {
       aria-labelledby="wa-catalog-heading"
     >
       <div className="container-px">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand-500">
+        <p className="text-sm font-semibold text-muted">
           {t('cta.whatsapp')}
         </p>
         <h2 id="wa-catalog-heading" className="dealer-section-title mt-2 !text-left">
@@ -90,7 +90,7 @@ export function WhatsAppCatalog() {
                       className="aspect-[4/3] w-full bg-surface-alt"
                       fit="cover"
                     />
-                    <p className="mt-2 font-display text-xs font-bold uppercase tracking-wide text-navy sm:text-sm">
+                    <p className="mt-2 font-display text-xs font-bold tracking-tight text-navy sm:text-sm">
                       {scooter.name}
                     </p>
                     {price ? (
@@ -101,7 +101,7 @@ export function WhatsAppCatalog() {
                         {formatINR(price)}
                       </p>
                     ) : null}
-                    <span className="mt-2 text-[11px] font-bold uppercase tracking-wide text-[#128c7e]">
+                    <span className="mt-2 text-[11px] font-bold tracking-tight text-[#128c7e]">
                       {t('social.catalogCta')}
                     </span>
                   </a>

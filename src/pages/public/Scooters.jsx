@@ -54,8 +54,8 @@ export default function Scooters() {
       <section className="border-b border-line bg-white">
         <div className="container-px py-8 sm:py-10">
           <Breadcrumbs items={[{ name: t('crumb.home'), to: '/' }, { name: t('nav.scooters') }]} />
-          <p className="mt-4 text-xs font-bold uppercase tracking-[0.2em] text-brand-500">{t('page.product')}</p>
-          <h1 className="mt-2 font-display text-2xl font-extrabold uppercase tracking-wide text-navy sm:text-3xl">
+          <p className="mt-4 text-sm font-semibold text-muted">{t('page.product')}</p>
+          <h1 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">
             {t('page.scootersH1')}
           </h1>
           <p className="mt-2 max-w-xl text-sm text-body sm:text-base">

@@ -47,8 +47,8 @@ export function offerLook(offer, t) {
       isFree: false,
       eyebrow: '',
       chip: null,
-      card: 'bg-gradient-to-br from-red-600 via-red-700 to-red-900 text-white ring-red-900/30',
-      chipClass: 'bg-amber-300 text-red-900',
+      card: 'bg-white text-navy ring-1 ring-line border-l-4 border-l-brand-500',
+      chipClass: 'bg-surface-alt text-navy',
       Icon: Star,
     };
   }
@@ -58,8 +58,8 @@ export function offerLook(offer, t) {
       isFree: true,
       eyebrow: t('off.freeGift'),
       chip: t('off.freeChip'),
-      card: 'bg-gradient-to-br from-amber-500 via-orange-600 to-red-700 text-white ring-orange-900/25',
-      chipClass: 'bg-white text-orange-800',
+      card: 'bg-white text-navy ring-1 ring-line border-l-4 border-l-amber-600',
+      chipClass: 'bg-amber-50 text-amber-800',
       Icon: Gift,
     };
   }
@@ -68,8 +68,8 @@ export function offerLook(offer, t) {
     isFree: false,
     eyebrow: t('off.special'),
     chip: offer?.promoCode || t('off.dealChip'),
-    card: 'bg-gradient-to-br from-navy via-[#16315f] to-brand-700 text-white ring-navy/25',
-    chipClass: 'bg-amber-300 text-navy',
+    card: 'bg-white text-navy ring-1 ring-line border-l-4 border-l-navy',
+    chipClass: 'bg-navy-50 text-navy',
     Icon: Tag,
   };
 }

@@ -58,12 +58,12 @@ function ChannelCard({ item, opensLabel }) {
           <Icon className="h-5 w-5" strokeWidth={1.8} aria-hidden />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block font-display text-sm font-bold uppercase tracking-wide text-navy sm:text-base">
+          <span className="block font-display text-sm font-bold tracking-tight text-navy sm:text-base">
             {item.title}
           </span>
           <span className="mt-0.5 block truncate text-sm text-muted">{item.hint}</span>
         </span>
-        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-dealer border border-line bg-white px-3 py-2 text-[11px] font-bold uppercase tracking-wide text-navy transition group-hover:border-brand-500 sm:px-3.5">
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-dealer border border-line bg-white px-3 py-2 text-[11px] font-bold tracking-tight text-navy transition group-hover:border-brand-500 sm:px-3.5">
           {item.cta}
           <ExternalLink className="h-3.5 w-3.5 opacity-50" aria-hidden />
         </span>
@@ -76,7 +76,7 @@ function JumpLink({ href, children }) {
   return (
     <a
       href={href}
-      className="inline-flex min-h-11 shrink-0 items-center rounded-dealer border border-line bg-white px-3.5 text-xs font-bold uppercase tracking-wide text-navy transition hover:border-brand-500 hover:text-brand-600"
+      className="inline-flex min-h-11 shrink-0 items-center rounded-dealer border border-line bg-white px-3.5 text-xs font-bold tracking-tight text-navy transition hover:border-brand-500 hover:text-brand-600"
     >
       {children}
     </a>

@@ -87,7 +87,7 @@ export default function BestElectricScooters() {
               {rows.map((r) => (
                 <li key={r.slug} className="border border-line bg-white p-4 shadow-soft">
                   <div className="flex items-start justify-between gap-3">
-                    <h3 className="font-display text-base font-bold uppercase tracking-wide text-navy">
+                    <h3 className="font-display text-base font-bold tracking-tight text-navy">
                       {r.model}
                     </h3>
                     <p className={`shrink-0 text-right font-display text-base font-extrabold ${r.onSale ? 'text-red-600' : 'text-body'}`}>
@@ -97,21 +97,21 @@ export default function BestElectricScooters() {
                   </div>
                   <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
                     <div>
-                      <dt className="text-[10px] font-bold uppercase tracking-wide text-muted">Range</dt>
+                      <dt className="text-[10px] font-bold tracking-tight text-muted">Range</dt>
                       <dd className="font-semibold text-body">{r.range}</dd>
                     </div>
                     <div>
-                      <dt className="text-[10px] font-bold uppercase tracking-wide text-muted">Top Speed</dt>
+                      <dt className="text-[10px] font-bold tracking-tight text-muted">Top Speed</dt>
                       <dd className="font-semibold text-body">{r.topSpeed}</dd>
                     </div>
                     <div className="col-span-2">
-                      <dt className="text-[10px] font-bold uppercase tracking-wide text-muted">Best For</dt>
+                      <dt className="text-[10px] font-bold tracking-tight text-muted">Best For</dt>
                       <dd className="font-semibold text-body">{r.bestFor}</dd>
                     </div>
                   </dl>
                   <Link
                     to={`/scooters/${r.slug}`}
-                    className="mt-4 inline-flex min-h-10 items-center justify-center rounded-dealer border border-brand-500 bg-brand-500 px-4 text-xs font-bold uppercase tracking-wide !text-white hover:!text-white hover:bg-brand-600 hover:no-underline"
+                    className="mt-4 inline-flex min-h-10 items-center justify-center rounded-dealer border border-brand-500 bg-brand-500 px-4 text-xs font-bold tracking-tight !text-white hover:!text-white hover:bg-brand-600 hover:no-underline"
                   >
                     View {r.model}
                   </Link>
@@ -123,12 +123,12 @@ export default function BestElectricScooters() {
               <table className="w-full min-w-[640px] text-left text-sm">
                 <thead className="bg-surface-alt text-navy">
                   <tr>
-                    <th className="px-3 py-3 font-bold uppercase tracking-wide">Model</th>
-                    <th className="px-3 py-3 font-bold uppercase tracking-wide">Price</th>
-                    <th className="px-3 py-3 font-bold uppercase tracking-wide">Range</th>
-                    <th className="px-3 py-3 font-bold uppercase tracking-wide">Top Speed</th>
-                    <th className="px-3 py-3 font-bold uppercase tracking-wide">Best For</th>
-                    <th className="px-3 py-3 font-bold uppercase tracking-wide">Link</th>
+                    <th className="px-3 py-3 font-bold tracking-tight">Model</th>
+                    <th className="px-3 py-3 font-bold tracking-tight">Price</th>
+                    <th className="px-3 py-3 font-bold tracking-tight">Range</th>
+                    <th className="px-3 py-3 font-bold tracking-tight">Top Speed</th>
+                    <th className="px-3 py-3 font-bold tracking-tight">Best For</th>
+                    <th className="px-3 py-3 font-bold tracking-tight">Link</th>
                   </tr>
                 </thead>
                 <tbody>

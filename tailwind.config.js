@@ -7,7 +7,7 @@ export default {
         // Dealer template — red CTA + navy headings on white
         bg: '#FFFFFF',
         surface: '#FFFFFF',
-        'surface-alt': '#E5E7EE',
+        'surface-alt': '#F4F6F8',
         brand: {
           DEFAULT: '#DE0039',
           50: '#FFF0F3',
@@ -75,16 +75,16 @@ export default {
         'display-md': ['clamp(1.5rem, 3vw, 2rem)', { lineHeight: '1.18', letterSpacing: '-0.01em' }],
       },
       borderRadius: {
-        dealer: '5px',
+        dealer: '8px',
         xl: '0.5rem',
         '2xl': '0.75rem',
         '3xl': '1rem',
       },
       boxShadow: {
-        soft: '0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.06)',
-        card: '0 2px 8px rgba(0, 0, 0, 0.06), 0 8px 20px rgba(0, 0, 0, 0.06)',
-        'card-hover': '0 6px 16px rgba(0, 0, 0, 0.08), 0 16px 32px rgba(0, 0, 0, 0.06)',
-        glow: '0 2px 8px rgba(222, 0, 57, 0.25)',
+        soft: 'none',
+        card: 'none',
+        'card-hover': 'none',
+        glow: 'none',
         'inner-line': 'inset 0 0 0 1px rgba(229, 231, 238, 0.9)',
       },
       backgroundImage: {

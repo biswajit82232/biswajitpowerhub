@@ -229,7 +229,7 @@ export default function Contact() {
             className="mb-0 text-white/70 [&_a]:text-white/80 [&_a:hover]:text-white [&_[aria-current]]:text-white"
           />
           <Reveal>
-            <h1 className="mt-4 font-display text-display-lg font-extrabold uppercase tracking-wide text-white">
+            <h1 className="mt-4 font-display text-display-lg font-extrabold tracking-tight text-white">
               {t('contact.h1')}
             </h1>
             <p className="mt-3 max-w-xl text-base text-white/80 sm:text-lg">
@@ -356,7 +356,7 @@ export default function Contact() {
 
             <Reveal delay={0.08}>
               <div id="callback" className="scroll-mt-24 border-t border-line pt-8">
-                <h3 className="font-display text-xl font-bold uppercase tracking-wide text-navy">{t('contact.callback')}</h3>
+                <h3 className="font-display text-xl font-bold tracking-tight text-navy">{t('contact.callback')}</h3>
                 <p className="mt-1 text-sm text-muted">{t('contact.callbackHint')}</p>
                 <div className="mt-5">
                   <CallbackForm compact />

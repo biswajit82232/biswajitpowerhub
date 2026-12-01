@@ -1311,7 +1311,7 @@ function modelCardsHtml(catalog = SCOOTERS) {
       (m) => `<article style="border:1px solid #e5e5e5;border-radius:12px;padding:1rem;background:#fff;">
       <img src="${BASE}/og-image.png" alt="${escapeHtml(m.name)} electric scooter at Biswajit Power Hub Berhampore" width="600" height="400" loading="lazy" style="width:100%;max-width:100%;height:auto;border-radius:8px;background:#e0e0e0;" />
       <p style="margin:0.75rem 0 0;font-weight:700;">${escapeHtml(m.name)}</p>
-      <p style="margin:0.25rem 0;"><span style="display:inline-block;background:#25d366;color:#fff;font-size:0.75rem;font-weight:700;padding:0.25rem 0.6rem;border-radius:999px;">✓ No Licence Required</span></p>
+      <p style="margin:0.25rem 0;"><span style="display:inline-block;background:#0d8043;color:#fff;font-size:0.75rem;font-weight:700;padding:0.25rem 0.6rem;border-radius:8px;">✓ No Licence Required</span></p>
       <p style="margin:0.35rem 0;">From ${escapeHtml(m.price)}</p>
       <p style="margin:0;"><a href="${BASE}/scooters/${m.id}">View Details</a></p>
     </article>`,
@@ -1335,52 +1335,51 @@ function crawlableBody(route, heroUrl = null) {
   // Google and curl verification read this initial HTML without executing JavaScript.
   return `
 ${homeLcp}
-<nav aria-label="Showroom CTAs" style="display:flex;flex-wrap:wrap;gap:0.5rem;padding:0.75rem 1rem;background:#0f0f0f;">
-  <a href="tel:+919635505436" style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0.75rem 1.25rem;background:#2563EB;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;">Call: 096355 05436</a>
-  <a href="https://wa.me/919635505436" style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0.75rem 1.25rem;background:#25d366;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;">WhatsApp</a>
-  <a href="${MAPS_URL}" style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0.75rem 1.25rem;background:#4285f4;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;">Get Directions</a>
+<nav aria-label="Showroom CTAs" style="display:flex;flex-wrap:wrap;gap:0.5rem;padding:0.75rem 1rem;background:#fff;border-bottom:1px solid #E5E7EE;">
+  <a href="tel:+919635505436" style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0.75rem 1.25rem;background:#DE0039;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;">Call: 096355 05436</a>
+  <a href="https://wa.me/919635505436" style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0.75rem 1.25rem;background:#0d8043;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;">WhatsApp</a>
+  <a href="${MAPS_URL}" style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0.75rem 1rem;color:#00368F;font-weight:700;text-decoration:none;">Get Directions</a>
 </nav>
-<main data-seo-prerender="true" style="font-family:system-ui,sans-serif;max-width:800px;min-height:100vh;box-sizing:border-box;margin:0 auto;padding:20px 16px 120px;line-height:1.6;color:#4a4a4a;">
-  <h1 style="color:#1a1a1a;font-size:1.75rem;line-height:1.25;">${h1}</h1>
+<main data-seo-prerender="true" style="font-family:Montserrat,system-ui,sans-serif;max-width:800px;min-height:100vh;box-sizing:border-box;margin:0 auto;padding:20px 16px 120px;line-height:1.6;color:#1A1A1A;">
+  <h1 style="color:#00368F;font-size:1.75rem;line-height:1.25;letter-spacing:-0.015em;">${h1}</h1>
   <p>${desc}</p>
   ${midImage}
   ${sectionsHtml(route)}
   ${showCards ? `<h2 style="font-size:1.35rem;color:#1a1a1a;margin-top:2rem;">Popular Models: Activa, Zoom, Single Light &amp; Double Light</h2>${modelCardsHtml(catalog)}` : ''}
   <p style="margin-top:2rem;"><a href="${BASE}/scooters">Electric scooters in Berhampore</a> · <a href="${BASE}/best-electric-scooters-berhampore">Best electric scooters Berhampore</a> · <a href="${BASE}/contact">Visit showroom</a> · <a href="${BASE}/test-ride-berhampore">Free test ride</a></p>
 </main>
-<footer style="background:#0f0f0f;color:#fff;padding:2rem 1rem 6rem;">
+<footer style="background:#fff;color:#1A1A1A;padding:2rem 1rem 6rem;border-top:1px solid #E5E7EE;">
   <div style="max-width:960px;margin:0 auto;display:grid;gap:1.5rem;">
     <div>
       <img src="${BASE}/logo.png" alt="Biswajit Power Hub logo" width="160" height="160" style="height:40px;width:auto;background:#fff;border-radius:8px;padding:4px;" />
       <p style="font-weight:700;margin:0.75rem 0 0.25rem;">Biswajit Power Hub</p>
-      <p style="margin:0;color:#ccc;">Premium Electric Scooters in Berhampore, Murshidabad</p>
+      <p style="margin:0;color:#5A6577;">Premium Electric Scooters in Berhampore, Murshidabad</p>
     </div>
     <div>
-      <p style="font-weight:700;letter-spacing:0.08em;font-size:0.75rem;color:#aaa;text-transform:uppercase;">Quick Links</p>
-      <p style="margin:0.5rem 0;"><a href="${BASE}/" style="color:#ddd;">Home</a> · <a href="${BASE}/scooters" style="color:#ddd;">Scooters</a> · <a href="${BASE}/best-electric-scooters-berhampore" style="color:#ddd;">Best in Berhampore</a> · <a href="${BASE}/low-budget-electric-scooters-berhampore" style="color:#ddd;">Low Budget</a> · <a href="${BASE}/no-licence-electric-scooters-west-bengal" style="color:#ddd;">No Licence</a> · <a href="${BASE}/battery-upgrade-berhampore" style="color:#ddd;">Battery Upgrade</a> · <a href="${BASE}/test-ride-berhampore" style="color:#ddd;">Test Ride</a> · <a href="${BASE}/accessories" style="color:#ddd;">Accessories</a> · <a href="${BASE}/compare" style="color:#ddd;">Compare</a> · <a href="${BASE}/community" style="color:#ddd;">Our Community</a> · <a href="${BASE}/offers" style="color:#ddd;">Offers</a> · <a href="${BASE}/finance" style="color:#ddd;">Finance</a> · <a href="${BASE}/service" style="color:#ddd;">Service</a> · <a href="${BASE}/about" style="color:#ddd;">About</a> · <a href="${BASE}/contact" style="color:#ddd;">Contact</a></p>
+      <p style="font-weight:700;font-size:0.875rem;color:#00368F;">Quick Links</p>
+      <p style="margin:0.5rem 0;"><a href="${BASE}/" style="color:#00368F;">Home</a> · <a href="${BASE}/scooters" style="color:#00368F;">Scooters</a> · <a href="${BASE}/best-electric-scooters-berhampore" style="color:#00368F;">Best in Berhampore</a> · <a href="${BASE}/low-budget-electric-scooters-berhampore" style="color:#00368F;">Low Budget</a> · <a href="${BASE}/no-licence-electric-scooters-west-bengal" style="color:#00368F;">No Licence</a> · <a href="${BASE}/battery-upgrade-berhampore" style="color:#00368F;">Battery Upgrade</a> · <a href="${BASE}/test-ride-berhampore" style="color:#00368F;">Test Ride</a> · <a href="${BASE}/accessories" style="color:#00368F;">Accessories</a> · <a href="${BASE}/compare" style="color:#00368F;">Compare</a> · <a href="${BASE}/community" style="color:#00368F;">Our Community</a> · <a href="${BASE}/offers" style="color:#00368F;">Offers</a> · <a href="${BASE}/finance" style="color:#00368F;">Finance</a> · <a href="${BASE}/service" style="color:#00368F;">Service</a> · <a href="${BASE}/about" style="color:#00368F;">About</a> · <a href="${BASE}/contact" style="color:#00368F;">Contact</a></p>
     </div>
     <div>
-      <p style="font-weight:700;letter-spacing:0.08em;font-size:0.75rem;color:#aaa;text-transform:uppercase;">Contact</p>
-      <address style="font-style:normal;margin:0.5rem 0;color:#ddd;line-height:1.6;">
+      <p style="font-weight:700;font-size:0.875rem;color:#00368F;">Contact</p>
+      <address style="font-style:normal;margin:0.5rem 0;color:#1A1A1A;line-height:1.6;">
         Chunakhali Bus Stand, Nimtala<br />
         Berhampore, Murshidabad<br />
         West Bengal — 742149
       </address>
-      <p style="margin:0.5rem 0;">Phone: <a href="tel:+919635505436" style="color:#fff;">+91 96355 05436</a></p>
-      <p style="margin:0.5rem 0;">WhatsApp: <a href="https://wa.me/919635505436" style="color:#fff;">Chat on WhatsApp</a></p>
-      <p style="margin:0.5rem 0;color:#ddd;">Hours: Open all days 9:00 AM – 8:30 PM</p>
-      <p style="margin:0.75rem 0;"><a href="${MAPS_URL}" style="display:inline-flex;min-height:48px;align-items:center;padding:0.75rem 1.25rem;background:#4285f4;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;">Get Directions</a></p>
+      <p style="margin:0.5rem 0;">Phone: <a href="tel:+919635505436" style="color:#00368F;">+91 96355 05436</a></p>
+      <p style="margin:0.5rem 0;">WhatsApp: <a href="https://wa.me/919635505436" style="color:#00368F;">Chat on WhatsApp</a></p>
+      <p style="margin:0.5rem 0;color:#5A6577;">Hours: Open all days 9:00 AM – 8:30 PM</p>
+      <p style="margin:0.75rem 0;"><a href="${MAPS_URL}" style="display:inline-flex;min-height:48px;align-items:center;padding:0.75rem 1.25rem;background:#00368F;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;">Get Directions</a></p>
     </div>
   </div>
-  <p style="text-align:center;margin:2rem 0 0;color:#999;font-size:0.875rem;">© 2026 Biswajit Power Hub. Electric Scooter Dealer in Berhampore, Murshidabad.</p>
-  <p style="text-align:center;margin:0.5rem 0 0;color:#ccc;font-size:0.875rem;">Best Electric Scooters in Berhampore | No Licence Required | Low Running Cost</p>
-  <p style="text-align:center;margin:0.75rem 0 0;font-size:0.875rem;"><a href="${BASE}/terms" style="color:#bbb;">Terms of Service</a> · <a href="${BASE}/privacy" style="color:#bbb;">Privacy Policy</a> · <a href="${BASE}/about" style="color:#bbb;">About</a> · <a href="${BASE}/social" style="color:#bbb;">Social</a></p>
+  <p style="text-align:center;margin:2rem 0 0;color:#5A6577;font-size:0.875rem;">© 2026 Biswajit Power Hub. Electric Scooter Dealer in Berhampore, Murshidabad.</p>
+  <p style="text-align:center;margin:0.5rem 0 0;color:#5A6577;font-size:0.875rem;">Best Electric Scooters in Berhampore | No Licence Required | Low Running Cost</p>
+  <p style="text-align:center;margin:0.75rem 0 0;font-size:0.875rem;"><a href="${BASE}/terms" style="color:#00368F;">Terms of Service</a> · <a href="${BASE}/privacy" style="color:#00368F;">Privacy Policy</a> · <a href="${BASE}/about" style="color:#00368F;">About</a> · <a href="${BASE}/social" style="color:#00368F;">Social</a></p>
 </footer>
-<div role="navigation" aria-label="Call or get directions" style="position:fixed;left:0;right:0;bottom:0;z-index:9999;display:flex;gap:0.5rem;padding:0.5rem;padding-bottom:calc(0.5rem + env(safe-area-inset-bottom));background:#1a1a1a;">
-  <a href="tel:+919635505436" style="flex:1;display:flex;min-height:48px;align-items:center;justify-content:center;background:#2563EB;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;">Call</a>
-  <a href="${MAPS_URL}" style="flex:1;display:flex;min-height:48px;align-items:center;justify-content:center;background:#4285f4;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;">Directions</a>
-</div>
-<a href="https://wa.me/919635505436" aria-label="Chat on WhatsApp" style="position:fixed;right:1rem;bottom:calc(4.5rem + env(safe-area-inset-bottom));z-index:9998;width:56px;height:56px;border-radius:999px;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,0.25);">WA</a>`;
+<div role="navigation" aria-label="Call or WhatsApp the showroom" style="position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:0.5rem;padding:0.5rem;padding-bottom:calc(0.5rem + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E5E7EE;">
+  <a href="tel:+919635505436" style="flex:1;display:flex;min-height:48px;align-items:center;justify-content:center;background:#DE0039;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;">Call</a>
+  <a href="https://wa.me/919635505436" style="flex:1;display:flex;min-height:48px;align-items:center;justify-content:center;background:#0d8043;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;">WhatsApp</a>
+</div>`;
 }
 
 function injectMeta(html, route, { heroUrl } = {}) {

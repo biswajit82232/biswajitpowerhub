@@ -131,7 +131,7 @@ function CompareGrid({ chosen, rows, available, onSwap, onRemove, onAdd, options
 
   return (
     <div className="overflow-hidden border border-line bg-white shadow-soft">
-      <p className="border-b border-line bg-surface-alt px-3 py-2 text-[10px] font-bold uppercase tracking-wide text-muted sm:hidden">
+      <p className="border-b border-line bg-surface-alt px-3 py-2 text-[10px] font-bold tracking-tight text-muted sm:hidden">
         {swipeHint}
       </p>
 
@@ -144,7 +144,7 @@ function CompareGrid({ chosen, rows, available, onSwap, onRemove, onAdd, options
           <div
             className={cn(
               'sticky left-0 z-30 border-b border-r border-line bg-surface-alt px-3 py-2.5',
-              'text-[10px] font-bold uppercase tracking-wide text-muted shadow-[4px_0_8px_-4px_rgba(15,23,42,0.14)]',
+              'text-[10px] font-bold tracking-tight text-muted shadow-[4px_0_8px_-4px_rgba(15,23,42,0.14)]',
             )}
           >
             {modelsLabel}
@@ -352,7 +352,7 @@ export default function Compare() {
         )}
 
         <div className="mt-10 border border-line bg-surface-alt p-5 sm:mt-12 sm:p-8">
-          <p className="font-display text-lg font-bold uppercase tracking-wide text-navy">{t('cmp.ready')}</p>
+          <p className="font-display text-lg font-bold tracking-tight text-navy">{t('cmp.ready')}</p>
           <p className="mt-1 text-sm text-muted">
             {t('cmp.readyHint')}
           </p>

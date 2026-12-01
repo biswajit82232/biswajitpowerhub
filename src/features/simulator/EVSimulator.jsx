@@ -334,7 +334,7 @@ export function EVSimulator({ scooters = [], settings, loading = false }) {
 
         {/* Same distance cost comparison */}
         <div className="border-t border-line px-4 py-6 sm:px-6 sm:py-8">
-          <p className="mb-1 text-center font-display text-lg font-bold uppercase tracking-wide text-navy sm:text-xl">
+          <p className="mb-1 text-center font-display text-lg font-bold tracking-tight text-navy sm:text-xl">
             Same trip. Different cost.
           </p>
           <p className="mx-auto mb-4 max-w-md text-center text-xs leading-relaxed text-muted sm:text-sm">

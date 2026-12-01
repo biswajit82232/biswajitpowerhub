@@ -30,8 +30,8 @@ export default function Offers() {
       <section className="border-b border-line bg-white">
         <div className="container-px py-8 sm:py-12">
           <Breadcrumbs items={[{ name: t('crumb.home'), to: '/' }, { name: t('footer.offers') }]} />
-          <p className="mt-4 text-xs font-bold uppercase tracking-[0.2em] text-brand-500">{t('off.eyebrow')}</p>
-          <h1 className="mt-2 font-display text-2xl font-extrabold uppercase tracking-wide text-navy sm:text-3xl">
+          <p className="mt-4 text-sm font-semibold text-muted">{t('off.eyebrow')}</p>
+          <h1 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">
             {t('off.h1')}
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-body sm:text-base">

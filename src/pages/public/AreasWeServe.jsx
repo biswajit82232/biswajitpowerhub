@@ -63,7 +63,7 @@ export default function AreasWeServe() {
         <div className="container-px py-8 sm:py-12">
           <Breadcrumbs items={[{ name: t('crumb.home'), to: '/' }, { name: t('page.areas') }]} />
           <Reveal>
-            <h1 className="mt-4 font-display text-2xl font-extrabold uppercase tracking-wide text-navy sm:text-3xl md:text-4xl">
+            <h1 className="mt-4 font-display text-2xl font-extrabold tracking-tight text-navy sm:text-3xl md:text-4xl">
               {t('page.areasH1')}
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-body sm:text-base">

@@ -1,6 +1,5 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useLocale } from '@/context/LocaleContext';
-import { useSaleOffers } from '@/context/SaleOffersContext';
 import { offerHeadline, offerLook, offerSupport, presentOffers } from '@/components/offers/offerLook';
 import { cn } from '@/lib/utils';
 
@@ -34,12 +33,12 @@ export function OfferSpotlight({ offers, layout = 'row' }) {
             <Link
               to={`/offers?offer=${encodeURIComponent(offer.id)}`}
               className={cn(
-                'flex h-full min-h-[7.5rem] flex-col justify-between rounded-2xl p-3.5 shadow-soft ring-1 transition hover:-translate-y-0.5',
+                'flex h-full min-h-[7.5rem] flex-col justify-between rounded-lg p-3.5 transition hover:ring-navy/30',
                 look.card,
               )}
             >
               <span className="flex items-start justify-between gap-2">
-                <span className="text-[10px] font-black uppercase tracking-[0.14em] text-white/80">
+                <span className="text-[10px] font-semibold tracking-wide text-muted">
                   {look.eyebrow}
                 </span>
                 {look.chip ? (
@@ -53,7 +52,7 @@ export function OfferSpotlight({ offers, layout = 'row' }) {
                 <span className="min-w-0">
                   <span className="block font-display text-lg font-black leading-tight">{headline}</span>
                   {title ? (
-                    <span className="mt-0.5 line-clamp-2 block text-xs font-semibold text-white/85">{title}</span>
+                    <span className="mt-0.5 line-clamp-2 block text-xs font-semibold text-body">{title}</span>
                   ) : null}
                 </span>
               </span>
@@ -62,24 +61,5 @@ export function OfferSpotlight({ offers, layout = 'row' }) {
         );
       })}
     </ul>
-  );
-}
-
-/** Compact offer row on every public page except home, which has the full set in the hero. */
-export function SiteOfferRail() {
-  const { pathname } = useLocation();
-  const { offers, loading } = useSaleOffers();
-  const { t } = useLocale();
-  if (pathname === '/' || pathname === '/offers' || loading || !offers?.length) return null;
-
-  return (
-    <section className="border-b border-line bg-white" aria-labelledby="site-offers-heading">
-      <div className="container-px py-3 sm:py-4">
-        <h2 id="site-offers-heading" className="mb-2 text-xs font-black uppercase tracking-[0.16em] text-navy">
-          {t('off.onEveryPage')}
-        </h2>
-        <OfferSpotlight offers={offers} />
-      </div>
-    </section>
   );
 }

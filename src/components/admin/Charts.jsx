@@ -20,7 +20,7 @@ export function BarChart({ data = [], height = 220, valueFormatter = formatNumbe
                 whileInView={{ height: `${h}%` }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.7, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] }}
-                className="w-full max-w-[44px] rounded-t-lg bg-brand-gradient"
+                className="w-full max-w-[44px] rounded-t-lg bg-navy"
                 style={{ minHeight: 4 }}
               />
             </div>

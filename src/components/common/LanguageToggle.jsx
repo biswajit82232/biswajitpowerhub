@@ -24,7 +24,7 @@ export function LanguageToggle({ className, compact = false }) {
             type="button"
             onClick={() => setLocale(opt.id)}
             className={cn(
-              'rounded-[4px] font-bold uppercase tracking-wide transition',
+              'rounded-[4px] font-bold tracking-tight transition',
               compact ? 'px-1.5 py-1 text-[10px]' : 'px-2 py-1 text-[11px]',
               active ? 'bg-navy text-white' : 'text-muted hover:text-navy',
             )}

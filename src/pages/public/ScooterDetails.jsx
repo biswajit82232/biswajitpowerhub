@@ -213,7 +213,7 @@ function ScooterDetailsPage({ id, initialVariantId }) {
                 <Badge tone="hot">{t('card.bestDeal')}</Badge>
               ) : null}
             </div>
-            <h1 className="mt-4 break-words font-display text-display-md font-extrabold uppercase tracking-wide text-navy sm:text-3xl">
+            <h1 className="mt-4 break-words font-display text-display-md font-extrabold tracking-tight text-navy sm:text-3xl">
               {detailSeo.h1 || `${scooter.name} Electric Scooter in Berhampore — Price, Features & Test Ride`}
             </h1>
             <p className="mt-1 break-words text-base text-muted">{scooter.tagline}</p>
@@ -231,7 +231,7 @@ function ScooterDetailsPage({ id, initialVariantId }) {
 
             {/* Specs + colours — top of purchase decision area */}
             <div className="mt-7">
-              <h2 className="break-words font-display text-display-md font-bold uppercase tracking-wide text-navy">{t('pdp.specs')}</h2>
+              <h2 className="break-words font-display text-display-md font-bold tracking-tight text-navy">{t('pdp.specs')}</h2>
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Spec icon={BatteryCharging} label={t('pdp.batteryType')} value={display.batteryType} />
                 {display.batteryWarranty && (
@@ -352,7 +352,7 @@ function ScooterDetailsPage({ id, initialVariantId }) {
                   <BatteryCharging className="h-5 w-5" strokeWidth={2.2} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <h3 className="font-display text-base font-bold uppercase tracking-wide text-navy sm:text-lg">{t('pdp.moreRange')}</h3>
+                  <h3 className="font-display text-base font-bold tracking-tight text-navy sm:text-lg">{t('pdp.moreRange')}</h3>
                   <p className="mt-1.5 text-sm leading-relaxed text-body">
                     Increase mileage with a higher AH battery — custom modifications tailored to your daily riding needs.
                   </p>
@@ -406,7 +406,7 @@ function ScooterDetailsPage({ id, initialVariantId }) {
 
             {scooter.benefits?.length > 0 && (
               <div className="mt-8 border border-line bg-surface-alt p-6">
-                <h3 className="font-display text-lg font-bold uppercase tracking-wide text-navy">Why Riders Love It</h3>
+                <h3 className="font-display text-lg font-bold tracking-tight text-navy">Why Riders Love It</h3>
                 <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {scooter.benefits.map((b) => (
                     <li key={b} className="flex items-start gap-2.5 break-words text-sm font-medium text-body">

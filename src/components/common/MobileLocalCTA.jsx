@@ -1,27 +1,24 @@
-import { Phone, Navigation, MessageCircle } from 'lucide-react';
+import { Phone, MessageCircle } from 'lucide-react';
 import Button from '@/components/ui/Button';
-import { SITE, telUrl, whatsappUrl } from '@/config/site';
+import { telUrl, whatsappUrl } from '@/config/site';
 import { useSite } from '@/context/SiteSettingsContext';
 import { useLocale } from '@/context/LocaleContext';
 import { trackEvent, EVENT } from '@/lib/tracking';
 
 /**
- * Mobile sticky bar — Call + WhatsApp + Directions.
+ * Mobile sticky bar — Call and WhatsApp.
  */
 export function MobileLocalCTA() {
   const { site } = useSite();
   const { t } = useLocale();
-  const mapsHref =
-    site.maps?.link ||
-    'https://www.google.com/maps?q=Biswajit+Power+Hub+Chunakhali+Berhampore';
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-[9999] flex h-16 items-center bg-navy px-2 pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden"
       role="navigation"
-      aria-label="Call, WhatsApp, or get directions"
+      aria-label="Call or WhatsApp the showroom"
     >
-      <div className="mx-auto grid w-full max-w-lg grid-cols-3 gap-1.5">
+      <div className="mx-auto grid w-full max-w-lg grid-cols-2 gap-2">
         <Button
           href={telUrl(undefined, site)}
           target="_self"
@@ -29,7 +26,7 @@ export function MobileLocalCTA() {
           size="sm"
           icon={Phone}
           fullWidth
-          className="min-h-11 !rounded-dealer"
+          className="min-h-12"
           onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'mobile_sticky' })}
         >
           {t('cta.call')}
@@ -42,24 +39,12 @@ export function MobileLocalCTA() {
           size="sm"
           icon={MessageCircle}
           fullWidth
-          className="min-h-11 !rounded-dealer"
+          className="min-h-12"
           onClick={() => trackEvent(EVENT.WHATSAPP_CLICK, { from: 'mobile_sticky' })}
         >
-          {t('cta.chat')}
-        </Button>
-        <Button
-          href={mapsHref}
-          variant="dealerSecondary"
-          size="sm"
-          icon={Navigation}
-          fullWidth
-          className="min-h-11 !rounded-dealer"
-          onClick={() => trackEvent(EVENT.DIRECTIONS_CLICK, { from: 'mobile_sticky' })}
-        >
-          {t('cta.map')}
+          {t('cta.whatsapp')}
         </Button>
       </div>
-      <span className="sr-only">{SITE.name}</span>
     </div>
   );
 }

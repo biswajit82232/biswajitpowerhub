@@ -96,7 +96,7 @@ export default function Accessories() {
                 type="button"
                 onClick={() => { setSection(s.id); setCategory('all'); }}
                 className={cn(
-                  'shrink-0 rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-wide transition',
+                  'shrink-0 rounded-full border px-3 py-1 text-xs font-bold tracking-tight transition',
                   section === s.id
                     ? 'border-navy bg-navy text-white'
                     : 'border-navy/40 bg-white text-navy hover:border-navy',

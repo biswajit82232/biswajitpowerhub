@@ -5,9 +5,9 @@ import { cn } from '@/lib/utils';
 
 const VARIANTS = {
   primary:
-    'bg-brand-500 text-white hover:bg-brand-600 shadow-glow',
+    'bg-brand-500 text-white hover:bg-brand-600',
   solid:
-    'bg-brand-500 text-white hover:bg-brand-600 shadow-glow',
+    'bg-brand-500 text-white hover:bg-brand-600',
   secondary:
     'bg-surface text-navy ring-1 ring-line hover:ring-navy/30 hover:bg-surface-alt',
   accent:
@@ -17,7 +17,7 @@ const VARIANTS = {
   outline:
     'bg-transparent text-navy ring-1 ring-navy/40 hover:bg-navy-50',
   whatsapp:
-    'bg-[#0d8043] text-white shadow-soft hover:brightness-110',
+    'bg-[#0d8043] text-white hover:brightness-110',
   directions:
     'bg-navy text-white shadow-soft hover:bg-navy-600',
   danger:
@@ -32,10 +32,10 @@ const VARIANTS = {
     'bg-brand-50 text-brand-600 hover:bg-brand-100',
   /** Dealer template — red uppercase CTA */
   dealerPrimary:
-    'rounded-dealer bg-brand-500 text-white uppercase tracking-wide shadow-none hover:bg-brand-600 border border-brand-500',
-  /** Dealer template — white / outline secondary */
+    'rounded-lg bg-brand-500 text-white hover:bg-brand-600 border border-brand-500',
+  /** White / outline secondary */
   dealerSecondary:
-    'rounded-dealer bg-white text-navy uppercase tracking-wide shadow-none hover:bg-surface-alt border border-line',
+    'rounded-lg bg-white text-navy hover:bg-surface-alt border border-line',
 };
 
 const SIZES = {
@@ -72,7 +72,7 @@ const Button = forwardRef(function Button(
     'transition-all duration-200 ease-premium tap-target select-none',
     'focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2',
     'disabled:opacity-50 disabled:pointer-events-none active:scale-[0.98]',
-    isDealer ? 'rounded-dealer' : 'rounded-full',
+    'rounded-lg',
     VARIANTS[variant],
     SIZES[isDealer && size === 'md' ? 'dealer' : size],
     fullWidth && 'w-full whitespace-normal text-center leading-snug',
