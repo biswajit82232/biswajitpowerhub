@@ -5,11 +5,9 @@ export default {
     extend: {
       colors: {
         // Dealer template — red CTA + navy headings on white
-        bg: '#F3EFE8',
-        surface: '#FFFCF8',
-        'surface-alt': '#E7E1D6',
-        ink: '#0C1220',
-        gold: '#E7C98A',
+        bg: '#FFFFFF',
+        surface: '#FFFFFF',
+        'surface-alt': '#F4F6F8',
         brand: {
           DEFAULT: '#DE0039',
           50: '#FFF0F3',
@@ -48,10 +46,10 @@ export default {
           600: '#002E7A',
           700: '#002566',
         },
-        heading: '#0C1220',
-        body: '#1C1915',
-        muted: '#5C564C',
-        line: '#DDD6C8',
+        heading: '#00368F',
+        body: '#1A1A1A',
+        muted: '#5A6577',
+        line: '#E5E7EE',
       },
       fontFamily: {
         sans: [

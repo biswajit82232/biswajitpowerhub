@@ -46,7 +46,7 @@ export function Logo({ to = '/', className, compact = false, light = false }) {
           )}
         >
           BISWAJIT{' '}
-          <span className={light ? 'text-gold' : 'text-brand-500'}>POWER HUB</span>
+          <span className={light ? 'text-brand-200' : 'text-brand-500'}>POWER HUB</span>
         </span>
         {!compact && (
           <span

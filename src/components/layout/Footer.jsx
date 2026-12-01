@@ -15,12 +15,12 @@ import { useLocale } from '@/context/LocaleContext';
 import { FOOTER_PATH_KEYS } from '@/i18n/messages';
 
 const linkClass =
-  'inline-flex min-h-8 items-center py-0.5 text-[13px] leading-snug text-white/70 transition hover:text-gold sm:min-h-9 sm:text-sm';
+  'inline-flex min-h-8 items-center py-0.5 text-[13px] leading-snug text-body transition hover:text-brand-500 hover:underline sm:min-h-9 sm:text-sm';
 
 function FooterLinkColumn({ title, links, extra, t }) {
   return (
     <div>
-      <h3 className="text-sm font-medium text-gold">
+      <h3 className="text-sm font-semibold text-navy">
         {title}
       </h3>
       <ul className="mt-2 space-y-0.5 sm:mt-3 sm:space-y-1">
@@ -45,18 +45,18 @@ export function Footer() {
   const addressLine = formatShowroomAddress(site.address);
 
   return (
-    <footer className="relative mt-auto overflow-x-hidden bg-ink pb-[calc(4.5rem+env(safe-area-inset-bottom))] text-white lg:pb-0">
+    <footer className="relative mt-auto overflow-x-hidden border-t border-line bg-white pb-[calc(4.5rem+env(safe-area-inset-bottom))] text-body lg:pb-0">
       <div className="container-px py-8 sm:py-12">
         <div className="mb-5 sm:mb-8 lg:mb-0 lg:hidden">
-          <Logo compact light className="origin-left scale-90 sm:scale-100" />
-          <address className="mt-2 not-italic text-xs leading-relaxed text-white/60 sm:mt-3 sm:text-sm">
+          <Logo compact className="origin-left scale-90 sm:scale-100" />
+          <address className="mt-2 not-italic text-xs leading-relaxed text-muted sm:mt-3 sm:text-sm">
             {addressLine}
           </address>
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs sm:mt-3 sm:text-sm">
             <a
               href={telUrl(primaryPhone, site)}
               onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'footer' })}
-              className="font-medium text-white hover:text-gold"
+              className="font-semibold text-navy hover:text-brand-500 hover:underline"
             >
               {formatPhoneDisplay(primaryPhone)}
             </a>
@@ -68,7 +68,7 @@ export function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackEvent(EVENT.WHATSAPP_CLICK, { from: 'footer' })}
-              className="font-medium text-white hover:text-gold"
+              className="font-semibold text-navy hover:text-brand-500 hover:underline"
             >
               {t('cta.whatsapp')}
             </a>
@@ -77,15 +77,15 @@ export function Footer() {
 
         <div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:gap-x-6 sm:gap-y-8 lg:grid-cols-4 lg:gap-8">
           <div className="hidden lg:block">
-            <Logo compact light className="origin-left" />
-            <address className="mt-4 not-italic text-sm leading-relaxed text-white/60">
+            <Logo compact className="origin-left" />
+            <address className="mt-4 not-italic text-sm leading-relaxed text-muted">
               {addressLine}
             </address>
             <p className="mt-3">
               <a
                 href={telUrl(primaryPhone, site)}
                 onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'footer' })}
-                className="text-sm font-medium text-white hover:text-gold"
+                className="text-sm font-semibold text-navy hover:text-brand-500 hover:underline"
               >
                 {formatPhoneDisplay(primaryPhone)}
               </a>
@@ -96,7 +96,7 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => trackEvent(EVENT.WHATSAPP_CLICK, { from: 'footer' })}
-                className="text-sm font-medium text-white hover:text-gold"
+                className="text-sm font-semibold text-navy hover:text-brand-500 hover:underline"
               >
                 {t('cta.whatsapp')}
               </a>
@@ -109,7 +109,7 @@ export function Footer() {
             links={FOOTER_MODEL_LINKS}
             extra={
               <li>
-                <Link to="/scooters" className={`${linkClass} font-medium text-white`}>
+                <Link to="/scooters" className={`${linkClass} font-semibold text-navy`}>
                   {t('footer.viewAll')}
                 </Link>
               </li>
@@ -122,22 +122,22 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-white/10">
+      <div className="border-t border-line bg-surface-alt">
         <div className="container-px flex flex-col items-center gap-1 py-3 text-center sm:flex-row sm:justify-between sm:gap-2 sm:py-5 sm:text-left">
-          <p className="text-[11px] leading-snug text-white/50 sm:text-sm">
+          <p className="text-[11px] leading-snug text-muted sm:text-sm">
             © {year} {site.name}. {t('footer.copy')}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 text-[11px] sm:gap-x-3 sm:text-sm">
-            <Link to="/terms" className="text-white/50 hover:text-white">
+            <Link to="/terms" className="text-muted hover:text-navy hover:underline">
               {t('footer.terms')}
             </Link>
-            <Link to="/privacy" className="text-white/50 hover:text-white">
+            <Link to="/privacy" className="text-muted hover:text-navy hover:underline">
               {t('footer.privacyShort')}
             </Link>
-            <Link to="/about" className="text-white/50 hover:text-white">
+            <Link to="/about" className="text-muted hover:text-navy hover:underline">
               {t('footer.about')}
             </Link>
-            <Link to="/social" className="text-white/50 hover:text-white">
+            <Link to="/social" className="text-muted hover:text-navy hover:underline">
               {t('social.nav')}
             </Link>
           </div>

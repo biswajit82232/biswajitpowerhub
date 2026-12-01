@@ -9,9 +9,8 @@ import { trackEvent, EVENT } from '@/lib/tracking';
 import { useLocale } from '@/context/LocaleContext';
 
 /**
- * Full-height showroom hero. The photo sits behind a dark field so the
- * heading and price stay readable, and the panel still looks finished
- * when the showroom photo has not loaded.
+ * One showroom photo, the page heading, the starting price, and two actions.
+ * Later gallery frames stay off the first paint.
  */
 export function HeroCarousel({ heroImageUrl, fromPrice }) {
   const { site } = useSite();
@@ -21,11 +20,11 @@ export function HeroCarousel({ heroImageUrl, fromPrice }) {
   const alt = photos?.hero?.alt || `${site.name} electric scooter showroom at Chunakhali Bus Stand, Berhampore`;
 
   return (
-    <section className="relative isolate overflow-hidden bg-ink text-white" aria-label="Hero">
-      {src ? (
+    <section className="border-b border-line bg-white" aria-label="Hero">
+      <div className="container-px grid items-center gap-6 py-6 sm:py-10 lg:grid-cols-2 lg:gap-12 lg:py-14">
         <SiteImage
           src={src}
-          alt=""
+          alt={alt}
           width={HERO_IMAGE.baseWidth}
           height={HERO_IMAGE.baseHeight}
           loading="eager"
@@ -33,54 +32,44 @@ export function HeroCarousel({ heroImageUrl, fromPrice }) {
           optimize
           quality={HERO_IMAGE.quality}
           srcSetWidths={HERO_IMAGE.widths}
-          sizes="100vw"
-          className="absolute inset-0 h-full w-full"
-          imgClassName="h-full w-full object-cover object-center"
+          sizes={HERO_IMAGE.sizes}
+          className="aspect-[4/3] w-full rounded-lg bg-surface-alt lg:order-2"
+          imgClassName="object-cover object-center"
+          placeholderLabel="Showroom photos coming soon — visit us at Chunakhali Bus Stand"
         />
-      ) : null}
-      <div
-        className="absolute inset-0 bg-[radial-gradient(1200px_circle_at_80%_20%,rgba(231,201,138,0.16),transparent_42%),linear-gradient(100deg,#0C1220_0%,rgba(12,18,32,0.92)_42%,rgba(12,18,32,0.55)_100%)]"
-        aria-hidden
-      />
-      <div className="container-px relative flex min-h-[78vh] flex-col justify-end pb-14 pt-16 sm:pb-20">
-        <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-gold">
-          Chunakhali · Berhampore
-        </p>
-        <h1 className="mt-4 max-w-3xl font-display text-4xl font-medium leading-[1.05] tracking-tight text-white sm:text-6xl">
-          {t('home.h1')}
-        </h1>
-        <p className="mt-4 max-w-md text-base leading-relaxed text-white/75 sm:text-lg">{site.tagline}</p>
-        {fromPrice ? (
-          <p className="mt-8 font-display text-4xl font-medium tracking-tight text-white sm:text-5xl">
-            <span className="mr-3 align-middle text-sm font-medium uppercase tracking-[0.18em] text-gold">
-              {t('home.fromLabel')}
-            </span>
-            {fromPrice}
-          </p>
-        ) : null}
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <Button
-            href={telUrl(undefined, site)}
-            target="_self"
-            variant="dealerPrimary"
-            icon={Phone}
-            className="min-h-12"
-            onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'hero' })}
-          >
-            {t('cta.call')}
-          </Button>
-          <Button
-            href={whatsappUrl(undefined, site)}
-            variant="whatsapp"
-            icon={MessageCircle}
-            className="min-h-12"
-            onClick={() => trackEvent(EVENT.WHATSAPP_CLICK, { from: 'hero' })}
-          >
-            {t('cta.whatsapp')}
-          </Button>
+        <div className="lg:order-1">
+          <h1 className="font-display text-3xl font-extrabold tracking-tight text-navy sm:text-4xl lg:text-[2.5rem] lg:leading-tight">
+            {t('home.h1')}
+          </h1>
+          <p className="mt-3 max-w-md text-base leading-relaxed text-body">{site.tagline}</p>
+          {fromPrice ? (
+            <p className="mt-4 font-display text-2xl font-extrabold tracking-tight text-navy">
+              {t('home.fromPrice', { price: fromPrice })}
+            </p>
+          ) : null}
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <Button
+              href={telUrl(undefined, site)}
+              target="_self"
+              variant="dealerPrimary"
+              icon={Phone}
+              className="min-h-12"
+              onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'hero' })}
+            >
+              {t('cta.call')}
+            </Button>
+            <Button
+              href={whatsappUrl(undefined, site)}
+              variant="whatsapp"
+              icon={MessageCircle}
+              className="min-h-12"
+              onClick={() => trackEvent(EVENT.WHATSAPP_CLICK, { from: 'hero' })}
+            >
+              {t('cta.whatsapp')}
+            </Button>
+          </div>
         </div>
       </div>
-      <span className="sr-only">{alt}</span>
     </section>
   );
 }
