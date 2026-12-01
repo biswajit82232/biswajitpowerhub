@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { riseProps } from '@/lib/motion';
@@ -28,6 +29,7 @@ export function HomeModelPrices({ scooters = [] }) {
   const { quote, offers } = useSaleOffers();
   const { settings } = useFinance();
   const { photos } = useSitePhotos();
+  const [pack, setPack] = useState('standard');
 
   if (!scooters.length) return null;
 
@@ -35,29 +37,45 @@ export function HomeModelPrices({ scooters = [] }) {
   const roleById = new Map(guides.map((guide) => [guide.id, guide.role]));
   const board = sortByShowroomPrice(scooters, offers);
   return (
-    <section className="border-b border-line bg-surface-alt py-16 sm:py-20" aria-labelledby="prices-heading">
+    <section className="bg-white py-8 sm:py-14" aria-labelledby="prices-heading">
       <div className="container-px">
-        <motion.h2 id="prices-heading" className="dealer-section-title" {...riseProps()}>
-          {t('home.prices')}
-        </motion.h2>
-        <p className="mt-3 max-w-lg text-sm text-muted sm:text-base">
-          {t('home.pricesHint')}
-        </p>
-        <ul className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <motion.h2 id="prices-heading" className="dealer-section-title" {...riseProps()}>
+            {t('home.family')}
+          </motion.h2>
+          <div className="inline-flex w-fit rounded-full bg-[#F3F4F1] p-1" role="group" aria-label={t('home.batteryStandard')}>
+            {[
+              ['standard', t('home.batteryStandard')],
+              ['lithium-pro', t('home.batteryLithium')],
+            ].map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setPack(id)}
+                className={`rounded-full px-4 py-2 text-sm font-medium ${pack === id ? 'bg-ink text-white' : 'text-ink'}`}
+                aria-pressed={pack === id}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <ul className="mt-8 flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory">
           {board.map((scooter, index) => {
-            const priceQuote = quote(getStartingPrice(scooter), scooter.id);
+            const variant = (scooter.variants || []).find((item) => item.id === pack) || { price: getStartingPrice(scooter), range: null };
+            const priceQuote = quote(variant.price, scooter.id);
             const emi = emiFrom({ price: priceQuote.sale, settings });
             const role = roleById.get(String(scooter.id));
             const imgSrc = photos?.models?.[scooter.id]?.url || scooter.images?.[0];
             return (
               <motion.li
                 key={scooter.id}
+                className="w-[min(22rem,82vw)] shrink-0 snap-start"
                 {...riseProps(index * 0.08)}
-                whileHover={{ y: -6, scale: 1.02 }}
               >
                 <Link
                   to={`/scooters/${scooter.id}`}
-                  className="group flex h-full flex-col overflow-hidden rounded-[24px] bg-white ring-1 ring-black/5"
+                  className="flex h-full min-h-[28rem] flex-col overflow-hidden rounded-[28px] bg-[#F6F7F4] ring-1 ring-black/5"
                 >
                   <ScooterImage
                     src={imgSrc}
@@ -67,7 +85,7 @@ export function HomeModelPrices({ scooters = [] }) {
                     width={480}
                     height={360}
                     loading="lazy"
-                    className="aspect-[4/3] w-full bg-surface-alt"
+                    className="aspect-[4/3] w-full bg-white"
                     fit="cover"
                   />
                   <span className="flex flex-1 flex-col p-4">
@@ -83,7 +101,8 @@ export function HomeModelPrices({ scooters = [] }) {
                       {t('home.yoursFrom')}
                     </span>
                     <SalePriceStack quote={priceQuote} size="sm" align="start" className="mt-2" caption={false} />
-                    <span className="mt-auto pt-2 text-xs font-semibold text-brand-700">
+                    <span className="mt-auto pt-3 text-xs font-semibold text-brand-700">
+                      {variant.range ? `${variant.range} km · ` : ''}
                       {t('card.emiFrom', { amount: formatINR(emi) })}
                     </span>
                   </span>

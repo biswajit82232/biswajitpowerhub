@@ -3,7 +3,7 @@ import { SEO } from '@/components/common/SEO';
 import { HeroCarousel } from '@/components/sections/HeroCarousel';
 import { PromotionalOffers } from '@/components/sections/PromotionalOffers';
 import { HomeModelPrices } from '@/components/sections/HomeModelPrices';
-import { ShowroomFacts } from '@/components/sections/ShowroomFacts';
+import { HomeStats, HomeHighlights, HomeActions, ScooterFinder, HomeStories, HomeClose } from '@/components/sections/HomeBands';
 import { LocateUs } from '@/components/sections/LocateUs';
 import { DealerFaq } from '@/components/sections/DealerFaq';
 import { Link } from 'react-router-dom';
@@ -137,11 +137,16 @@ export default function Home() {
       />
 
       <HeroCarousel heroImageUrl={financeSettings?.heroImageUrl} fromPrice={fromPrice} rangeKm={rangeKm} />
+      <HomeStats models={modelGrid.length} rangeKm={rangeKm} />
       <HomeModelPrices scooters={modelGrid} />
-      <ShowroomFacts />
+      <HomeHighlights rangeKm={rangeKm} />
+      <HomeActions />
+      <ScooterFinder scooters={modelGrid} />
       <PromotionalOffers compact />
+      <HomeStories />
       <LocateUs />
       <DealerFaq faqs={faqs} />
+      <HomeClose />
       <section className="bg-surface-alt">
         <div className="container-px flex flex-col items-start gap-2 py-8 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-body">{t('home.communityLine')}</p>
