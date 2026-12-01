@@ -64,7 +64,7 @@ export default function About() {
         titleTemplate={false}
       />
 
-      <section className="relative isolate -mt-[var(--header-offset)] mx-2 min-h-[72vh] overflow-hidden rounded-[28px] bg-[#121417] sm:mx-3 sm:min-h-[78vh]">
+      <section className="relative isolate -mt-[var(--header-offset)] mx-2 overflow-hidden rounded-[28px] bg-[#121417] sm:mx-3 sm:min-h-[78vh]">
         <SiteImage
           src={aboutPhoto}
           alt={
@@ -82,14 +82,14 @@ export default function About() {
           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-heading via-heading/60 to-heading/30"
           aria-hidden
         />
-        <div className="container-px relative flex min-h-[72vh] flex-col justify-end pb-12 pt-28 sm:min-h-[78vh] sm:pb-16">
+        <div className="container-px relative flex flex-col justify-end pb-8 pt-24 sm:min-h-[78vh] sm:pb-16 sm:pt-28">
           <Breadcrumbs
             items={[{ name: t('crumb.home'), to: '/' }, { name: t('nav.about') }]}
             className="mb-0 text-white/70 [&_a]:text-white/80 [&_a:hover]:text-white [&_[aria-current]]:text-white"
           />
           <Reveal>
             <p className="mt-4 text-xs font-medium uppercase tracking-[0.22em] text-go">{t('about.eyebrow')}</p>
-            <motion.h1 className="mt-2 font-display text-4xl font-normal tracking-tight text-white sm:text-6xl" {...riseProps(0.08)}>
+            <motion.h1 className="mt-2 font-display text-3xl font-normal tracking-tight text-white sm:text-6xl" {...riseProps(0.08)}>
               {t('about.h1')}
             </motion.h1>
             <p className="mt-3 max-w-xl text-base text-white/80">
@@ -102,7 +102,7 @@ export default function About() {
       <Section>
         <div className="mx-auto max-w-3xl">
           <Reveal>
-            <div className="space-y-10 text-base leading-relaxed text-body [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-extrabold [&_h2]:text-heading">
+            <div className="space-y-10 text-base leading-relaxed text-body [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-normal [&_h2]:tracking-tight [&_h2]:text-ink">
               <div>
                 <h2>What to expect when you visit</h2>
                 <p className="mt-4">

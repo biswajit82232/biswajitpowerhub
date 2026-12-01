@@ -44,7 +44,7 @@ export default function AdLanding() {
         <p className="text-center text-xs font-bold tracking-tight text-brand-500">
           {site.name} · Chunakhali
         </p>
-        <h1 className="mt-3 text-center font-display text-2xl font-extrabold uppercase leading-tight tracking-wide text-navy sm:text-3xl">
+        <h1 className="mt-3 text-center font-display text-3xl font-normal leading-tight tracking-tight text-ink sm:text-4xl">
           {t('ad.h1')}
         </h1>
         <p className="mt-3 text-center text-sm leading-relaxed text-body">

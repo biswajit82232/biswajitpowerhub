@@ -1,5 +1,5 @@
 import { SEO } from '@/components/common/SEO';
-import { Breadcrumbs } from '@/components/common/Breadcrumbs';
+import { DealerPageHero } from '@/components/common/DealerPageHero';
 import { PromotionalOffers } from '@/components/sections/PromotionalOffers';
 import { LocateUs } from '@/components/sections/LocateUs';
 import Button from '@/components/ui/Button';
@@ -27,27 +27,22 @@ export default function Offers() {
         titleTemplate={false}
       />
 
-      <section className="border-b border-line bg-white">
-        <div className="container-px py-8 sm:py-12">
-          <Breadcrumbs items={[{ name: t('crumb.home'), to: '/' }, { name: t('footer.offers') }]} />
-          <p className="mt-4 text-sm font-semibold text-muted">{t('off.eyebrow')}</p>
-          <h1 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">
-            {t('off.h1')}
-          </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-body sm:text-base">
-            {t('off.sub')}
-          </p>
-          <Button
-            href={telUrl(undefined, site)}
-            target="_self"
-            variant="dealerPrimary"
-            className="mt-6"
-            onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'offers-page' })}
-          >
-            {t('off.call')}
-          </Button>
-        </div>
-      </section>
+      <DealerPageHero
+        eyebrow={t('off.eyebrow')}
+        title={t('off.h1')}
+        subtitle={t('off.sub')}
+        breadcrumbs={[{ name: t('crumb.home'), to: '/' }, { name: t('footer.offers') }]}
+      >
+        <Button
+          href={telUrl(undefined, site)}
+          target="_self"
+          variant="dealerPrimary"
+          className="mt-6"
+          onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'offers-page' })}
+        >
+          {t('off.call')}
+        </Button>
+      </DealerPageHero>
 
       <PromotionalOffers showEmpty />
       <LocateUs />

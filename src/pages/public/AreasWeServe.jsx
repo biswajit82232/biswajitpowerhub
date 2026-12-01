@@ -2,8 +2,7 @@ import { Link } from 'react-router-dom';
 import { useMemo } from 'react';
 import { MapPin } from 'lucide-react';
 import { SEO } from '@/components/common/SEO';
-import { Breadcrumbs } from '@/components/common/Breadcrumbs';
-import { Reveal } from '@/components/common/Reveal';
+import { DealerPageHero } from '@/components/common/DealerPageHero';
 import { ShowroomCtaRow } from '@/components/seo/SeoLandingLayout';
 import { SERVICE_LOCATIONS } from '@/data/locations';
 import { breadcrumbList, postalAddressSchema } from '@/lib/schemaHelpers';
@@ -59,27 +58,25 @@ export default function AreasWeServe() {
         titleTemplate={false}
       />
 
-      <div className="border-b border-line bg-surface-alt">
-        <div className="container-px py-8 sm:py-12">
-          <Breadcrumbs items={[{ name: t('crumb.home'), to: '/' }, { name: t('page.areas') }]} />
-          <Reveal>
-            <h1 className="mt-4 font-display text-2xl font-extrabold tracking-tight text-navy sm:text-3xl md:text-4xl">
-              {t('page.areasH1')}
-            </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-body sm:text-base">
-              One showroom in Berhampore — customers from across Murshidabad. Free test rides at{' '}
-              {GBP_NAP.address}. Looking for a dealer near you? Start with{' '}
-              <Link to="/electric-scooter-near-me-berhampore" className="font-semibold text-brand-600 hover:underline">
-                electric scooter near me Berhampore
-              </Link>
-              .
-            </p>
-            <div className="mt-6">
-              <ShowroomCtaRow from="areas-we-serve" />
-            </div>
-          </Reveal>
+      <DealerPageHero
+        eyebrow="Murshidabad"
+        title={t('page.areasH1')}
+        subtitle={
+          <>
+            One showroom in Berhampore — customers from across Murshidabad. Free test rides at{' '}
+            {GBP_NAP.address}. Looking for a dealer near you? Start with{' '}
+            <Link to="/electric-scooter-near-me-berhampore" className="font-semibold text-white underline-offset-2 hover:underline">
+              electric scooter near me Berhampore
+            </Link>
+            .
+          </>
+        }
+        breadcrumbs={[{ name: t('crumb.home'), to: '/' }, { name: t('page.areas') }]}
+      >
+        <div className="mt-6">
+          <ShowroomCtaRow from="areas-we-serve" />
         </div>
-      </div>
+      </DealerPageHero>
 
       <div className="container-px py-10 sm:py-14">
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -87,9 +84,9 @@ export default function AreasWeServe() {
             <li key={loc.slug}>
               <Link
                 to={loc.path}
-                className="flex h-full flex-col gap-2 rounded-xl border border-line bg-white p-4 shadow-soft transition hover:border-brand-200 hover:shadow-card"
+                className="flex h-full flex-col gap-2 rounded-[24px] bg-[#F6F7F4] p-5 transition hover:bg-[#EEF1EA]"
               >
-                <span className="flex items-center gap-2 font-display text-base font-bold text-navy">
+                <span className="flex items-center gap-2 font-display text-base font-normal tracking-tight text-ink">
                   <MapPin className="h-4 w-4 shrink-0 text-brand-600" />
                   {loc.name}
                 </span>

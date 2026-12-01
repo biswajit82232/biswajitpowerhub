@@ -16,7 +16,7 @@ export function DealerPageHero({
 }) {
   return (
     <section className={cn('-mt-[var(--header-offset)] px-2 pt-2 text-white sm:px-3', className)}>
-      <div className="container-px rounded-[28px] bg-[#121417] py-16 sm:py-20 lg:py-24">
+      <div className="container-px rounded-[28px] bg-[#121417] pb-8 pt-16 sm:py-20 lg:py-24">
         {breadcrumbs?.length ? (
           <Breadcrumbs items={breadcrumbs} className="text-white/60 [&_a]:text-white/70 [&_a:hover]:text-white" />
         ) : null}
@@ -32,7 +32,7 @@ export function DealerPageHero({
         ) : null}
         <motion.h1
           className={cn(
-            'font-display text-4xl font-normal tracking-tight text-white sm:text-6xl',
+            'font-display text-3xl font-normal tracking-tight text-white sm:text-6xl',
             eyebrow || breadcrumbs?.length ? 'mt-3' : '',
           )}
           {...riseProps(0.05)}

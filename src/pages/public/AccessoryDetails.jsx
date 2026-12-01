@@ -160,7 +160,7 @@ export default function AccessoryDetails() {
               <Badge tone={stock.tone}>{t(`stock.${accessory.stock}`)}</Badge>
             </div>
 
-            <h1 className="mt-4 font-display text-display-md font-extrabold tracking-tight text-navy">
+            <h1 className="mt-4 font-display text-3xl font-normal tracking-tight text-ink">
               {accessory.name}
             </h1>
 
@@ -168,9 +168,9 @@ export default function AccessoryDetails() {
               <CompatibleScooterLinks compatibility={accessory.compatibility} />
             )}
 
-            <div className="mt-6 border border-line bg-white p-5">
-              <p className="text-xs font-bold tracking-tight text-muted">{t('cmp.price')}</p>
-              <p className="font-display text-4xl font-extrabold text-navy">
+            <div className="mt-6 rounded-[24px] bg-[#F6F7F4] p-5">
+              <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted">{t('cmp.price')}</p>
+              <p className="font-display text-4xl font-normal text-ink">
                 {formatINR(accessory.price)}
               </p>
             </div>

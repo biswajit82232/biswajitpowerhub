@@ -1,6 +1,6 @@
 import { Phone, MessageCircle } from 'lucide-react';
 import { SEO } from '@/components/common/SEO';
-import { Breadcrumbs } from '@/components/common/Breadcrumbs';
+import { DealerPageHero } from '@/components/common/DealerPageHero';
 import { LocateUs } from '@/components/sections/LocateUs';
 import Button from '@/components/ui/Button';
 import { EMICalculator } from '@/features/emi/EMICalculator';
@@ -40,16 +40,12 @@ export default function FinancePage() {
         titleTemplate={false}
       />
 
-      <section className="border-b border-line bg-white">
-        <div className="container-px py-8 sm:py-12">
-          <Breadcrumbs items={[{ name: t('crumb.home'), to: '/' }, { name: t('nav.finance') }]} />
-          <p className="mt-4 text-sm font-semibold text-muted">{t('fin.eyebrow')}</p>
-          <h1 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">
-            {t('fin.h1')}
-          </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-body sm:text-base">
-            {t('fin.sub')}
-          </p>
+      <DealerPageHero
+        eyebrow={t('fin.eyebrow')}
+        title={t('fin.h1')}
+        subtitle={t('fin.sub')}
+        breadcrumbs={[{ name: t('crumb.home'), to: '/' }, { name: t('nav.finance') }]}
+      >
           <div className="mt-6 flex flex-wrap gap-3">
             <Button
               href={telUrl(undefined, site)}
@@ -71,8 +67,7 @@ export default function FinancePage() {
               {t('fin.wa')}
             </Button>
           </div>
-        </div>
-      </section>
+      </DealerPageHero>
 
       <section className="bg-white py-10 sm:py-14">
         <div className="container-px">

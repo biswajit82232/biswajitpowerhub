@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { SEO } from '@/components/common/SEO';
+import { DealerPageHero } from '@/components/common/DealerPageHero';
 import { Reveal } from '@/components/common/Reveal';
 import { SITE, telUrl } from '@/config/site';
 import { useSite } from '@/context/SiteSettingsContext';
@@ -8,7 +9,7 @@ import { breadcrumbList } from '@/lib/schemaHelpers';
 function LegalSection({ title, children }) {
   return (
     <section className="border-b border-line pb-8 last:border-0 last:pb-0">
-      <h2 className="font-display text-lg font-bold tracking-tight text-navy">{title}</h2>
+      <h2 className="font-display text-lg font-normal tracking-tight text-ink">{title}</h2>
       <div className="mt-3 space-y-3 text-sm leading-relaxed text-body">{children}</div>
     </section>
   );
@@ -30,24 +31,14 @@ export default function Privacy() {
         titleTemplate={false}
       />
 
-      <section className="border-b border-line bg-white">
-        <div className="container-px py-10 sm:py-12">
-          <Reveal>
-            <p className="text-sm font-semibold text-muted">Legal</p>
-            <h1 className="mt-2 font-display text-display-lg font-extrabold tracking-tight text-navy">
-              Privacy Policy
-            </h1>
-            <p className="mt-3 max-w-2xl text-body">
-              Your privacy matters to us. This policy explains what information we collect, how we
-              use it, and the safeguards we apply when you interact with {SITE.name}.
-            </p>
-            <p className="mt-2 text-sm text-muted">Last updated: 19 August 2026</p>
-          </Reveal>
-        </div>
-      </section>
+      <DealerPageHero
+        eyebrow="Legal"
+        title="Privacy Policy"
+        subtitle={<>Your privacy matters to us. This policy explains what information we collect, how we use it, and the safeguards we apply when you interact with {site.name}. Last updated: 19 August 2026.</>}
+      />
 
       <div className="container-px py-10 sm:py-14">
-        <Reveal className="mx-auto max-w-prose space-y-8 border border-line bg-white p-6 shadow-soft sm:p-10">
+        <Reveal className="mx-auto max-w-prose space-y-8 rounded-[28px] bg-[#F6F7F4] p-6 sm:p-10">
           <LegalSection title="1. Who we are">
             <p>
               {SITE.name} (&quot;we&quot;, &quot;us&quot;) operates an electric scooter dealership

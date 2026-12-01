@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { SEO } from '@/components/common/SEO';
+import { DealerPageHero } from '@/components/common/DealerPageHero';
 import { Reveal } from '@/components/common/Reveal';
 import { SITE, telUrl } from '@/config/site';
 import { useSite } from '@/context/SiteSettingsContext';
@@ -8,7 +9,7 @@ import { breadcrumbList } from '@/lib/schemaHelpers';
 function LegalSection({ title, children }) {
   return (
     <section className="border-b border-line pb-8 last:border-0 last:pb-0">
-      <h2 className="font-display text-lg font-bold tracking-tight text-navy">{title}</h2>
+      <h2 className="font-display text-lg font-normal tracking-tight text-ink">{title}</h2>
       <div className="mt-3 space-y-3 text-sm leading-relaxed text-body">{children}</div>
     </section>
   );
@@ -32,24 +33,14 @@ export default function Terms() {
         titleTemplate={false}
       />
 
-      <section className="border-b border-line bg-white">
-        <div className="container-px py-10 sm:py-12">
-          <Reveal>
-            <p className="text-sm font-semibold text-muted">Legal</p>
-            <h1 className="mt-2 font-display text-display-lg font-extrabold tracking-tight text-navy">
-              Terms &amp; Conditions
-            </h1>
-            <p className="mt-3 max-w-2xl text-body">
-              Please read these terms carefully before using our website, claiming an offer, booking
-              a test ride, or purchasing from {SITE.name}.
-            </p>
-            <p className="mt-2 text-sm text-muted">Last updated: 13 August 2026</p>
-          </Reveal>
-        </div>
-      </section>
+      <DealerPageHero
+        eyebrow="Legal"
+        title="Terms & Conditions"
+        subtitle={<>Please read these terms carefully before using our website, claiming an offer, booking a test ride, or purchasing from {site.name}. Last updated: 13 August 2026.</>}
+      />
 
       <div className="container-px py-10 sm:py-14">
-        <Reveal className="mx-auto max-w-prose space-y-8 border border-line bg-white p-6 shadow-soft sm:p-10">
+        <Reveal className="mx-auto max-w-prose space-y-8 rounded-[28px] bg-[#F6F7F4] p-6 sm:p-10">
           <LegalSection title="1. About us">
             <p>
               These Terms &amp; Conditions (&quot;Terms&quot;) govern your use of the website and

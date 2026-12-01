@@ -44,7 +44,7 @@ import { SalePriceStack } from '@/components/common/SaleMark';
 
 function Spec({ icon: Icon, label, value }) {
   return (
-    <div className="flex items-start gap-3 border border-line bg-white p-4">
+    <div className="flex items-start gap-3 rounded-2xl bg-[#F6F7F4] p-4">
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-dealer bg-navy/10 text-navy">
         <Icon className="h-4.5 w-4.5" strokeWidth={2.2} />
       </span>
@@ -213,7 +213,7 @@ function ScooterDetailsPage({ id, initialVariantId }) {
                 <Badge tone="hot">{t('card.bestDeal')}</Badge>
               ) : null}
             </div>
-            <h1 className="mt-4 break-words font-display text-display-md font-extrabold tracking-tight text-navy sm:text-3xl">
+            <h1 className="mt-4 break-words font-display text-3xl font-normal tracking-tight text-ink sm:text-4xl">
               {detailSeo.h1 || `${scooter.name} Electric Scooter in Berhampore — Price, Features & Test Ride`}
             </h1>
             <p className="mt-1 break-words text-base text-muted">{scooter.tagline}</p>
@@ -231,7 +231,7 @@ function ScooterDetailsPage({ id, initialVariantId }) {
 
             {/* Specs + colours — top of purchase decision area */}
             <div className="mt-7">
-              <h2 className="break-words font-display text-display-md font-bold tracking-tight text-navy">{t('pdp.specs')}</h2>
+              <h2 className="break-words font-display text-2xl font-normal tracking-tight text-ink">{t('pdp.specs')}</h2>
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Spec icon={BatteryCharging} label={t('pdp.batteryType')} value={display.batteryType} />
                 {display.batteryWarranty && (
@@ -255,7 +255,7 @@ function ScooterDetailsPage({ id, initialVariantId }) {
                 </h3>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {scooter.colors.map((c) => (
-                    <span key={c} className="break-words border border-line bg-white px-3 py-2 text-sm font-medium text-body sm:px-4">
+                    <span key={c} className="break-words rounded-full bg-[#F6F7F4] px-3 py-2 text-sm font-medium text-body sm:px-4">
                       {c}
                     </span>
                   ))}
