@@ -1340,41 +1340,41 @@ ${homeLcp}
   <a href="https://wa.me/919635505436" style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0.75rem 1.25rem;background:#0d8043;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;">WhatsApp</a>
   <a href="${MAPS_URL}" style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0.75rem 1rem;color:#00368F;font-weight:700;text-decoration:none;">Get Directions</a>
 </nav>
-<main data-seo-prerender="true" style="font-family:Montserrat,system-ui,sans-serif;max-width:800px;min-height:100vh;box-sizing:border-box;margin:0 auto;padding:20px 16px 120px;line-height:1.6;color:#1A1A1A;">
-  <h1 style="color:#00368F;font-size:1.75rem;line-height:1.25;letter-spacing:-0.015em;">${h1}</h1>
+<main data-seo-prerender="true" style="font-family:Inter,Montserrat,system-ui,sans-serif;max-width:800px;min-height:100vh;box-sizing:border-box;margin:0 auto;padding:20px 16px 120px;line-height:1.6;color:#212121;">
+  <h1 style="color:#212121;font-size:2rem;font-weight:400;line-height:1.1;letter-spacing:-0.03em;">${h1}</h1>
   <p>${desc}</p>
   ${midImage}
   ${sectionsHtml(route)}
   ${showCards ? `<h2 style="font-size:1.35rem;color:#1a1a1a;margin-top:2rem;">Popular Models: Activa, Zoom, Single Light &amp; Double Light</h2>${modelCardsHtml(catalog)}` : ''}
   <p style="margin-top:2rem;"><a href="${BASE}/scooters">Electric scooters in Berhampore</a> · <a href="${BASE}/best-electric-scooters-berhampore">Best electric scooters Berhampore</a> · <a href="${BASE}/contact">Visit showroom</a> · <a href="${BASE}/test-ride-berhampore">Free test ride</a></p>
 </main>
-<footer style="background:#fff;color:#1A1A1A;padding:2rem 1rem 6rem;border-top:1px solid #E5E7EE;">
+<footer style="background:#212121;color:#fff;padding:2rem 1rem 6rem;">
   <div style="max-width:960px;margin:0 auto;display:grid;gap:1.5rem;">
     <div>
       <img src="${BASE}/logo.png" alt="Biswajit Power Hub logo" width="160" height="160" style="height:40px;width:auto;background:#fff;border-radius:8px;padding:4px;" />
       <p style="font-weight:700;margin:0.75rem 0 0.25rem;">Biswajit Power Hub</p>
-      <p style="margin:0;color:#5A6577;">Premium Electric Scooters in Berhampore, Murshidabad</p>
+      <p style="margin:0;color:rgba(255,255,255,0.65);">Premium Electric Scooters in Berhampore, Murshidabad</p>
     </div>
     <div>
-      <p style="font-weight:700;font-size:0.875rem;color:#00368F;">Quick Links</p>
-      <p style="margin:0.5rem 0;"><a href="${BASE}/" style="color:#00368F;">Home</a> · <a href="${BASE}/scooters" style="color:#00368F;">Scooters</a> · <a href="${BASE}/best-electric-scooters-berhampore" style="color:#00368F;">Best in Berhampore</a> · <a href="${BASE}/low-budget-electric-scooters-berhampore" style="color:#00368F;">Low Budget</a> · <a href="${BASE}/no-licence-electric-scooters-west-bengal" style="color:#00368F;">No Licence</a> · <a href="${BASE}/battery-upgrade-berhampore" style="color:#00368F;">Battery Upgrade</a> · <a href="${BASE}/test-ride-berhampore" style="color:#00368F;">Test Ride</a> · <a href="${BASE}/accessories" style="color:#00368F;">Accessories</a> · <a href="${BASE}/compare" style="color:#00368F;">Compare</a> · <a href="${BASE}/community" style="color:#00368F;">Our Community</a> · <a href="${BASE}/offers" style="color:#00368F;">Offers</a> · <a href="${BASE}/finance" style="color:#00368F;">Finance</a> · <a href="${BASE}/service" style="color:#00368F;">Service</a> · <a href="${BASE}/about" style="color:#00368F;">About</a> · <a href="${BASE}/contact" style="color:#00368F;">Contact</a></p>
+      <p style="font-weight:700;font-size:0.875rem;color:#81C032;">Quick Links</p>
+      <p style="margin:0.5rem 0;"><a href="${BASE}/" style="color:#fff;">Home</a> · <a href="${BASE}/scooters" style="color:#fff;">Scooters</a> · <a href="${BASE}/best-electric-scooters-berhampore" style="color:#fff;">Best in Berhampore</a> · <a href="${BASE}/low-budget-electric-scooters-berhampore" style="color:#fff;">Low Budget</a> · <a href="${BASE}/no-licence-electric-scooters-west-bengal" style="color:#fff;">No Licence</a> · <a href="${BASE}/battery-upgrade-berhampore" style="color:#fff;">Battery Upgrade</a> · <a href="${BASE}/test-ride-berhampore" style="color:#fff;">Test Ride</a> · <a href="${BASE}/accessories" style="color:#fff;">Accessories</a> · <a href="${BASE}/compare" style="color:#fff;">Compare</a> · <a href="${BASE}/community" style="color:#fff;">Our Community</a> · <a href="${BASE}/offers" style="color:#fff;">Offers</a> · <a href="${BASE}/finance" style="color:#fff;">Finance</a> · <a href="${BASE}/service" style="color:#fff;">Service</a> · <a href="${BASE}/about" style="color:#fff;">About</a> · <a href="${BASE}/contact" style="color:#fff;">Contact</a></p>
     </div>
     <div>
-      <p style="font-weight:700;font-size:0.875rem;color:#00368F;">Contact</p>
-      <address style="font-style:normal;margin:0.5rem 0;color:#1A1A1A;line-height:1.6;">
+      <p style="font-weight:700;font-size:0.875rem;color:#81C032;">Contact</p>
+      <address style="font-style:normal;margin:0.5rem 0;color:rgba(255,255,255,0.8);line-height:1.6;">
         Chunakhali Bus Stand, Nimtala<br />
         Berhampore, Murshidabad<br />
         West Bengal — 742149
       </address>
-      <p style="margin:0.5rem 0;">Phone: <a href="tel:+919635505436" style="color:#00368F;">+91 96355 05436</a></p>
-      <p style="margin:0.5rem 0;">WhatsApp: <a href="https://wa.me/919635505436" style="color:#00368F;">Chat on WhatsApp</a></p>
-      <p style="margin:0.5rem 0;color:#5A6577;">Hours: Open all days 9:00 AM – 8:30 PM</p>
-      <p style="margin:0.75rem 0;"><a href="${MAPS_URL}" style="display:inline-flex;min-height:48px;align-items:center;padding:0.75rem 1.25rem;background:#00368F;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;">Get Directions</a></p>
+      <p style="margin:0.5rem 0;">Phone: <a href="tel:+919635505436" style="color:#fff;">+91 96355 05436</a></p>
+      <p style="margin:0.5rem 0;">WhatsApp: <a href="https://wa.me/919635505436" style="color:#fff;">Chat on WhatsApp</a></p>
+      <p style="margin:0.5rem 0;color:rgba(255,255,255,0.65);">Hours: Open all days 9:00 AM – 8:30 PM</p>
+      <p style="margin:0.75rem 0;"><a href="${MAPS_URL}" style="display:inline-flex;min-height:48px;align-items:center;padding:0.75rem 1.25rem;background:#81C032;color:#142006;font-weight:700;text-decoration:none;border-radius:999px;">Get Directions</a></p>
     </div>
   </div>
-  <p style="text-align:center;margin:2rem 0 0;color:#5A6577;font-size:0.875rem;">© 2026 Biswajit Power Hub. Electric Scooter Dealer in Berhampore, Murshidabad.</p>
-  <p style="text-align:center;margin:0.5rem 0 0;color:#5A6577;font-size:0.875rem;">Best Electric Scooters in Berhampore | No Licence Required | Low Running Cost</p>
-  <p style="text-align:center;margin:0.75rem 0 0;font-size:0.875rem;"><a href="${BASE}/terms" style="color:#00368F;">Terms of Service</a> · <a href="${BASE}/privacy" style="color:#00368F;">Privacy Policy</a> · <a href="${BASE}/about" style="color:#00368F;">About</a> · <a href="${BASE}/social" style="color:#00368F;">Social</a></p>
+  <p style="text-align:center;margin:2rem 0 0;color:rgba(255,255,255,0.55);font-size:0.875rem;">© 2026 Biswajit Power Hub. Electric Scooter Dealer in Berhampore, Murshidabad.</p>
+  <p style="text-align:center;margin:0.5rem 0 0;color:rgba(255,255,255,0.55);font-size:0.875rem;">Best Electric Scooters in Berhampore | No Licence Required | Low Running Cost</p>
+  <p style="text-align:center;margin:0.75rem 0 0;font-size:0.875rem;"><a href="${BASE}/terms" style="color:#fff;">Terms of Service</a> · <a href="${BASE}/privacy" style="color:#fff;">Privacy Policy</a> · <a href="${BASE}/about" style="color:#fff;">About</a> · <a href="${BASE}/social" style="color:#fff;">Social</a></p>
 </footer>
 <div role="navigation" aria-label="Call or WhatsApp the showroom" style="position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:0.5rem;padding:0.5rem;padding-bottom:calc(0.5rem + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E5E7EE;">
   <a href="tel:+919635505436" style="flex:1;display:flex;min-height:48px;align-items:center;justify-content:center;background:#DE0039;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;">Call</a>

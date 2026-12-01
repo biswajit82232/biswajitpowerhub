@@ -208,7 +208,7 @@ export default function Contact() {
       />
 
       {/* Atmosphere: landmark / entrance photo first */}
-      <section className="relative isolate min-h-[42vh] overflow-hidden bg-heading sm:min-h-[48vh]">
+      <section className="relative isolate -mt-[var(--header-offset)] mx-2 min-h-[72vh] overflow-hidden rounded-[28px] bg-[#121417] sm:mx-3 sm:min-h-[78vh]">
         <SiteImage
           src={landmarkPhoto}
           alt={landmarkAlt}
@@ -223,13 +223,13 @@ export default function Contact() {
           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-heading via-heading/55 to-heading/25"
           aria-hidden
         />
-        <div className="container-px relative flex min-h-[42vh] flex-col justify-end pb-10 pt-20 sm:min-h-[48vh] sm:pb-14">
+        <div className="container-px relative flex min-h-[72vh] flex-col justify-end pb-12 pt-28 sm:min-h-[78vh] sm:pb-16">
           <Breadcrumbs
             items={[{ name: t('crumb.home'), to: '/' }, { name: t('nav.contact') }]}
             className="mb-0 text-white/70 [&_a]:text-white/80 [&_a:hover]:text-white [&_[aria-current]]:text-white"
           />
           <Reveal>
-            <h1 className="mt-4 font-display text-display-lg font-extrabold tracking-tight text-white">
+            <h1 className="mt-4 font-display text-4xl font-normal tracking-tight text-white sm:text-6xl">
               {t('contact.h1')}
             </h1>
             <p className="mt-3 max-w-xl text-base text-white/80 sm:text-lg">

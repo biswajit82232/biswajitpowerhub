@@ -51,7 +51,7 @@ export function HomeModelPrices({ scooters = [] }) {
               <li key={scooter.id}>
                 <Link
                   to={`/scooters/${scooter.id}`}
-                  className="group flex h-full flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-line transition duration-300 hover:-translate-y-1 hover:ring-navy/30"
+                  className="group flex h-full flex-col overflow-hidden rounded-[24px] bg-white ring-1 ring-black/5 transition duration-300 hover:-translate-y-1"
                 >
                   <ScooterImage
                     src={imgSrc}
@@ -70,8 +70,11 @@ export function HomeModelPrices({ scooters = [] }) {
                         {t(`guide.${role}`)}
                       </span>
                     ) : null}
-                    <span className="font-display text-lg font-medium tracking-tight text-navy">
+                    <span className="font-display text-2xl font-normal tracking-tight text-ink">
                       {scooter.name}
+                    </span>
+                    <span className="mt-2 text-[11px] font-medium uppercase tracking-[0.16em] text-muted">
+                      {t('home.yoursFrom')}
                     </span>
                     <SalePriceStack quote={priceQuote} size="sm" align="start" className="mt-2" caption={false} />
                     <span className="mt-auto pt-2 text-xs font-semibold text-brand-700">

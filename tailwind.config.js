@@ -4,10 +4,12 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Dealer template — red CTA + navy headings on white
+        // Showroom — black type, leaf-green actions, white page
         bg: '#FFFFFF',
         surface: '#FFFFFF',
-        'surface-alt': '#F4F6F8',
+        'surface-alt': '#F6F7F4',
+        ink: '#212121',
+        go: '#81C032',
         brand: {
           DEFAULT: '#DE0039',
           50: '#FFF0F3',
@@ -46,13 +48,14 @@ export default {
           600: '#002E7A',
           700: '#002566',
         },
-        heading: '#00368F',
-        body: '#1A1A1A',
+        heading: '#212121',
+        body: '#212121',
         muted: '#5A6577',
-        line: '#E5E7EE',
+        line: '#E4E7E0',
       },
       fontFamily: {
         sans: [
+          'Inter',
           'Montserrat',
           'system-ui',
           '-apple-system',
@@ -63,6 +66,7 @@ export default {
           'sans-serif',
         ],
         display: [
+          'Inter',
           'Montserrat',
           'system-ui',
           'sans-serif',
@@ -81,7 +85,7 @@ export default {
         '3xl': '1rem',
       },
       boxShadow: {
-        soft: 'none',
+        soft: '0 10px 40px rgba(0,0,0,0.12)',
         card: 'none',
         'card-hover': 'none',
         glow: 'none',
