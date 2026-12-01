@@ -57,7 +57,7 @@ export default function BestElectricScooters() {
 
   return (
     <SeoLandingLayout
-      title="Best Electric Scooters in Berhampore (2026) | Biswajit Power Hub"
+      title="Best Electric Scooters in Berhampore (2026) | Power Hub"
       description={`Compare the best electric scooters in Berhampore${fromPrice ? ` from ${fromPrice}` : ''}. Live showroom prices. No licence models. Test ride at Chunakhali. Call 096355 05436.`}
       path={path}
       h1="Best Electric Scooters in Berhampore (2026) — Top Models Compared"

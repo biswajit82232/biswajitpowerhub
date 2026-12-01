@@ -73,7 +73,7 @@ export default function Accessories() {
   return (
     <>
       <SEO
-        title="Spare Parts & Accessories | Biswajit Power Hub, Berhampore"
+        title="Spare Parts & Accessories | Biswajit Power Hub"
         description="Genuine spare parts and body panels for electric scooters — batteries, tyres, panels, mirrors, and more. Available at our Berhampore showroom."
         path="/accessories"
         jsonLd={accessoriesJsonLd}

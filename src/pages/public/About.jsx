@@ -55,7 +55,7 @@ export default function About() {
   return (
     <>
       <SEO
-        title="About Biswajit Power Hub — EV Dealer in Berhampore, Murshidabad"
+        title="About Biswajit Power Hub — EV Dealer, Berhampore"
         description="Trusted electric scooter showroom in Berhampore, Murshidabad. No licence EVs, battery upgrades, test rides at Chunakhali Bus Stand."
         path="/about"
         jsonLd={jsonLd}

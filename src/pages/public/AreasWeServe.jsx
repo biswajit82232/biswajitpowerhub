@@ -52,7 +52,7 @@ export default function AreasWeServe() {
   return (
     <>
       <SEO
-        title="Areas We Serve — Murshidabad Electric Scooters | Biswajit Power Hub"
+        title="Areas We Serve in Murshidabad | Biswajit Power Hub"
         description="Biswajit Power Hub serves Berhampore, Cossimbazar, Lalbagh, Jiaganj, Kandi, Domkal, Lalgola and more. Visit Chunakhali showroom. Call 096355 05436."
         path={path}
         jsonLd={jsonLd}

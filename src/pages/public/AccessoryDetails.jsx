@@ -99,7 +99,7 @@ export default function AccessoryDetails() {
   return (
     <>
       <SEO
-        title={`${accessory.name} | Biswajit Power Hub, Berhampore`}
+        title={`${accessory.name} | Biswajit Power Hub`}
         description={
           accessory.description ||
           `${accessory.name} — ${accessory.category} for electric scooters at Biswajit Power Hub, Berhampore.`

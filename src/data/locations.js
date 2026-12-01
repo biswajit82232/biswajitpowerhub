@@ -23,7 +23,7 @@ function buildLocation({
     path: `/electric-scooters-${slug}`,
     name,
     district: 'Murshidabad',
-    title: title || `Electric Scooters in ${label} | Biswajit Power Hub Berhampore`,
+    title: title || `Electric Scooters in ${label} | Biswajit Power Hub`,
     description:
       description ||
       `Buy electric scooters near ${label}, Murshidabad. No licence models at current showroom prices. Free test ride at Biswajit Power Hub, Chunakhali, Berhampore. Call 096355 05436.`,
@@ -61,9 +61,9 @@ export const SERVICE_LOCATIONS = [
   buildLocation({
     slug: 'berhampore',
     name: 'Berhampore',
-    title: 'Electric Scooters in Berhampore | Biswajit Power Hub Showroom',
+    title: 'Electric Scooters in Berhampore | Biswajit Power Hub',
     description:
-      'Buy electric scooters in Berhampore at Biswajit Power Hub, Chunakhali Bus Stand — no licence models, live showroom prices, free test ride, EMI. Call 096355 05436.',
+      'Buy electric scooters in Berhampore at Biswajit Power Hub, Chunakhali Bus Stand — no licence models, showroom prices, free test ride, EMI. Call 096355 05436.',
     h1: 'Electric Scooters in Berhampore — Chunakhali Showroom',
     intro:
       'Biswajit Power Hub is the Berhampore electric scooter showroom at Chunakhali Bus Stand, Nimtala — Activa, Zoom, Single Light, and Double Light with free test rides, EMI, and walk-in service. For “near me” searches, also see our dedicated near-me hub.',
@@ -129,7 +129,7 @@ export const SERVICE_LOCATIONS = [
     slug: 'lalbagh',
     name: 'Murshidabad (Lalbagh)',
     titleName: 'Murshidabad / Lalbagh',
-    title: 'Electric Scooters in Murshidabad / Lalbagh | Biswajit Power Hub',
+    title: 'Electric Scooters in Lalbagh | Biswajit Power Hub',
     description:
       'Electric scooters for Murshidabad town & Lalbagh riders. No licence models, free test ride at Biswajit Power Hub, Chunakhali Berhampore. Call 096355 05436.',
     h1: 'Electric Scooters for Murshidabad (Lalbagh) — Visit Berhampore',
@@ -348,7 +348,7 @@ export const SERVICE_LOCATIONS = [
     titleName: 'Chaltia / Gora Bazar',
     title: 'Electric Scooters in Chaltia & Gora Bazar | Power Hub',
     description:
-      'Electric scooters for Chaltia and Gora Bazar riders. No licence models at current showroom prices at Biswajit Power Hub, Chunakhali, Berhampore. Call 096355 05436.',
+      'Electric scooters for Chaltia and Gora Bazar riders. No licence models at showroom prices at Biswajit Power Hub, Chunakhali, Berhampore. Call 096355 05436.',
     distanceHint: 'Very close to Berhampore town — quick visit to Chunakhali Bus Stand',
     nearby: ['berhampore', 'cossimbazar', 'lalbagh', 'daulatabad'],
     intro:
@@ -409,7 +409,7 @@ export const SERVICE_LOCATIONS = [
     name: 'Domkal',
     title: 'Electric Scooters in Domkal | Biswajit Power Hub',
     description:
-      'Buy electric scooters serving Domkal, Murshidabad. No licence EVs at current showroom prices at Biswajit Power Hub, Berhampore. Test ride today. Call 096355 05436.',
+      'Buy electric scooters serving Domkal, Murshidabad. No licence EVs at showroom prices at Biswajit Power Hub, Berhampore. Test ride today. Call 096355 05436.',
     h1: 'Electric Scooters for Domkal — Visit Our Berhampore Showroom',
     intro:
       'Domkal families looking for a trusted electric scooter dealer in Murshidabad can visit Biswajit Power Hub at Chunakhali, Berhampore for no-licence models, EMI, and free test rides.',
@@ -469,7 +469,7 @@ export const SERVICE_LOCATIONS = [
   buildLocation({
     slug: 'kandi',
     name: 'Kandi',
-    title: 'Electric Scooters in Kandi | Biswajit Power Hub Berhampore',
+    title: 'Electric Scooters in Kandi | Biswajit Power Hub',
     description:
       'Electric scooters near Kandi, Murshidabad. No licence models at Biswajit Power Hub, Berhampore. Free test ride. Call 096355 05436.',
     h1: 'Electric Scooters for Kandi & Murshidabad — Showroom in Berhampore',

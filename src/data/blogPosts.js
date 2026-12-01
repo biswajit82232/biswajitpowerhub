@@ -7,7 +7,7 @@ export const BLOG_POSTS = [
   {
     slug: 'no-licence-electric-scooter-rules-west-bengal',
     path: '/guides/no-licence-electric-scooter-rules-west-bengal',
-    title: 'No Licence EV Rules in West Bengal (2026)',
+    title: 'No Licence EV Rules, West Bengal (2026)',
     description:
       'Clear guide to no licence, no registration electric scooters in West Bengal. Low-speed EV rules explained for Berhampore & Murshidabad buyers.',
     h1: 'No Licence Electric Scooter Rules in West Bengal (2026)',
@@ -42,7 +42,7 @@ export const BLOG_POSTS = [
   {
     slug: 'electric-vs-petrol-cost-berhampore',
     path: '/guides/electric-vs-petrol-cost-berhampore',
-    title: 'Electric vs Petrol Scooter Cost in Berhampore',
+    title: 'Electric vs Petrol Cost in Berhampore',
     description:
       'Compare running cost of electric vs petrol scooters in Berhampore. Home charging savings, EMI, and real Murshidabad examples from Biswajit Power Hub.',
     h1: 'Electric vs Petrol Scooter Cost in Berhampore',
@@ -147,7 +147,7 @@ export const BLOG_POSTS = [
   {
     slug: 'emi-finance-tips-electric-scooter',
     path: '/guides/emi-finance-tips-electric-scooter',
-    title: 'EMI Tips for Electric Scooters in Berhampore',
+    title: 'Electric Scooter EMI Tips in Berhampore',
     description:
       'How EMI works for electric scooters in Berhampore. Documents, budget tips, and how to ask for clear slabs at Biswajit Power Hub.',
     h1: 'EMI & Finance Tips for Electric Scooters in Berhampore',
