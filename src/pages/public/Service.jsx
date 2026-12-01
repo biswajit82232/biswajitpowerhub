@@ -1,6 +1,6 @@
 import { Wrench, ShieldCheck, BatteryCharging, Check } from 'lucide-react';
 import { SEO } from '@/components/common/SEO';
-import { Breadcrumbs } from '@/components/common/Breadcrumbs';
+import { DealerPageHero } from '@/components/common/DealerPageHero';
 import { LocateUs } from '@/components/sections/LocateUs';
 import Button from '@/components/ui/Button';
 import { ServiceBookingForm } from '@/features/leads/ServiceBookingForm';
@@ -39,23 +39,18 @@ export default function Service() {
         titleTemplate={false}
       />
 
-      <section className="border-b border-line bg-white">
-        <div className="container-px py-8 sm:py-12">
-          <Breadcrumbs items={[{ name: t('crumb.home'), to: '/' }, { name: t('nav.service') }]} />
-          <p className="mt-4 text-sm font-semibold text-muted">{t('svc.pageEyebrow')}</p>
-          <h1 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">
-            {t('svc.pageH1')}
-          </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-body sm:text-base">
-            {t('svc.pageSub')}
-          </p>
-          <div className="mt-5">
-            <Button href="#book" variant="dealerPrimary">
-              {t('svc.bookOnlineCta')}
-            </Button>
-          </div>
+      <DealerPageHero
+        eyebrow={t('svc.pageEyebrow')}
+        title={t('svc.pageH1')}
+        subtitle={t('svc.pageSub')}
+        breadcrumbs={[{ name: t('crumb.home'), to: '/' }, { name: t('nav.service') }]}
+      >
+        <div className="mt-6">
+          <Button href="#book" variant="dealerPrimary">
+            {t('svc.bookOnlineCta')}
+          </Button>
         </div>
-      </section>
+      </DealerPageHero>
 
       <section className="bg-white py-10 sm:py-14">
         <div className="container-px">
@@ -63,11 +58,11 @@ export default function Service() {
             {perks.map((p) => {
               const Icon = ICONS[p.id] || Wrench;
               return (
-                <article key={p.id} className="border border-line bg-white p-6 text-center shadow-soft">
-                  <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border-2 border-navy text-navy">
+                <article key={p.id} className="rounded-[24px] bg-[#F6F7F4] p-6 text-center">
+                  <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-ink/15 text-ink">
                     <Icon className="h-7 w-7" strokeWidth={1.5} />
                   </span>
-                  <h2 className="mt-4 font-display text-base font-bold tracking-tight text-navy">
+                  <h2 className="mt-4 font-display text-base font-normal tracking-tight text-ink">
                     {p.title}
                   </h2>
                   <p className="mt-2 text-sm text-body">{p.desc}</p>
@@ -78,11 +73,11 @@ export default function Service() {
 
           <div
             id="book"
-            className="mt-12 scroll-mt-24 grid gap-8 border border-line bg-surface-alt p-5 sm:p-8 lg:grid-cols-5 lg:gap-10"
+            className="mt-12 scroll-mt-24 grid gap-8 rounded-[28px] bg-[#F6F7F4] p-5 sm:p-8 lg:grid-cols-5 lg:gap-10"
           >
             <div className="lg:col-span-2">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-500">{t('svc.bookOnline')}</p>
-              <h2 className="mt-2 font-display text-xl font-bold uppercase text-navy sm:text-2xl">
+              <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#3F6B12]">{t('svc.bookOnline')}</p>
+              <h2 className="mt-2 font-display text-2xl font-normal tracking-tight text-ink">
                 {t('svc.bookH2')}
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-body">
@@ -111,8 +106,8 @@ export default function Service() {
             </div>
           </div>
 
-          <div className="mt-12 border border-line bg-white p-6 sm:p-8">
-            <h2 className="font-display text-xl font-bold uppercase text-navy">{t('svc.batteryH2')}</h2>
+          <div className="mt-12 rounded-[28px] bg-[#F6F7F4] p-6 sm:p-8">
+            <h2 className="font-display text-2xl font-normal tracking-tight text-ink">{t('svc.batteryH2')}</h2>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-body">{batteryTagline}</p>
             <ul className="mt-4 grid gap-2 sm:grid-cols-2">
               {['svc.bat1', 'svc.bat2', 'svc.bat3', 'svc.bat4'].map((item) => (

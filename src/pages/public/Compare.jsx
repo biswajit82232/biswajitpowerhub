@@ -351,8 +351,8 @@ export default function Compare() {
           </Reveal>
         )}
 
-        <div className="mt-10 border border-line bg-surface-alt p-5 sm:mt-12 sm:p-8">
-          <p className="font-display text-lg font-bold tracking-tight text-navy">{t('cmp.ready')}</p>
+        <div className="mt-10 rounded-[28px] bg-[#F6F7F4] p-5 sm:mt-12 sm:p-8">
+          <p className="font-display text-2xl font-normal tracking-tight text-ink">{t('cmp.ready')}</p>
           <p className="mt-1 text-sm text-muted">
             {t('cmp.readyHint')}
           </p>

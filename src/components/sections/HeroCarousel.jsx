@@ -30,7 +30,7 @@ export function HeroCarousel({ heroImageUrl, fromPrice, rangeKm }) {
     <section className="-mt-[var(--header-offset)] px-2 pt-2 sm:px-3" aria-label="Hero">
       <div
         ref={frame}
-        className="relative isolate flex min-h-[100dvh] flex-col overflow-hidden rounded-[28px] bg-[#071018] text-white"
+        className="relative isolate flex min-h-[34rem] flex-col overflow-hidden rounded-[28px] bg-[#071018] text-white sm:min-h-[100dvh]"
       >
         <motion.div className="absolute inset-0" style={{ scale }}>
           {src ? (
@@ -59,8 +59,8 @@ export function HeroCarousel({ heroImageUrl, fromPrice, rangeKm }) {
           className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,16,24,0.35)_0%,rgba(7,16,24,0.2)_40%,rgba(7,16,24,0.72)_100%)]"
           aria-hidden
         />
-        <div className="relative flex flex-1 flex-col items-center justify-center px-5 pb-40 pt-28 text-center sm:pb-44">
-          <h1 className="max-w-5xl font-display text-[2.4rem] font-normal leading-[1.02] tracking-tight text-white sm:text-6xl lg:text-7xl">
+        <div className="relative flex flex-1 flex-col items-center justify-center px-5 pb-6 pt-24 text-center sm:pb-44 sm:pt-28">
+          <h1 className="max-w-5xl font-display text-[1.7rem] font-normal leading-[1.08] tracking-tight text-white sm:text-6xl sm:leading-[1.02] lg:text-7xl">
             {words.map((word, index) => (
               <motion.span
                 key={`${word}-${index}`}
@@ -109,12 +109,12 @@ export function HeroCarousel({ heroImageUrl, fromPrice, rangeKm }) {
         </div>
         {rangeKm ? (
           <motion.div
-            className="absolute bottom-4 left-4 max-w-[220px] rounded-[22px] border border-white/15 bg-black/45 p-4 text-white backdrop-blur-md sm:bottom-6 sm:left-6"
+            className="relative mx-4 mb-4 max-w-[16rem] rounded-[22px] border border-white/15 bg-black/45 p-3 text-white backdrop-blur-md sm:absolute sm:bottom-6 sm:left-6 sm:mx-0 sm:mb-0 sm:max-w-[220px] sm:p-4"
             initial={reduce ? false : { opacity: 0, x: -24 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.7, ease: EASE_OUT }}
           >
-            <p className="font-display text-4xl font-normal leading-none tracking-tight">
+            <p className="font-display text-3xl font-normal leading-none tracking-tight sm:text-4xl">
               <AnimatedCounter value={rangeKm} suffix=" km" />
             </p>
             <p className="mt-2 text-[10px] font-medium uppercase tracking-[0.18em] text-white/70">

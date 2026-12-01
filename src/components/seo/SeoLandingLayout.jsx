@@ -65,9 +65,9 @@ export function FaqSection({ faqs, title }) {
         {list.map((f, i) => (
           <details
             key={f.question}
-            className="group border border-line bg-white open:shadow-soft"
+            className="group rounded-2xl bg-white ring-1 ring-black/5 open:shadow-soft"
           >
-            <summary className="cursor-pointer list-none px-4 py-4 font-display text-sm font-bold text-navy marker:content-none sm:text-base [&::-webkit-details-marker]:hidden">
+            <summary className="cursor-pointer list-none px-4 py-4 font-display text-sm font-normal text-ink marker:content-none sm:text-base [&::-webkit-details-marker]:hidden">
               <span className="flex items-start justify-between gap-3">
                 <span>
                   Q{i + 1}. {bn && f.bnQuestion ? f.bnQuestion : f.question}
@@ -107,10 +107,10 @@ export function SeoLandingLayout({
       <SEO title={title} description={description} path={path} jsonLd={jsonLd} titleTemplate={false} />
       <article>
         <header className="relative -mt-[var(--header-offset)] px-2 pt-2 sm:px-3">
-          <div className="container-px relative rounded-[28px] bg-[#121417] py-16 text-white sm:py-20 lg:py-24">
+          <div className="container-px relative rounded-[28px] bg-[#121417] pb-8 pt-16 text-white sm:py-20 lg:py-24">
             <Breadcrumbs items={breadcrumbs} className="text-white/60 [&_a]:text-white/70 [&_a:hover]:text-white" />
             <Reveal>
-              <h1 className="mt-4 max-w-4xl font-display text-4xl font-normal tracking-tight text-white sm:text-6xl">
+              <h1 className="mt-4 max-w-4xl font-display text-3xl font-normal tracking-tight text-white sm:text-6xl">
                 {h1}
               </h1>
               {intro ? (
@@ -125,13 +125,13 @@ export function SeoLandingLayout({
 
         <div className="container-px py-12 sm:py-16">
           <Reveal>
-            <div className="prose-seo mx-auto max-w-[800px] space-y-6 px-0 text-body [&_p_a]:font-semibold [&_p_a]:text-navy [&_p_a]:underline-offset-2 hover:[&_p_a]:underline [&_li_a]:font-semibold [&_li_a]:text-navy [&_li_a]:underline-offset-2 hover:[&_li_a]:underline [&_h2]:mt-10 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:tracking-tight [&_h2]:text-navy [&_li]:leading-relaxed [&_p]:leading-relaxed [&_strong]:text-navy [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
+            <div className="prose-seo mx-auto max-w-[800px] space-y-6 px-0 text-body [&_p_a]:font-semibold [&_p_a]:text-ink [&_p_a]:underline-offset-2 hover:[&_p_a]:underline [&_li_a]:font-semibold [&_li_a]:text-ink [&_li_a]:underline-offset-2 hover:[&_li_a]:underline [&_h2]:mt-10 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-normal [&_h2]:tracking-tight [&_h2]:text-ink [&_li]:leading-relaxed [&_p]:leading-relaxed [&_strong]:text-ink [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
               {children}
             </div>
           </Reveal>
 
-          <div className="mx-auto mt-12 max-w-[800px] rounded-lg border border-line bg-surface-alt p-6 sm:p-8">
-            <p className="font-display text-lg font-bold tracking-tight text-navy sm:text-xl">{t('seo.visit')}</p>
+          <div className="mx-auto mt-12 max-w-[800px] rounded-[28px] bg-[#F6F7F4] p-6 sm:p-8">
+            <p className="font-display text-2xl font-normal tracking-tight text-ink">{t('seo.visit')}</p>
             <p className="mt-1 text-sm text-muted">
               {t('seo.visitBefore')}
               <Link to="/scooters" className="font-semibold text-brand-600 hover:underline">

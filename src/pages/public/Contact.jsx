@@ -210,7 +210,7 @@ export default function Contact() {
       />
 
       {/* Atmosphere: landmark / entrance photo first */}
-      <section className="relative isolate -mt-[var(--header-offset)] mx-2 min-h-[72vh] overflow-hidden rounded-[28px] bg-[#121417] sm:mx-3 sm:min-h-[78vh]">
+      <section className="relative isolate -mt-[var(--header-offset)] mx-2 overflow-hidden rounded-[28px] bg-[#121417] sm:mx-3 sm:min-h-[78vh]">
         <SiteImage
           src={landmarkPhoto}
           alt={landmarkAlt}
@@ -225,13 +225,13 @@ export default function Contact() {
           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-heading via-heading/55 to-heading/25"
           aria-hidden
         />
-        <div className="container-px relative flex min-h-[72vh] flex-col justify-end pb-12 pt-28 sm:min-h-[78vh] sm:pb-16">
+        <div className="container-px relative flex flex-col justify-end pb-8 pt-24 sm:min-h-[78vh] sm:pb-16 sm:pt-28">
           <Breadcrumbs
             items={[{ name: t('crumb.home'), to: '/' }, { name: t('nav.contact') }]}
             className="mb-0 text-white/70 [&_a]:text-white/80 [&_a:hover]:text-white [&_[aria-current]]:text-white"
           />
           <Reveal>
-            <motion.h1 className="mt-4 font-display text-4xl font-normal tracking-tight text-white sm:text-6xl" {...riseProps(0.08)}>
+            <motion.h1 className="mt-4 font-display text-3xl font-normal tracking-tight text-white sm:text-6xl" {...riseProps(0.08)}>
               {t('contact.h1')}
             </motion.h1>
             <p className="mt-3 max-w-xl text-base text-white/80 sm:text-lg">
@@ -246,7 +246,7 @@ export default function Contact() {
           {/* Place first: map + hours + CTAs */}
           <div className="space-y-10">
             <Reveal>
-              <h2 className="font-display text-2xl font-extrabold text-heading">{t('contact.findUs')}</h2>
+              <h2 className="font-display text-2xl font-normal tracking-tight text-ink">{t('contact.findUs')}</h2>
               <address className="mt-4 not-italic leading-relaxed text-body">
                 <strong className="font-display text-lg text-heading">{SITE.name}</strong>
                 <br />
@@ -349,7 +349,7 @@ export default function Contact() {
           {/* Forms secondary */}
           <div className="space-y-8">
             <Reveal>
-              <h3 className="font-display text-xl font-bold text-heading">{t('contact.send')}</h3>
+              <h3 className="font-display text-xl font-normal tracking-tight text-ink">{t('contact.send')}</h3>
               <p className="mt-1 text-sm text-muted">{t('contact.sendHint')}</p>
               <div className="mt-5 border-t border-line pt-5">
                 <ContactMessageForm />
@@ -358,7 +358,7 @@ export default function Contact() {
 
             <Reveal delay={0.08}>
               <div id="callback" className="scroll-mt-24 border-t border-line pt-8">
-                <h3 className="font-display text-xl font-bold tracking-tight text-navy">{t('contact.callback')}</h3>
+                <h3 className="font-display text-xl font-normal tracking-tight text-ink">{t('contact.callback')}</h3>
                 <p className="mt-1 text-sm text-muted">{t('contact.callbackHint')}</p>
                 <div className="mt-5">
                   <CallbackForm compact />

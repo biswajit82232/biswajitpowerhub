@@ -177,7 +177,7 @@ export default function Reviews() {
         <Reveal className="mx-auto mt-14 max-w-xl">
           <h2 className="dealer-section-title !text-left">{t('com.join')}</h2>
           <div className="mt-6 border border-line bg-surface-alt p-5 sm:p-6">
-            <p className="text-sm font-bold tracking-tight text-navy">{t('com.google')}</p>
+            <p className="text-sm font-medium tracking-tight text-ink">{t('com.google')}</p>
             <p className="mt-1 text-sm text-body">
               Bought from our Chunakhali showroom? Your Google review helps other Berhampore and
               Murshidabad riders find Biswajit Power Hub.
@@ -192,12 +192,12 @@ export default function Reviews() {
             </Button>
           </div>
           <div className="mt-6 border border-line bg-white p-6 shadow-soft sm:p-7">
-            <h3 className="flex items-center gap-2 font-display text-lg font-bold tracking-tight text-navy">
+            <h3 className="flex items-center gap-2 font-display text-lg font-normal tracking-tight text-ink">
               <PenLine className="h-5 w-5 text-brand-500" /> {t('com.shareTitle')}
             </h3>
             <p className="mt-1 text-sm text-muted">
               Tell your story here. Community posts are held as{' '}
-              <strong className="font-semibold text-navy">pending</strong> until our team approves them.
+              <strong className="font-semibold text-ink">pending</strong> until our team approves them.
             </p>
             <div className="mt-5">
               <ReviewForm scooters={scooters || []} />
