@@ -9,17 +9,17 @@ const VARIANTS = {
   solid:
     'bg-brand-500 text-white hover:bg-brand-600',
   secondary:
-    'bg-surface text-navy ring-1 ring-line hover:ring-navy/30 hover:bg-surface-alt',
+    'bg-surface text-ink ring-1 ring-line hover:ring-ink/20 hover:bg-surface-alt',
   accent:
-    'bg-navy text-white hover:bg-navy-600 shadow-soft',
+    'bg-ink text-white hover:brightness-110 shadow-soft',
   ghost:
-    'bg-transparent text-body hover:bg-surface-alt hover:text-navy',
+    'bg-transparent text-body hover:bg-surface-alt hover:text-ink',
   outline:
-    'bg-transparent text-navy ring-1 ring-navy/40 hover:bg-navy-50',
+    'bg-transparent text-ink ring-1 ring-ink/25 hover:bg-[#F6F7F4]',
   whatsapp:
     'bg-[#0d8043] text-white hover:brightness-110',
   directions:
-    'bg-navy text-white shadow-soft hover:bg-navy-600',
+    'bg-ink text-white shadow-soft hover:brightness-110',
   danger:
     'bg-red-500 text-white shadow-soft hover:bg-red-600',
   softSuccess:
@@ -32,10 +32,10 @@ const VARIANTS = {
     'bg-brand-50 text-brand-600 hover:bg-brand-100',
   /** Dealer template — red uppercase CTA */
   dealerPrimary:
-    'rounded-lg bg-brand-500 text-white hover:bg-brand-600 border border-brand-500',
+    '!rounded-full bg-brand-500 text-white hover:bg-brand-600 border border-brand-500',
   /** White / outline secondary */
   dealerSecondary:
-    'rounded-lg bg-white text-navy hover:bg-surface-alt border border-line',
+    '!rounded-full bg-white text-ink hover:bg-[#F6F7F4] border border-line',
 };
 
 const SIZES = {

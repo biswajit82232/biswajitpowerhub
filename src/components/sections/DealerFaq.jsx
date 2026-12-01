@@ -22,12 +22,12 @@ export function DealerFaq({ faqs, title }) {
             <motion.div key={f.question} {...riseProps(Math.min(index, 6) * 0.05)}>
             <details
               key={f.question}
-              className="group border border-line bg-white open:shadow-soft"
+              className="group rounded-2xl bg-[#F6F7F4] open:bg-white open:ring-1 open:ring-black/5"
             >
-              <summary className="cursor-pointer list-none px-4 py-3.5 text-sm font-bold text-navy marker:content-none sm:px-5 sm:text-base [&::-webkit-details-marker]:hidden">
+              <summary className="cursor-pointer list-none px-4 py-3.5 text-sm font-normal text-ink marker:content-none sm:px-5 sm:text-base [&::-webkit-details-marker]:hidden">
                 <span className="flex items-center justify-between gap-3">
                   {bn && f.bnQuestion ? f.bnQuestion : f.question}
-                  <span className="text-brand-500 transition group-open:rotate-45">+</span>
+                  <span className="text-ink transition group-open:rotate-45">+</span>
                 </span>
               </summary>
               <p className="border-t border-line px-4 py-3 text-sm leading-relaxed text-body sm:px-5">

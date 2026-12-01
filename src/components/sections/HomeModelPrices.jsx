@@ -14,10 +14,10 @@ import { getStartingPrice } from '@/lib/scooterVariants';
 import { formatINR } from '@/lib/utils';
 
 const ROLE_CLASS = {
-  lowest: 'bg-navy text-white',
+  lowest: 'bg-ink text-white',
   bestDeal: 'bg-red-600 text-white',
   value: 'bg-emerald-700 text-white',
-  next: 'bg-surface-alt text-navy ring-1 ring-line',
+  next: 'bg-white text-ink ring-1 ring-black/10',
 };
 
 /**

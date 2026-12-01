@@ -56,14 +56,14 @@ export default function Guides() {
                 to={post.path}
                 className="block rounded-[24px] bg-[#F6F7F4] p-5 transition hover:-translate-y-0.5 sm:p-6"
               >
-                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-500">
+                <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[#3F6B12]">
                   {post.category}
                 </p>
                 <h2 className="mt-2 font-display text-lg font-normal tracking-tight text-ink sm:text-xl">
                   {post.title}
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-body">{post.description}</p>
-                <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-brand-600">
+                <p className="mt-3 text-xs font-medium uppercase tracking-wide text-[#3F6B12]">
                   {t('guides.read')}
                 </p>
               </Link>

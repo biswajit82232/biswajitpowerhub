@@ -177,7 +177,7 @@ export default function AccessoryDetails() {
 
             {accessory.description && (
               <div className="mt-6">
-                <h2 className="flex items-center gap-2 font-display text-lg font-bold tracking-tight text-navy">
+                <h2 className="flex items-center gap-2 font-display text-2xl font-normal tracking-tight text-ink">
                   <Tag className="h-5 w-5 text-brand-500" />
                   {t('acc.about')}
                 </h2>

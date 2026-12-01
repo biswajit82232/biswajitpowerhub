@@ -13,7 +13,7 @@ export function SeoAboutBlock() {
       <div className="container-px max-w-4xl">
         <h2
           id="seo-about-heading"
-          className="font-display text-xl font-bold uppercase leading-snug tracking-wide text-navy sm:text-2xl md:text-[28px]"
+          className="dealer-section-title"
         >
           Electric Scooters — {SITE.name}, Chunakhali Bus Stand, Berhampore
         </h2>

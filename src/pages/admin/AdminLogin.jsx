@@ -48,11 +48,11 @@ export default function AdminLogin() {
         <div className="w-full max-w-md">
           {!standalone && <AdminInstallBanner />}
           <div className="mb-5 text-center sm:mb-6">
-            <p className="font-display text-2xl font-extrabold tracking-tight text-heading">Admin</p>
+            <p className="font-display text-2xl font-normal tracking-tight text-ink">Admin</p>
             <p className="mt-1 text-sm text-muted">Dealership control panel</p>
           </div>
           <div className="rounded-2xl bg-surface p-5 shadow-card ring-1 ring-line sm:rounded-3xl sm:p-8">
-            <h1 className="font-display text-xl font-extrabold text-heading sm:text-2xl">Sign in</h1>
+            <h1 className="font-display text-xl font-normal tracking-tight text-ink sm:text-2xl">Sign in</h1>
             <p className="mt-1 text-sm text-muted">Use your admin account.</p>
 
             {!isSupabaseConfigured && (

@@ -121,7 +121,7 @@ export function ServiceBookingForm({ scooters = [], defaultKind = 'free_1', onSu
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10px] font-bold tracking-tight ${
                       kind.id === 'paid'
-                        ? 'bg-navy/10 text-navy'
+                        ? 'bg-ink text-white'
                         : 'bg-emerald-50 text-emerald-700'
                     }`}
                   >

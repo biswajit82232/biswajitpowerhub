@@ -155,11 +155,11 @@ export default function LocationLanding({ location }) {
       </ul>
 
       {faqs.length > 0 && (
-        <div className="not-prose mt-10 space-y-2 border border-line bg-surface-alt p-4 sm:p-6">
-          <p className="font-display text-lg font-bold tracking-tight text-navy">FAQ</p>
+        <div className="not-prose mt-10 space-y-2 rounded-[28px] bg-[#F6F7F4] p-4 sm:p-6">
+          <p className="font-display text-2xl font-normal tracking-tight text-ink">FAQ</p>
           {faqs.map((f) => (
-            <details key={f.question} className="border border-line bg-white open:shadow-soft">
-              <summary className="cursor-pointer list-none px-4 py-3 font-display text-sm font-bold text-navy">
+            <details key={f.question} className="rounded-2xl bg-white ring-1 ring-black/5">
+              <summary className="cursor-pointer list-none px-4 py-3 font-display text-sm font-normal text-ink">
                 {f.question}
               </summary>
               <p className="border-t border-line px-4 py-3 text-sm text-body">{f.answer}</p>

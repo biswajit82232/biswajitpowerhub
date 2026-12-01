@@ -36,7 +36,7 @@ export class ErrorBoundary extends Component {
       if (this.props.fallback) return this.props.fallback;
       return (
         <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 px-6 py-16 text-center">
-          <p className="font-display text-lg font-bold text-navy">Something went wrong</p>
+          <p className="font-display text-lg font-normal tracking-tight text-ink">Something went wrong</p>
           <p className="max-w-md text-sm text-body">
             The page failed to load. This can happen after an update — a refresh usually fixes it.
           </p>

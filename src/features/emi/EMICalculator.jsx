@@ -204,7 +204,7 @@ export function EMICalculator({ price: priceProp, settings, scooterId: scooterId
                 }}
                 className={`tap-target rounded-full px-4 py-2 text-sm font-semibold ring-1 transition ${
                   tenure === months
-                    ? 'bg-navy text-white ring-transparent'
+                    ? 'bg-ink text-white ring-transparent'
                     : 'bg-surface text-body ring-line hover:ring-brand-200'
                 }`}
               >
@@ -218,7 +218,7 @@ export function EMICalculator({ price: priceProp, settings, scooterId: scooterId
       <motion.div layout className="mt-6 rounded-2xl bg-surface-alt p-5">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <span className="text-sm font-medium text-body">{t('fin.monthly')}</span>
-          <Amount value={result.emi} className="break-words font-display text-2xl font-extrabold text-brand-700 sm:text-3xl" />
+          <Amount value={result.emi} className="break-words font-display text-3xl font-normal tracking-tight text-ink" />
         </div>
         <div className="mt-4 grid grid-cols-2 gap-4 border-t border-line pt-4 text-sm">
           <div>

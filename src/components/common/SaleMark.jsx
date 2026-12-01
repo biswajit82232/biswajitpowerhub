@@ -20,7 +20,7 @@ export function SalePriceStack({ quote, size = 'lg', align = 'start', className,
   if (!quote.onSale) {
     if (!showListWhenRegular) return null;
     return (
-      <p className={cn('font-display font-extrabold text-heading', saleSize, className)}>
+      <p className={cn('font-display font-normal tracking-tight text-heading', saleSize, className)}>
         {formatINR(quote.list)}
       </p>
     );
@@ -29,17 +29,17 @@ export function SalePriceStack({ quote, size = 'lg', align = 'start', className,
   return (
     <div className={cn('flex flex-col', alignClass, className)}>
       {caption ? (
-        <p className="text-[10px] font-black uppercase tracking-[0.16em] text-red-600">
+        <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-red-600">
           {t('card.salePrice')}
         </p>
       ) : null}
       <p className="text-sm font-medium text-muted line-through decoration-red-400">
         {t('card.was')} {formatINR(quote.list)}
       </p>
-      <p className={cn('font-display font-extrabold leading-none text-red-600', saleSize)}>
+      <p className={cn('font-display font-normal tracking-tight leading-none text-red-600', saleSize)}>
         {formatINR(quote.sale)}
       </p>
-      <p className="mt-1 text-xs font-bold text-emerald-700">
+      <p className="mt-1 text-xs font-medium text-[#3F6B12]">
         {t('card.save', { amount: formatINR(quote.saved) })}
       </p>
     </div>

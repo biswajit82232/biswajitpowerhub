@@ -163,14 +163,14 @@ export function FirstVisitNoLicencePrompt() {
       size="sm"
       centered
       hideHeader
-      className="!max-w-[22.5rem] overflow-hidden !rounded-2xl shadow-2xl ring-1 ring-navy/10 sm:!max-w-md"
+      className="!max-w-[22.5rem] overflow-hidden !rounded-[28px] shadow-2xl ring-1 ring-black/10 sm:!max-w-md"
     >
       <div className="relative overflow-hidden bg-white">
         {/* Brand header */}
-        <div className="relative bg-navy px-5 pb-5 pt-4 text-white sm:px-6 sm:pb-6 sm:pt-5">
+        <div className="relative bg-[#121417] px-5 pb-5 pt-4 text-white sm:px-6 sm:pb-6 sm:pt-5">
           <div
-            className="pointer-events-none absolute inset-0 opacity-40"
-            style={{ background: 'linear-gradient(135deg, #A1002A 0%, transparent 55%)' }}
+            className="pointer-events-none absolute inset-0 opacity-80"
+            style={{ background: 'radial-gradient(420px circle at 90% 0%, rgba(129,192,50,0.28), transparent 55%)' }}
             aria-hidden
           />
           <button
@@ -195,7 +195,7 @@ export function FirstVisitNoLicencePrompt() {
               }}
             />
             <div className="min-w-0">
-              <p className="font-display text-sm font-extrabold tracking-wide text-white sm:text-base">
+              <p className="font-display text-sm font-normal tracking-tight text-white sm:text-base">
                 {brand}
               </p>
               <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/70">
@@ -207,7 +207,7 @@ export function FirstVisitNoLicencePrompt() {
           <p className="relative mt-4 text-[10px] font-bold uppercase tracking-[0.18em] text-brand-200">
             {t('prompt.kicker')}
           </p>
-          <h2 className="relative mt-1.5 font-display text-xl font-extrabold leading-tight tracking-tight text-white sm:text-2xl">
+          <h2 className="relative mt-1.5 font-display text-2xl font-normal leading-tight tracking-tight text-white">
             {t('prompt.title')}
           </h2>
         </div>
@@ -222,7 +222,7 @@ export function FirstVisitNoLicencePrompt() {
               <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-600">
                 <CheckCircle2 className="h-6 w-6" strokeWidth={2.2} />
               </span>
-              <h3 className="mt-3 font-display text-lg font-extrabold text-navy">
+              <h3 className="mt-3 font-display text-lg font-normal tracking-tight text-ink">
                 {t('done.callbackTitle')}
               </h3>
               <p className="mt-1.5 text-sm leading-relaxed text-body">
