@@ -5,9 +5,9 @@ import { captureFromLocation } from '@/lib/attribution';
 
 /** Fire a page_view event on every route change. Capture UTM first. */
 export function usePageTracking() {
-  const location = useLocation();
+  const { pathname, search } = useLocation();
   useEffect(() => {
-    captureFromLocation(location);
-    trackEvent(EVENT.PAGE_VIEW, { path: location.pathname });
-  }, [location.pathname, location.search]);
+    captureFromLocation({ pathname, search });
+    trackEvent(EVENT.PAGE_VIEW, { path: pathname });
+  }, [pathname, search]);
 }

@@ -65,7 +65,7 @@ export function FacebookPageFeed({ pageUrl }) {
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [pageUrl]);
+  }, [pageUrl, boxRef]);
 
   if (!src || !pageUrl) return null;
 

@@ -230,7 +230,7 @@ function buildRoutes(catalog) {
   }),
   {
     path: '/best-electric-scooters-berhampore',
-    title: 'Best Electric Scooters in Berhampore (2026) | Biswajit Power Hub',
+    title: 'Best Electric Scooters in Berhampore (2026) | Power Hub',
     description:
       `Compare the best electric scooters in Berhampore${fromPrice ? ` from ${fromPrice}` : ''}. Live showroom prices. No licence. Test ride at Chunakhali. Call 096355 05436.`,
     h1: 'Best Electric Scooters in Berhampore (2026) — Top Models Compared',
@@ -252,7 +252,7 @@ function buildRoutes(catalog) {
     path: '/no-licence-electric-scooters-west-bengal',
     title: 'No Licence Electric Scooters in West Bengal (2026) Guide',
     description:
-      `No licence, no registration electric scooters in West Bengal${fromPrice ? ` from ${fromPrice}` : ''}. Legal low-speed EVs at Biswajit Power Hub, Berhampore. Test ride today. Call 096355 05436.`,
+      `No licence, no registration electric scooters in West Bengal${fromPrice ? ` from ${fromPrice}` : ''}. Legal low-speed EVs at Biswajit Power Hub. Test ride today. Call 096355 05436.`,
     h1: 'No Licence Electric Scooters in West Bengal (2026) — Complete Guide',
     schema: 'crumbs',
     crawlText:
@@ -290,7 +290,7 @@ function buildRoutes(catalog) {
   },
   {
     path: '/battery-scooty-berhampore',
-    title: `Battery Scooty in Berhampore | E-Scooty Showroom${fromPrice ? ` From ${fromPrice}` : ''}`,
+    title: `Battery Scooty in Berhampore | E-Scooty${fromPrice ? ` From ${fromPrice}` : ''}`,
     description:
       `Battery scooty / e-scooty showroom in Berhampore at Chunakhali Bus Stand${fromPrice ? ` — from ${fromPrice}` : ''}. No licence models, free test ride, EMI. Call 096355 05436.`,
     h1: `Battery Scooty in Berhampore — Local E-Scooty Showroom at Chunakhali${fromPrice ? ` (From ${fromPrice})` : ''}`,
@@ -300,7 +300,7 @@ function buildRoutes(catalog) {
   },
   {
     path: '/areas-we-serve',
-    title: 'Areas We Serve — Murshidabad Electric Scooters | Biswajit Power Hub',
+    title: 'Areas We Serve in Murshidabad | Biswajit Power Hub',
     description:
       'Biswajit Power Hub serves Berhampore, Cossimbazar, Lalbagh, Jiaganj, Kandi, Domkal, Lalgola and more. Visit Chunakhali showroom. Call 096355 05436.',
     h1: 'Areas We Serve — Murshidabad',
@@ -327,7 +327,7 @@ function buildRoutes(catalog) {
   },
   {
     path: '/about',
-    title: 'About Biswajit Power Hub — EV Dealer in Berhampore, Murshidabad',
+    title: 'About Biswajit Power Hub — EV Dealer, Berhampore',
     description:
       'Trusted electric scooter showroom in Berhampore, Murshidabad. No licence EVs, battery upgrades, test rides at Chunakhali Bus Stand.',
     h1: 'About Biswajit Power Hub — Trusted EV Dealer in Berhampore, Murshidabad',
@@ -367,7 +367,7 @@ function buildRoutes(catalog) {
   },
   {
     path: '/accessories',
-    title: 'Spare Parts & Accessories | Biswajit Power Hub, Berhampore',
+    title: 'Spare Parts & Accessories | Biswajit Power Hub',
     description:
       'Genuine spare parts and body panels for electric scooters — batteries, tyres, panels, mirrors, and more.',
     h1: 'Spare Parts & Accessories',
@@ -642,7 +642,7 @@ async function buildNoindexCatalogRoutes() {
     const indexable = desc.length >= 40 || seedAccessoryIds.has(row.id);
     routes.push({
       path: `/accessories/${row.id}`,
-      title: `${name} | Biswajit Power Hub, Berhampore`,
+      title: `${name} | Biswajit Power Hub`,
       description:
         desc ||
         `${name} spare parts and accessories at Biswajit Power Hub, Chunakhali, Berhampore. Call 096355 05436.`,
@@ -710,52 +710,6 @@ function sellerRef() {
       addressCountry: 'IN',
     },
   };
-}
-
-function offerForScooter(scooter, url) {
-  const variants = Array.isArray(scooter.variants) ? scooter.variants : [];
-  const prices = variants.map((v) => Number(v.price)).filter((n) => Number.isFinite(n) && n > 0);
-  const seller = sellerRef();
-  if (prices.length > 1) {
-    const low = Math.min(...prices);
-    const high = Math.max(...prices);
-    return {
-      '@type': 'AggregateOffer',
-      url,
-      price: String(low),
-      lowPrice: String(low),
-      highPrice: String(high),
-      offerCount: String(prices.length),
-      priceCurrency: 'INR',
-      availability: 'https://schema.org/InStock',
-      seller,
-    };
-  }
-  const price = prices[0] || Number(scooter.price) || 0;
-  return {
-    '@type': 'Offer',
-    url,
-    price: String(price),
-    priceCurrency: 'INR',
-    availability: 'https://schema.org/InStock',
-    seller,
-  };
-}
-
-function offerCatalogItems() {
-  return SCOOTERS.map((scooter) => {
-    const url = `${BASE}/scooters/${scooter.id}`;
-    const offer = offerForScooter(scooter, url);
-    return {
-      ...offer,
-      itemOffered: {
-        '@type': 'Product',
-        name: `${scooter.name} Electric Scooter`,
-        url,
-        offers: offer,
-      },
-    };
-  });
 }
 
 function localBusinessSchema() {
@@ -1386,7 +1340,7 @@ ${homeLcp}
   <a href="https://wa.me/919635505436" style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0.75rem 1.25rem;background:#25d366;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;">WhatsApp</a>
   <a href="${MAPS_URL}" style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0.75rem 1.25rem;background:#4285f4;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;">Get Directions</a>
 </nav>
-<main data-seo-prerender="true" style="font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:20px 16px 120px;line-height:1.6;color:#4a4a4a;">
+<main data-seo-prerender="true" style="font-family:system-ui,sans-serif;max-width:800px;min-height:100vh;box-sizing:border-box;margin:0 auto;padding:20px 16px 120px;line-height:1.6;color:#4a4a4a;">
   <h1 style="color:#1a1a1a;font-size:1.75rem;line-height:1.25;">${h1}</h1>
   <p>${desc}</p>
   ${midImage}

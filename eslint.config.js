@@ -29,4 +29,14 @@ export default [
       'no-unused-vars': ['warn', { argsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' }],
     },
   },
+  {
+    // Providers intentionally export their hook next to the component.
+    files: [
+      'src/context/**',
+      'src/components/common/Reveal.jsx',
+      'src/components/common/ScrollToTop.jsx',
+      'src/components/ui/Toast.jsx',
+    ],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
 ];
