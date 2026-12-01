@@ -12,6 +12,22 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="shortcut icon" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- Hide the crawler copy inside #root before first paint. React replaces it. -->
+    <style>
+      html { background: #071018; }
+      #seo-static {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1px;
+        height: 1px;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        contain: strict;
+      }
+    </style>
     <link rel="canonical" href="https://biswajitpowerhub.in/" />
     <link rel="alternate" hreflang="en-IN" href="https://biswajitpowerhub.in/" />
     <link rel="alternate" hreflang="x-default" href="https://biswajitpowerhub.in/" />
