@@ -33,50 +33,50 @@ export function HomeModelPrices({ scooters = [] }) {
   const roleById = new Map(guides.map((guide) => [guide.id, guide.role]));
   const board = sortByShowroomPrice(scooters, offers);
   return (
-    <section className="border-b border-line bg-surface-alt py-6 sm:py-8" aria-labelledby="prices-heading">
+    <section className="bg-bg py-16 sm:py-20" aria-labelledby="prices-heading">
       <div className="container-px">
-        <h2 id="prices-heading" className="dealer-section-title text-center">
+        <h2 id="prices-heading" className="dealer-section-title">
           {t('home.prices')}
         </h2>
-        <p className="mx-auto mt-2 max-w-lg text-center text-sm text-muted">
+        <p className="mt-3 max-w-lg text-sm text-muted sm:text-base">
           {t('home.pricesHint')}
         </p>
-        <ul className="mt-6 flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <ul className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
           {board.map((scooter) => {
             const priceQuote = quote(getStartingPrice(scooter), scooter.id);
             const emi = emiFrom({ price: priceQuote.sale, settings });
             const role = roleById.get(String(scooter.id));
             const imgSrc = photos?.models?.[scooter.id]?.url || scooter.images?.[0];
             return (
-              <li key={scooter.id} className="w-[min(17.5rem,calc(100%-4.5rem))] shrink-0 snap-start lg:w-[11.5rem]">
+              <li key={scooter.id}>
                 <Link
                   to={`/scooters/${scooter.id}`}
-                  className="flex h-full flex-col rounded-lg bg-white p-3 ring-1 ring-line transition hover:ring-navy/30"
+                  className="group flex h-full flex-col overflow-hidden rounded-2xl bg-surface ring-1 ring-line transition duration-300 hover:-translate-y-1 hover:ring-ink/20"
                 >
-                  {role ? (
-                    <span className={`mb-2 inline-flex w-fit rounded-full px-2 py-0.5 text-[10px] font-black uppercase tracking-wide ${ROLE_CLASS[role] || ROLE_CLASS.next}`}>
-                      {t(`guide.${role}`)}
-                    </span>
-                  ) : (
-                    <span className="mb-2 inline-flex h-[18px]" aria-hidden />
-                  )}
                   <ScooterImage
                     src={imgSrc}
                     alt=""
                     hue={scooter.hue}
                     name=""
-                    width={240}
-                    height={160}
+                    width={480}
+                    height={360}
                     loading="lazy"
-                    className="aspect-[4/3] w-full rounded-xl bg-surface-alt"
+                    className="aspect-[4/3] w-full bg-surface-alt"
                     fit="cover"
                   />
-                  <span className="mt-2 block font-display text-sm font-extrabold tracking-tight text-navy">
-                    {scooter.name}
-                  </span>
-                  <SalePriceStack quote={priceQuote} size="sm" align="start" className="mt-1" caption={false} />
-                  <span className="mt-1 block text-[11px] font-semibold text-brand-700">
-                    {t('card.emiFrom', { amount: formatINR(emi) })}
+                  <span className="flex flex-1 flex-col p-4">
+                    {role ? (
+                      <span className={`mb-2 inline-flex w-fit rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${ROLE_CLASS[role] || ROLE_CLASS.next}`}>
+                        {t(`guide.${role}`)}
+                      </span>
+                    ) : null}
+                    <span className="font-display text-lg font-medium tracking-tight text-ink">
+                      {scooter.name}
+                    </span>
+                    <SalePriceStack quote={priceQuote} size="sm" align="start" className="mt-2" caption={false} />
+                    <span className="mt-auto pt-2 text-xs font-medium text-muted">
+                      {t('card.emiFrom', { amount: formatINR(emi) })}
+                    </span>
                   </span>
                 </Link>
               </li>

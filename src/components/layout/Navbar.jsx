@@ -39,9 +39,9 @@ function DesktopNavItem({ link, t }) {
         to={link.to}
         className={cn(
           'relative whitespace-nowrap px-3 py-2 text-[13px] font-semibold transition-colors xl:px-3.5 xl:text-sm',
-          isActive ? 'text-navy' : 'text-body hover:text-navy',
+          isActive ? 'text-white' : 'text-white/70 hover:text-white',
           isActive &&
-            'after:absolute after:bottom-0 after:left-3 after:right-3 after:h-[2px] after:bg-brand-500',
+            'after:absolute after:bottom-0 after:left-3 after:right-3 after:h-px after:bg-gold',
         )}
       >
         {label}
@@ -59,9 +59,9 @@ function DesktopNavItem({ link, t }) {
         to={link.to}
         className={cn(
           'relative inline-flex items-center gap-1 whitespace-nowrap px-3 py-2 text-[13px] font-semibold transition-colors xl:px-3.5 xl:text-sm',
-          isActive ? 'text-navy' : 'text-body hover:text-navy',
+          isActive ? 'text-white' : 'text-white/70 hover:text-white',
           isActive &&
-            'after:absolute after:bottom-0 after:left-3 after:right-3 after:h-[2px] after:bg-brand-500',
+            'after:absolute after:bottom-0 after:left-3 after:right-3 after:h-px after:bg-gold',
         )}
         aria-expanded={open}
         aria-haspopup="true"
@@ -77,13 +77,13 @@ function DesktopNavItem({ link, t }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 6 }}
             transition={{ duration: 0.15 }}
-            className="absolute left-0 top-full z-50 min-w-[180px] border border-line bg-white py-2 shadow-card"
+            className="absolute left-0 top-full z-50 min-w-[180px] border border-white/10 bg-ink py-2"
           >
             {link.children.map((child) => (
               <Link
                 key={child.to}
                 to={child.to}
-                className="block px-4 py-2.5 text-sm font-medium text-body transition hover:bg-surface-alt hover:text-navy"
+                className="block px-4 py-2.5 text-sm font-medium text-white/80 transition hover:bg-white/10 hover:text-white"
               >
                 {navLabel(child, t)}
               </Link>
@@ -127,7 +127,7 @@ export function Navbar() {
   return (
     <header
       className={cn(
-        'fixed inset-x-0 top-0 z-50 w-full border-b border-black/10 bg-white transition-shadow duration-300',
+        'fixed inset-x-0 top-0 z-50 w-full border-b border-white/10 bg-ink',
         'pt-[env(safe-area-inset-top,0px)]',
         scrolled && 'shadow-soft',
       )}
@@ -135,10 +135,10 @@ export function Navbar() {
       <nav className="container-px flex h-[var(--header-height)] min-w-0 items-center justify-between gap-2">
         <Link
           to="/"
-          className="min-w-0 max-w-[calc(100%-3rem)] shrink font-display text-sm font-extrabold tracking-tight text-navy sm:text-base"
+          className="min-w-0 max-w-[calc(100%-3rem)] shrink font-display text-sm font-medium tracking-tight text-white sm:text-base"
           aria-label={SITE.name}
         >
-          Biswajit <span className="text-brand-500">Power Hub</span>
+          Biswajit <span className="text-gold">Power Hub</span>
         </Link>
 
         <div className="hidden min-w-0 shrink items-center gap-0.5 lg:flex">
@@ -148,7 +148,7 @@ export function Navbar() {
         </div>
 
         <div className="hidden shrink-0 items-center gap-2 lg:flex">
-          <LanguageToggle compact />
+          <LanguageToggle compact tone="dark" />
           <Button
             variant="dealerPrimary"
             size="sm"
@@ -161,9 +161,9 @@ export function Navbar() {
           </Button>
         </div>
         <div className="flex shrink-0 items-center gap-1 lg:hidden">
-          <LanguageToggle compact />
+          <LanguageToggle compact tone="dark" />
           <button
-            className="tap-target -mr-2 flex items-center justify-center rounded-dealer p-2 text-navy"
+            className="tap-target -mr-2 flex items-center justify-center rounded-lg p-2 text-white"
             onClick={() => setOpen((o) => !o)}
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
@@ -188,7 +188,7 @@ export function Navbar() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.2 }}
-              className="absolute inset-x-0 top-[var(--header-height)] z-50 max-h-[calc(100dvh-var(--header-offset))] overflow-y-auto border-b border-line bg-white px-4 pb-6 pt-3 shadow-card sm:px-5 lg:hidden"
+              className="absolute inset-x-0 top-[var(--header-height)] z-50 max-h-[calc(100dvh-var(--header-offset))] overflow-y-auto border-b border-white/10 bg-ink px-4 pb-6 pt-3 sm:px-5 lg:hidden"
             >
               <div className="flex flex-col gap-0.5">
                 {NAV_LINKS.map((link) =>
@@ -197,7 +197,7 @@ export function Navbar() {
                       <button
                         type="button"
                         onClick={() => setMobileProductOpen((v) => !v)}
-                        className="flex w-full items-center justify-between rounded-lg px-4 py-3.5 text-left text-sm font-semibold text-navy"
+                        className="flex w-full items-center justify-between rounded-lg px-4 py-3.5 text-left text-sm font-medium text-white"
                       >
                         {navLabel(link, t)}
                         <ChevronDown
@@ -213,7 +213,7 @@ export function Navbar() {
                               className={({ isActive }) =>
                                 cn(
                                   'block rounded-dealer px-4 py-2.5 text-sm font-semibold',
-                                  isActive ? 'bg-brand-50 text-brand-600' : 'text-body hover:bg-surface-alt',
+                                  isActive ? 'bg-white/10 text-gold' : 'text-white/75 hover:bg-white/10',
                                 )
                               }
                             >
@@ -230,7 +230,7 @@ export function Navbar() {
                       className={({ isActive }) =>
                         cn(
                           'rounded-lg px-4 py-3.5 text-sm font-semibold transition-colors',
-                          isActive ? 'bg-brand-50 text-brand-600' : 'text-navy hover:bg-surface-alt',
+                          isActive ? 'bg-white/10 text-gold' : 'text-white/80 hover:bg-white/10',
                         )
                       }
                     >
@@ -240,7 +240,7 @@ export function Navbar() {
                 )}
               </div>
               <div className="mt-4 flex items-center justify-between gap-3">
-                <LanguageToggle />
+                <LanguageToggle tone="dark" />
                 <Button
                   variant="dealerPrimary"
                   href={telUrl(undefined, site)}
@@ -252,7 +252,7 @@ export function Navbar() {
                   {t('cta.callUs')}
                 </Button>
               </div>
-              <p className="mt-4 text-center text-xs text-muted">
+              <p className="mt-4 text-center text-xs text-white/50">
                 {site.address.line}, {site.address.pincode}
               </p>
             </motion.div>
