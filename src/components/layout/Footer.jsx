@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { Facebook, Instagram } from 'lucide-react';
 import { riseProps } from '@/lib/motion';
 import { Logo } from '@/components/common/Logo';
 import {
   FOOTER_QUICK_LINKS,
   FOOTER_MODEL_LINKS,
-  FOOTER_MORE_LINKS,
   whatsappUrl,
   telUrl,
   formatPhoneDisplay,
@@ -75,9 +75,21 @@ export function Footer() {
               {t('cta.whatsapp')}
             </a>
           </div>
+          <div className="mt-3 flex gap-3">
+            {site.social?.instagram ? (
+              <a href={site.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="text-white/70 hover:text-white">
+                <Instagram className="h-5 w-5" />
+              </a>
+            ) : null}
+            {site.social?.facebook ? (
+              <a href={site.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="text-white/70 hover:text-white">
+                <Facebook className="h-5 w-5" />
+              </a>
+            ) : null}
+          </div>
         </div>
 
-        <motion.div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:gap-x-6 sm:gap-y-8 lg:grid-cols-4 lg:gap-8" {...riseProps()}>
+        <motion.div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:gap-x-6 sm:gap-y-8 lg:grid-cols-3 xl:grid-cols-6 xl:gap-8" {...riseProps()}>
           <div className="hidden lg:block">
             <Logo compact light className="origin-left" />
             <address className="mt-4 not-italic text-sm leading-relaxed text-white/60">
@@ -103,6 +115,18 @@ export function Footer() {
                 {t('cta.whatsapp')}
               </a>
             </p>
+            <div className="mt-4 flex gap-3">
+              {site.social?.instagram ? (
+                <a href={site.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="text-white/70 hover:text-white">
+                  <Instagram className="h-5 w-5" />
+                </a>
+              ) : null}
+              {site.social?.facebook ? (
+                <a href={site.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="text-white/70 hover:text-white">
+                  <Facebook className="h-5 w-5" />
+                </a>
+              ) : null}
+            </div>
           </div>
 
           <FooterLinkColumn
@@ -118,17 +142,51 @@ export function Footer() {
             }
           />
 
-          <FooterLinkColumn title={t('footer.more')} t={t} links={FOOTER_MORE_LINKS} />
+          <FooterLinkColumn
+            title={t('footer.buy')}
+            t={t}
+            links={[
+              { label: 'Finance', to: '/finance' },
+              { label: 'Compare', to: '/compare' },
+              { label: 'Test ride', to: '/test-ride-berhampore' },
+              { label: 'Offers', to: '/offers' },
+            ]}
+          />
 
-          <FooterLinkColumn title={t('footer.quick')} t={t} links={FOOTER_QUICK_LINKS} />
+          <FooterLinkColumn
+            title={t('footer.own')}
+            t={t}
+            links={[
+              { label: 'Service', to: '/service' },
+              { label: 'Battery upgrade', to: '/battery-upgrade-berhampore' },
+              { label: 'Battery guide', to: '/guides/battery-upgrade-guide-berhampore' },
+              { label: 'Accessories', to: '/accessories' },
+              { label: 'Guides', to: '/guides' },
+            ]}
+          />
+
+          <FooterLinkColumn
+            title={t('footer.company')}
+            t={t}
+            links={[
+              { label: 'About', to: '/about' },
+              { label: 'Our Community', to: '/community' },
+              { label: 'Social', to: '/social' },
+            ]}
+          />
+
+          <FooterLinkColumn title={t('footer.support')} t={t} links={FOOTER_QUICK_LINKS} />
         </motion.div>
       </div>
 
       <div className="border-t border-white/10">
         <div className="container-px flex flex-col items-center gap-1 py-3 text-center sm:flex-row sm:justify-between sm:gap-2 sm:py-5 sm:text-left">
-          <p className="text-[11px] leading-snug text-white/50 sm:text-sm">
-            © {year} {site.name}. {t('footer.copy')}
-          </p>
+          <div>
+            <p className="text-[11px] leading-snug text-white/50 sm:text-sm">
+              © {year} {site.name}. {t('footer.copy')}
+            </p>
+            <p className="mt-1 max-w-xl text-[11px] leading-snug text-white/40">{t('footer.rangeNote')}</p>
+          </div>
           <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 text-[11px] sm:gap-x-3 sm:text-sm">
             <Link to="/terms" className="text-white/50 hover:text-white">
               {t('footer.terms')}

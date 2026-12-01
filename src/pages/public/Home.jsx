@@ -5,6 +5,8 @@ import { PromotionalOffers } from '@/components/sections/PromotionalOffers';
 import { HomeModelPrices } from '@/components/sections/HomeModelPrices';
 import { HomeStats, HomeHighlights, HomeActions, ScooterFinder, HomeStories, HomeClose } from '@/components/sections/HomeBands';
 import { HomeSavings } from '@/components/sections/HomeSavings';
+import { HomeLineup, HomeOwnerStories } from '@/components/sections/HomeLineup';
+import { HomeTalk } from '@/components/sections/HomeTalk';
 import { LocateUs } from '@/components/sections/LocateUs';
 import { DealerFaq } from '@/components/sections/DealerFaq';
 import { Link } from 'react-router-dom';
@@ -146,8 +148,11 @@ export default function Home() {
       <PromotionalOffers compact />
       <HomeStories />
       <HomeSavings scooters={modelGrid} />
+      <HomeLineup scooters={modelGrid} />
+      <HomeOwnerStories />
       <LocateUs />
       <DealerFaq faqs={faqs} />
+      <HomeTalk scooters={modelGrid} />
       <HomeClose />
       <section className="bg-surface-alt">
         <div className="container-px flex flex-col items-start gap-2 py-8 sm:flex-row sm:items-center sm:justify-between">
