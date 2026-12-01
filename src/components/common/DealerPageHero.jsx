@@ -13,13 +13,15 @@ export function DealerPageHero({
   className,
 }) {
   return (
-    <section className={cn('border-b border-line bg-white', className)}>
-      <div className="container-px py-8 sm:py-10">
-        {breadcrumbs?.length ? <Breadcrumbs items={breadcrumbs} /> : null}
+    <section className={cn('-mt-[var(--header-offset)] px-2 pt-2 text-white sm:px-3', className)}>
+      <div className="container-px rounded-[28px] bg-[#121417] py-16 sm:py-20 lg:py-24">
+        {breadcrumbs?.length ? (
+          <Breadcrumbs items={breadcrumbs} className="text-white/60 [&_a]:text-white/70 [&_a:hover]:text-white" />
+        ) : null}
         {eyebrow ? (
           <p
             className={cn(
-              'text-sm font-semibold text-muted',
+              'text-xs font-medium uppercase tracking-[0.22em] text-go',
               breadcrumbs?.length ? 'mt-4' : '',
             )}
           >
@@ -28,14 +30,14 @@ export function DealerPageHero({
         ) : null}
         <h1
           className={cn(
-            'font-display text-2xl font-extrabold tracking-tight text-navy sm:text-3xl',
-            eyebrow || breadcrumbs?.length ? 'mt-2' : '',
+            'font-display text-4xl font-normal tracking-tight text-white sm:text-6xl',
+            eyebrow || breadcrumbs?.length ? 'mt-3' : '',
           )}
         >
           {title}
         </h1>
         {subtitle ? (
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-body sm:text-base">{subtitle}</p>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/70">{subtitle}</p>
         ) : null}
         {children}
       </div>

@@ -35,6 +35,16 @@ export default function Home() {
   const { offers: saleOffers } = useSaleOffers();
   const catalog = allScooters?.length ? allScooters : SCOOTERS;
   const fromPrice = formatCatalogFromPrice(catalog, saleOffers);
+  const rangeKm = useMemo(() => {
+    let max = 0;
+    for (const scooter of catalog) {
+      for (const variant of scooter.variants || []) {
+        const km = Number(variant.range);
+        if (km > max) max = km;
+      }
+    }
+    return max;
+  }, [catalog]);
   const faqs = useMemo(
     () => buildSiteFaqs(site.faqs?.length ? site.faqs : SITE_FAQS, catalog, saleOffers),
     [site.faqs, catalog, saleOffers],
@@ -126,13 +136,13 @@ export default function Home() {
         preloadImageSizes={heroPreload?.sizes}
       />
 
-      <HeroCarousel heroImageUrl={financeSettings?.heroImageUrl} fromPrice={fromPrice} />
+      <HeroCarousel heroImageUrl={financeSettings?.heroImageUrl} fromPrice={fromPrice} rangeKm={rangeKm} />
       <HomeModelPrices scooters={modelGrid} />
       <ShowroomFacts />
       <PromotionalOffers compact />
       <LocateUs />
       <DealerFaq faqs={faqs} />
-      <section className="border-b border-line bg-white">
+      <section className="bg-surface-alt">
         <div className="container-px flex flex-col items-start gap-2 py-8 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-body">{t('home.communityLine')}</p>
           <Link to="/community" className="text-sm font-semibold text-navy underline-offset-2 hover:underline">

@@ -62,7 +62,7 @@ export default function About() {
         titleTemplate={false}
       />
 
-      <section className="relative isolate min-h-[40vh] overflow-hidden bg-heading sm:min-h-[46vh]">
+      <section className="relative isolate -mt-[var(--header-offset)] mx-2 min-h-[72vh] overflow-hidden rounded-[28px] bg-[#121417] sm:mx-3 sm:min-h-[78vh]">
         <SiteImage
           src={aboutPhoto}
           alt={
@@ -80,14 +80,14 @@ export default function About() {
           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-heading via-heading/60 to-heading/30"
           aria-hidden
         />
-        <div className="container-px relative flex min-h-[40vh] flex-col justify-end pb-10 pt-20 sm:min-h-[46vh] sm:pb-14">
+        <div className="container-px relative flex min-h-[72vh] flex-col justify-end pb-12 pt-28 sm:min-h-[78vh] sm:pb-16">
           <Breadcrumbs
             items={[{ name: t('crumb.home'), to: '/' }, { name: t('nav.about') }]}
             className="mb-0 text-white/70 [&_a]:text-white/80 [&_a:hover]:text-white [&_[aria-current]]:text-white"
           />
           <Reveal>
-            <p className="mt-4 text-xs font-bold uppercase tracking-[0.2em] text-brand-200">{t('about.eyebrow')}</p>
-            <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            <p className="mt-4 text-xs font-medium uppercase tracking-[0.22em] text-go">{t('about.eyebrow')}</p>
+            <h1 className="mt-2 font-display text-4xl font-normal tracking-tight text-white sm:text-6xl">
               {t('about.h1')}
             </h1>
             <p className="mt-3 max-w-xl text-base text-white/80">

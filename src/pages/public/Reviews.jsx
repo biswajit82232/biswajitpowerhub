@@ -117,10 +117,10 @@ export default function Reviews() {
       >
         <div className="mt-4 flex items-center gap-3">
           <Stars value={Number(avg)} size={20} />
-          <span className="font-display text-xl font-extrabold text-navy">
+          <span className="font-display text-xl font-medium text-white">
             {Number(avg).toFixed(1)}
           </span>
-          <span className="text-sm text-muted">
+          <span className="text-sm text-white/70">
             {t('com.stories', { n: displayReviews?.length || GBP_RATING.reviewCount })}
           </span>
         </div>

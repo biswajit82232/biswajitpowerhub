@@ -1,50 +1,62 @@
-import { Phone, MessageCircle } from 'lucide-react';
-import Button from '@/components/ui/Button';
-import { telUrl, whatsappUrl } from '@/config/site';
+import { ArrowUpRight, MessageCircle, Phone } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { SITE, telUrl, whatsappUrl } from '@/config/site';
 import { useSite } from '@/context/SiteSettingsContext';
 import { useLocale } from '@/context/LocaleContext';
 import { trackEvent, EVENT } from '@/lib/tracking';
 
 /**
- * Mobile sticky bar — Call and WhatsApp.
+ * Corner showroom dock and a side visit tab, on every page.
+ * Call stays in the menu and the footer; WhatsApp is the green circle.
  */
 export function MobileLocalCTA() {
   const { site } = useSite();
   const { t } = useLocale();
+  const directions = site.maps?.link || SITE.maps?.link;
 
   return (
-    <div
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden"
-      role="navigation"
-      aria-label="Call or WhatsApp the showroom"
-    >
-      <div className="mx-auto grid w-full max-w-lg grid-cols-2 gap-2">
-        <Button
-          href={telUrl(undefined, site)}
-          target="_self"
-          variant="dealerPrimary"
-          size="sm"
-          icon={Phone}
-          fullWidth
-          className="min-h-12"
-          onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'mobile_sticky' })}
+    <>
+      <a
+        href={directions}
+        className="fixed right-0 top-1/2 z-40 hidden -translate-y-1/2 rounded-l-2xl bg-ink px-2 py-4 text-[10px] font-semibold uppercase tracking-[0.18em] text-white [writing-mode:vertical-rl] lg:inline-flex"
+      >
+        {t('dock.visit')}
+      </a>
+      <div
+        className="fixed bottom-3 right-3 z-40 flex items-center gap-2 rounded-full bg-white py-1.5 pl-1.5 pr-1.5 shadow-soft ring-1 ring-black/5 sm:bottom-5 sm:right-5"
+        role="navigation"
+        aria-label="Call or WhatsApp the showroom"
+      >
+        <Link
+          to="/contact"
+          className="grid h-11 w-11 place-items-center rounded-full bg-[#F3F4F1] text-ink"
+          aria-label={t('nav.showroom')}
         >
-          {t('cta.call')}
-        </Button>
-        <Button
+          <ArrowUpRight className="h-4 w-4" />
+        </Link>
+        <Link to="/contact" className="hidden pr-1 sm:block">
+          <span className="block text-sm font-semibold leading-tight text-ink">{t('nav.showroom')}</span>
+          <span className="block text-[11px] text-muted">{t('dock.find')}</span>
+        </Link>
+        <a
+          href={telUrl(undefined, site)}
+          aria-label={t('cta.call')}
+          onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'showroom_dock' })}
+          className="grid h-11 w-11 place-items-center rounded-full bg-brand-500 text-white"
+        >
+          <Phone className="h-4 w-4" />
+        </a>
+        <a
           href={whatsappUrl(undefined, site)}
           target="_blank"
           rel="noopener noreferrer"
-          variant="whatsapp"
-          size="sm"
-          icon={MessageCircle}
-          fullWidth
-          className="min-h-12"
-          onClick={() => trackEvent(EVENT.WHATSAPP_CLICK, { from: 'mobile_sticky' })}
+          aria-label={t('cta.whatsapp')}
+          onClick={() => trackEvent(EVENT.WHATSAPP_CLICK, { from: 'showroom_dock' })}
+          className="grid h-12 w-12 place-items-center rounded-full bg-[#0d8043] text-white"
         >
-          {t('cta.whatsapp')}
-        </Button>
+          <MessageCircle className="h-5 w-5" />
+        </a>
       </div>
-    </div>
+    </>
   );
 }

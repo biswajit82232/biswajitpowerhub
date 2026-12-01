@@ -51,14 +51,17 @@ export default function Scooters() {
         titleTemplate={false}
       />
 
-      <section className="border-b border-line bg-white">
-        <div className="container-px py-8 sm:py-10">
-          <Breadcrumbs items={[{ name: t('crumb.home'), to: '/' }, { name: t('nav.scooters') }]} />
-          <p className="mt-4 text-sm font-semibold text-muted">{t('page.product')}</p>
-          <h1 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">
+      <section className="-mt-[var(--header-offset)] px-2 pt-2 sm:px-3">
+        <div className="container-px rounded-[28px] bg-[#121417] py-16 text-white sm:py-20">
+          <Breadcrumbs
+            items={[{ name: t('crumb.home'), to: '/' }, { name: t('nav.scooters') }]}
+            className="text-white/60 [&_a]:text-white/70 [&_a:hover]:text-white"
+          />
+          <p className="mt-4 text-xs font-medium uppercase tracking-[0.22em] text-go">{t('page.product')}</p>
+          <h1 className="mt-3 font-display text-4xl font-normal tracking-tight text-white sm:text-6xl">
             {t('page.scootersH1')}
           </h1>
-          <p className="mt-2 max-w-xl text-sm text-body sm:text-base">
+          <p className="mt-4 max-w-xl text-base text-white/70">
             {t('page.scootersSub')}
           </p>
         </div>

@@ -45,11 +45,12 @@ export function SiteImage({
   }
 
   const show = Boolean(src) && !exhausted;
+  const fill = /\babsolute\b/.test(className || '');
 
   return (
     <div
-      className={cn('relative isolate overflow-hidden bg-brand-50', className)}
-      style={{ aspectRatio: width && height ? `${width} / ${height}` : undefined }}
+      className={cn('relative isolate overflow-hidden', fill ? 'bg-transparent' : 'bg-brand-50', className)}
+      style={fill || !(width && height) ? undefined : { aspectRatio: `${width} / ${height}` }}
     >
       {show ? (
         <img
@@ -71,8 +72,8 @@ export function SiteImage({
           role="img"
           aria-label={alt || placeholderLabel}
         >
-          <ImageIcon className="h-8 w-8 text-brand-300" strokeWidth={1.5} />
-          <span className="text-sm font-semibold text-muted">{placeholderLabel}</span>
+          <ImageIcon className={cn('h-8 w-8', fill ? 'text-white/40' : 'text-brand-300')} strokeWidth={1.5} />
+          <span className={cn('text-sm font-semibold', fill ? 'text-white/70' : 'text-muted')}>{placeholderLabel}</span>
           {alt ? <span className="sr-only">{alt}</span> : null}
         </div>
       )}

@@ -83,9 +83,9 @@ export function ExploreRange({ scooters = [], loading = false, title }) {
                 type="button"
                 onClick={() => setTab(tabItem.id)}
                 className={cn(
-                  'rounded-lg border px-4 py-2 text-xs font-semibold transition sm:px-5 sm:text-sm',
+                  'rounded-full border px-4 py-2 text-xs font-semibold transition sm:px-5 sm:text-sm',
                   activeTab === tabItem.id
-                    ? 'border-navy bg-navy text-white'
+                    ? 'border-ink bg-ink text-white'
                     : 'border-navy/40 bg-white text-navy hover:border-navy',
                 )}
               >
