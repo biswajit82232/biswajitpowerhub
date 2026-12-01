@@ -70,6 +70,34 @@ export function simulate({
   };
 }
 
+/** Wall energy for one kilometre, from pack size, charge loss, and real range. */
+export function wallEnergyWhPerKm(scooter) {
+  const capacityKwh = parseBatteryKwhOrNull(scooter?.batteryCapacity);
+  const claimedRange = Number(scooter?.range) || 0;
+  const realFactor = Number(scooter?.realRangeFactor) || DEFAULT_REAL_RANGE_FACTOR;
+  const realRange = Math.round(claimedRange * realFactor);
+  if (!capacityKwh || !realRange) return null;
+  return Math.round(((capacityKwh / CHARGE_EFFICIENCY) / realRange) * 1000);
+}
+
+/** Pocket figure over several years. Months are the year split by 12, so they add back up. */
+export function projectSavings(result, years) {
+  const yrs = clamp(Math.round(Number(years) || 1), 1, 8);
+  const annualEv = Math.max(0, Number(result?.annualCost) || 0);
+  const annualPetrol = Math.max(0, Number(result?.annualPetrol) || 0);
+  const kept = Math.round((Number(result?.annualSavings) || 0) * yrs);
+  const cheaper = annualPetrol > 0 ? Math.min(99, Math.round((1 - annualEv / annualPetrol) * 100)) : 0;
+  return {
+    years: yrs,
+    kept,
+    cheaper,
+    monthlyEv: Math.round(annualEv / 12),
+    annualEv,
+    monthlyPetrol: Math.round(annualPetrol / 12),
+    annualPetrol,
+  };
+}
+
 /** Human-friendly charging frequency — never show decimal "days". */
 export function getChargingHabit(daysBetweenCharges) {
   if (!Number.isFinite(daysBetweenCharges) || daysBetweenCharges <= 0) {

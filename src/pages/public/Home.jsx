@@ -4,6 +4,7 @@ import { HeroCarousel } from '@/components/sections/HeroCarousel';
 import { PromotionalOffers } from '@/components/sections/PromotionalOffers';
 import { HomeModelPrices } from '@/components/sections/HomeModelPrices';
 import { HomeStats, HomeHighlights, HomeActions, ScooterFinder, HomeStories, HomeClose } from '@/components/sections/HomeBands';
+import { HomeSavings } from '@/components/sections/HomeSavings';
 import { LocateUs } from '@/components/sections/LocateUs';
 import { DealerFaq } from '@/components/sections/DealerFaq';
 import { Link } from 'react-router-dom';
@@ -144,6 +145,7 @@ export default function Home() {
       <ScooterFinder scooters={modelGrid} />
       <PromotionalOffers compact />
       <HomeStories />
+      <HomeSavings scooters={modelGrid} />
       <LocateUs />
       <DealerFaq faqs={faqs} />
       <HomeClose />
