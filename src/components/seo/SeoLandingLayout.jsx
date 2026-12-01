@@ -106,15 +106,15 @@ export function SeoLandingLayout({
     <>
       <SEO title={title} description={description} path={path} jsonLd={jsonLd} titleTemplate={false} />
       <article>
-        <header className="relative overflow-hidden bg-ink text-white">
+        <header className="relative overflow-hidden border-b border-line bg-white">
           <div className="container-px relative py-12 sm:py-16 lg:py-20">
-            <Breadcrumbs items={breadcrumbs} className="text-white/60 [&_a]:hover:text-white" />
+            <Breadcrumbs items={breadcrumbs} />
             <Reveal>
-              <h1 className="mt-4 max-w-4xl font-display text-3xl font-medium tracking-tight text-white sm:text-5xl">
+              <h1 className="mt-4 max-w-4xl font-display text-3xl font-extrabold tracking-tight text-navy sm:text-4xl">
                 {h1}
               </h1>
               {intro ? (
-                <p className="mt-5 max-w-3xl text-base leading-relaxed text-white/75 sm:text-lg">{intro}</p>
+                <p className="mt-5 max-w-3xl text-base leading-relaxed text-body sm:text-lg">{intro}</p>
               ) : null}
               <div className="mt-8">
                 <ShowroomCtaRow from={path} />
