@@ -19,6 +19,7 @@ import { ScooterForm } from '@/features/scooters/ScooterForm';
 import { useToast } from '@/components/ui/Toast';
 import { useAsync } from '@/hooks/useAsync';
 import { getScooters, upsertScooter, deleteScooter, updateStock } from '@/features/scooters/scooterService';
+import { getBatteryCatalog } from '@/features/batteries/batteryService';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { formatINR } from '@/lib/utils';
 import {
@@ -30,6 +31,7 @@ import {
 export default function Inventory() {
   const { toast } = useToast();
   const { data: scooters, loading, refetch } = useAsync(() => getScooters(), []);
+  const { data: batteries, loading: batteriesLoading } = useAsync(() => getBatteryCatalog(), []);
   const [editing, setEditing] = useState(null);
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -112,9 +114,12 @@ export default function Inventory() {
       <AdminSEO title="Inventory" />
       <AdminHeader
         title="Inventory"
-        subtitle={`${counts.all} models · manage scooters, battery packs & stock`}
+        subtitle={`${counts.all} models · starting price, then tick batteries`}
         action={
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+            <Button to="/admin/batteries" variant="secondary" className="w-full sm:w-auto">
+              Batteries
+            </Button>
             <Button to="/admin/vyapar" variant="secondary" icon={RefreshCw} className="w-full sm:w-auto">
               Vyapar Sync
             </Button>
@@ -255,7 +260,18 @@ export default function Inventory() {
       )}
 
       <Modal open={open} onClose={() => setOpen(false)} title={editing ? `Edit ${editing.name}` : 'Add Scooter'} size="xl">
-        <ScooterForm initial={editing} onSubmit={handleSave} onCancel={() => setOpen(false)} saving={saving} />
+        {batteriesLoading && !batteries ? (
+          <Skeleton className="h-48" />
+        ) : (
+          <ScooterForm
+            key={editing?.id || 'new'}
+            initial={editing}
+            batteries={batteries || []}
+            onSubmit={handleSave}
+            onCancel={() => setOpen(false)}
+            saving={saving}
+          />
+        )}
       </Modal>
 
       <Modal open={!!confirmDelete} onClose={() => setConfirmDelete(null)} title="Delete scooter?" size="sm">

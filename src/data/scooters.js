@@ -2,36 +2,20 @@
  * Seed scooter catalog — used as a fallback / demo dataset when Supabase
  * is not configured, and as the seed source for `supabase/seed.sql`.
  *
- * Each model has two battery variants: Standard and Lithium Pro.
- * Listing price is the Standard variant (starting price).
+ * Pack prices and ranges come from the shared battery list (Standard is
+ * included in the starting price, Lithium Pro adds its extra). A pack keeps
+ * a pinned price or range only where this model does not follow that list.
  *
  * All models are LOW-SPEED, NON-RTO electric scooters (<= 25 km/h).
  */
 
 import { DEFAULT_REAL_RANGE_FACTOR } from '../lib/rangeDefaults.js';
+import { buildVariantsFromBatteries, stampCatalogVariants } from '../lib/batteryPricing.js';
+import { BATTERIES } from './batteries.js';
 
-const STANDARD_LITHIUM = [
-  {
-    id: 'standard',
-    name: 'Standard',
-    batteryType: 'Standard battery',
-    batteryCapacity: '48V / 24Ah',
-    batteryWarranty: '6 months',
-  },
-  {
-    id: 'lithium-pro',
-    name: 'Lithium Pro',
-    batteryType: 'Lithium Pro battery',
-    batteryCapacity: '48V / 40Ah',
-    batteryWarranty: '2 years',
-  },
-];
-
-function buildVariants(standardPrice, lithiumPrice, standardRange, lithiumRange) {
-  return [
-    { ...STANDARD_LITHIUM[0], price: standardPrice, range: standardRange },
-    { ...STANDARD_LITHIUM[1], price: lithiumPrice, range: lithiumRange },
-  ];
+function catalogVariants(price, range, options) {
+  const built = buildVariantsFromBatteries({ price, range, batteryOptions: options }, BATTERIES);
+  return stampCatalogVariants(built, options);
 }
 
 const SHARED = {
@@ -70,6 +54,7 @@ export const SCOOTERS = [
     name: 'Single Light',
     tagline: 'Compact, budget-friendly city runabout',
     price: 38999,
+    range: 50,
     hue: 'blue',
     images: [],
     weight: '58 kg',
@@ -77,7 +62,10 @@ export const SCOOTERS = [
     featured: true,
     description:
       'The Single Light is our most accessible electric scooter in Berhampore — perfect for short daily hops, school drops, and market runs across Murshidabad. Lightweight and easy to handle in narrow lanes, with no licence or RTO registration required for this low-speed model. Choose Standard or Lithium Pro battery at Biswajit Power Hub, Chunakhali.',
-    variants: buildVariants(38999, 49999, 50, 65),
+    variants: catalogVariants(38999, 50, [
+      { id: 'standard' },
+      { id: 'lithium-pro' },
+    ]),
     ...SHARED,
     isBudget: true,
   },
@@ -86,6 +74,7 @@ export const SCOOTERS = [
     name: 'Double Light',
     tagline: 'Everyday errands, extra comfort',
     price: 40999,
+    range: 60,
     hue: 'teal',
     images: [],
     weight: '65 kg',
@@ -93,7 +82,10 @@ export const SCOOTERS = [
     featured: true,
     description:
       'The Double Light balances comfort and practicality for daily shop runs and town commutes in Berhampore and Murshidabad. Generous range on both battery options, with a planted ride that replaces petrol scooters effortlessly — no licence needed on this low-speed EV at Biswajit Power Hub.',
-    variants: buildVariants(40999, 51999, 60, 75),
+    variants: catalogVariants(40999, 60, [
+      { id: 'standard' },
+      { id: 'lithium-pro' },
+    ]),
     ...SHARED,
     isBudget: true,
   },
@@ -102,6 +94,7 @@ export const SCOOTERS = [
     name: 'Activa',
     tagline: 'Long-range comfort for longer trips',
     price: 45999,
+    range: 80,
     hue: 'green',
     images: [],
     weight: '72 kg',
@@ -109,7 +102,11 @@ export const SCOOTERS = [
     featured: true,
     description:
       'The Activa Electric Scooter is built for riders in Berhampore who need serious range — Murshidabad district trips on a single charge. Spacious, comfortable, and dependable, with Standard or Lithium Pro batteries. No licence, no registration for this low-speed model. Test ride at Chunakhali Bus Stand.',
-    variants: buildVariants(45999, 57999, 80, 95),
+    // Lithium Pro is ₹1,000 above the shared extra, so this model keeps that price.
+    variants: catalogVariants(45999, 80, [
+      { id: 'standard' },
+      { id: 'lithium-pro', price: 57999 },
+    ]),
     ...SHARED,
     isPremium: true,
     chargingTime: '5–6 hrs',
@@ -119,6 +116,7 @@ export const SCOOTERS = [
     name: 'Zoom',
     tagline: 'Premium pickup, smooth daily commute',
     price: 42999,
+    range: 70,
     hue: 'indigo',
     images: [],
     weight: '75 kg',
@@ -126,7 +124,11 @@ export const SCOOTERS = [
     featured: true,
     description:
       'The Zoom Electric Scooter delivers a premium ride feel with strong pickup and smooth handling for office commutes across Berhampore. Choose Standard for value or Lithium Pro for maximum range. Low-speed, no licence required. Visit Biswajit Power Hub in Murshidabad for a free test ride.',
-    variants: buildVariants(42999, 54999, 70, 120),
+    // This model's Lithium Pro price and 120 km range stay pinned.
+    variants: catalogVariants(42999, 70, [
+      { id: 'standard' },
+      { id: 'lithium-pro', price: 54999, range: 120 },
+    ]),
     ...SHARED,
     isBudget: true,
     isPremium: true,

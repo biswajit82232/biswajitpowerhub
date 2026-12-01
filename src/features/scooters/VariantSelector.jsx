@@ -19,7 +19,7 @@ export function VariantSelector({ scooter, selectedId, onChange }) {
       <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-muted">
         Choose your battery
       </p>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className={`grid grid-cols-1 gap-3 ${variants.length > 2 ? 'sm:grid-cols-2 xl:grid-cols-3' : 'sm:grid-cols-2'}`}>
         {variants.map((variant) => {
           const selected = variant.id === selectedId;
           const priced = quote(variant.price, scooter.id);

@@ -161,6 +161,19 @@ function writeLocal(settings) {
   } catch (_) { /* ignore */ }
 }
 
+async function readStoredContent() {
+  if (!isSupabaseConfigured || !supabase) return {};
+  const { data, error } = await withTimeout(
+    supabase.from('site_settings').select('content').eq('id', ROW_ID).maybeSingle(),
+    FETCH_TIMEOUT_MS,
+    'Site settings fetch timed out',
+  );
+  if (error) throw new Error(error.message || 'Could not load site settings');
+  const content = data?.content;
+  if (content && typeof content === 'object' && !Array.isArray(content)) return content;
+  return {};
+}
+
 function bustSiteCache() {
   clearCache(CACHE_KEY);
   clearCache(LEGACY_CACHE_KEY);
@@ -208,7 +221,9 @@ export async function saveSiteSettings(settings) {
 
   const address = settings.address || {};
   const hours = normalizeHours(settings.hours);
-  const content = contentPayload(settings);
+  // Keep keys this form does not edit (the shared battery list lives on content.batteries).
+  const stored = await readStoredContent();
+  const content = { ...stored, ...contentPayload(settings) };
   const merged = mergeSiteSettings({
     phones,
     whatsapp: (settings.whatsapp || phones[0]).replace(/\D/g, '').replace(/^(\d{10})$/, '91$1'),

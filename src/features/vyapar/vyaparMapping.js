@@ -111,11 +111,29 @@ export function uniqueSlug(baseName, existingIds = []) {
  * share the previous price (not only the cheapest).
  */
 export function applyPriceToScooter(scooter, price, { variantId, previousPrice } = {}) {
-  const next = { ...scooter, price };
   const variants = Array.isArray(scooter.variants) ? scooter.variants : [];
-  if (!variants.length) return next;
-
   const n = Number(price) || 0;
+  const catalogLinked = variants.length > 0 && variants.every((variant) => variant?.catalogLinked);
+
+  // Starting price drives every pack. Other packs keep their extra from the battery list.
+  if (catalogLinked) {
+    const options = Array.isArray(scooter.batteryOptions) && scooter.batteryOptions.length
+      ? scooter.batteryOptions.map((opt) => ({ ...opt }))
+      : variants.map((variant) => ({
+        id: variant.id,
+        ...(variant.priceOverride != null ? { price: variant.priceOverride } : {}),
+        ...(variant.rangeOverride != null ? { range: variant.rangeOverride } : {}),
+      }));
+    const base = variants.reduce((a, b) => (Number(a.price) <= Number(b.price) ? a : b));
+    if (!variantId || variantId === base.id) return { ...scooter, price: n, batteryOptions: options };
+    return {
+      ...scooter,
+      batteryOptions: options.map((opt) => (opt.id === variantId ? { ...opt, price: n } : opt)),
+    };
+  }
+
+  const next = { ...scooter, price: n };
+  if (!variants.length) return next;
   if (variantId) {
     next.variants = variants.map((v) => (v.id === variantId ? { ...v, price: n } : v));
     return next;

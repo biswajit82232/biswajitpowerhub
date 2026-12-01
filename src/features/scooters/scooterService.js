@@ -5,8 +5,17 @@ import { compressForUpload } from '@/lib/resizeImage';
 import { SCOOTERS } from '@/data/scooters';
 import { normalizeScooter } from '@/lib/scooterVariants';
 import { DEFAULT_REAL_RANGE_FACTOR } from '@/lib/rangeDefaults';
+import { getBatteryCatalog } from '@/features/batteries/batteryService';
+import {
+  SCOOTER_CACHE_KEY,
+  deriveBatteryOptions,
+  materializeScooter,
+  presentScooter,
+  stripCatalogFields,
+  suggestAdoption,
+} from '@/lib/batteryPricing';
 
-const CACHE_KEY = 'scooters_v7';
+const CACHE_KEY = SCOOTER_CACHE_KEY;
 const CACHE_TTL = 60;
 const SEED_BY_ID = Object.fromEntries(SCOOTERS.map((s) => [s.id, s]));
 
@@ -14,10 +23,15 @@ const SEED_BY_ID = Object.fromEntries(SCOOTERS.map((s) => [s.id, s]));
  * Normalize a Supabase row (snake_case) to the app's camelCase scooter shape.
  * Admin/DB values win. Seed catalog only fills empty optional fields.
  */
-function fromRow(row) {
-  const seed = SEED_BY_ID[row.id];
+function fromRow(row, { seedFallback = true } = {}) {
+  const seed = seedFallback ? SEED_BY_ID[row.id] : null;
   const images = Array.isArray(row.images) ? row.images : [];
-  const variants = Array.isArray(row.variants) ? row.variants : [];
+  const ownVariants = Array.isArray(row.variants) ? row.variants : [];
+  // Seed packs are a display fallback only. Don't mark them as catalog-linked
+  // or a save would rewrite a model that has no packs of its own.
+  const variants = ownVariants.length
+    ? ownVariants
+    : (Array.isArray(seed?.variants) ? seed.variants.map(stripCatalogFields) : []);
 
   return {
     id: row.id,
@@ -48,7 +62,7 @@ function fromRow(row) {
     description: row.description || seed?.description || '',
     features: row.features || [],
     benefits: row.benefits || [],
-    variants: variants.length ? variants : Array.isArray(seed?.variants) ? seed.variants : [],
+    variants,
   };
 }
 
@@ -94,12 +108,34 @@ export function toRow(s) {
 function bustScooterCache() {
   clearCache(CACHE_KEY);
   clearCache('scooters');
+  clearCache('scooters_v7');
+}
+
+async function loadScooterRows() {
+  const { data, error } = await withTimeout(
+    supabase.from('scooters').select('*'),
+    FETCH_TIMEOUT_MS,
+    'Scooter catalog fetch timed out',
+  );
+  if (error) throw error;
+  return data || [];
+}
+
+async function writeScooterRow(scooter, catalog) {
+  const ready = materializeScooter(scooter, catalog);
+  const { error } = await withTimeout(
+    supabase.from('scooters').upsert(toRow(ready)),
+    MUTATION_TIMEOUT_MS,
+    'Scooter save timed out',
+  );
+  if (error) throw error;
 }
 
 export async function getScooters() {
   return fetchWithCache(CACHE_KEY, async () => {
+    const catalog = await getBatteryCatalog().catch(() => []);
     if (!isSupabaseConfigured || !supabase) {
-      return normalizeAll(SCOOTERS);
+      return SCOOTERS.map((scooter) => presentScooter(scooter, catalog));
     }
 
     try {
@@ -110,7 +146,7 @@ export async function getScooters() {
       );
 
       if (!error && Array.isArray(data)) {
-        return normalizeAll(data.map(fromRow));
+        return data.map((row) => presentScooter(fromRow(row), catalog));
       }
 
       if (error?.code === '42P01') {
@@ -134,7 +170,10 @@ export async function getScooterById(id) {
         'Scooter fetch timed out',
       );
 
-      if (!error && data) return normalizeScooter(fromRow(data));
+      if (!error && data) {
+        const catalog = await getBatteryCatalog().catch(() => []);
+        return presentScooter(fromRow(data), catalog);
+      }
       if (!error) return null;
     } catch (err) {
       console.warn('[Scooters] Single fetch failed:', err.message);
@@ -154,14 +193,71 @@ export async function getFeaturedScooters(limit = 4) {
 
 export async function upsertScooter(scooter) {
   if (!isSupabaseConfigured || !supabase) throw new Error('Supabase not configured.');
+  const catalog = await getBatteryCatalog();
+  const ready = materializeScooter(scooter, catalog);
   const { data, error } = await withTimeout(
-    supabase.from('scooters').upsert(toRow(scooter)).select().single(),
+    supabase.from('scooters').upsert(toRow(ready)).select().single(),
     MUTATION_TIMEOUT_MS,
     'Scooter save timed out',
   );
   if (error) throw error;
   bustScooterCache();
-  return fromRow(data);
+  return presentScooter(fromRow(data), catalog);
+}
+
+/** Rewrite stored pack prices for models that use the shared battery list. */
+export async function resyncCatalogScooters() {
+  if (!isSupabaseConfigured || !supabase) throw new Error('Supabase not configured.');
+  const catalog = await getBatteryCatalog();
+  const rows = await loadScooterRows();
+  let updated = 0;
+  for (const row of rows) {
+    const scooter = fromRow(row, { seedFallback: false });
+    if (!deriveBatteryOptions(scooter).length) continue;
+    await writeScooterRow(scooter, catalog);
+    updated += 1;
+  }
+  bustScooterCache();
+  return updated;
+}
+
+/** Tick one new battery on every scooty that already uses the list. */
+export async function addBatteryToLinkedScooters(batteryId) {
+  if (!batteryId) return 0;
+  if (!isSupabaseConfigured || !supabase) throw new Error('Supabase not configured.');
+  const catalog = await getBatteryCatalog();
+  const rows = await loadScooterRows();
+  let updated = 0;
+  for (const row of rows) {
+    const scooter = fromRow(row, { seedFallback: false });
+    const options = deriveBatteryOptions(scooter);
+    if (!options.length || options.some((opt) => opt.id === batteryId)) continue;
+    await writeScooterRow({ ...scooter, batteryOptions: [...options, { id: batteryId }] }, catalog);
+    updated += 1;
+  }
+  bustScooterCache();
+  return updated;
+}
+
+/**
+ * Point every scooty at the shared list. Existing pack prices that don't
+ * match the extra are kept. Returns packs that were removed because they
+ * are not in the list.
+ */
+export async function adoptCatalogOnAllScooters() {
+  if (!isSupabaseConfigured || !supabase) throw new Error('Supabase not configured.');
+  const catalog = await getBatteryCatalog();
+  if (!catalog.length) throw new Error('Add at least one battery first.');
+  const rows = await loadScooterRows();
+  const dropped = [];
+  for (const row of rows) {
+    const scooter = fromRow(row, { seedFallback: false });
+    const { scooter: next, dropped: names } = suggestAdoption(scooter, catalog);
+    if (names.length) dropped.push({ id: scooter.id, name: scooter.name, packs: names });
+    await writeScooterRow(next, catalog);
+  }
+  bustScooterCache();
+  return { updated: rows.length, dropped };
 }
 
 export async function deleteScooter(id) {
