@@ -185,7 +185,7 @@ export async function submitServiceBooking({
   return { ok: true };
 }
 
-export async function submitContact({ name, phone, email, message, from = 'contact_form' }) {
+export async function submitContact({ name, phone, email, message, from = 'contact_form', scooter }) {
   const cleanName = String(name || '').trim();
   const cleanPhone = normalizeIndianMobile(phone);
   await trackEvent(EVENT.CONTACT_FORM, { from });
@@ -203,7 +203,7 @@ export async function submitContact({ name, phone, email, message, from = 'conta
     requirePersistence('Message');
     await new Promise((r) => setTimeout(r, 600));
   }
-  await upsertLead({ name: cleanName, phone: cleanPhone, source: 'contact' });
+  await upsertLead({ name: cleanName, phone: cleanPhone, source: 'contact', scooter: scooter || null });
   return { ok: true };
 }
 

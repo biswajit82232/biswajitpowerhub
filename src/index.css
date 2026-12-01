@@ -169,6 +169,22 @@
     }
   }
 
+  .bph-marquee {
+    animation: bph-marquee 42s linear infinite;
+  }
+  .bph-marquee:hover {
+    animation-play-state: paused;
+  }
+  @keyframes bph-marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bph-marquee {
+      animation: none;
+    }
+  }
+
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
