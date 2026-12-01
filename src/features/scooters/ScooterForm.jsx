@@ -1,9 +1,18 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Field, Input, Textarea, Select, Label } from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import { AdminToggle } from '@/components/admin/AdminToggle';
-import { slugify } from '@/lib/utils';
+import { formatINR, slugify } from '@/lib/utils';
 import { DEFAULT_REAL_RANGE_FACTOR } from '@/lib/rangeDefaults';
+import {
+  batteryCapacityLabel,
+  buildVariantsFromBatteries,
+  formatExtraKm,
+  formatExtraPrice,
+  initialBatteryEditorState,
+  stripCatalogFields,
+  suggestAdoption,
+} from '@/lib/batteryPricing';
 import { ScooterImageUpload } from './ScooterImageUpload';
 
 const HUES = ['blue', 'teal', 'sky', 'green', 'indigo', 'cyan'];
@@ -48,17 +57,53 @@ function FormSection({ title, hint, children, action }) {
   );
 }
 
-export function ScooterForm({ initial, onSubmit, onCancel, saving }) {
+export function ScooterForm({ initial, onSubmit, onCancel, saving, batteries = [] }) {
   const [form, setForm] = useState(() => ({ ...EMPTY, ...initial }));
+  const editorStart = initialBatteryEditorState(initial, batteries);
+  const [packMode, setPackMode] = useState(editorStart.mode);
+  const [options, setOptions] = useState(editorStart.options);
+  const [customPackId, setCustomPackId] = useState(null);
+  const [switchNote, setSwitchNote] = useState('');
   const [formError, setFormError] = useState('');
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
-  const hasBatteryPacks = (form.variants || []).length > 0;
+  const hasManualPacks = (form.variants || []).length > 0;
+  const hasBatteryPacks = packMode === 'catalog' ? options.length > 0 : hasManualPacks;
+  const preview = useMemo(
+    () => (packMode === 'catalog'
+      ? buildVariantsFromBatteries({ ...form, batteryOptions: options }, batteries) || []
+      : []),
+    [packMode, form, options, batteries],
+  );
 
   const handleSubmit = (e) => {
     e.preventDefault();
     setFormError('');
-    const variants = (form.variants || []).map((v, i) => ({
+
+    if (packMode === 'catalog') {
+      const price = Number(form.price);
+      if (!Number.isFinite(price) || price <= 0) {
+        setFormError(
+          options.length
+            ? 'Enter the starting price. Other batteries are added on top of it.'
+            : 'Enter a valid price, or tick batteries from the list.',
+        );
+        return;
+      }
+      onSubmit({
+        ...form,
+        id: form.id || slugify(form.name),
+        price,
+        range: Number(form.range) || 0,
+        topSpeed: Number(form.topSpeed),
+        realRangeFactor: Number(form.realRangeFactor),
+        batteryOptions: options,
+        variants: [],
+      });
+      return;
+    }
+
+    const variants = (form.variants || []).map((v, i) => stripCatalogFields({
       ...v,
       id: v.id || slugify(v.name || `variant-${i + 1}`),
       price: Number(v.price),
@@ -75,16 +120,16 @@ export function ScooterForm({ initial, onSubmit, onCancel, saving }) {
     }
     if (!Number.isFinite(price) || price <= 0) {
       setFormError(
-        hasBatteryPacks
+        variants.length
           ? 'Each battery pack needs a valid price.'
-          : 'Enter a valid price, or add battery packs with prices.',
+          : 'Enter a valid price, or tick batteries from the list.',
       );
       return;
     }
     const cheapest = variants.length
       ? variants.reduce((a, b) => (a.price <= b.price ? a : b))
       : null;
-    const payload = {
+    onSubmit({
       ...form,
       id: form.id || slugify(form.name),
       price,
@@ -93,9 +138,55 @@ export function ScooterForm({ initial, onSubmit, onCancel, saving }) {
       batteryCapacity: cheapest?.batteryCapacity || form.batteryCapacity,
       topSpeed: Number(form.topSpeed),
       realRangeFactor: Number(form.realRangeFactor),
+      batteryOptions: [],
       variants,
+    });
+  };
+
+  const useBatteryList = () => {
+    if (!batteries.length) return;
+    const legacy = {
+      ...form,
+      batteryOptions: [],
+      variants: (form.variants || []).map(stripCatalogFields),
     };
-    onSubmit(payload);
+    const { scooter, dropped } = suggestAdoption(legacy, batteries);
+    set('price', scooter.price);
+    set('range', scooter.range);
+    setOptions(scooter.batteryOptions || []);
+    setPackMode('catalog');
+    setCustomPackId(null);
+    setSwitchNote(
+      dropped.length
+        ? `Removed from this model because they are not in the battery list: ${dropped.join(', ')}.`
+        : '',
+    );
+  };
+
+  const typeByHand = () => {
+    const packs = preview.length ? preview.map(stripCatalogFields) : (form.variants || []);
+    set('variants', packs);
+    setOptions([]);
+    setPackMode('custom');
+    setSwitchNote('');
+  };
+
+  const toggleBattery = (id) => {
+    setOptions((opts) => (
+      opts.some((opt) => opt.id === id)
+        ? opts.filter((opt) => opt.id !== id)
+        : [...opts, { id }]
+    ));
+  };
+
+  const setOptionField = (id, key, value) => {
+    setOptions((opts) => opts.map((opt) => {
+      if (opt.id !== id) return opt;
+      const next = { ...opt };
+      if (value === '' || value == null) delete next[key];
+      else next[key] = value;
+      return next;
+    }));
   };
 
   const setVariant = (index, key, value) => {
@@ -172,32 +263,36 @@ export function ScooterForm({ initial, onSubmit, onCancel, saving }) {
       <FormSection
         title="Price & specs"
         hint={
-          hasBatteryPacks
-            ? 'Price, range & battery come from battery packs below. Listing price = cheapest pack.'
-            : 'Used on the website when this model has no battery packs.'
+          packMode === 'catalog'
+            ? 'Starting price and range are for the cheapest battery. Other packs are calculated from the battery list.'
+            : hasBatteryPacks
+              ? 'Price, range and battery come from the packs below. The listing price is the cheapest pack.'
+              : 'Used on the website when this model has no battery packs.'
         }
       >
-        {!hasBatteryPacks ? (
+        {packMode === 'catalog' || !hasBatteryPacks ? (
           <>
             <div className="grid gap-3 sm:grid-cols-3">
-              <Field label="Price (₹)" required>
+              <Field label={packMode === 'catalog' ? 'Starting price (₹)' : 'Price (₹)'} required>
                 <Input type="number" value={form.price} onChange={(e) => set('price', e.target.value)} required />
               </Field>
-              <Field label="Range (km)">
+              <Field label={packMode === 'catalog' ? 'Starting range (km)' : 'Range (km)'}>
                 <Input type="number" value={form.range} onChange={(e) => set('range', e.target.value)} />
               </Field>
               <Field label="Top speed (km/h)">
                 <Input type="number" value={form.topSpeed} onChange={(e) => set('topSpeed', e.target.value)} />
               </Field>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Battery type">
-                <Input value={form.batteryType} onChange={(e) => set('batteryType', e.target.value)} placeholder="Lithium-ion (LFP)" />
-              </Field>
-              <Field label="Battery capacity">
-                <Input value={form.batteryCapacity} onChange={(e) => set('batteryCapacity', e.target.value)} placeholder="48V / 24Ah" />
-              </Field>
-            </div>
+            {packMode !== 'catalog' && (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label="Battery type">
+                  <Input value={form.batteryType} onChange={(e) => set('batteryType', e.target.value)} placeholder="Lithium-ion (LFP)" />
+                </Field>
+                <Field label="Battery capacity">
+                  <Input value={form.batteryCapacity} onChange={(e) => set('batteryCapacity', e.target.value)} placeholder="48V / 24Ah" />
+                </Field>
+              </div>
+            )}
           </>
         ) : (
           <Field label="Top speed (km/h)">
@@ -228,78 +323,209 @@ export function ScooterForm({ initial, onSubmit, onCancel, saving }) {
       </FormSection>
 
       <FormSection
-        title="Battery options"
-        hint="Each pack is a buyable choice on the product page (price, range, battery)."
-        action={
+        title="Batteries"
+        hint={
+          packMode === 'catalog'
+            ? 'Tick the packs this model can be sold with. Price and range update on their own.'
+            : 'These packs are typed by hand. Switch to the battery list to stop retyping them.'
+        }
+        action={packMode === 'custom' ? (
           <Button type="button" variant="secondary" size="sm" onClick={addVariant}>
             Add pack
           </Button>
-        }
+        ) : (
+          <Button variant="secondary" size="sm" to="/admin/batteries">
+            Edit batteries
+          </Button>
+        )}
       >
-        {!hasBatteryPacks ? (
-          <p className="rounded-xl bg-white px-3 py-2.5 text-sm text-muted ring-1 ring-line">
-            No packs yet — price &amp; battery above are used on the website. Add packs
-            (e.g. Standard + Lithium Pro) when this model has more than one battery.
-          </p>
+        {packMode === 'catalog' ? (
+          <div className="space-y-3">
+            {!batteries.length ? (
+              <p className="rounded-xl bg-white px-3 py-2.5 text-sm text-muted ring-1 ring-line">
+                No batteries in the list yet. Add Standard, Lithium Pro, or any other pack once,
+                then come back and tick them here.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {batteries.map((battery) => {
+                  const selected = options.some((opt) => opt.id === battery.id);
+                  const pack = preview.find((item) => item.id === battery.id);
+                  const showCustom = selected && pack && !pack.isReference && (
+                    customPackId === battery.id || pack.customPrice || pack.customRange
+                  );
+                  return (
+                    <div key={battery.id} className="rounded-xl bg-white p-3 ring-1 ring-line">
+                      <label className="flex cursor-pointer items-start gap-3">
+                        <input
+                          type="checkbox"
+                          className="mt-1 h-4 w-4 shrink-0 rounded border-line text-brand-600 focus:ring-brand-500"
+                          checked={selected}
+                          onChange={() => toggleBattery(battery.id)}
+                        />
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-semibold text-heading">{battery.name}</span>
+                          <span className="mt-0.5 block text-[11px] leading-snug text-muted">
+                            {batteryCapacityLabel(battery)}
+                            {battery.warranty ? ` · ${battery.warranty}` : ''}
+                            {' · '}
+                            {formatExtraPrice(battery.extraPrice)}
+                            {' · '}
+                            {formatExtraKm(battery.extraKm)}
+                          </span>
+                          {pack && (
+                            <span className="mt-1 block text-sm font-bold text-heading">
+                              {formatINR(pack.price)} · {pack.range} km
+                              {pack.isReference ? ' · starting pack' : ''}
+                            </span>
+                          )}
+                        </span>
+                      </label>
+                      {pack?.customPrice || pack?.customRange ? (
+                        <p className="mt-2 text-[11px] font-medium text-amber-700">
+                          This model keeps its own price or range. Changing the battery list will not move it.
+                        </p>
+                      ) : null}
+                      {showCustom && pack && (
+                        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                          <Field label="Price on this model (₹)">
+                            <Input
+                              type="number"
+                              value={options.find((opt) => opt.id === battery.id)?.price ?? pack.listPrice}
+                              onChange={(e) => setOptionField(battery.id, 'price', e.target.value)}
+                            />
+                          </Field>
+                          <Field label="Range on this model (km)">
+                            <Input
+                              type="number"
+                              value={options.find((opt) => opt.id === battery.id)?.range ?? pack.listRange}
+                              onChange={(e) => setOptionField(battery.id, 'range', e.target.value)}
+                            />
+                          </Field>
+                        </div>
+                      )}
+                      {selected && pack && !pack.isReference && (
+                        <div className="mt-2 flex flex-wrap gap-3">
+                          {!showCustom && (
+                            <button
+                              type="button"
+                              className="text-[11px] font-semibold text-brand-700"
+                              onClick={() => setCustomPackId(battery.id)}
+                            >
+                              Different price or range on this model
+                            </button>
+                          )}
+                          {(pack.customPrice || pack.customRange) && (
+                            <button
+                              type="button"
+                              className="text-[11px] font-semibold text-brand-700"
+                              onClick={() => {
+                                setOptions((opts) => opts.map((opt) => {
+                                  if (opt.id !== battery.id) return opt;
+                                  const next = { ...opt };
+                                  delete next.price;
+                                  delete next.range;
+                                  return next;
+                                }));
+                                setCustomPackId(null);
+                              }}
+                            >
+                              Use the list price and range
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            {switchNote && (
+              <p className="text-[11px] font-medium text-amber-700">{switchNote}</p>
+            )}
+            <button type="button" className="text-[11px] font-semibold text-muted underline" onClick={typeByHand}>
+              Type each pack by hand instead
+            </button>
+          </div>
         ) : (
           <div className="space-y-3">
-            {(form.variants || []).map((variant, index) => {
-              const title = variant.name?.trim() || `Battery pack ${index + 1}`;
-              return (
-                <div key={index} className="rounded-xl bg-white p-3 ring-1 ring-line sm:p-4">
-                  <div className="mb-3 flex items-center justify-between">
-                    <p className="text-sm font-semibold text-heading">{title}</p>
-                    <Button type="button" variant="ghost" size="sm" onClick={() => removeVariant(index)}>
-                      Remove
-                    </Button>
-                  </div>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <Field label="Pack name">
-                      <Input
-                        value={variant.name}
-                        onChange={(e) => setVariant(index, 'name', e.target.value)}
-                        placeholder={index === 0 ? 'Standard' : 'Lithium Pro'}
-                      />
-                    </Field>
-                    <Field label="Price (₹)">
-                      <Input
-                        type="number"
-                        value={variant.price}
-                        onChange={(e) => setVariant(index, 'price', e.target.value)}
-                      />
-                    </Field>
-                    <Field label="Battery type">
-                      <Input
-                        value={variant.batteryType}
-                        onChange={(e) => setVariant(index, 'batteryType', e.target.value)}
-                        placeholder="Standard battery"
-                      />
-                    </Field>
-                    <Field label="Battery capacity">
-                      <Input
-                        value={variant.batteryCapacity}
-                        onChange={(e) => setVariant(index, 'batteryCapacity', e.target.value)}
-                        placeholder="48V / 24Ah"
-                      />
-                    </Field>
-                    <Field label="Battery warranty">
-                      <Input
-                        value={variant.batteryWarranty}
-                        onChange={(e) => setVariant(index, 'batteryWarranty', e.target.value)}
-                        placeholder="6 months"
-                      />
-                    </Field>
-                    <Field label="Range (km)">
-                      <Input
-                        type="number"
-                        value={variant.range}
-                        onChange={(e) => setVariant(index, 'range', e.target.value)}
-                      />
-                    </Field>
-                  </div>
+            <div className="rounded-xl bg-white px-3 py-2.5 text-sm text-muted ring-1 ring-line">
+              {batteries.length ? (
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <p>Use the battery list and the website will do the price and range maths.</p>
+                  <Button type="button" variant="secondary" size="sm" onClick={useBatteryList}>
+                    Use battery list
+                  </Button>
                 </div>
-              );
-            })}
+              ) : (
+                <p>
+                  Add your batteries once under Batteries, then tick them on each scooty.
+                </p>
+              )}
+            </div>
+            {!hasManualPacks ? (
+              <p className="rounded-xl bg-white px-3 py-2.5 text-sm text-muted ring-1 ring-line">
+                No packs yet. The price and battery above are used on the website.
+              </p>
+            ) : (
+              (form.variants || []).map((variant, index) => {
+                const title = variant.name?.trim() || `Battery pack ${index + 1}`;
+                return (
+                  <div key={index} className="rounded-xl bg-white p-3 ring-1 ring-line sm:p-4">
+                    <div className="mb-3 flex items-center justify-between">
+                      <p className="text-sm font-semibold text-heading">{title}</p>
+                      <Button type="button" variant="ghost" size="sm" onClick={() => removeVariant(index)}>
+                        Remove
+                      </Button>
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <Field label="Pack name">
+                        <Input
+                          value={variant.name}
+                          onChange={(e) => setVariant(index, 'name', e.target.value)}
+                          placeholder={index === 0 ? 'Standard' : 'Lithium Pro'}
+                        />
+                      </Field>
+                      <Field label="Price (₹)">
+                        <Input
+                          type="number"
+                          value={variant.price}
+                          onChange={(e) => setVariant(index, 'price', e.target.value)}
+                        />
+                      </Field>
+                      <Field label="Battery type">
+                        <Input
+                          value={variant.batteryType}
+                          onChange={(e) => setVariant(index, 'batteryType', e.target.value)}
+                          placeholder="Standard battery"
+                        />
+                      </Field>
+                      <Field label="Battery capacity">
+                        <Input
+                          value={variant.batteryCapacity}
+                          onChange={(e) => setVariant(index, 'batteryCapacity', e.target.value)}
+                          placeholder="48V / 24Ah"
+                        />
+                      </Field>
+                      <Field label="Battery warranty">
+                        <Input
+                          value={variant.batteryWarranty}
+                          onChange={(e) => setVariant(index, 'batteryWarranty', e.target.value)}
+                          placeholder="6 months"
+                        />
+                      </Field>
+                      <Field label="Range (km)">
+                        <Input
+                          type="number"
+                          value={variant.range}
+                          onChange={(e) => setVariant(index, 'range', e.target.value)}
+                        />
+                      </Field>
+                    </div>
+                  </div>
+                );
+              })
+            )}
           </div>
         )}
       </FormSection>

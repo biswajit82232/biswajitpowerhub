@@ -2,7 +2,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  Inbox, Bike, Package, Users, PhoneCall, CalendarCheck, Star,
+  Inbox, Bike, Battery, Package, Users, PhoneCall, CalendarCheck, Star,
   Banknote, BarChart3, LogOut, Menu, X, Tag, Settings, Home, Mail,
   RefreshCw, Wrench,
 } from 'lucide-react';
@@ -38,6 +38,7 @@ const NAV_GROUPS = [
     label: 'Catalog',
     links: [
       { to: '/admin/inventory', label: 'Inventory', icon: Bike },
+      { to: '/admin/batteries', label: 'Batteries', icon: Battery },
       { to: '/admin/accessories', label: 'Spare & Parts', icon: Package },
       { to: '/admin/vyapar', label: 'Vyapar Sync', icon: RefreshCw },
     ],
