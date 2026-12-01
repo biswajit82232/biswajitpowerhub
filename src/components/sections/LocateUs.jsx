@@ -1,4 +1,6 @@
+import { motion } from 'framer-motion';
 import { MapPin, Phone, MessageCircle } from 'lucide-react';
+import { riseProps } from '@/lib/motion';
 import { Link } from 'react-router-dom';
 import Button from '@/components/ui/Button';
 import { telUrl, whatsappUrl, formatPhoneDisplay } from '@/config/site';
@@ -21,9 +23,9 @@ export function LocateUs() {
       aria-labelledby="locate-heading"
     >
       <div className="container-px">
-        <h2 id="locate-heading" className="dealer-section-title">
+        <motion.h2 id="locate-heading" className="dealer-section-title" {...riseProps()}>
           {t('home.locate')}
-        </h2>
+        </motion.h2>
 
         <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
           <div className="grid flex-1 gap-5 sm:grid-cols-3">

@@ -1,4 +1,6 @@
 import { useMemo } from 'react';
+import { motion } from 'framer-motion';
+import { riseProps } from '@/lib/motion';
 import { SEO } from '@/components/common/SEO';
 import { ExploreRange } from '@/components/sections/ExploreRange';
 import { DealerFaq } from '@/components/sections/DealerFaq';
@@ -58,12 +60,12 @@ export default function Scooters() {
             className="text-white/60 [&_a]:text-white/70 [&_a:hover]:text-white"
           />
           <p className="mt-4 text-xs font-medium uppercase tracking-[0.22em] text-go">{t('page.product')}</p>
-          <h1 className="mt-3 font-display text-4xl font-normal tracking-tight text-white sm:text-6xl">
+          <motion.h1 className="mt-3 font-display text-4xl font-normal tracking-tight text-white sm:text-6xl" {...riseProps(0.05)}>
             {t('page.scootersH1')}
-          </h1>
-          <p className="mt-4 max-w-xl text-base text-white/70">
+          </motion.h1>
+          <motion.p className="mt-4 max-w-xl text-base text-white/70" {...riseProps(0.12)}>
             {t('page.scootersSub')}
-          </p>
+          </motion.p>
         </div>
       </section>
 

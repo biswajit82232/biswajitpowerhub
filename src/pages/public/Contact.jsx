@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
+import { riseProps } from '@/lib/motion';
 import { Link } from 'react-router-dom';
 import { Phone, MapPin, Clock, MessageCircle, Send, Navigation } from 'lucide-react';
 import { SEO } from '@/components/common/SEO';
@@ -229,9 +231,9 @@ export default function Contact() {
             className="mb-0 text-white/70 [&_a]:text-white/80 [&_a:hover]:text-white [&_[aria-current]]:text-white"
           />
           <Reveal>
-            <h1 className="mt-4 font-display text-4xl font-normal tracking-tight text-white sm:text-6xl">
+            <motion.h1 className="mt-4 font-display text-4xl font-normal tracking-tight text-white sm:text-6xl" {...riseProps(0.08)}>
               {t('contact.h1')}
-            </h1>
+            </motion.h1>
             <p className="mt-3 max-w-xl text-base text-white/80 sm:text-lg">
               {t('contact.heroSub')}
             </p>

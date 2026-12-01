@@ -1,5 +1,7 @@
+import { motion } from 'framer-motion';
 import { Breadcrumbs } from '@/components/common/Breadcrumbs';
 import { cn } from '@/lib/utils';
+import { riseProps } from '@/lib/motion';
 
 /**
  * Consistent dealer-style page header for public routes.
@@ -28,16 +30,19 @@ export function DealerPageHero({
             {eyebrow}
           </p>
         ) : null}
-        <h1
+        <motion.h1
           className={cn(
             'font-display text-4xl font-normal tracking-tight text-white sm:text-6xl',
             eyebrow || breadcrumbs?.length ? 'mt-3' : '',
           )}
+          {...riseProps(0.05)}
         >
           {title}
-        </h1>
+        </motion.h1>
         {subtitle ? (
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/70">{subtitle}</p>
+          <motion.p className="mt-4 max-w-2xl text-base leading-relaxed text-white/70" {...riseProps(0.12)}>
+            {subtitle}
+          </motion.p>
         ) : null}
         {children}
       </div>

@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { riseProps } from '@/lib/motion';
 import { Logo } from '@/components/common/Logo';
 import {
   FOOTER_QUICK_LINKS,
@@ -75,7 +77,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:gap-x-6 sm:gap-y-8 lg:grid-cols-4 lg:gap-8">
+        <motion.div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:gap-x-6 sm:gap-y-8 lg:grid-cols-4 lg:gap-8" {...riseProps()}>
           <div className="hidden lg:block">
             <Logo compact light className="origin-left" />
             <address className="mt-4 not-italic text-sm leading-relaxed text-white/60">
@@ -119,7 +121,7 @@ export function Footer() {
           <FooterLinkColumn title={t('footer.more')} t={t} links={FOOTER_MORE_LINKS} />
 
           <FooterLinkColumn title={t('footer.quick')} t={t} links={FOOTER_QUICK_LINKS} />
-        </div>
+        </motion.div>
       </div>
 
       <div className="border-t border-white/10">
