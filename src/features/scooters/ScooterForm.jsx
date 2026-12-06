@@ -1,12 +1,18 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Field, Input, Textarea, Select, Label } from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import { AdminToggle } from '@/components/admin/AdminToggle';
 import { slugify } from '@/lib/utils';
 import { DEFAULT_REAL_RANGE_FACTOR } from '@/lib/rangeDefaults';
 import { normalizeVariantFields, validatePack } from '@/lib/batteryPack';
+import {
+  getUniversalBatteryPacks,
+  resolveVariantsFromCatalog,
+} from '@/lib/universalBatteryPacks';
 import { ScooterImageUpload } from './ScooterImageUpload';
 import { BatteryPackEditor } from './BatteryPackEditor';
+import { ScooterPackSupport } from './ScooterPackSupport';
 
 const HUES = ['blue', 'teal', 'sky', 'green', 'indigo', 'cyan'];
 const STOCKS = [
@@ -46,7 +52,9 @@ function FormSection({ title, hint, children, action }) {
   );
 }
 
-export function ScooterForm({ initial, onSubmit, onCancel, saving }) {
+export function ScooterForm({ initial, onSubmit, onCancel, saving, packConfig, onPackConfigChange }) {
+  const catalog = getUniversalBatteryPacks();
+  const useCatalog = catalog.length > 0;
   const [form, setForm] = useState(() => {
     const merged = { ...EMPTY, ...initial };
     return {
@@ -54,52 +62,86 @@ export function ScooterForm({ initial, onSubmit, onCancel, saving }) {
       variants: (merged.variants || []).map((v) => normalizeVariantFields(v)),
     };
   });
+  const [localPackConfig, setLocalPackConfig] = useState(
+    () => packConfig || { mode: 'inherit', packIds: [], overrides: {} },
+  );
   const [formError, setFormError] = useState('');
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
-  const hasBatteryPacks = (form.variants || []).length > 0;
+  const scooterId = form.id || slugify(form.name) || initial?.id || 'new';
+  const resolvedCatalogVariants = useCatalog
+    ? resolveVariantsFromCatalog(
+      { ...form, id: scooterId },
+      catalog,
+      { [scooterId]: localPackConfig },
+    )
+    : null;
+  const activeVariants = useCatalog
+    ? (resolvedCatalogVariants || [])
+    : (form.variants || []);
+  const hasBatteryPacks = activeVariants.length > 0;
+
+  const updatePackConfig = (next) => {
+    setLocalPackConfig(next);
+    onPackConfigChange?.(next);
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
     setFormError('');
 
-    if (hasBatteryPacks) {
-      const invalid = (form.variants || []).findIndex((v) => !validatePack(v).ok);
-      if (invalid >= 0) {
-        setFormError(
-          `Battery pack ${invalid + 1} needs a name, price above 0, and capacity (V + Ah).`,
-        );
+    let variants = [];
+    if (useCatalog) {
+      variants = resolveVariantsFromCatalog(
+        { ...form, id: scooterId },
+        catalog,
+        { [scooterId]: localPackConfig },
+      ) || [];
+      if (!variants.length) {
+        setFormError('Select at least one battery pack for this scooter, or add packs in Battery packs.');
+        return;
+      }
+      if (variants.some((v) => !Number.isFinite(Number(v.price)) || Number(v.price) <= 0)) {
+        setFormError('Each selected pack needs a price above 0 (set default on Battery packs, or override here).');
+        return;
+      }
+    } else {
+      if (hasBatteryPacks) {
+        const invalid = (form.variants || []).findIndex((v) => !validatePack(v).ok);
+        if (invalid >= 0) {
+          setFormError(
+            `Battery pack ${invalid + 1} needs a name, price above 0, and capacity (V + Ah).`,
+          );
+          return;
+        }
+      }
+      const usedIds = new Set();
+      variants = (form.variants || []).map((v, i) => {
+        const normalized = normalizeVariantFields(v);
+        const rest = { ...normalized };
+        delete rest.voltage;
+        delete rest.ah;
+        delete rest.chemistryId;
+        delete rest.rangeEstimated;
+        let id = String(rest.id || slugify(rest.name || `variant-${i + 1}`)).trim();
+        if (!id || usedIds.has(id)) {
+          id = `${slugify(rest.name || 'pack') || 'pack'}-${i + 1}`;
+        }
+        usedIds.add(id);
+        return {
+          ...rest,
+          id,
+          price: Number(rest.price),
+          range: Number(rest.range) || 0,
+          batteryCapacity: normalized.batteryCapacity,
+        };
+      });
+      if (variants.length && variants.some((v) => !Number.isFinite(v.price) || v.price <= 0)) {
+        setFormError('Each battery pack needs a valid price above 0.');
         return;
       }
     }
 
-    const usedIds = new Set();
-    const variants = (form.variants || []).map((v, i) => {
-      const normalized = normalizeVariantFields(v);
-      const {
-        voltage,
-        ah,
-        chemistryId,
-        rangeEstimated,
-        ...rest
-      } = normalized;
-      let id = String(rest.id || slugify(rest.name || `variant-${i + 1}`)).trim();
-      if (!id || usedIds.has(id)) {
-        id = `${slugify(rest.name || 'pack') || 'pack'}-${i + 1}`;
-      }
-      usedIds.add(id);
-      return {
-        ...rest,
-        id,
-        price: Number(rest.price),
-        range: Number(rest.range) || 0,
-        batteryCapacity: normalized.batteryCapacity,
-      };
-    });
-    if (variants.length && variants.some((v) => !Number.isFinite(v.price) || v.price <= 0)) {
-      setFormError('Each battery pack needs a valid price above 0.');
-      return;
-    }
     const variantPrices = variants.map((v) => v.price);
     let price = Number(form.price);
     if (variants.length) {
@@ -129,6 +171,7 @@ export function ScooterForm({ initial, onSubmit, onCancel, saving }) {
       topSpeed: Number(form.topSpeed),
       realRangeFactor: Number(form.realRangeFactor),
       variants,
+      packConfig: useCatalog ? localPackConfig : undefined,
     };
     onSubmit(payload);
   };
@@ -250,13 +293,40 @@ export function ScooterForm({ initial, onSubmit, onCancel, saving }) {
 
       <FormSection
         title="Battery options"
-        hint="Each pack is a buyable choice on the product page. Listing price = cheapest pack."
+        hint={
+          useCatalog
+            ? 'Universal packs from Battery packs. Toggle support and override price/range for this model.'
+            : 'Each pack is a buyable choice on the product page. Prefer universal packs for shared batteries.'
+        }
+        action={
+          <Link to="/admin/batteries" className="text-xs font-semibold text-ink underline-offset-2 hover:underline">
+            Manage packs
+          </Link>
+        }
       >
-        <BatteryPackEditor
-          packs={form.variants || []}
-          basePrice={form.price}
-          onChange={setVariants}
-        />
+        {useCatalog ? (
+          <ScooterPackSupport
+            scooterId={scooterId}
+            scooterName={form.name}
+            config={localPackConfig}
+            onChange={updatePackConfig}
+          />
+        ) : (
+          <>
+            <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">
+              No universal packs yet —{' '}
+              <Link to="/admin/batteries" className="font-semibold underline-offset-2 hover:underline">
+                create them once
+              </Link>
+              {' '}to auto-add across models. Until then you can still add packs only on this scooter.
+            </p>
+            <BatteryPackEditor
+              packs={form.variants || []}
+              basePrice={form.price}
+              onChange={setVariants}
+            />
+          </>
+        )}
       </FormSection>
 
       <FormSection

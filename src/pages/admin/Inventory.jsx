@@ -28,9 +28,12 @@ import {
   getScooterVariants,
   getStartingPrice,
 } from '@/lib/scooterVariants';
+import { useSite } from '@/context/SiteSettingsContext';
+import { normalizeScooterBatteryConfig } from '@/lib/universalBatteryPacks';
 
 export default function Inventory() {
   const { toast } = useToast();
+  const { site, saveSiteSettings } = useSite();
   const { data: scooters, loading, error, refetch } = useAsync(() => getScooters(), []);
   const [editing, setEditing] = useState(null);
   const [open, setOpen] = useState(false);
@@ -74,7 +77,18 @@ export default function Inventory() {
   const handleSave = async (payload) => {
     setSaving(true);
     try {
-      await upsertScooter(payload);
+      const { packConfig, ...scooterPayload } = payload;
+      await upsertScooter(scooterPayload);
+      if (packConfig && scooterPayload.id) {
+        const nextConfig = normalizeScooterBatteryConfig({
+          ...(site.scooterBatteryConfig || {}),
+          [scooterPayload.id]: packConfig,
+        });
+        await saveSiteSettings({
+          ...site,
+          scooterBatteryConfig: nextConfig,
+        });
+      }
       toast('Scooter saved.', 'success');
       setOpen(false);
       refetch();
@@ -122,6 +136,9 @@ export default function Inventory() {
         subtitle={`${counts.all} models · manage scooters, battery packs & stock`}
         action={
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+            <Button to="/admin/batteries" variant="secondary" className="w-full sm:w-auto">
+              Battery packs
+            </Button>
             <Button to="/admin/vyapar" variant="secondary" icon={RefreshCw} className="w-full sm:w-auto">
               Vyapar Sync
             </Button>
@@ -274,7 +291,17 @@ export default function Inventory() {
       )}
 
       <Modal open={open} onClose={() => setOpen(false)} title={editing ? `Edit ${editing.name}` : 'Add Scooter'} size="xl">
-        <ScooterForm initial={editing} onSubmit={handleSave} onCancel={() => setOpen(false)} saving={saving} />
+        <ScooterForm
+          initial={editing}
+          packConfig={
+            editing?.id
+              ? site.scooterBatteryConfig?.[editing.id]
+              : { mode: 'inherit', packIds: [], overrides: {} }
+          }
+          onSubmit={handleSave}
+          onCancel={() => setOpen(false)}
+          saving={saving}
+        />
       </Modal>
 
       <Modal open={!!confirmDelete} onClose={() => setConfirmDelete(null)} title="Delete scooter?" size="sm">

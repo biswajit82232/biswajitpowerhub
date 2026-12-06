@@ -80,7 +80,7 @@ function formFromSite(data) {
 
 export default function Settings() {
   const { toast } = useToast();
-  const { saveSiteSettings } = useSite();
+  const { site, saveSiteSettings } = useSite();
   const { data, loading } = useAsync(() => getSiteSettings(), []);
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -166,6 +166,8 @@ export default function Settings() {
         faqs: form.faqs,
         rangeTabs: form.rangeTabs,
         batteryUpgradeTagline: form.batteryUpgradeTagline,
+        batteryPacks: site.batteryPacks || [],
+        scooterBatteryConfig: site.scooterBatteryConfig || {},
       });
       toast('Site settings saved.', 'success');
     } catch (err) {

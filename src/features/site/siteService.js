@@ -16,7 +16,7 @@ import {
 } from '@/config/site';
 import { SITE_FAQS } from '@/data/seoContent';
 
-const CACHE_KEY = 'site_settings_v4';
+const CACHE_KEY = 'site_settings_v5';
 const LEGACY_CACHE_KEY = 'site_settings';
 const LOCAL_KEY = 'bph_site_settings';
 const ROW_ID = 1;
@@ -64,6 +64,8 @@ function defaultContent() {
     faqs: SITE_FAQS.map((f) => ({ ...f })),
     rangeTabs: DEFAULT_RANGE_TABS.map((t) => ({ ...t })),
     batteryUpgradeTagline: BATTERY_UPGRADE_TAGLINE,
+    batteryPacks: [],
+    scooterBatteryConfig: {},
   };
 }
 
@@ -79,6 +81,11 @@ function normalizeContent(raw) {
     faqs: Array.isArray(raw.faqs) && raw.faqs.length ? raw.faqs : base.faqs,
     rangeTabs: Array.isArray(raw.rangeTabs) && raw.rangeTabs.length ? raw.rangeTabs : base.rangeTabs,
     batteryUpgradeTagline: raw.batteryUpgradeTagline || base.batteryUpgradeTagline,
+    batteryPacks: Array.isArray(raw.batteryPacks) ? raw.batteryPacks : base.batteryPacks,
+    scooterBatteryConfig:
+      raw.scooterBatteryConfig && typeof raw.scooterBatteryConfig === 'object'
+        ? raw.scooterBatteryConfig
+        : base.scooterBatteryConfig,
   };
 }
 
@@ -139,6 +146,8 @@ function contentPayload(settings) {
     faqs: settings.faqs || [],
     rangeTabs: settings.rangeTabs || DEFAULT_RANGE_TABS,
     batteryUpgradeTagline: settings.batteryUpgradeTagline || BATTERY_UPGRADE_TAGLINE,
+    batteryPacks: settings.batteryPacks || [],
+    scooterBatteryConfig: settings.scooterBatteryConfig || {},
   };
 }
 

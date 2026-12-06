@@ -1,8 +1,11 @@
 /** Helpers for scooter model variants (Standard / Lithium Pro). */
 
 import { parseCapacityParts } from './battery.js';
+import { resolveVariantsFromCatalog } from './universalBatteryPacks.js';
 
 export function getScooterVariants(scooter) {
+  const fromCatalog = resolveVariantsFromCatalog(scooter);
+  if (Array.isArray(fromCatalog)) return fromCatalog;
   return Array.isArray(scooter?.variants) ? scooter.variants : [];
 }
 

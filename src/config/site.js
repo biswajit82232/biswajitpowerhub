@@ -331,6 +331,16 @@ export function mergeSiteSettings(partial = {}) {
     batteryUpgradeTagline:
       (content.batteryUpgradeTagline || partial.batteryUpgradeTagline || BATTERY_UPGRADE_TAGLINE).trim()
       || BATTERY_UPGRADE_TAGLINE,
+    batteryPacks: Array.isArray(content.batteryPacks)
+      ? content.batteryPacks
+      : (Array.isArray(partial.batteryPacks) ? partial.batteryPacks : []),
+    scooterBatteryConfig:
+      (content.scooterBatteryConfig && typeof content.scooterBatteryConfig === 'object'
+        ? content.scooterBatteryConfig
+        : null)
+      || (partial.scooterBatteryConfig && typeof partial.scooterBatteryConfig === 'object'
+        ? partial.scooterBatteryConfig
+        : {}),
   };
 }
 
