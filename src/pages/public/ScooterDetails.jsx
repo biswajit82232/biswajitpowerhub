@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link, Navigate, useSearchParams } from 'react-router-dom';
 import {
-  BatteryCharging, Gauge, Timer, ShieldCheck, Cpu, Weight, Users, Palette,
-  Check, MessageCircle, CalendarCheck, ChevronLeft, Sparkles, Phone,
+  BatteryCharging, Palette, Check, MessageCircle, CalendarCheck, ChevronLeft, Sparkles, Phone,
 } from 'lucide-react';
 import { SEO } from '@/components/common/SEO';
 import { Reveal } from '@/components/common/Reveal';
@@ -43,16 +42,11 @@ import { getApprovedReviews } from '@/features/reviews/reviewService';
 import { useSaleOffers } from '@/context/SaleOffersContext';
 import { SalePriceStack } from '@/components/common/SaleMark';
 
-function Spec({ icon: Icon, label, value }) {
+function Spec({ label, value }) {
   return (
-    <div className="flex items-start gap-2.5 border-b border-line/80 py-2.5 sm:gap-3 sm:rounded-xl sm:border-0 sm:bg-[#F6F7F4] sm:px-3.5 sm:py-3.5">
-      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F6F7F4] text-ink sm:mt-0 sm:h-9 sm:w-9 sm:bg-white">
-        <Icon className="h-4 w-4 sm:h-[1.125rem] sm:w-[1.125rem]" strokeWidth={2.2} />
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="text-[11px] font-medium uppercase tracking-wide text-muted sm:text-xs">{label}</p>
-        <p className="break-words text-sm font-medium leading-snug text-ink">{value || '—'}</p>
-      </div>
+    <div className="flex items-baseline justify-between gap-6 border-b border-line py-3">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{label}</p>
+      <p className="text-right text-sm font-medium text-ink">{value || '—'}</p>
     </div>
   );
 }
@@ -225,10 +219,10 @@ function ScooterDetailsPage({ id, initialVariantId }) {
                 <Badge tone="hot">{t('card.bestDeal')}</Badge>
               ) : null}
             </div>
-            <h1 className="mt-3 break-words font-display text-[1.65rem] font-normal leading-tight tracking-tight text-ink sm:mt-4 sm:text-3xl sm:leading-snug lg:text-4xl">
-              {detailSeo.h1 || `${scooter.name} Electric Scooter in Berhampore — Price, Features & Test Ride`}
+            <h1 className="mt-4 font-display text-4xl font-normal tracking-tight text-ink sm:text-6xl">
+              {scooter.name}
             </h1>
-            <p className="mt-1 break-words text-sm text-muted sm:text-base">{scooter.tagline}</p>
+            <p className="mt-3 max-w-md text-base text-body">{scooter.tagline}</p>
 
             <div className="mt-5">
               {priceQuote.onSale ? (
@@ -244,15 +238,14 @@ function ScooterDetailsPage({ id, initialVariantId }) {
             {/* Specs + colours — top of purchase decision area */}
             <div className="mt-6 sm:mt-7">
               <h2 className="break-words font-display text-xl font-normal tracking-tight text-ink sm:text-2xl">{t('pdp.specs')}</h2>
-              <div className="mt-2 grid grid-cols-1 sm:mt-4 sm:grid-cols-2 sm:gap-3">
-                <Spec icon={BatteryCharging} label={t('pdp.batteryType')} value={display.batteryType} />
+              <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 sm:gap-x-10">
+                <Spec label={t('pdp.batteryType')} value={display.batteryType} />
                 {display.batteryWarranty && (
-                  <Spec icon={ShieldCheck} label={t('pdp.batteryWarranty')} value={display.batteryWarranty} />
+                  <Spec label={t('pdp.batteryWarranty')} value={display.batteryWarranty} />
                 )}
-                <Spec icon={Cpu} label={t('pdp.batteryCapacity')} value={display.batteryCapacity} />
+                <Spec label={t('pdp.batteryCapacity')} value={display.batteryCapacity} />
                 {packEnergy?.kwh != null && (
                   <Spec
-                    icon={BatteryCharging}
                     label="Pack energy"
                     value={[
                       packEnergy.wh != null ? `${Math.round(packEnergy.wh)} Wh` : null,
@@ -260,13 +253,13 @@ function ScooterDetailsPage({ id, initialVariantId }) {
                     ].filter(Boolean).join(' · ')}
                   />
                 )}
-                <Spec icon={Gauge} label={t('pdp.range')} value={`${display.range} km`} />
-                <Spec icon={Gauge} label={t('pdp.topSpeed')} value={`${display.topSpeed} km/h`} />
-                <Spec icon={Timer} label={t('pdp.charging')} value={display.chargingTime} />
-                <Spec icon={Cpu} label={t('pdp.motor')} value={display.motor} />
-                <Spec icon={Weight} label={t('pdp.weight')} value={display.weight} />
-                <Spec icon={Users} label={t('pdp.load')} value={display.loadCapacity} />
-                <Spec icon={ShieldCheck} label={t('pdp.warranty')} value={display.warranty} />
+                <Spec label={t('pdp.range')} value={`${display.range} km`} />
+                <Spec label={t('pdp.topSpeed')} value={`${display.topSpeed} km/h`} />
+                <Spec label={t('pdp.charging')} value={display.chargingTime} />
+                <Spec label={t('pdp.motor')} value={display.motor} />
+                <Spec label={t('pdp.weight')} value={display.weight} />
+                <Spec label={t('pdp.load')} value={display.loadCapacity} />
+                <Spec label={t('pdp.warranty')} value={display.warranty} />
               </div>
             </div>
 
@@ -370,7 +363,7 @@ function ScooterDetailsPage({ id, initialVariantId }) {
             <PremiumPerksStrip />
 
             {/* Battery upgrade */}
-            <div className="mt-4 overflow-hidden rounded-[28px] bg-[#F6F7F4] p-5 sm:p-6">
+            <div className="mt-8 border-t border-line pt-6">
               <div className="flex items-start gap-3 sm:gap-4">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-ink">
                   <BatteryCharging className="h-5 w-5" strokeWidth={1.8} />

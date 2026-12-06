@@ -47,7 +47,13 @@ export function Footer() {
   const addressLine = formatShowroomAddress(site.address);
 
   return (
-    <footer className="relative mt-auto overflow-x-hidden bg-ink pb-[calc(6rem+env(safe-area-inset-bottom))] text-white">
+    <footer className="relative mt-auto overflow-x-hidden border-t border-white/10 bg-[#0c0e11] pb-[calc(6rem+env(safe-area-inset-bottom))] text-white">
+      <div className="container-px border-b border-white/10 py-10 sm:py-14">
+        <p className="font-display text-3xl font-normal tracking-tight sm:text-5xl">
+          Biswajit <span className="text-[#B7E06A]">Power Hub</span>
+        </p>
+        <p className="mt-3 max-w-md text-sm text-white/70">{site.tagline}</p>
+      </div>
       <div className="container-px py-8 sm:py-12">
         <div className="mb-5 sm:mb-8 lg:mb-0 lg:hidden">
           <Logo compact light className="origin-left scale-90 sm:scale-100" />

@@ -70,15 +70,15 @@ export function ExploreRange({ scooters = [], loading = false, title }) {
   return (
     <section id="models" className="scroll-mt-[var(--header-offset)] bg-white py-10 sm:py-14" aria-labelledby="explore-heading">
       <div className="container-px">
-        <h2 id="explore-heading" className="dealer-section-title text-center">
+        <h2 id="explore-heading" className="dealer-section-title">
           {heading}
         </h2>
-        <p className="mx-auto mt-2 max-w-lg text-center text-xs text-muted sm:text-sm">
+        <p className="mt-3 max-w-lg text-sm text-body">
           {t('home.exploreHint')}
         </p>
 
         {tabs.length > 0 && (
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-2 sm:mt-8 sm:gap-3">
+          <div className="mt-6 flex flex-wrap items-center gap-2">
             {tabs.map((tabItem) => (
               <button
                 key={tabItem.id}

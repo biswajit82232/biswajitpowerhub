@@ -65,7 +65,7 @@ export function FaqSection({ faqs, title }) {
         {list.map((f, i) => (
           <details
             key={f.question}
-            className="group rounded-2xl bg-white ring-1 ring-black/5 open:shadow-soft"
+            className="group border-b border-line"
           >
             <summary className="cursor-pointer list-none px-4 py-4 font-display text-sm font-normal text-ink marker:content-none sm:text-base [&::-webkit-details-marker]:hidden">
               <span className="flex items-start justify-between gap-3">
@@ -106,15 +106,15 @@ export function SeoLandingLayout({
     <>
       <SEO title={title} description={description} path={path} jsonLd={jsonLd} titleTemplate={false} />
       <article>
-        <header className="relative -mt-[var(--header-offset)] px-2 pt-2 sm:px-3">
-          <div className="container-px relative rounded-[28px] bg-[#121417] pb-8 pt-16 text-white sm:py-20 lg:py-24">
-            <Breadcrumbs items={breadcrumbs} className="text-white/60 [&_a]:text-white/70 [&_a:hover]:text-white" />
+        <header className="border-b border-line bg-white">
+          <div className="container-px pb-10 pt-8 sm:pb-14 sm:pt-12">
+            <Breadcrumbs items={breadcrumbs} />
             <Reveal>
-              <h1 className="mt-4 max-w-4xl font-display text-3xl font-normal tracking-tight text-white sm:text-6xl">
+              <h1 className="mt-6 max-w-4xl font-display text-4xl font-normal leading-[1.05] tracking-tight text-ink sm:text-6xl">
                 {h1}
               </h1>
               {intro ? (
-                <p className="mt-5 max-w-3xl text-base leading-relaxed text-white/75 sm:text-lg">{intro}</p>
+                <p className="mt-4 max-w-2xl text-base leading-relaxed text-body sm:text-lg">{intro}</p>
               ) : null}
               <div className="mt-8">
                 <ShowroomCtaRow from={path} />

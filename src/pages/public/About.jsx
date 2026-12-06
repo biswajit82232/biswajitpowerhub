@@ -64,7 +64,7 @@ export default function About() {
         titleTemplate={false}
       />
 
-      <section className="relative isolate -mt-[var(--header-offset)] mx-2 overflow-hidden rounded-[28px] bg-[#121417] sm:mx-3 sm:min-h-[78vh]">
+      <section className="relative isolate -mt-[var(--header-offset)] min-h-[70vh] overflow-hidden bg-[#071018] sm:min-h-[78vh]">
         <SiteImage
           src={aboutPhoto}
           alt={

@@ -3,7 +3,6 @@ import { ScooterImage } from '@/components/common/ScooterImage';
 import { Badge } from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
 import {
-  formatBatteryCapacityRange,
   formatRangeRange,
   getStartingPrice,
 } from '@/lib/scooterVariants';
@@ -25,7 +24,6 @@ export function DealerProductCard({ scooter, imageOverride, tags = [], className
   if (!scooter) return null;
   const priceQuote = quote(getStartingPrice(scooter), scooter.id);
   const emi = emiFrom({ price: priceQuote.sale, settings });
-  const battery = formatBatteryCapacityRange(scooter);
   const range = formatRangeRange(scooter);
   const topSpeed = scooter.topSpeed ?? '—';
   const imgSrc = imageOverride || scooter.images?.[0];
@@ -41,7 +39,7 @@ export function DealerProductCard({ scooter, imageOverride, tags = [], className
 
   return (
     <article
-      className={cn('flex h-full flex-col overflow-hidden rounded-2xl bg-[#F6F7F4] text-center ring-1 ring-black/5 sm:rounded-[28px] [content-visibility:auto] [contain-intrinsic-size:auto_36rem]', className)}
+      className={cn('flex h-full flex-col bg-white text-left', className)}
     >
       <Link to={`/scooters/${scooter.id}`} className="relative block bg-white px-2 pt-2">
         <ScooterImage
@@ -78,46 +76,19 @@ export function DealerProductCard({ scooter, imageOverride, tags = [], className
         )}
       </Link>
 
-      <div className="flex flex-1 flex-col px-2.5 pb-4 pt-3 sm:px-2 sm:pb-5">
-        <h3 className="font-display text-lg font-normal tracking-tight text-ink sm:text-xl md:text-2xl">
+      <div className="flex flex-1 flex-col border-t border-line px-1 pb-6 pt-4">
+        <h3 className="font-display text-2xl font-normal tracking-tight text-ink">
           {scooter.name}
         </h3>
-
-        <div className="mt-3 flex border-y border-black/10 py-2.5 sm:mt-4 sm:py-3">
-          <div className="dealer-spec-divider w-1/3 px-0.5 sm:px-1">
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-muted sm:text-xs">
-              {t('pdp.range')}
-            </p>
-            <p className="mt-1 text-xs font-bold text-body sm:text-sm">{range}</p>
-          </div>
-          <div className="dealer-spec-divider w-1/3 px-0.5 sm:px-1">
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-muted sm:text-xs">
-              {t('pdp.topSpeed')}
-            </p>
-            <p className="mt-1 text-xs font-bold text-body sm:text-sm">{topSpeed} km/h</p>
-          </div>
-          <div className="dealer-spec-divider w-1/3 px-0.5 sm:px-1">
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-muted sm:text-xs">
-              {t('pdp.batteryCapacity')}
-            </p>
-            <p className="mt-1 text-xs font-bold text-body sm:text-sm">{battery}</p>
-          </div>
-        </div>
-
-        <div className="mt-3 sm:mt-4">
-          {priceQuote.onSale ? null : (
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">{t('card.starting')}</p>
-          )}
-          <SalePriceStack quote={priceQuote} size="md" align="center" />
-          <p className="mt-1 text-xs font-semibold text-brand-700">{t('card.emiFrom', { amount: formatINR(emi) })}</p>
-        </div>
-
-        <div className="mt-3 flex flex-col gap-2 sm:mt-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center">
-          <Button to={`/scooters/${scooter.id}`} variant="dealerPrimary" size="sm" className="w-full sm:w-auto">
+        <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">{t('card.starting')}</p>
+        <SalePriceStack quote={priceQuote} size="md" align="start" />
+        <p className="mt-2 text-sm text-body">
+          {range} · {topSpeed} km/h
+        </p>
+        <p className="mt-1 text-xs font-semibold text-[#3F6B12]">{t('card.emiFrom', { amount: formatINR(emi) })}</p>
+        <div className="mt-5">
+          <Button to={`/scooters/${scooter.id}`} variant="dealerPrimary" size="sm">
             {t('card.viewMore')}
-          </Button>
-          <Button to="/test-ride-berhampore" variant="dealerSecondary" size="sm" className="w-full sm:w-auto">
-            {t('cta.testRide')}
           </Button>
         </div>
       </div>

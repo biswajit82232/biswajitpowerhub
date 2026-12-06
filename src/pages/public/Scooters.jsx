@@ -1,13 +1,11 @@
 import { useMemo } from 'react';
-import { motion } from 'framer-motion';
-import { riseProps } from '@/lib/motion';
 import { SEO } from '@/components/common/SEO';
 import { ExploreRange } from '@/components/sections/ExploreRange';
 import { DealerFaq } from '@/components/sections/DealerFaq';
+import { DealerPageHero } from '@/components/common/DealerPageHero';
 import { useAsync } from '@/hooks/useAsync';
 import { getScooters } from '@/features/scooters/scooterService';
 import { breadcrumbList, faqPageSchema, SCOOTER_FAQS } from '@/lib/schemaHelpers';
-import { Breadcrumbs } from '@/components/common/Breadcrumbs';
 import { SCOOTERS } from '@/data/scooters';
 import { useLocale } from '@/context/LocaleContext';
 
@@ -53,21 +51,12 @@ export default function Scooters() {
         titleTemplate={false}
       />
 
-      <section className="-mt-[var(--header-offset)] px-2 pt-2 sm:px-3">
-        <div className="container-px rounded-[28px] bg-[#121417] pb-8 pt-16 text-white sm:py-20">
-          <Breadcrumbs
-            items={[{ name: t('crumb.home'), to: '/' }, { name: t('nav.scooters') }]}
-            className="text-white/60 [&_a]:text-white/70 [&_a:hover]:text-white"
-          />
-          <p className="mt-4 text-xs font-medium uppercase tracking-[0.22em] text-go">{t('page.product')}</p>
-          <motion.h1 className="mt-3 font-display text-3xl font-normal tracking-tight text-white sm:text-6xl" {...riseProps(0.05)}>
-            {t('page.scootersH1')}
-          </motion.h1>
-          <motion.p className="mt-4 max-w-xl text-base text-white/70" {...riseProps(0.12)}>
-            {t('page.scootersSub')}
-          </motion.p>
-        </div>
-      </section>
+      <DealerPageHero
+        eyebrow={t('page.product')}
+        title={t('page.scootersH1')}
+        subtitle={t('page.scootersSub')}
+        breadcrumbs={[{ name: t('crumb.home'), to: '/' }, { name: t('nav.scooters') }]}
+      />
 
       <ExploreRange scooters={list} loading={loading} title={t('home.allModels')} />
       <DealerFaq faqs={SCOOTER_FAQS} />
