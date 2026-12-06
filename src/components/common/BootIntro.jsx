@@ -40,14 +40,23 @@ export function BootIntro() {
           transition={{ duration: 0.5, ease: [0.21, 0.65, 0.36, 1] }}
           aria-hidden
         >
-          <motion.p
-            className="font-display text-3xl font-normal tracking-tight text-white sm:text-5xl"
+          <motion.div
+            className="flex flex-col items-center gap-4"
             initial={{ opacity: 0, scale: 0.94, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 0.6, ease: [0.21, 0.65, 0.36, 1] }}
           >
-            Biswajit <span className="text-go">Power Hub</span>
-          </motion.p>
+            <img
+              src="/logo.png"
+              alt=""
+              width={112}
+              height={112}
+              className="h-24 w-24 rounded-2xl object-cover shadow-soft ring-1 ring-white/15 sm:h-28 sm:w-28"
+            />
+            <p className="font-display text-2xl font-normal tracking-tight text-white sm:text-4xl">
+              Biswajit <span className="text-go">Power Hub</span>
+            </p>
+          </motion.div>
         </motion.div>
       ) : null}
     </AnimatePresence>

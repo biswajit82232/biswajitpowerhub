@@ -188,7 +188,7 @@ export function FirstVisitNoLicencePrompt() {
               alt=""
               width={48}
               height={48}
-              className="h-11 w-auto max-w-[5.5rem] rounded-lg bg-white object-contain px-1.5 py-1 shadow-sm"
+              className="h-11 w-11 rounded-xl object-cover shadow-sm ring-1 ring-white/15"
               onError={(e) => {
                 if (e.currentTarget.src.includes(LOGO_FALLBACK)) return;
                 e.currentTarget.src = LOGO_FALLBACK;

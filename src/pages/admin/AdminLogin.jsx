@@ -47,7 +47,14 @@ export default function AdminLogin() {
       <div className="flex min-h-dvh min-h-screen items-center justify-center bg-bg px-3 py-8 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-4">
         <div className="w-full max-w-md">
           {!standalone && <AdminInstallBanner />}
-          <div className="mb-5 text-center sm:mb-6">
+          <div className="mb-5 flex flex-col items-center text-center sm:mb-6">
+            <img
+              src="/logo.png"
+              alt="Biswajit Power Hub"
+              width={72}
+              height={72}
+              className="mb-3 h-[4.5rem] w-[4.5rem] rounded-2xl object-cover shadow-soft ring-1 ring-black/10"
+            />
             <p className="font-display text-2xl font-normal tracking-tight text-ink">Admin</p>
             <p className="mt-1 text-sm text-muted">Dealership control panel</p>
           </div>

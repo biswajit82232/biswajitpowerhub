@@ -8,6 +8,7 @@ import { SITE, telUrl } from '@/config/site';
 import { useSite } from '@/context/SiteSettingsContext';
 import { useLocale } from '@/context/LocaleContext';
 import { LanguageToggle } from '@/components/common/LanguageToggle';
+import { LogoMark } from '@/components/common/Logo';
 import { trackEvent, EVENT } from '@/lib/tracking';
 import { cn } from '@/lib/utils';
 
@@ -45,10 +46,16 @@ export function Navbar() {
       <div className="pointer-events-auto flex items-center justify-between gap-2">
         <Link
           to="/"
-          className="inline-flex h-11 items-center rounded-full bg-white px-4 text-sm font-semibold tracking-tight text-ink shadow-soft ring-1 ring-black/5 sm:h-12 sm:px-5"
+          className="inline-flex h-11 items-center gap-2 rounded-full bg-white py-1 pl-1 pr-3.5 text-sm font-semibold tracking-tight text-ink shadow-soft ring-1 ring-black/5 sm:h-12 sm:pr-5"
           aria-label={SITE.name}
         >
-          Biswajit <span className="ml-1 text-[#3F6B12]">Power Hub</span>
+          <LogoMark size={36} className="!h-9 !w-9 sm:!h-10 sm:!w-10" />
+          <span className="max-sm:sr-only">
+            Biswajit <span className="text-[#3F6B12]">Power Hub</span>
+          </span>
+          <span className="font-display tracking-tight sm:hidden" aria-hidden>
+            BPH
+          </span>
         </Link>
 
         <nav

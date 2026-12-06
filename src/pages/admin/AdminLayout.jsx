@@ -29,9 +29,16 @@ function AdminMark({ onNavigate }) {
       to="/admin"
       end
       onClick={onNavigate}
-      className="font-display text-base font-normal tracking-tight text-ink"
+      className="inline-flex items-center gap-2.5 font-display text-base font-normal tracking-tight text-ink"
     >
-      Admin
+      <img
+        src="/logo.png"
+        alt=""
+        width={36}
+        height={36}
+        className="h-9 w-9 rounded-xl object-cover ring-1 ring-black/10"
+      />
+      <span>Admin</span>
     </NavLink>
   );
 }
