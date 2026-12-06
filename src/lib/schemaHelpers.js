@@ -211,11 +211,15 @@ export function buildScooterProductSchema(scooter, { reviews, site, offers: sale
 
   let offers;
   if (variants.length) {
-    const prices = payableVariantPrices(scooter, saleOffers);
+    const prices = payableVariantPrices(scooter, saleOffers)
+      .map((p) => Number(p))
+      .filter((p) => Number.isFinite(p) && p > 0);
+    const fallback = Number(quoteScooterPrice(getStartingPrice(scooter), scooter.id, saleOffers).sale);
+    const safe = prices.length ? prices : [Number.isFinite(fallback) && fallback > 0 ? fallback : 0];
     offers = buildAggregateProductOffer({
       url,
-      lowPrice: Math.min(...prices),
-      highPrice: Math.max(...prices),
+      lowPrice: Math.min(...safe),
+      highPrice: Math.max(...safe),
       offerCount: variants.length,
       stock: scooter.stock,
       seller,
@@ -258,8 +262,14 @@ export function buildScooterOfferCatalogItems(scooters, site) {
       variants.length > 1
         ? buildAggregateProductOffer({
             url,
-            lowPrice: Math.min(...variants.map((v) => v.price)),
-            highPrice: Math.max(...variants.map((v) => v.price)),
+            lowPrice: (() => {
+              const priced = variants.map((v) => Number(v.price)).filter((p) => Number.isFinite(p) && p > 0);
+              return priced.length ? Math.min(...priced) : startingPrice;
+            })(),
+            highPrice: (() => {
+              const priced = variants.map((v) => Number(v.price)).filter((p) => Number.isFinite(p) && p > 0);
+              return priced.length ? Math.max(...priced) : startingPrice;
+            })(),
             offerCount: variants.length,
             stock: scooter.stock,
             seller,

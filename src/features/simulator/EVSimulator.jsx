@@ -22,7 +22,7 @@ import { trackEvent, EVENT } from '@/lib/tracking';
 import { FINANCE_DEFAULTS } from '@/config/finance';
 import { whatsappUrl } from '@/config/site';
 import { useSite } from '@/context/SiteSettingsContext';
-import { getScooterVariants, hasVariants, withVariant } from '@/lib/scooterVariants';
+import { getScooterVariants, hasMultipleVariants, withVariant } from '@/lib/scooterVariants';
 
 function CountValue({ value, decimals = 0, prefix = '', suffix = '', duration = 700, className }) {
   const display = useCountUp(value, { active: true, decimals, duration });
@@ -240,7 +240,7 @@ export function EVSimulator({ scooters = [], settings, loading = false }) {
         {/* Inputs */}
         <div className="border-b border-line bg-surface-alt px-4 py-4 sm:px-6 sm:py-5">
           <div className="grid gap-4 sm:grid-cols-2" onPointerDown={onInteract}>
-            <div className={hasVariants(scooter) ? '' : 'sm:col-span-2'}>
+            <div className={hasMultipleVariants(scooter) ? '' : 'sm:col-span-2'}>
               <label className="mb-1.5 block text-xs font-semibold text-muted">
                 Scooter model
               </label>
@@ -259,7 +259,7 @@ export function EVSimulator({ scooters = [], settings, loading = false }) {
                 ))}
               </Select>
             </div>
-            {hasVariants(scooter) && (
+            {hasMultipleVariants(scooter) && (
               <div>
                 <label className="mb-1.5 block text-xs font-semibold text-muted">
                   Battery variant
@@ -280,7 +280,7 @@ export function EVSimulator({ scooters = [], settings, loading = false }) {
                 </Select>
               </div>
             )}
-            <div className={hasVariants(scooter) ? 'sm:col-span-2' : ''}>
+            <div className={hasMultipleVariants(scooter) ? 'sm:col-span-2' : ''}>
               <div className="mb-1.5 flex items-center justify-between">
                 <label className="text-xs font-semibold text-muted">Daily travel</label>
                 <span className="bg-white px-2.5 py-0.5 text-xs font-bold text-brand-600 ring-1 ring-line">
@@ -305,24 +305,43 @@ export function EVSimulator({ scooters = [], settings, loading = false }) {
         {/* Hero savings */}
         <div className="relative overflow-hidden px-4 py-8 text-center sm:px-8 sm:py-10">
           <div className="relative">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F6F7F4] px-3 py-1 text-xs font-medium uppercase tracking-wide text-[#3F6B12]">
-              <Sparkles className="h-3.5 w-3.5" />
-              That&apos;s what you keep every year
-            </span>
-            <p className="mt-4 font-display text-[2.5rem] font-normal leading-none tracking-tight text-ink sm:text-6xl">
-              <CountValue
-                key={`save-${scooterId}-${dailyDistance}`}
-                value={result.annualSavings}
-                prefix="₹"
-                duration={900}
-                className="text-ink"
-              />
-            </p>
-            <p className="mt-2 text-sm text-muted sm:text-base">
-              vs petrol · {simulationScooter.name}
-              {simulationScooter.selectedVariant ? ` · ${simulationScooter.selectedVariant.name}` : ''}
-              {' · '}{dailyDistance} km/day
-            </p>
+            {result.capacityUnknown ? (
+              <>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F6F7F4] px-3 py-1 text-xs font-medium uppercase tracking-wide text-muted">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Capacity needed
+                </span>
+                <p className="mt-4 font-display text-2xl font-normal leading-snug tracking-tight text-ink sm:text-4xl">
+                  Set battery capacity to estimate savings
+                </p>
+                <p className="mt-2 text-sm text-muted sm:text-base">
+                  {simulationScooter.name}
+                  {simulationScooter.selectedVariant ? ` · ${simulationScooter.selectedVariant.name}` : ''}
+                  {' · '}{dailyDistance} km/day
+                </p>
+              </>
+            ) : (
+              <>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F6F7F4] px-3 py-1 text-xs font-medium uppercase tracking-wide text-[#3F6B12]">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  That&apos;s what you keep every year
+                </span>
+                <p className="mt-4 font-display text-[2.5rem] font-normal leading-none tracking-tight text-ink sm:text-6xl">
+                  <CountValue
+                    key={`save-${scooterId}-${dailyDistance}`}
+                    value={result.annualSavings}
+                    prefix="₹"
+                    duration={900}
+                    className="text-ink"
+                  />
+                </p>
+                <p className="mt-2 text-sm text-muted sm:text-base">
+                  vs petrol · {simulationScooter.name}
+                  {simulationScooter.selectedVariant ? ` · ${simulationScooter.selectedVariant.name}` : ''}
+                  {' · '}{dailyDistance} km/day
+                </p>
+              </>
+            )}
           </div>
         </div>
 

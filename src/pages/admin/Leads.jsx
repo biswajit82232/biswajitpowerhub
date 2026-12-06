@@ -253,6 +253,7 @@ export default function Leads() {
                   <label className="block text-xs font-semibold text-muted">
                     Notes
                     <Textarea
+                      key={`${l.id}-${l.updated_at || l.notes || ''}`}
                       rows={2}
                       className="mt-1"
                       defaultValue={l.notes || ''}

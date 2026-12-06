@@ -97,9 +97,11 @@ export function PublicLayout() {
       <SoftBoundary>
         <Footer />
       </SoftBoundary>
-      <SoftBoundary>
-        <MobileLocalCTA />
-      </SoftBoundary>
+      {!/^\/scooters\/[^/]+/.test(pathname) && (
+        <SoftBoundary>
+          <MobileLocalCTA />
+        </SoftBoundary>
+      )}
       <DeferredFirstVisitPrompt />
     </div>
   );

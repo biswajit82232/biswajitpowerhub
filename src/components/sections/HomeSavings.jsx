@@ -9,7 +9,11 @@ import { useSitePhotos } from '@/context/SitePhotosContext';
 import { FINANCE_DEFAULTS } from '@/config/finance';
 import { riseProps } from '@/lib/motion';
 import { projectSavings, simulate, wallEnergyWhPerKm } from '@/lib/simulator';
-import { withVariant } from '@/lib/scooterVariants';
+import {
+  getCheapestVariant,
+  getMaxRangeVariant,
+  withVariant,
+} from '@/lib/scooterVariants';
 import { formatINR } from '@/lib/utils';
 
 function Slider({ id, label, value, display, min, max, step, onChange }) {
@@ -79,7 +83,9 @@ export function HomeSavings({ scooters = [] }) {
 
   const priced = useMemo(() => {
     const zoom = scooters.find((scooter) => scooter.id === 'zoom') || scooters[0];
-    return withVariant(zoom, 'lithium-pro');
+    if (!zoom) return null;
+    const pack = getMaxRangeVariant(zoom) || getCheapestVariant(zoom);
+    return pack ? withVariant(zoom, pack.id) : zoom;
   }, [scooters]);
 
   const overnight = useMemo(

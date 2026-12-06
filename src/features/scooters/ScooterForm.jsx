@@ -73,6 +73,7 @@ export function ScooterForm({ initial, onSubmit, onCancel, saving }) {
       }
     }
 
+    const usedIds = new Set();
     const variants = (form.variants || []).map((v, i) => {
       const normalized = normalizeVariantFields(v);
       const {
@@ -82,19 +83,26 @@ export function ScooterForm({ initial, onSubmit, onCancel, saving }) {
         rangeEstimated,
         ...rest
       } = normalized;
+      let id = String(rest.id || slugify(rest.name || `variant-${i + 1}`)).trim();
+      if (!id || usedIds.has(id)) {
+        id = `${slugify(rest.name || 'pack') || 'pack'}-${i + 1}`;
+      }
+      usedIds.add(id);
       return {
         ...rest,
-        id: rest.id || slugify(rest.name || `variant-${i + 1}`),
+        id,
         price: Number(rest.price),
         range: Number(rest.range) || 0,
         batteryCapacity: normalized.batteryCapacity,
       };
     });
-    const variantPrices = variants
-      .map((v) => v.price)
-      .filter((p) => Number.isFinite(p) && p > 0);
+    if (variants.length && variants.some((v) => !Number.isFinite(v.price) || v.price <= 0)) {
+      setFormError('Each battery pack needs a valid price above 0.');
+      return;
+    }
+    const variantPrices = variants.map((v) => v.price);
     let price = Number(form.price);
-    if (variants.length && variantPrices.length) {
+    if (variants.length) {
       price = Math.min(...variantPrices);
     } else if (!Number.isFinite(price) || price <= 0) {
       price = NaN;
@@ -123,6 +131,25 @@ export function ScooterForm({ initial, onSubmit, onCancel, saving }) {
       variants,
     };
     onSubmit(payload);
+  };
+
+  const setVariants = (next) => {
+    setForm((f) => {
+      const packs = typeof next === 'function' ? next(f.variants || []) : next;
+      if ((packs || []).length === 0 && (f.variants || []).length > 0) {
+        const last = (f.variants || [])[0];
+        return {
+          ...f,
+          variants: [],
+          price: Number(last?.price) || f.price,
+          range: Number(last?.range) || f.range,
+          batteryType: last?.batteryType || f.batteryType,
+          batteryCapacity: last?.batteryCapacity || f.batteryCapacity,
+          batteryWarranty: last?.batteryWarranty || f.batteryWarranty,
+        };
+      }
+      return { ...f, variants: packs };
+    });
   };
 
   return (
@@ -228,7 +255,7 @@ export function ScooterForm({ initial, onSubmit, onCancel, saving }) {
         <BatteryPackEditor
           packs={form.variants || []}
           basePrice={form.price}
-          onChange={(variants) => set('variants', variants)}
+          onChange={setVariants}
         />
       </FormSection>
 

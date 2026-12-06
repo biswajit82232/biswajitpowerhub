@@ -36,6 +36,7 @@ export default function Inventory() {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const [search, setSearch] = useState('');
   const [stockFilter, setStockFilter] = useState('all');
 
@@ -85,6 +86,8 @@ export default function Inventory() {
   };
 
   const handleDelete = async () => {
+    if (!confirmDelete?.id || deleting) return;
+    setDeleting(true);
     try {
       await deleteScooter(confirmDelete.id);
       toast('Scooter deleted.', 'success');
@@ -92,6 +95,8 @@ export default function Inventory() {
       refetch();
     } catch (e) {
       toast(e.message || 'Delete failed.', 'error');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -284,7 +289,7 @@ export default function Inventory() {
             <Button variant="secondary" fullWidth onClick={() => setConfirmDelete(null)}>
               Cancel
             </Button>
-            <Button variant="danger" fullWidth onClick={handleDelete}>
+            <Button variant="danger" fullWidth onClick={handleDelete} loading={deleting} disabled={deleting}>
               Delete
             </Button>
           </div>

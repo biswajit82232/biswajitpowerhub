@@ -6,20 +6,34 @@ export function getScooterVariants(scooter) {
   return Array.isArray(scooter?.variants) ? scooter.variants : [];
 }
 
+/** True when the model has more than one buyable battery pack. */
+export function hasMultipleVariants(scooter) {
+  return getScooterVariants(scooter).length > 1;
+}
+
+/** @deprecated Prefer hasMultipleVariants for chooser UI. Kept for pack presence checks. */
 export function hasVariants(scooter) {
   return getScooterVariants(scooter).length > 0;
 }
 
+function positivePrices(variants) {
+  return (variants || [])
+    .map((v) => Number(v?.price))
+    .filter((p) => Number.isFinite(p) && p > 0);
+}
+
 export function getStartingPrice(scooter) {
-  const variants = getScooterVariants(scooter);
-  if (variants.length) return Math.min(...variants.map((v) => v.price));
-  return scooter?.price ?? 0;
+  const priced = positivePrices(getScooterVariants(scooter));
+  if (priced.length) return Math.min(...priced);
+  const base = Number(scooter?.price);
+  return Number.isFinite(base) && base > 0 ? base : 0;
 }
 
 export function getVariantById(scooter, variantId) {
   const variants = getScooterVariants(scooter);
   if (!variants.length) return null;
-  return variants.find((v) => v.id === variantId) || variants[0];
+  if (variantId == null || variantId === '') return variants[0];
+  return variants.find((v) => v.id === variantId) || null;
 }
 
 /** Merge base scooter with a selected variant for display / EMI / enquiries. */
@@ -42,10 +56,10 @@ export function withVariant(scooter, variantId) {
 
 export function formatPriceRange(scooter, formatINR) {
   const variants = getScooterVariants(scooter);
-  if (variants.length < 2) return formatINR(getStartingPrice(scooter));
-  const prices = variants.map((v) => v.price);
-  const min = Math.min(...prices);
-  const max = Math.max(...prices);
+  const priced = positivePrices(variants);
+  if (priced.length < 2) return formatINR(getStartingPrice(scooter));
+  const min = Math.min(...priced);
+  const max = Math.max(...priced);
   if (min === max) return formatINR(min);
   return `${formatINR(min)} – ${formatINR(max)}`;
 }
@@ -54,7 +68,9 @@ export function formatPriceRange(scooter, formatINR) {
 export function formatRangeRange(scooter) {
   const variants = getScooterVariants(scooter);
   if (variants.length < 2) return `${scooter.range ?? variants[0]?.range ?? 0} km`;
-  const ranges = variants.map((v) => v.range ?? scooter.range).filter((n) => n != null);
+  const ranges = variants
+    .map((v) => Number(v.range ?? scooter.range))
+    .filter((n) => Number.isFinite(n));
   if (!ranges.length) return '—';
   const min = Math.min(...ranges);
   const max = Math.max(...ranges);
@@ -87,11 +103,15 @@ export function formatBatteryCapacityRange(scooter) {
   return unique.join(' / ');
 }
 
-/** Cheapest battery pack (starting option). */
+/** Cheapest battery pack with a positive price (starting option). */
 export function getCheapestVariant(scooter) {
   const variants = getScooterVariants(scooter);
-  if (!variants.length) return null;
-  return variants.reduce((a, b) => (a.price <= b.price ? a : b));
+  const priced = variants.filter((v) => {
+    const p = Number(v.price);
+    return Number.isFinite(p) && p > 0;
+  });
+  if (!priced.length) return variants[0] || null;
+  return priced.reduce((a, b) => (Number(a.price) <= Number(b.price) ? a : b));
 }
 
 /** e.g. "Standard / Lithium Pro" from real pack names */
@@ -135,9 +155,10 @@ export function normalizeScooter(scooter) {
   if (!scooter) return scooter;
   const base = getCheapestVariant(scooter);
   if (!base) return scooter;
+  const price = Number(base.price);
   return {
     ...scooter,
-    price: base.price,
+    price: Number.isFinite(price) && price > 0 ? price : scooter.price,
     batteryType: base.batteryType ?? scooter.batteryType,
     batteryCapacity: base.batteryCapacity ?? scooter.batteryCapacity,
     batteryWarranty: base.batteryWarranty ?? scooter.batteryWarranty,
@@ -149,5 +170,5 @@ export function normalizeScooter(scooter) {
 export function getMaxRangeVariant(scooter) {
   const variants = getScooterVariants(scooter);
   if (!variants.length) return null;
-  return variants.reduce((a, b) => ((a.range ?? 0) >= (b.range ?? 0) ? a : b));
+  return variants.reduce((a, b) => ((Number(a.range) || 0) >= (Number(b.range) || 0) ? a : b));
 }

@@ -51,7 +51,7 @@ function Spec({ icon: Icon, label, value }) {
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-[11px] font-medium uppercase tracking-wide text-muted sm:text-xs">{label}</p>
-        <p className="break-words text-sm font-medium leading-snug text-ink">{value}</p>
+        <p className="break-words text-sm font-medium leading-snug text-ink">{value || '—'}</p>
       </div>
     </div>
   );

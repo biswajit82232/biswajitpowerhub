@@ -1,6 +1,6 @@
 /** Algorithmic value badges from scooter specs */
 
-import { parseBatteryKwh } from '@/lib/battery';
+import { parseBatteryKwhOrNull } from '@/lib/battery';
 import { CHARGE_EFFICIENCY } from '@/lib/simulator';
 import { FINANCE_DEFAULTS } from '@/config/finance';
 import { DEFAULT_REAL_RANGE_FACTOR } from '@/lib/rangeDefaults';
@@ -23,7 +23,7 @@ function realRange(scooter) {
 
 /** Estimated electricity cost per km */
 function runningCostPerKm(scooter) {
-  const kwh = parseBatteryKwh(scooter.batteryCapacity);
+  const kwh = parseBatteryKwhOrNull(scooter.batteryCapacity);
   const range = realRange(scooter);
   if (!range || !kwh) return Infinity;
   const energyPerCharge = kwh / CHARGE_EFFICIENCY;
