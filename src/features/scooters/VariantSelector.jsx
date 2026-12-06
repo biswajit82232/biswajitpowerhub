@@ -13,13 +13,20 @@ export function VariantSelector({ scooter, selectedId, onChange }) {
   const startingName = cheapest?.name || 'starting pack';
   const ranges = variants.map((v) => v.range).filter((r) => typeof r === 'number');
   const maxRange = ranges.length ? Math.max(...ranges) : null;
+  const many = variants.length > 2;
 
   return (
     <div className="mt-5">
       <p className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-muted sm:mb-3 sm:text-xs">
         Choose your battery
       </p>
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
+      <div
+        className={
+          many
+            ? 'grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3'
+            : 'grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3'
+        }
+      >
         {variants.map((variant) => {
           const selected = variant.id === selectedId;
           const priced = quote(variant.price, scooter.id);
@@ -30,6 +37,7 @@ export function VariantSelector({ scooter, selectedId, onChange }) {
               : null;
           const isBestRange = maxRange != null && variant.range === maxRange;
           const isStarting = cheapest && variant.id === cheapest.id;
+          const meta = [variant.batteryCapacity, variant.batteryType].filter(Boolean).join(' · ');
 
           return (
             <button
@@ -45,14 +53,24 @@ export function VariantSelector({ scooter, selectedId, onChange }) {
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <span className="font-display text-sm font-bold text-heading sm:text-base">
-                    {variant.name}
-                  </span>
-                  {isBestRange && (
-                    <span className="ml-1.5 inline-flex rounded-md bg-sky-50 px-1.5 py-0.5 text-[10px] font-bold tracking-tight text-sky-700 ring-1 ring-sky-100">
-                      Max range
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="font-display text-sm font-bold text-heading sm:text-base">
+                      {variant.name}
                     </span>
-                  )}
+                    {isBestRange && (
+                      <span className="inline-flex rounded-md bg-sky-50 px-1.5 py-0.5 text-[10px] font-bold tracking-tight text-sky-700 ring-1 ring-sky-100">
+                        Max range
+                      </span>
+                    )}
+                    {isStarting && (
+                      <span className="inline-flex rounded-md bg-surface-alt px-1.5 py-0.5 text-[10px] font-bold tracking-tight text-muted ring-1 ring-line">
+                        Starting
+                      </span>
+                    )}
+                  </div>
+                  {meta ? (
+                    <p className="mt-1 text-[11px] leading-snug text-muted sm:text-xs">{meta}</p>
+                  ) : null}
                 </div>
                 {selected && (
                   <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white sm:h-6 sm:w-6">
@@ -61,28 +79,33 @@ export function VariantSelector({ scooter, selectedId, onChange }) {
                 )}
               </div>
 
-              <p className={`mt-1.5 font-display text-xl font-normal leading-none tracking-tight sm:mt-2 sm:text-2xl ${priced.onSale ? 'text-red-600' : 'text-ink'}`}>
-                {formatINR(priced.sale)}
-              </p>
-              {priced.onSale ? (
-                <p className="mt-1 text-xs font-medium text-muted line-through">
-                  {formatINR(priced.list)}
-                </p>
-              ) : null}
-              {priceDelta != null ? (
-                <p className="mt-1 text-xs font-semibold text-brand-700">
-                  +{formatINR(priceDelta)} vs {startingName}
-                </p>
-              ) : isStarting ? (
-                <p className="mt-1 text-xs font-medium text-muted">Starting pack</p>
-              ) : null}
-
-              {variant.range != null && (
-                <p className="mt-2 text-sm font-semibold text-heading sm:mt-3">
-                  Up to {variant.range} km
-                  <span className="ml-1 font-medium text-muted">per charge</span>
-                </p>
-              )}
+              <div className="mt-2 flex items-end justify-between gap-3 sm:mt-2.5">
+                <div className="min-w-0">
+                  <p className={`font-display font-normal leading-none tracking-tight ${
+                    many ? 'text-lg sm:text-xl' : 'text-xl sm:text-2xl'
+                  } ${priced.onSale ? 'text-red-600' : 'text-ink'}`}>
+                    {formatINR(priced.sale)}
+                  </p>
+                  {priced.onSale ? (
+                    <p className="mt-1 text-xs font-medium text-muted line-through">
+                      {formatINR(priced.list)}
+                    </p>
+                  ) : null}
+                  {priceDelta != null ? (
+                    <p className="mt-1 text-xs font-semibold text-brand-700">
+                      +{formatINR(priceDelta)} vs {startingName}
+                    </p>
+                  ) : isStarting ? (
+                    <p className="mt-1 text-xs font-medium text-muted">Starting pack</p>
+                  ) : null}
+                </div>
+                {variant.range != null && (
+                  <p className="shrink-0 rounded-lg bg-white/80 px-2 py-1.5 text-right text-sm font-bold text-heading ring-1 ring-brand-100 sm:rounded-xl sm:px-2.5">
+                    {variant.range} km
+                    <span className="mt-0.5 block text-[10px] font-medium text-muted">per charge</span>
+                  </p>
+                )}
+              </div>
             </button>
           );
         })}

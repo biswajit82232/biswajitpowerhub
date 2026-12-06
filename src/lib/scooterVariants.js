@@ -1,5 +1,7 @@
 /** Helpers for scooter model variants (Standard / Lithium Pro). */
 
+import { parseCapacityParts } from './battery.js';
+
 export function getScooterVariants(scooter) {
   return Array.isArray(scooter?.variants) ? scooter.variants : [];
 }
@@ -58,13 +60,6 @@ export function formatRangeRange(scooter) {
   const max = Math.max(...ranges);
   if (min === max) return `${min} km`;
   return `${min}–${max} km`;
-}
-
-function parseCapacityParts(capacity) {
-  const text = String(capacity || '');
-  const voltAh = text.match(/(\d+(?:\.\d+)?)\s*V\s*[/\s·]+\s*(\d+(?:\.\d+)?)\s*Ah/i);
-  if (voltAh) return { voltage: Number(voltAh[1]), ah: Number(voltAh[2]) };
-  return null;
 }
 
 /** e.g. "48V · 24Ah / 40Ah" instead of "48V / 24Ah / 48V / 40Ah" */

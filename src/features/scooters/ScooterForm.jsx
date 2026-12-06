@@ -4,7 +4,9 @@ import Button from '@/components/ui/Button';
 import { AdminToggle } from '@/components/admin/AdminToggle';
 import { slugify } from '@/lib/utils';
 import { DEFAULT_REAL_RANGE_FACTOR } from '@/lib/rangeDefaults';
+import { normalizeVariantFields, validatePack } from '@/lib/batteryPack';
 import { ScooterImageUpload } from './ScooterImageUpload';
+import { BatteryPackEditor } from './BatteryPackEditor';
 
 const HUES = ['blue', 'teal', 'sky', 'green', 'indigo', 'cyan'];
 const STOCKS = [
@@ -20,10 +22,6 @@ const EMPTY = {
   colors: [], noLicence: true, noRegistration: true, isBudget: false, isPremium: false,
   stock: 'in_stock', featured: false,
   description: '', features: [], benefits: [], images: [], variants: [],
-};
-
-const EMPTY_VARIANT = {
-  id: '', name: '', price: 0, batteryType: '', batteryCapacity: '', batteryWarranty: '', range: 0,
 };
 
 function listToText(arr) {
@@ -49,7 +47,13 @@ function FormSection({ title, hint, children, action }) {
 }
 
 export function ScooterForm({ initial, onSubmit, onCancel, saving }) {
-  const [form, setForm] = useState(() => ({ ...EMPTY, ...initial }));
+  const [form, setForm] = useState(() => {
+    const merged = { ...EMPTY, ...initial };
+    return {
+      ...merged,
+      variants: (merged.variants || []).map((v) => normalizeVariantFields(v)),
+    };
+  });
   const [formError, setFormError] = useState('');
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -58,12 +62,34 @@ export function ScooterForm({ initial, onSubmit, onCancel, saving }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     setFormError('');
-    const variants = (form.variants || []).map((v, i) => ({
-      ...v,
-      id: v.id || slugify(v.name || `variant-${i + 1}`),
-      price: Number(v.price),
-      range: Number(v.range),
-    }));
+
+    if (hasBatteryPacks) {
+      const invalid = (form.variants || []).findIndex((v) => !validatePack(v).ok);
+      if (invalid >= 0) {
+        setFormError(
+          `Battery pack ${invalid + 1} needs a name, price above 0, and capacity (V + Ah).`,
+        );
+        return;
+      }
+    }
+
+    const variants = (form.variants || []).map((v, i) => {
+      const normalized = normalizeVariantFields(v);
+      const {
+        voltage,
+        ah,
+        chemistryId,
+        rangeEstimated,
+        ...rest
+      } = normalized;
+      return {
+        ...rest,
+        id: rest.id || slugify(rest.name || `variant-${i + 1}`),
+        price: Number(rest.price),
+        range: Number(rest.range) || 0,
+        batteryCapacity: normalized.batteryCapacity,
+      };
+    });
     const variantPrices = variants
       .map((v) => v.price)
       .filter((p) => Number.isFinite(p) && p > 0);
@@ -91,44 +117,12 @@ export function ScooterForm({ initial, onSubmit, onCancel, saving }) {
       range: cheapest ? Number(cheapest.range) : Number(form.range),
       batteryType: cheapest?.batteryType || form.batteryType,
       batteryCapacity: cheapest?.batteryCapacity || form.batteryCapacity,
+      batteryWarranty: cheapest?.batteryWarranty || form.batteryWarranty,
       topSpeed: Number(form.topSpeed),
       realRangeFactor: Number(form.realRangeFactor),
       variants,
     };
     onSubmit(payload);
-  };
-
-  const setVariant = (index, key, value) => {
-    setForm((f) => {
-      const variants = [...(f.variants || [])];
-      variants[index] = { ...variants[index], [key]: value };
-      return { ...f, variants };
-    });
-  };
-
-  const addVariant = () => {
-    setForm((f) => {
-      const existing = f.variants || [];
-      const isFirst = existing.length === 0;
-      const seed = isFirst
-        ? {
-            ...EMPTY_VARIANT,
-            name: 'Standard',
-            price: f.price || 0,
-            batteryType: f.batteryType || '',
-            batteryCapacity: f.batteryCapacity || '',
-            range: f.range || 0,
-          }
-        : { ...EMPTY_VARIANT, name: existing.length === 1 ? 'Lithium Pro' : '' };
-      return { ...f, variants: [...existing, seed] };
-    });
-  };
-
-  const removeVariant = (index) => {
-    setForm((f) => ({
-      ...f,
-      variants: (f.variants || []).filter((_, i) => i !== index),
-    }));
   };
 
   return (
@@ -229,79 +223,13 @@ export function ScooterForm({ initial, onSubmit, onCancel, saving }) {
 
       <FormSection
         title="Battery options"
-        hint="Each pack is a buyable choice on the product page (price, range, battery)."
-        action={
-          <Button type="button" variant="secondary" size="sm" onClick={addVariant}>
-            Add pack
-          </Button>
-        }
+        hint="Each pack is a buyable choice on the product page. Listing price = cheapest pack."
       >
-        {!hasBatteryPacks ? (
-          <p className="rounded-xl bg-white px-3 py-2.5 text-sm text-muted ring-1 ring-line">
-            No packs yet — price &amp; battery above are used on the website. Add packs
-            (e.g. Standard + Lithium Pro) when this model has more than one battery.
-          </p>
-        ) : (
-          <div className="space-y-3">
-            {(form.variants || []).map((variant, index) => {
-              const title = variant.name?.trim() || `Battery pack ${index + 1}`;
-              return (
-                <div key={index} className="rounded-xl bg-white p-3 ring-1 ring-line sm:p-4">
-                  <div className="mb-3 flex items-center justify-between">
-                    <p className="text-sm font-semibold text-heading">{title}</p>
-                    <Button type="button" variant="ghost" size="sm" onClick={() => removeVariant(index)}>
-                      Remove
-                    </Button>
-                  </div>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <Field label="Pack name">
-                      <Input
-                        value={variant.name}
-                        onChange={(e) => setVariant(index, 'name', e.target.value)}
-                        placeholder={index === 0 ? 'Standard' : 'Lithium Pro'}
-                      />
-                    </Field>
-                    <Field label="Price (₹)">
-                      <Input
-                        type="number"
-                        value={variant.price}
-                        onChange={(e) => setVariant(index, 'price', e.target.value)}
-                      />
-                    </Field>
-                    <Field label="Battery type">
-                      <Input
-                        value={variant.batteryType}
-                        onChange={(e) => setVariant(index, 'batteryType', e.target.value)}
-                        placeholder="Standard battery"
-                      />
-                    </Field>
-                    <Field label="Battery capacity">
-                      <Input
-                        value={variant.batteryCapacity}
-                        onChange={(e) => setVariant(index, 'batteryCapacity', e.target.value)}
-                        placeholder="48V / 24Ah"
-                      />
-                    </Field>
-                    <Field label="Battery warranty">
-                      <Input
-                        value={variant.batteryWarranty}
-                        onChange={(e) => setVariant(index, 'batteryWarranty', e.target.value)}
-                        placeholder="6 months"
-                      />
-                    </Field>
-                    <Field label="Range (km)">
-                      <Input
-                        type="number"
-                        value={variant.range}
-                        onChange={(e) => setVariant(index, 'range', e.target.value)}
-                      />
-                    </Field>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
+        <BatteryPackEditor
+          packs={form.variants || []}
+          basePrice={form.price}
+          onChange={(variants) => set('variants', variants)}
+        />
       </FormSection>
 
       <FormSection

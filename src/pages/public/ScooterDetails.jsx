@@ -24,6 +24,7 @@ import { getAllValueBadges } from '@/lib/valueBadges';
 import { useAsync } from '@/hooks/useAsync';
 import { formatINR } from '@/lib/utils';
 import { formatVariantNames, getScooterVariants, withVariant } from '@/lib/scooterVariants';
+import { summarizePack } from '@/lib/batteryPack';
 import { resolveLegacyScooterId } from '@/lib/legacyScooters';
 import { STOCK_LABELS } from '@/data/scooters';
 import { whatsappUrl, batteryUpgradeWhatsappMessage, telUrl } from '@/config/site';
@@ -102,6 +103,9 @@ function ScooterDetailsPage({ id, initialVariantId }) {
 
   const display = scooter ? withVariant(scooter, variantId) : null;
   const packNames = scooter ? formatVariantNames(scooter) : null;
+  const packEnergy = display
+    ? summarizePack(display.selectedVariant || display)
+    : null;
 
   const handleVariantChange = (nextId) => {
     setVariantId(nextId);
@@ -246,6 +250,16 @@ function ScooterDetailsPage({ id, initialVariantId }) {
                   <Spec icon={ShieldCheck} label={t('pdp.batteryWarranty')} value={display.batteryWarranty} />
                 )}
                 <Spec icon={Cpu} label={t('pdp.batteryCapacity')} value={display.batteryCapacity} />
+                {packEnergy?.kwh != null && (
+                  <Spec
+                    icon={BatteryCharging}
+                    label="Pack energy"
+                    value={[
+                      packEnergy.wh != null ? `${Math.round(packEnergy.wh)} Wh` : null,
+                      `${packEnergy.kwh} kWh`,
+                    ].filter(Boolean).join(' · ')}
+                  />
+                )}
                 <Spec icon={Gauge} label={t('pdp.range')} value={`${display.range} km`} />
                 <Spec icon={Gauge} label={t('pdp.topSpeed')} value={`${display.topSpeed} km/h`} />
                 <Spec icon={Timer} label={t('pdp.charging')} value={display.chargingTime} />
