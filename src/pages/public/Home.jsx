@@ -1,15 +1,11 @@
 import { useMemo } from 'react';
 import { SEO } from '@/components/common/SEO';
 import { HeroCarousel } from '@/components/sections/HeroCarousel';
-import { PromotionalOffers } from '@/components/sections/PromotionalOffers';
+import { HomeGrab } from '@/components/sections/HomeGrab';
 import { HomeModelPrices } from '@/components/sections/HomeModelPrices';
-import { HomeStats, HomeHighlights, HomeActions, ScooterFinder, HomeStories, HomeClose } from '@/components/sections/HomeBands';
-import { HomeSavings } from '@/components/sections/HomeSavings';
-import { HomeLineup, HomeOwnerStories } from '@/components/sections/HomeLineup';
-import { HomeTalk } from '@/components/sections/HomeTalk';
-import { LocateUs } from '@/components/sections/LocateUs';
+import { PromotionalOffers } from '@/components/sections/PromotionalOffers';
+import { HomeShowroom } from '@/components/sections/HomeShowroom';
 import { DealerFaq } from '@/components/sections/DealerFaq';
-import { Link } from 'react-router-dom';
 import { useAsync } from '@/hooks/useAsync';
 import { getScooters } from '@/features/scooters/scooterService';
 import { useFinance } from '@/context/FinanceSettingsContext';
@@ -27,10 +23,12 @@ import {
 import { SCOOTERS } from '@/data/scooters';
 import { buildSiteFaqs, formatCatalogFromPrice } from '@/lib/catalogCopy';
 import { SITE_FAQS } from '@/data/seoContent';
-import { useLocale } from '@/context/LocaleContext';
 
+/**
+ * Lean home: hero (admin showroom photo), trust hooks, models + colour themes
+ * from inventory/admin photos, live offers, showroom gallery, FAQ.
+ */
 export default function Home() {
-  const { t } = useLocale();
   const { site } = useSite();
   const { photos } = useSitePhotos();
   const { data: allScooters } = useAsync(() => getScooters(), []);
@@ -57,11 +55,6 @@ export default function Home() {
   const heroPreload = heroSrc ? heroImageSources(heroSrc) : null;
 
   const homeSchemas = useMemo(() => {
-    // Homepage LocalBusiness is NAP + hours only. Nested Review + AggregateRating
-    // here (and again after React hydrates prerendered JSON-LD) made Google report
-    // "Review has multiple aggregate ratings". Product Offers on the homepage also
-    // triggered Merchant listings checks we cannot pass (no online checkout/shipping).
-    // Reviews live on /community; product Offers live on /scooters/:id.
     return [
       breadcrumbList([{ name: 'Home', path: '/' }]),
       {
@@ -124,8 +117,6 @@ export default function Home() {
     ];
   }, [site, faqs]);
 
-  const modelGrid = useMemo(() => catalog, [catalog]);
-
   return (
     <>
       <SEO
@@ -140,28 +131,11 @@ export default function Home() {
       />
 
       <HeroCarousel heroImageUrl={financeSettings?.heroImageUrl} fromPrice={fromPrice} rangeKm={rangeKm} />
-      <HomeStats models={modelGrid.length} rangeKm={rangeKm} />
-      <HomeModelPrices scooters={modelGrid} />
-      <HomeHighlights rangeKm={rangeKm} />
-      <HomeActions />
-      <ScooterFinder scooters={modelGrid} />
+      <HomeGrab />
+      <HomeModelPrices scooters={catalog} />
       <PromotionalOffers compact />
-      <HomeStories />
-      <HomeSavings scooters={modelGrid} />
-      <HomeLineup scooters={modelGrid} />
-      <HomeOwnerStories />
-      <LocateUs />
+      <HomeShowroom />
       <DealerFaq faqs={faqs} />
-      <HomeTalk scooters={modelGrid} />
-      <HomeClose />
-      <section className="bg-surface-alt">
-        <div className="container-px flex flex-col items-start gap-2 py-8 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-body">{t('home.communityLine')}</p>
-          <Link to="/community" className="text-sm font-medium text-ink underline-offset-2 hover:underline">
-            {t('home.communityLink')}
-          </Link>
-        </div>
-      </section>
     </>
   );
 }
