@@ -4,8 +4,9 @@ import { AdminSEO } from '@/components/admin/AdminSEO';
 import { AdminHeader } from '@/components/admin/AdminHeader';
 import { AsyncError } from '@/components/admin/AsyncError';
 import { AdminListCapNotice } from '@/components/admin/AdminListCapNotice';
+import { AdminFilterBar, AdminFilterChip } from '@/components/admin/AdminFilterBar';
 import { Badge } from '@/components/ui/Badge';
-import { Input, Select, Textarea } from '@/components/ui/Input';
+import { Select, Textarea } from '@/components/ui/Input';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useToast } from '@/components/ui/Toast';
@@ -96,26 +97,19 @@ export default function Leads() {
       <AdminHeader
         title="Lead Management"
         subtitle="Purchase readiness scores and smart follow-up prioritization."
-        action={
+      />
+
+      <AdminFilterBar
+        search={search}
+        onSearchChange={setSearch}
+        searchLabel="Search leads"
+        trailing={
           <div className="flex w-full flex-wrap gap-2 sm:w-auto">
-            <Input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search name or phone…"
-              className="h-10 min-w-0 flex-1 text-sm sm:w-44 sm:flex-none"
-              aria-label="Search leads"
-            />
             <Select value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value)} className="h-10 min-w-0 flex-1 text-sm sm:w-40 sm:flex-none">
               <option value="all">All priorities</option>
               <option value={FOLLOW_UP.IMMEDIATE}>Call immediately</option>
               <option value={FOLLOW_UP.TODAY}>Call today</option>
               <option value={FOLLOW_UP.LATER}>Follow up later</option>
-            </Select>
-            <Select value={filter} onChange={(e) => setFilter(e.target.value)} className="h-10 min-w-0 flex-1 text-sm sm:w-28 sm:flex-none">
-              <option value="all">All heat</option>
-              <option value="hot">Hot</option>
-              <option value="warm">Warm</option>
-              <option value="cold">Cold</option>
             </Select>
             <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="h-10 min-w-0 flex-1 text-sm sm:w-32 sm:flex-none">
               <option value="all">All status</option>
@@ -125,7 +119,20 @@ export default function Leads() {
             </Select>
           </div>
         }
-      />
+      >
+        <AdminFilterChip active={filter === 'all'} onClick={() => setFilter('all')} count={summary.total}>
+          All heat
+        </AdminFilterChip>
+        <AdminFilterChip active={filter === 'hot'} onClick={() => setFilter('hot')} count={summary.hot}>
+          Hot
+        </AdminFilterChip>
+        <AdminFilterChip active={filter === 'warm'} onClick={() => setFilter('warm')}>
+          Warm
+        </AdminFilterChip>
+        <AdminFilterChip active={filter === 'cold'} onClick={() => setFilter('cold')}>
+          Cold
+        </AdminFilterChip>
+      </AdminFilterBar>
 
       <AsyncError error={error} onRetry={refetch} />
 
@@ -157,11 +164,19 @@ export default function Leads() {
           ))}
         </div>
       ) : error ? null : list.length === 0 ? (
-        <EmptyState icon={Users} title="No leads yet" description="Leads appear as visitors browse, use calculators, and submit forms." />
+        <EmptyState
+          icon={Users}
+          title={search || filter !== 'all' || priorityFilter !== 'all' || statusFilter !== 'all' ? 'No matches' : 'No leads yet'}
+          description={
+            search || filter !== 'all' || priorityFilter !== 'all' || statusFilter !== 'all'
+              ? 'Try another search or filter.'
+              : 'Leads appear as visitors browse, use calculators, and submit forms.'
+          }
+        />
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2 sm:space-y-3">
           {list.map((l) => (
-            <div key={l.id} className="flex flex-col gap-3 rounded-xl bg-surface p-3 ring-1 ring-line shadow-soft sm:rounded-2xl sm:p-4 lg:flex-row lg:items-center">
+            <div key={l.id} className="flex flex-col gap-2.5 rounded-xl bg-surface p-3 ring-1 ring-line shadow-soft sm:gap-3 sm:rounded-2xl sm:p-4 lg:flex-row lg:items-center">
               <div className="flex items-start gap-3">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-gradient font-bold text-white">
                   {l.readinessPercent >= 70 ? <Flame className="h-5 w-5" /> : (l.name?.[0] || '?').toUpperCase()}
@@ -206,10 +221,10 @@ export default function Leads() {
                 </span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3 sm:border-0 sm:pt-0 lg:ml-auto">
+              <div className="flex flex-wrap items-center gap-2 border-t border-line pt-2.5 sm:border-0 sm:pt-0 lg:ml-auto">
                 {l.phone && (
                   <>
-                    <a href={telUrl(l.phone, site)} className="rounded-xl bg-brand-50 p-2.5 text-brand-600" aria-label="Call">
+                    <a href={telUrl(l.phone, site)} className="tap-target rounded-xl bg-brand-50 p-2.5 text-brand-600" aria-label="Call">
                       <Phone className="h-4.5 w-4.5" />
                     </a>
                     <WhatsAppQuoteMenu

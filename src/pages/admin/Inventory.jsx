@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Plus, Bike, RefreshCw } from 'lucide-react';
 import { AdminSEO } from '@/components/admin/AdminSEO';
 import { AdminHeader } from '@/components/admin/AdminHeader';
+import { AsyncError } from '@/components/admin/AsyncError';
 import { CompactInventoryList, CompactInventoryItem } from '@/components/admin/CompactInventoryList';
 import { InventoryRowActions } from '@/components/admin/InventoryRowActions';
 import {
@@ -24,12 +25,13 @@ import { formatINR } from '@/lib/utils';
 import {
   formatRangeRange,
   formatVariantNames,
+  getScooterVariants,
   getStartingPrice,
 } from '@/lib/scooterVariants';
 
 export default function Inventory() {
   const { toast } = useToast();
-  const { data: scooters, loading, refetch } = useAsync(() => getScooters(), []);
+  const { data: scooters, loading, error, refetch } = useAsync(() => getScooters(), []);
   const [editing, setEditing] = useState(null);
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -131,13 +133,15 @@ export default function Inventory() {
         </div>
       )}
 
+      <AsyncError error={error} onRetry={refetch} />
+
       {loading ? (
         <div className="space-y-2">
           {Array.from({ length: 6 }).map((_, i) => (
             <Skeleton key={i} className="h-20 rounded-2xl" />
           ))}
         </div>
-      ) : !hasItems ? (
+      ) : error ? null : !hasItems ? (
         <EmptyState
           icon={Bike}
           title="No scooters yet"
@@ -184,12 +188,11 @@ export default function Inventory() {
           ) : (
             <CompactInventoryList>
               {filtered.map((s) => {
-                const packs = formatVariantNames(s, ' · ');
+                const variants = getScooterVariants(s);
                 const meta = [
                   formatINR(getStartingPrice(s)),
                   formatRangeRange(s),
                   s.topSpeed != null ? `${s.topSpeed} km/h` : null,
-                  packs,
                 ]
                   .filter(Boolean)
                   .join(' · ');
@@ -210,6 +213,17 @@ export default function Inventory() {
                     meta={meta}
                     tags={
                       <>
+                        {variants.map((v) => (
+                          <span
+                            key={v.id || v.name}
+                            className="inline-flex items-center rounded-md bg-[#F6F7F4] px-1.5 py-0.5 text-[10px] font-semibold text-ink ring-1 ring-line"
+                          >
+                            {v.name || v.batteryType || 'Pack'}
+                            {v.price != null ? (
+                              <span className="ml-1 font-bold text-brand-700">{formatINR(v.price)}</span>
+                            ) : null}
+                          </span>
+                        ))}
                         {s.featured && (
                           <Badge tone="brand" className="px-1.5 py-0 text-[10px]">
                             Featured

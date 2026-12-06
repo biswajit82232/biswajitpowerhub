@@ -8,7 +8,6 @@ import { AsyncError } from '@/components/admin/AsyncError';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Badge } from '@/components/ui/Badge';
-import { Input } from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import { useAsync } from '@/hooks/useAsync';
@@ -22,9 +21,9 @@ import {
 } from '@/features/admin/inboxService';
 import { invalidateAdminBadges } from '@/lib/adminBadges';
 import { isSupabaseConfigured } from '@/lib/supabase';
-import { cn } from '@/lib/utils';
 import { telUrl } from '@/config/site';
 import { WhatsAppQuoteMenu } from '@/components/admin/WhatsAppQuoteMenu';
+import { AdminFilterBar, AdminFilterChip } from '@/components/admin/AdminFilterBar';
 
 function matchesSearch(item, q) {
   if (!q) return true;
@@ -91,52 +90,32 @@ export default function Dashboard() {
           />
         ) : (
           <>
-            <div className="mb-3 flex flex-col gap-2 sm:mb-4 sm:flex-row sm:items-center">
-              <Input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search name or phone…"
-                className="h-10 text-sm sm:max-w-xs"
-                aria-label="Search inbox"
-              />
-              <p className="text-xs font-medium text-muted sm:ml-auto">
-                {list.length} open{kind !== 'all' ? ` · ${QUEUE_KIND_LABEL[kind] || kind}` : ''}
-              </p>
-            </div>
-
-            <div className="mb-3 flex gap-1.5 overflow-x-auto pb-1 sm:mb-4 sm:flex-wrap">
+            <AdminFilterBar
+              search={search}
+              onSearchChange={setSearch}
+              searchLabel="Search inbox"
+              trailing={
+                <p className="text-xs font-medium text-muted sm:ml-auto">
+                  {list.length} open{kind !== 'all' ? ` · ${QUEUE_KIND_LABEL[kind] || kind}` : ''}
+                </p>
+              }
+            >
               {QUEUE_KIND_FILTERS.map((f) => {
                 const count = f.id === 'all'
                   ? (badges?.total || 0)
                   : (badges?.[f.badgeKey] || 0);
-                const active = kind === f.id;
                 return (
-                  <button
+                  <AdminFilterChip
                     key={f.id}
-                    type="button"
+                    active={kind === f.id}
                     onClick={() => setKind(f.id)}
-                    className={cn(
-                      'inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold transition',
-                      active
-                        ? 'bg-heading text-white'
-                        : 'bg-surface text-body ring-1 ring-line hover:bg-brand-50 hover:text-brand-700',
-                    )}
+                    count={count}
                   >
                     {f.label}
-                    {count > 0 && (
-                      <span
-                        className={cn(
-                          'min-w-[1.1rem] rounded-full px-1 text-center text-[0.65rem] font-bold leading-4',
-                          active ? 'bg-white/20 text-white' : 'bg-red-500 text-white',
-                        )}
-                      >
-                        {count > 99 ? '99+' : count}
-                      </span>
-                    )}
-                  </button>
+                  </AdminFilterChip>
                 );
               })}
-            </div>
+            </AdminFilterBar>
 
             {loading ? (
               <div className="space-y-2">

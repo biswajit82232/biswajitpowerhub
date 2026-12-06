@@ -4,10 +4,11 @@ import { AdminSEO } from '@/components/admin/AdminSEO';
 import { AdminHeader } from '@/components/admin/AdminHeader';
 import { AsyncError } from '@/components/admin/AsyncError';
 import { AdminListCapNotice } from '@/components/admin/AdminListCapNotice';
+import { AdminFilterBar, AdminFilterChip } from '@/components/admin/AdminFilterBar';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Badge } from '@/components/ui/Badge';
-import { Input, Select } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Input';
 import { useToast } from '@/components/ui/Toast';
 import { useAsync } from '@/hooks/useAsync';
 import { ADMIN_LIST_LIMIT, getTestRides, updateTestRide } from '@/features/leads/leadService';
@@ -59,22 +60,20 @@ export default function TestRides() {
       <AdminHeader
         title="Test Ride Requests"
         subtitle="Open requests first — toggle to show all statuses."
-        action={(
-          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-            <Input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search name or phone…"
-              className="h-10 text-sm sm:w-44"
-              aria-label="Search test rides"
-            />
-            <label className="flex items-center gap-2 text-xs font-semibold text-body">
-              <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} />
-              Show all
-            </label>
-          </div>
-        )}
       />
+
+      <AdminFilterBar
+        search={search}
+        onSearchChange={setSearch}
+        searchLabel="Search test rides"
+      >
+        <AdminFilterChip active={!showAll} onClick={() => setShowAll(false)}>
+          Open
+        </AdminFilterChip>
+        <AdminFilterChip active={showAll} onClick={() => setShowAll(true)}>
+          All statuses
+        </AdminFilterChip>
+      </AdminFilterBar>
 
       <AsyncError error={error} onRetry={refetch} />
       <AdminListCapNotice count={(data || []).length} limit={ADMIN_LIST_LIMIT} />
@@ -86,9 +85,9 @@ export default function TestRides() {
       ) : error ? null : rows.length === 0 ? (
         <EmptyState icon={CalendarCheck} title={showAll || search ? 'No matches' : 'No open test rides'} />
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2 sm:space-y-3">
           {rows.map((t) => (
-            <div key={t.id} className="flex flex-col gap-3 rounded-xl bg-surface p-3 ring-1 ring-line shadow-soft sm:flex-row sm:items-center sm:rounded-2xl sm:p-4">
+            <div key={t.id} className="flex flex-col gap-2.5 rounded-xl bg-surface p-3 ring-1 ring-line shadow-soft sm:flex-row sm:items-center sm:gap-3 sm:rounded-2xl sm:p-4">
               <div className="flex min-w-0 flex-1 items-start gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 sm:h-11 sm:w-11">
                   <CalendarCheck className="h-5 w-5" />
@@ -106,7 +105,7 @@ export default function TestRides() {
                 {t.scooter && <Badge tone="brand" icon={Bike}>{t.scooter}</Badge>}
                 <Badge tone="neutral">{t.preferred_date} · {t.preferred_time}</Badge>
               </div>
-              <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3 sm:border-0 sm:pt-0">
+              <div className="flex flex-wrap items-center gap-2 border-t border-line pt-2.5 sm:border-0 sm:pt-0">
                 <a href={telUrl(t.phone)} className="tap-target rounded-xl bg-brand-50 p-2.5 text-brand-600" aria-label="Call"><Phone className="h-4.5 w-4.5" /></a>
                 <WhatsAppQuoteMenu
                   phone={t.phone}

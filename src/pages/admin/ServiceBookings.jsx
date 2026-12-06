@@ -4,10 +4,11 @@ import { AdminSEO } from '@/components/admin/AdminSEO';
 import { AdminHeader } from '@/components/admin/AdminHeader';
 import { AsyncError } from '@/components/admin/AsyncError';
 import { AdminListCapNotice } from '@/components/admin/AdminListCapNotice';
+import { AdminFilterBar, AdminFilterChip } from '@/components/admin/AdminFilterBar';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Badge } from '@/components/ui/Badge';
-import { Input, Select } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Input';
 import { useToast } from '@/components/ui/Toast';
 import { useAsync } from '@/hooks/useAsync';
 import { ADMIN_LIST_LIMIT, getServiceBookings, updateServiceBooking } from '@/features/leads/leadService';
@@ -23,6 +24,15 @@ const STATUSES = [
   { v: 'confirmed', l: 'Confirmed' },
   { v: 'done', l: 'Done' },
   { v: 'cancelled', l: 'Cancelled' },
+];
+
+const KIND_CHIPS = [
+  { id: 'all', label: 'All types' },
+  { id: 'free', label: 'Free' },
+  { id: 'paid', label: 'Paid' },
+  { id: 'free_1', label: '1st free' },
+  { id: 'free_2', label: '2nd free' },
+  { id: 'free_3', label: '3rd free' },
 ];
 
 export default function ServiceBookings() {
@@ -64,35 +74,29 @@ export default function ServiceBookings() {
       <AdminHeader
         title="Service Bookings"
         subtitle="Open requests first — free and paid workshop bookings."
-        action={
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <Input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search name or phone…"
-              className="h-10 w-full text-sm sm:w-44"
-              aria-label="Search service bookings"
-            />
-            <label className="flex items-center gap-2 text-xs font-semibold text-body">
-              <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} />
-              Show all
-            </label>
-            <Select
-              value={kindFilter}
-              onChange={(e) => setKindFilter(e.target.value)}
-              className="h-10 w-full text-sm sm:w-44"
-              aria-label="Filter service type"
-            >
-              <option value="all">All types</option>
-              <option value="free">Free only</option>
-              <option value="paid">Paid only</option>
-              <option value="free_1">1st free</option>
-              <option value="free_2">2nd free</option>
-              <option value="free_3">3rd free</option>
-            </Select>
-          </div>
-        }
       />
+
+      <AdminFilterBar
+        search={search}
+        onSearchChange={setSearch}
+        searchLabel="Search service bookings"
+      >
+        <AdminFilterChip active={!showAll} onClick={() => setShowAll(false)}>
+          Open
+        </AdminFilterChip>
+        <AdminFilterChip active={showAll} onClick={() => setShowAll(true)}>
+          All statuses
+        </AdminFilterChip>
+        {KIND_CHIPS.map((chip) => (
+          <AdminFilterChip
+            key={chip.id}
+            active={kindFilter === chip.id}
+            onClick={() => setKindFilter(chip.id)}
+          >
+            {chip.label}
+          </AdminFilterChip>
+        ))}
+      </AdminFilterBar>
 
       <AsyncError error={error} onRetry={refetch} />
       <AdminListCapNotice count={(data || []).length} limit={ADMIN_LIST_LIMIT} />
@@ -120,20 +124,20 @@ export default function ServiceBookings() {
             <button
               type="button"
               className="text-sm font-semibold text-brand-600"
-              onClick={() => { setKindFilter('all'); setSearch(''); }}
+              onClick={() => { setKindFilter('all'); setSearch(''); setShowAll(false); }}
             >
               Clear filters
             </button>
           }
         />
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2 sm:space-y-3">
           {list.map((b) => {
             const kind = getServiceKind(b.service_kind);
             return (
               <div
                 key={b.id}
-                className="flex flex-col gap-3 rounded-xl bg-surface p-3 ring-1 ring-line shadow-soft sm:rounded-2xl sm:p-4"
+                className="flex flex-col gap-2.5 rounded-xl bg-surface p-3 ring-1 ring-line shadow-soft sm:gap-3 sm:rounded-2xl sm:p-4"
               >
                 <div className="flex min-w-0 items-start gap-3">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700 sm:h-11 sm:w-11">
@@ -167,7 +171,7 @@ export default function ServiceBookings() {
                     )}
                   </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
+                <div className="flex flex-wrap items-center gap-2 border-t border-line pt-2.5">
                   <a
                     href={telUrl(b.phone)}
                     className="tap-target rounded-xl bg-brand-50 p-2.5 text-brand-600"
