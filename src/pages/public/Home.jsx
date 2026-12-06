@@ -36,16 +36,6 @@ export default function Home() {
   const { offers: saleOffers } = useSaleOffers();
   const catalog = allScooters?.length ? allScooters : SCOOTERS;
   const fromPrice = formatCatalogFromPrice(catalog, saleOffers);
-  const rangeKm = useMemo(() => {
-    let max = 0;
-    for (const scooter of catalog) {
-      for (const variant of scooter.variants || []) {
-        const km = Number(variant.range);
-        if (km > max) max = km;
-      }
-    }
-    return max;
-  }, [catalog]);
   const faqs = useMemo(
     () => buildSiteFaqs(site.faqs?.length ? site.faqs : SITE_FAQS, catalog, saleOffers),
     [site.faqs, catalog, saleOffers],
@@ -130,7 +120,7 @@ export default function Home() {
         preloadImageSizes={heroPreload?.sizes}
       />
 
-      <HeroCarousel heroImageUrl={financeSettings?.heroImageUrl} fromPrice={fromPrice} rangeKm={rangeKm} />
+      <HeroCarousel heroImageUrl={financeSettings?.heroImageUrl} fromPrice={fromPrice} />
       <HomeGrab />
       <HomeModelPrices scooters={catalog} />
       <PromotionalOffers compact />

@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    --header-height: 84px;
+    --header-height: 64px;
     --header-offset: calc(var(--header-height) + env(safe-area-inset-top, 0px));
   }
 
