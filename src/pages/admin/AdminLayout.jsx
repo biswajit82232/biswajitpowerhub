@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   Inbox, Bike, Package, Users, PhoneCall, CalendarCheck, Star,
   Banknote, BarChart3, LogOut, Menu, X, Tag, Settings, Home, Mail,
-  RefreshCw, Wrench,
+  RefreshCw, Wrench, MoreHorizontal, BatteryCharging,
 } from 'lucide-react';
 import { PageLoader } from '@/components/ui/Loading';
 import { ErrorBoundary } from '@/components/common/ErrorBoundary';
@@ -16,15 +16,29 @@ import { getInboxBadges } from '@/features/analytics/analyticsService';
 import { ADMIN_BADGES_INVALIDATE } from '@/lib/adminBadges';
 import { cn } from '@/lib/utils';
 
+const BOTTOM_TABS = [
+  { to: '/admin', label: 'Inbox', icon: Inbox, end: true, badgeKey: 'total' },
+  { to: '/admin/inventory', label: 'Inventory', icon: Bike },
+  { to: '/admin/leads', label: 'Leads', icon: Users },
+  { to: '/admin/callbacks', label: 'Callbacks', icon: PhoneCall, badgeKey: 'callbacks' },
+];
+
 function AdminMark({ onNavigate }) {
   return (
     <NavLink
       to="/admin"
       end
       onClick={onNavigate}
-      className="font-display text-base font-normal tracking-tight text-ink"
+      className="inline-flex items-center gap-2.5 font-display text-base font-normal tracking-tight text-ink"
     >
-      Admin
+      <img
+        src="/logo.png"
+        alt=""
+        width={36}
+        height={36}
+        className="h-9 w-9 rounded-xl object-cover ring-1 ring-black/10"
+      />
+      <span>Admin</span>
     </NavLink>
   );
 }
@@ -38,6 +52,7 @@ const NAV_GROUPS = [
     label: 'Catalog',
     links: [
       { to: '/admin/inventory', label: 'Inventory', icon: Bike },
+      { to: '/admin/batteries', label: 'Battery packs', icon: BatteryCharging },
       { to: '/admin/accessories', label: 'Spare & Parts', icon: Package },
       { to: '/admin/vyapar', label: 'Vyapar Sync', icon: RefreshCw },
     ],
@@ -182,7 +197,7 @@ export default function AdminLayout() {
         <SidebarFooter onSignOut={handleSignOut} />
       </aside>
 
-      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-line bg-surface px-3 pb-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] lg:hidden">
+      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-line bg-surface px-3 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] lg:hidden">
         <div className="flex items-center gap-2">
           <AdminMark />
           {badges.total > 0 && (
@@ -223,7 +238,7 @@ export default function AdminLayout() {
       </AnimatePresence>
 
       <main id="admin-main" tabIndex={-1} className="lg:pl-64 outline-none">
-        <div className="mx-auto max-w-6xl px-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] py-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-6 sm:pb-8">
+        <div className="mx-auto max-w-6xl px-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] py-3 pb-[calc(4.75rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-6 lg:pb-8">
           <ErrorBoundary key={location.pathname}>
             <Suspense fallback={<PageLoader />}>
               <AdminInstallBanner />
@@ -232,6 +247,53 @@ export default function AdminLayout() {
           </ErrorBoundary>
         </div>
       </main>
+
+      <nav
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
+        aria-label="Admin primary"
+      >
+        <div className="mx-auto flex max-w-6xl items-stretch justify-around px-1 pt-1">
+          {BOTTOM_TABS.map((tab) => (
+            <NavLink
+              key={tab.to}
+              to={tab.to}
+              end={tab.end}
+              className={({ isActive }) =>
+                cn(
+                  'tap-target relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[0.65rem] font-semibold transition',
+                  isActive ? 'text-ink' : 'text-muted',
+                )
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <span className="relative">
+                    <tab.icon
+                      className={cn('h-5 w-5', isActive && 'text-ink')}
+                      strokeWidth={isActive ? 2.4 : 2}
+                    />
+                    {!!(tab.badgeKey && badges?.[tab.badgeKey]) && (
+                      <span className="absolute -right-2.5 -top-1.5 min-w-[1rem] rounded-full bg-red-500 px-1 py-px text-center text-[0.6rem] font-bold leading-none text-white">
+                        {badges[tab.badgeKey] > 99 ? '99+' : badges[tab.badgeKey]}
+                      </span>
+                    )}
+                  </span>
+                  <span className={cn('truncate', isActive && 'text-ink')}>{tab.label}</span>
+                </>
+              )}
+            </NavLink>
+          ))}
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="tap-target relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[0.65rem] font-semibold text-muted transition"
+            aria-label="More menu"
+          >
+            <MoreHorizontal className="h-5 w-5" strokeWidth={2} />
+            <span className="truncate">More</span>
+          </button>
+        </div>
+      </nav>
     </div>
   );
 }

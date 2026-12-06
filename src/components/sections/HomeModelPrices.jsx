@@ -22,7 +22,17 @@ const ROLE_CLASS = {
 
 const DRIFT_PX_PER_SEC = 36;
 
+const THEME_DOT = {
+  blue: 'bg-sky-500',
+  teal: 'bg-teal-500',
+  sky: 'bg-sky-400',
+  green: 'bg-emerald-500',
+  indigo: 'bg-indigo-500',
+  cyan: 'bg-cyan-500',
+};
+
 function ModelCard({ scooter, role, priceQuote, emi, range, imgSrc, t }) {
+  const colours = (scooter.colors || []).filter(Boolean).slice(0, 4);
   return (
     <li className="w-[min(20rem,78vw)] shrink-0 snap-start">
       <Link
@@ -49,6 +59,24 @@ function ModelCard({ scooter, role, priceQuote, emi, range, imgSrc, t }) {
           <span className="font-display text-2xl font-normal tracking-tight text-ink">
             {scooter.name}
           </span>
+          {colours.length ? (
+            <span className="mt-2 flex flex-wrap items-center gap-1.5" aria-label={t('home.modelTheme')}>
+              <span className={`h-2.5 w-2.5 rounded-full ${THEME_DOT[scooter.hue] || THEME_DOT.blue}`} aria-hidden />
+              {colours.map((colour) => (
+                <span
+                  key={colour}
+                  className="rounded-full bg-white px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted ring-1 ring-black/5"
+                >
+                  {colour}
+                </span>
+              ))}
+            </span>
+          ) : scooter.hue ? (
+            <span className="mt-2 inline-flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wide text-muted">
+              <span className={`h-2.5 w-2.5 rounded-full ${THEME_DOT[scooter.hue] || THEME_DOT.blue}`} aria-hidden />
+              {t('home.modelTheme')}: {scooter.hue}
+            </span>
+          ) : null}
           <span className="mt-2 text-[11px] font-medium uppercase tracking-[0.16em] text-muted">
             {t('home.yoursFrom')}
           </span>

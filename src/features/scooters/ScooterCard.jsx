@@ -54,25 +54,25 @@ export function ScooterCard({ scooter, index = 0, valueBadges = [], popularityTa
           loading="lazy"
           className="aspect-[4/3] w-full max-w-full bg-surface-alt transition-transform duration-500 ease-premium group-hover:scale-[1.02]"
         />
-        <div className="absolute left-3 top-3 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-1.5">
-          {scooter.noLicence && <Badge tone="success">{t('card.noLicence')}*</Badge>}
+        <div className="absolute left-3 top-3 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-1">
           <Badge tone={stock.tone}>{t(`stock.${scooter.stock}`)}</Badge>
+          {scooter.noLicence && <Badge tone="success">{t('card.noLicence')}*</Badge>}
           {priceQuote.onSale && isBestDeal(scooter.id) ? (
-            <Badge tone="hot">{t('card.bestDeal')}</Badge>
+            <Badge tone="hot" className="hidden sm:inline-flex">{t('card.bestDeal')}</Badge>
           ) : null}
           {extraBadges.slice(0, 1).map((b) => (
-            <Badge key={b.label} tone={b.tone}>
+            <Badge key={b.label} tone={b.tone} className="hidden sm:inline-flex">
               {b.label}
             </Badge>
           ))}
         </div>
       </Link>
 
-      <div className="flex flex-1 flex-col border-b border-line pb-5 pt-4">
-        <h3 className="font-display text-lg font-bold text-heading">{scooter.name}</h3>
-        <p className="mt-0.5 break-words text-sm text-muted">{scooter.tagline}</p>
+      <div className="flex flex-1 flex-col border-b border-line pb-4 pt-3.5 sm:pb-5 sm:pt-4">
+        <h3 className="font-display text-base font-bold text-heading sm:text-lg">{scooter.name}</h3>
+        <p className="mt-0.5 line-clamp-2 break-words text-sm text-muted">{scooter.tagline}</p>
 
-        <div className="mt-3 flex items-center gap-4 text-sm text-body">
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-body sm:mt-3 sm:gap-4">
           <span className="inline-flex items-center gap-1.5">
             <BatteryCharging className="h-4 w-4 text-brand-600" strokeWidth={2.2} />
             {formatRangeRange(scooter)}
@@ -83,12 +83,12 @@ export function ScooterCard({ scooter, index = 0, valueBadges = [], popularityTa
           </span>
         </div>
 
-        <div className="mt-auto flex items-end justify-between gap-3 pt-5">
-          <div>
+        <div className="mt-auto flex items-end justify-between gap-2.5 pt-4 sm:gap-3 sm:pt-5">
+          <div className="min-w-0">
             <p className="text-xs font-medium text-muted">{priceQuote.onSale ? t('card.salePrice') : t('card.starting')}</p>
             <SalePriceStack quote={priceQuote} size="md" caption={false} />
             {packNames && (
-              <p className="mt-0.5 text-xs text-muted">{packNames}</p>
+              <p className="mt-0.5 truncate text-xs text-muted">{packNames}</p>
             )}
             <p className="mt-0.5 text-xs font-semibold text-brand-700">{t('card.emiFrom', { amount: formatINR(emi) })}</p>
           </div>
@@ -97,6 +97,7 @@ export function ScooterCard({ scooter, index = 0, valueBadges = [], popularityTa
             variant="primary"
             size="sm"
             iconRight={ArrowRight}
+            className="shrink-0"
             aria-label={`Book test ride for ${scooter.name}`}
           >
             {t('card.testRide')}

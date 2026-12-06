@@ -5,10 +5,10 @@ import { AdminHeader } from '@/components/admin/AdminHeader';
 import { AdminToggle } from '@/components/admin/AdminToggle';
 import { AsyncError } from '@/components/admin/AsyncError';
 import { AdminListCapNotice } from '@/components/admin/AdminListCapNotice';
+import { AdminFilterBar, AdminFilterChip } from '@/components/admin/AdminFilterBar';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Badge } from '@/components/ui/Badge';
-import { Input } from '@/components/ui/Input';
 import { useToast } from '@/components/ui/Toast';
 import { useAsync } from '@/hooks/useAsync';
 import {
@@ -70,22 +70,21 @@ export default function Messages() {
       <AdminHeader
         title="Contact Messages"
         subtitle="Unread first — toggle to show read messages."
-        action={(
-          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-            <Input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search name, phone, message…"
-              className="h-10 text-sm sm:w-52"
-              aria-label="Search messages"
-            />
-            <label className="flex items-center gap-2 text-xs font-semibold text-body">
-              <input type="checkbox" checked={showRead} onChange={(e) => setShowRead(e.target.checked)} />
-              Show read
-            </label>
-          </div>
-        )}
       />
+
+      <AdminFilterBar
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search name, phone, message…"
+        searchLabel="Search messages"
+      >
+        <AdminFilterChip active={!showRead} onClick={() => setShowRead(false)}>
+          Unread
+        </AdminFilterChip>
+        <AdminFilterChip active={showRead} onClick={() => setShowRead(true)}>
+          Include read
+        </AdminFilterChip>
+      </AdminFilterBar>
 
       <AsyncError error={error} onRetry={refetch} />
       <AdminListCapNotice count={(data || []).length} limit={ADMIN_LIST_LIMIT} />
@@ -97,7 +96,7 @@ export default function Messages() {
       ) : error ? null : rows.length === 0 ? (
         <EmptyState icon={Mail} title={showRead || search ? 'No matches' : 'No unread messages'} />
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2 sm:space-y-3">
           {rows.map((m) => (
             <div
               key={m.id}
@@ -105,7 +104,7 @@ export default function Messages() {
                 m.is_read ? 'bg-surface ring-line' : 'bg-brand-50/40 ring-brand-200'
               }`}
             >
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+              <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:gap-3">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="font-bold text-heading">{m.name}</p>
@@ -117,7 +116,7 @@ export default function Messages() {
                   </p>
                   <p className="mt-2 text-sm leading-relaxed text-body whitespace-pre-wrap">{m.message}</p>
                 </div>
-                <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3 sm:border-0 sm:pt-0">
+                <div className="flex flex-wrap items-center gap-2 border-t border-line pt-2.5 sm:border-0 sm:pt-0">
                   <a
                     href={telUrl(m.phone)}
                     onClick={() => { if (!m.is_read) markRead(m.id, true); }}

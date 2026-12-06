@@ -1352,7 +1352,7 @@ ${homeLcp}
 <footer style="background:#212121;color:#fff;padding:2rem 1rem 6rem;">
   <div style="max-width:960px;margin:0 auto;display:grid;gap:1.5rem;">
     <div>
-      <img src="${BASE}/logo.png" alt="Biswajit Power Hub logo" width="160" height="160" style="height:40px;width:auto;background:#fff;border-radius:8px;padding:4px;" />
+      <img src="${BASE}/logo.png" alt="Biswajit Power Hub logo" width="40" height="40" style="height:40px;width:40px;border-radius:10px;object-fit:cover;" />
       <p style="font-weight:700;margin:0.75rem 0 0.25rem;">Biswajit Power Hub</p>
       <p style="margin:0;color:rgba(255,255,255,0.65);">Premium Electric Scooters in Berhampore, Murshidabad</p>
     </div>

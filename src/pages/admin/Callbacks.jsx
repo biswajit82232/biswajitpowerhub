@@ -5,10 +5,10 @@ import { AdminHeader } from '@/components/admin/AdminHeader';
 import { AdminToggle } from '@/components/admin/AdminToggle';
 import { AsyncError } from '@/components/admin/AsyncError';
 import { AdminListCapNotice } from '@/components/admin/AdminListCapNotice';
+import { AdminFilterBar, AdminFilterChip } from '@/components/admin/AdminFilterBar';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Badge } from '@/components/ui/Badge';
-import { Input } from '@/components/ui/Input';
 import { useToast } from '@/components/ui/Toast';
 import { useAsync } from '@/hooks/useAsync';
 import { ADMIN_LIST_LIMIT, getCallbacks, updateCallback } from '@/features/leads/leadService';
@@ -57,22 +57,20 @@ export default function Callbacks() {
       <AdminHeader
         title="Callback Requests"
         subtitle="Open requests first — toggle to show handled."
-        action={(
-          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-            <Input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search name or phone…"
-              className="h-10 text-sm sm:w-44"
-              aria-label="Search callbacks"
-            />
-            <label className="flex items-center gap-2 text-xs font-semibold text-body">
-              <input type="checkbox" checked={showHandled} onChange={(e) => setShowHandled(e.target.checked)} />
-              Show handled
-            </label>
-          </div>
-        )}
       />
+
+      <AdminFilterBar
+        search={search}
+        onSearchChange={setSearch}
+        searchLabel="Search callbacks"
+      >
+        <AdminFilterChip active={!showHandled} onClick={() => setShowHandled(false)}>
+          Open
+        </AdminFilterChip>
+        <AdminFilterChip active={showHandled} onClick={() => setShowHandled(true)}>
+          Include handled
+        </AdminFilterChip>
+      </AdminFilterBar>
 
       <AsyncError error={error} onRetry={refetch} />
       <AdminListCapNotice count={(data || []).length} limit={ADMIN_LIST_LIMIT} />
@@ -84,11 +82,11 @@ export default function Callbacks() {
       ) : error ? null : rows.length === 0 ? (
         <EmptyState icon={PhoneCall} title={showHandled || search ? 'No matches' : 'No open callbacks'} />
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2 sm:space-y-3">
           {rows.map((c) => (
             <div
               key={c.id}
-              className={`flex flex-col gap-3 rounded-xl p-3 ring-1 shadow-soft sm:flex-row sm:items-center sm:rounded-2xl sm:p-4 ${
+              className={`flex flex-col gap-2.5 rounded-xl p-3 ring-1 shadow-soft sm:flex-row sm:items-center sm:gap-3 sm:rounded-2xl sm:p-4 ${
                 c.handled ? 'bg-surface ring-line opacity-70' : 'bg-brand-50/30 ring-brand-100'
               }`}
             >
@@ -107,7 +105,7 @@ export default function Callbacks() {
                   <p className="text-sm text-muted">{c.phone} · {timeAgo(c.created_at)}</p>
                 </div>
               </div>
-              <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3 sm:border-0 sm:pt-0">
+              <div className="flex flex-wrap items-center gap-2 border-t border-line pt-2.5 sm:border-0 sm:pt-0">
                 <a
                   href={telUrl(c.phone)}
                   onClick={() => { if (!c.handled) setTimeout(() => afterContact(c.id), 600); }}

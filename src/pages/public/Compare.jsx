@@ -30,18 +30,33 @@ const LABEL_W = '8.75rem';
 
 function compareRows(settings, t, offers) {
   return [
-    { label: t('cmp.price'), get: (s) => <ComparePrice scooter={s} offers={offers} /> },
-    { label: t('cmp.emi'), get: (s) => `${formatINR(emiFrom({ price: quoteScooterPrice(getStartingPrice(s), s.id, offers).sale, settings }))}/mo*` },
-    { label: t('pdp.range'), get: (s) => formatRangeRange(s) },
-    { label: t('pdp.topSpeed'), get: (s) => `${s.topSpeed} km/h` },
-    { label: t('pdp.batteryCapacity'), get: (s) => formatVariantSpec(s, 'batteryCapacity') },
-    { label: t('pdp.batteryType'), get: (s) => formatVariantSpec(s, 'batteryType') },
-    { label: t('pdp.batteryWarranty'), get: (s) => formatVariantSpec(s, 'batteryWarranty') },
-    { label: t('cmp.charging'), get: (s) => s.chargingTime },
-    { label: t('pdp.motor'), get: (s) => s.motor },
-    { label: t('pdp.weight'), get: (s) => s.weight },
-    { label: t('pdp.load'), get: (s) => s.loadCapacity },
-    { label: t('pdp.warranty'), get: (s) => s.warranty },
+    {
+      id: 'price',
+      label: t('cmp.price'),
+      get: (s) => <ComparePrice scooter={s} offers={offers} />,
+      compareKey: (s) => describePriceRange(s, offers).sale.text,
+    },
+    {
+      id: 'emi',
+      label: t('cmp.emi'),
+      get: (s) => `${formatINR(emiFrom({ price: quoteScooterPrice(getStartingPrice(s), s.id, offers).sale, settings }))}/mo*`,
+      compareKey: (s) => emiFrom({ price: quoteScooterPrice(getStartingPrice(s), s.id, offers).sale, settings }),
+    },
+    {
+      id: 'range',
+      label: t('pdp.range'),
+      get: (s) => formatRangeRange(s),
+      compareKey: (s) => formatRangeRange(s),
+    },
+    { id: 'topSpeed', label: t('pdp.topSpeed'), get: (s) => `${s.topSpeed} km/h` },
+    { id: 'batteryCapacity', label: t('pdp.batteryCapacity'), get: (s) => formatVariantSpec(s, 'batteryCapacity') },
+    { id: 'batteryType', label: t('pdp.batteryType'), get: (s) => formatVariantSpec(s, 'batteryType') },
+    { id: 'batteryWarranty', label: t('pdp.batteryWarranty'), get: (s) => formatVariantSpec(s, 'batteryWarranty') },
+    { id: 'charging', label: t('cmp.charging'), get: (s) => s.chargingTime },
+    { id: 'motor', label: t('pdp.motor'), get: (s) => s.motor },
+    { id: 'weight', label: t('pdp.weight'), get: (s) => s.weight },
+    { id: 'load', label: t('pdp.load'), get: (s) => s.loadCapacity },
+    { id: 'warranty', label: t('pdp.warranty'), get: (s) => s.warranty },
   ];
 }
 
@@ -179,11 +194,12 @@ function CompareGrid({ chosen, rows, available, onSwap, onRemove, onAdd, options
           {rows.map((row, ri) => {
             const even = ri % 2 === 1;
             const values = chosen.map((s) => row.get(s));
-            const differs = new Set(values).size > 1;
-            const isKeyRow = row.label === 'Price' || row.label === 'Range' || row.label === 'EMI from';
+            const keys = chosen.map((s) => (row.compareKey ? row.compareKey(s) : row.get(s)));
+            const differs = new Set(keys.map((k) => String(k))).size > 1;
+            const isKeyRow = row.id === 'price' || row.id === 'range' || row.id === 'emi';
 
             return (
-              <div key={row.label} className="contents">
+              <div key={row.id || row.label} className="contents">
                 <div
                   className={cn(
                     stickyLabelClass(even),

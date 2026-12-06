@@ -7,9 +7,10 @@ const LOGO_PNG = '/logo.png';
 const LOGO_FALLBACK = '/logo-192.png';
 
 /**
- * Brand mark: real BPH logo + full name + optional tagline.
+ * Brand mark: BPH scooter logo + full name + optional tagline.
+ * The mark is a self-contained black square with white artwork.
  */
-export function Logo({ to = '/', className, compact = false, light = false }) {
+export function Logo({ to = '/', className, compact = false, light = false, markOnly = false }) {
   const { site } = useSite();
   return (
     <Link
@@ -23,7 +24,7 @@ export function Logo({ to = '/', className, compact = false, light = false }) {
           src={LOGO_PNG}
           alt=""
           width={240}
-          height={94}
+          height={240}
           loading="eager"
           decoding="async"
           onError={(e) => {
@@ -31,34 +32,58 @@ export function Logo({ to = '/', className, compact = false, light = false }) {
             e.currentTarget.src = LOGO_FALLBACK;
           }}
           className={cn(
-            'h-9 w-auto max-w-[7.5rem] shrink-0 object-contain transition-transform duration-300 group-hover:scale-105 sm:h-10 sm:max-w-[9rem]',
-            light
-              ? 'rounded-lg bg-white px-1.5 py-1 shadow-sm ring-1 ring-white/25'
-              : 'rounded-lg bg-white px-1.5 py-1 ring-1 ring-line/80',
+            'shrink-0 rounded-xl object-cover shadow-sm transition-transform duration-300 group-hover:scale-105',
+            compact ? 'h-9 w-9 sm:h-10 sm:w-10' : 'h-10 w-10 sm:h-11 sm:w-11',
+            light ? 'ring-1 ring-white/20' : 'ring-1 ring-black/10',
           )}
         />
       </picture>
-      <span className="flex min-w-0 flex-col leading-none">
-        <span
-          className={cn(
-            'font-display text-[0.95rem] font-normal tracking-tight sm:text-base',
-            light ? 'text-white' : 'text-heading',
-          )}
-        >
-          BISWAJIT{' '}
-          <span className={light ? 'text-go' : 'text-[#3F6B12]'}>POWER HUB</span>
-        </span>
-        {!compact && (
+      {!markOnly && (
+        <span className="flex min-w-0 flex-col leading-none">
           <span
             className={cn(
-              'mt-1 text-[0.65rem] font-semibold uppercase tracking-[0.18em]',
-              light ? 'text-white/70' : 'text-muted',
+              'font-display text-[0.95rem] font-normal tracking-tight sm:text-base',
+              light ? 'text-white' : 'text-heading',
             )}
           >
-            {site.tagline}
+            BISWAJIT{' '}
+            <span className={light ? 'text-go' : 'text-[#3F6B12]'}>POWER HUB</span>
           </span>
-        )}
-      </span>
+          {!compact && (
+            <span
+              className={cn(
+                'mt-1 text-[0.65rem] font-semibold uppercase tracking-[0.18em]',
+                light ? 'text-white/70' : 'text-muted',
+              )}
+            >
+              {site.tagline}
+            </span>
+          )}
+        </span>
+      )}
     </Link>
+  );
+}
+
+/** Compact square mark for tight chrome (nav pills, admin header). */
+export function LogoMark({ className, size = 36 }) {
+  return (
+    <picture>
+      <source type="image/webp" srcSet={LOGO_WEBP} />
+      <img
+        src={LOGO_PNG}
+        alt=""
+        width={size}
+        height={size}
+        loading="eager"
+        decoding="async"
+        onError={(e) => {
+          if (e.currentTarget.src.includes(LOGO_FALLBACK)) return;
+          e.currentTarget.src = LOGO_FALLBACK;
+        }}
+        className={cn('rounded-xl object-cover shadow-sm ring-1 ring-black/10', className)}
+        style={{ width: size, height: size }}
+      />
+    </picture>
   );
 }

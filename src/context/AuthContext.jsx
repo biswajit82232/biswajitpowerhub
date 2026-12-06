@@ -5,6 +5,7 @@ import { withTimeout, FETCH_TIMEOUT_MS } from '@/lib/utils';
 
 const AuthContext = createContext(null);
 
+/** @returns {Promise<boolean|null>} true/false from RPC, or null when the check failed. */
 async function fetchIsDbAdmin() {
   if (!isSupabaseConfigured || !supabase) return false;
   try {
@@ -13,9 +14,10 @@ async function fetchIsDbAdmin() {
       FETCH_TIMEOUT_MS,
       'Admin check timed out',
     );
-    return !error && data === true;
+    if (error) return null;
+    return data === true;
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -78,12 +80,16 @@ export function AuthProvider({ children }) {
     const signedInEmail = data.session?.user?.email;
     if (!canAccessAdmin({ email: signedInEmail, isDbAdmin: admin })) {
       await supabase.auth.signOut();
+      setSession(null);
       setIsDbAdmin(false);
       throw new Error(
-        adminAccessHint() || 'This account is not authorized for admin access.',
+        admin === null
+          ? 'Could not verify admin access. Check your connection and try again.'
+          : (adminAccessHint() || 'This account is not authorized for admin access.'),
       );
     }
-    setIsDbAdmin(true);
+    setSession(data.session);
+    setIsDbAdmin(admin === true);
   };
 
   const signOut = async () => {

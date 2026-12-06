@@ -36,9 +36,14 @@ export function isAdminEmail(email) {
   return list.includes(normalized);
 }
 
+/**
+ * @param {{ email?: string, isDbAdmin: boolean|null }} args
+ * `isDbAdmin === null` means the RPC failed — fall back to VITE_ADMIN_EMAILS / demo gate.
+ */
 export function canAccessAdmin({ email, isDbAdmin }) {
-  if (!isDbAdmin) return false;
-  return passesClientEmailGate(email);
+  if (isDbAdmin === true) return passesClientEmailGate(email);
+  if (isDbAdmin === null) return isAdminEmail(email);
+  return false;
 }
 
 export function adminAccessHint() {

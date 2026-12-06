@@ -331,6 +331,16 @@ export function mergeSiteSettings(partial = {}) {
     batteryUpgradeTagline:
       (content.batteryUpgradeTagline || partial.batteryUpgradeTagline || BATTERY_UPGRADE_TAGLINE).trim()
       || BATTERY_UPGRADE_TAGLINE,
+    batteryPacks: Array.isArray(content.batteryPacks)
+      ? content.batteryPacks
+      : (Array.isArray(partial.batteryPacks) ? partial.batteryPacks : []),
+    scooterBatteryConfig:
+      (content.scooterBatteryConfig && typeof content.scooterBatteryConfig === 'object'
+        ? content.scooterBatteryConfig
+        : null)
+      || (partial.scooterBatteryConfig && typeof partial.scooterBatteryConfig === 'object'
+        ? partial.scooterBatteryConfig
+        : {}),
   };
 }
 
@@ -387,7 +397,9 @@ export function whatsappUrl(
   message = "Hi Biswajit Power Hub, I'd like to know more about your electric scooters.",
   site = SITE,
 ) {
-  return `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(message)}`;
+  const digits = String(site?.whatsapp || SITE.whatsapp || '').replace(/\D/g, '');
+  const num = digits.length === 10 ? `91${digits}` : digits || String(SITE.whatsapp || '').replace(/\D/g, '');
+  return `https://wa.me/${num}?text=${encodeURIComponent(message)}`;
 }
 
 /** WhatsApp link to a customer/lead phone (10-digit Indian mobile or full intl number) */
@@ -402,8 +414,12 @@ export function whatsappCustomerUrl(
 }
 
 export function telUrl(phone, site = SITE) {
-  const num = phone || site.phones[0];
-  return `tel:+91${num}`;
+  const raw = phone || site?.phones?.[0] || SITE.phones[0];
+  const digits = String(raw || '').replace(/\D/g, '');
+  if (!digits) return 'tel:+919635505436';
+  if (digits.length === 12 && digits.startsWith('91')) return `tel:+${digits}`;
+  if (digits.length === 10) return `tel:+91${digits}`;
+  return `tel:+${digits}`;
 }
 
 /** Display phone for UI */

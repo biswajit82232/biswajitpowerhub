@@ -79,7 +79,7 @@ export function InventoryToolbar({
       </div>
 
       {counts && (
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex gap-1.5 overflow-x-auto pb-0.5 no-scrollbar sm:flex-wrap">
           <SummaryChip
             active={stockFilter === 'all'}
             onClick={() => onStockFilterChange('all')}
@@ -125,7 +125,7 @@ function SummaryChip({ label, count, active, onClick, tone = 'neutral' }) {
       type="button"
       onClick={onClick}
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition',
+        'inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition',
         tones[tone],
       )}
     >

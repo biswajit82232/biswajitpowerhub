@@ -17,6 +17,18 @@ const FirstVisitNoLicencePrompt = lazy(() =>
   })),
 );
 
+const SmartAssist = lazy(() =>
+  import('@/components/engagement/SmartAssist').then((m) => ({
+    default: m.SmartAssist,
+  })),
+);
+
+const SmartAssistDesktopHint = lazy(() =>
+  import('@/components/engagement/SmartAssist').then((m) => ({
+    default: m.SmartAssistDesktopHint,
+  })),
+);
+
 function FadeOutlet() {
   const location = useLocation();
   const isFirst = useRef(true);
@@ -97,8 +109,20 @@ export function PublicLayout() {
       <SoftBoundary>
         <Footer />
       </SoftBoundary>
+      {!/^\/scooters\/[^/]+/.test(pathname) && (
+        <SoftBoundary>
+          <MobileLocalCTA />
+        </SoftBoundary>
+      )}
       <SoftBoundary>
-        <MobileLocalCTA />
+        <Suspense fallback={null}>
+          <SmartAssist />
+        </Suspense>
+      </SoftBoundary>
+      <SoftBoundary>
+        <Suspense fallback={null}>
+          <SmartAssistDesktopHint />
+        </Suspense>
       </SoftBoundary>
       <DeferredFirstVisitPrompt />
     </div>

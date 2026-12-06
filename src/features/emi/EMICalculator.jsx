@@ -9,7 +9,7 @@ import { EMI_DISCLAIMER, EMI_DISCLAIMER_NOTE, FINANCE_DEFAULTS } from '@/config/
 import { trackEvent, EVENT } from '@/lib/tracking';
 import {
   getScooterVariants,
-  hasVariants,
+  hasMultipleVariants,
   withVariant,
   getStartingPrice,
 } from '@/lib/scooterVariants';
@@ -107,7 +107,7 @@ export function EMICalculator({ price: priceProp, settings, scooterId: scooterId
       <div className="mt-6 space-y-6" onPointerDown={track}>
         {showPicker && (
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className={hasVariants(scooter) ? '' : 'sm:col-span-2'}>
+            <div className={hasMultipleVariants(scooter) ? '' : 'sm:col-span-2'}>
               <label className="mb-1.5 block text-xs font-semibold text-muted">
                 {t('fin.model')}
               </label>
@@ -126,7 +126,7 @@ export function EMICalculator({ price: priceProp, settings, scooterId: scooterId
                 ))}
               </Select>
             </div>
-            {hasVariants(scooter) && (
+            {hasMultipleVariants(scooter) && (
               <div>
                 <label className="mb-1.5 block text-xs font-semibold text-muted">
                   {t('fin.variant')}

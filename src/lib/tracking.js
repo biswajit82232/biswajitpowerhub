@@ -37,6 +37,8 @@ export const EVENT = {
   SERVICE_BOOKED: 'service_booked',
   CONTACT_FORM: 'contact_form',
   COMPARE_USED: 'compare_used',
+  /** Soft engagement from the on-site shopper guide (quiz / nudge). */
+  SHOPPER_GUIDE: 'shopper_guide',
 };
 
 /** Points awarded per event type for lead scoring. */
@@ -46,6 +48,7 @@ const SCORE_WEIGHTS = {
   [EVENT.EMI_USED]: 15,
   [EVENT.SIMULATOR_USED]: 15,
   [EVENT.COMPARE_USED]: 8,
+  [EVENT.SHOPPER_GUIDE]: 3,
   [EVENT.WHATSAPP_CLICK]: 20,
   [EVENT.CALL_CLICK]: 18,
   [EVENT.DIRECTIONS_CLICK]: 22,
@@ -198,6 +201,7 @@ export async function trackEvent(type, meta = {}) {
   const events = readLocalEvents();
   events.push(event);
   writeLocalEvents(events);
+  notifyTrackingChanged();
 
   if (isSupabaseConfigured && supabase) {
     // Fire-and-forget: never block a lead form or page render on analytics.
@@ -277,10 +281,25 @@ export function classifyLead(events = []) {
   return { score, classification, counts, visits: visits.size };
 }
 
+/** Local event stream for the current visitor (shopper intelligence + lead enrichment). */
+export function getLocalEvents() {
+  return readLocalEvents();
+}
+
 /** Local summary for the current visitor (used by lead enrichment on submit). */
 export function getLocalLeadSummary() {
   const events = readLocalEvents();
   return { events, ...classifyLead(events) };
+}
+
+/** Notify listeners that local tracking changed (same-tab intelligence refresh). */
+export function notifyTrackingChanged() {
+  if (typeof window === 'undefined') return;
+  try {
+    window.dispatchEvent(new CustomEvent('bph:tracking'));
+  } catch {
+    /* ignore */
+  }
 }
 
 /** Clear locally stored interaction events (demo / offline analytics). */

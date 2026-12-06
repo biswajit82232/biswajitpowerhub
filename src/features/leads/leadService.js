@@ -564,7 +564,7 @@ function getEnrichedLeadsDemo() {
 }
 
 export async function updateLead(id, patch) {
-  if (!isSupabaseConfigured || !supabase) return;
+  if (!isSupabaseConfigured || !supabase) throw new Error('Supabase not configured.');
   const { error } = await withTimeout(
     supabase.from('leads').update(patch).eq('id', id),
     MUTATION_TIMEOUT_MS,

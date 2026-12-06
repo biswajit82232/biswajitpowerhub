@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Plus, Bike, RefreshCw } from 'lucide-react';
 import { AdminSEO } from '@/components/admin/AdminSEO';
 import { AdminHeader } from '@/components/admin/AdminHeader';
+import { AsyncError } from '@/components/admin/AsyncError';
 import { CompactInventoryList, CompactInventoryItem } from '@/components/admin/CompactInventoryList';
 import { InventoryRowActions } from '@/components/admin/InventoryRowActions';
 import {
@@ -24,16 +25,21 @@ import { formatINR } from '@/lib/utils';
 import {
   formatRangeRange,
   formatVariantNames,
+  getScooterVariants,
   getStartingPrice,
 } from '@/lib/scooterVariants';
+import { useSite } from '@/context/SiteSettingsContext';
+import { normalizeScooterBatteryConfig } from '@/lib/universalBatteryPacks';
 
 export default function Inventory() {
   const { toast } = useToast();
-  const { data: scooters, loading, refetch } = useAsync(() => getScooters(), []);
+  const { site, saveSiteSettings } = useSite();
+  const { data: scooters, loading, error, refetch } = useAsync(() => getScooters(), []);
   const [editing, setEditing] = useState(null);
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const [search, setSearch] = useState('');
   const [stockFilter, setStockFilter] = useState('all');
 
@@ -71,7 +77,18 @@ export default function Inventory() {
   const handleSave = async (payload) => {
     setSaving(true);
     try {
-      await upsertScooter(payload);
+      const { packConfig, ...scooterPayload } = payload;
+      await upsertScooter(scooterPayload);
+      if (packConfig && scooterPayload.id) {
+        const nextConfig = normalizeScooterBatteryConfig({
+          ...(site.scooterBatteryConfig || {}),
+          [scooterPayload.id]: packConfig,
+        });
+        await saveSiteSettings({
+          ...site,
+          scooterBatteryConfig: nextConfig,
+        });
+      }
       toast('Scooter saved.', 'success');
       setOpen(false);
       refetch();
@@ -83,6 +100,8 @@ export default function Inventory() {
   };
 
   const handleDelete = async () => {
+    if (!confirmDelete?.id || deleting) return;
+    setDeleting(true);
     try {
       await deleteScooter(confirmDelete.id);
       toast('Scooter deleted.', 'success');
@@ -90,6 +109,8 @@ export default function Inventory() {
       refetch();
     } catch (e) {
       toast(e.message || 'Delete failed.', 'error');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -115,6 +136,9 @@ export default function Inventory() {
         subtitle={`${counts.all} models · manage scooters, battery packs & stock`}
         action={
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+            <Button to="/admin/batteries" variant="secondary" className="w-full sm:w-auto">
+              Battery packs
+            </Button>
             <Button to="/admin/vyapar" variant="secondary" icon={RefreshCw} className="w-full sm:w-auto">
               Vyapar Sync
             </Button>
@@ -131,13 +155,15 @@ export default function Inventory() {
         </div>
       )}
 
+      <AsyncError error={error} onRetry={refetch} />
+
       {loading ? (
         <div className="space-y-2">
           {Array.from({ length: 6 }).map((_, i) => (
             <Skeleton key={i} className="h-20 rounded-2xl" />
           ))}
         </div>
-      ) : !hasItems ? (
+      ) : error ? null : !hasItems ? (
         <EmptyState
           icon={Bike}
           title="No scooters yet"
@@ -184,12 +210,11 @@ export default function Inventory() {
           ) : (
             <CompactInventoryList>
               {filtered.map((s) => {
-                const packs = formatVariantNames(s, ' · ');
+                const variants = getScooterVariants(s);
                 const meta = [
                   formatINR(getStartingPrice(s)),
                   formatRangeRange(s),
                   s.topSpeed != null ? `${s.topSpeed} km/h` : null,
-                  packs,
                 ]
                   .filter(Boolean)
                   .join(' · ');
@@ -210,6 +235,17 @@ export default function Inventory() {
                     meta={meta}
                     tags={
                       <>
+                        {variants.map((v) => (
+                          <span
+                            key={v.id || v.name}
+                            className="inline-flex items-center rounded-md bg-[#F6F7F4] px-1.5 py-0.5 text-[10px] font-semibold text-ink ring-1 ring-line"
+                          >
+                            {v.name || v.batteryType || 'Pack'}
+                            {v.price != null ? (
+                              <span className="ml-1 font-bold text-brand-700">{formatINR(v.price)}</span>
+                            ) : null}
+                          </span>
+                        ))}
                         {s.featured && (
                           <Badge tone="brand" className="px-1.5 py-0 text-[10px]">
                             Featured
@@ -255,7 +291,17 @@ export default function Inventory() {
       )}
 
       <Modal open={open} onClose={() => setOpen(false)} title={editing ? `Edit ${editing.name}` : 'Add Scooter'} size="xl">
-        <ScooterForm initial={editing} onSubmit={handleSave} onCancel={() => setOpen(false)} saving={saving} />
+        <ScooterForm
+          initial={editing}
+          packConfig={
+            editing?.id
+              ? site.scooterBatteryConfig?.[editing.id]
+              : { mode: 'inherit', packIds: [], overrides: {} }
+          }
+          onSubmit={handleSave}
+          onCancel={() => setOpen(false)}
+          saving={saving}
+        />
       </Modal>
 
       <Modal open={!!confirmDelete} onClose={() => setConfirmDelete(null)} title="Delete scooter?" size="sm">
@@ -270,7 +316,7 @@ export default function Inventory() {
             <Button variant="secondary" fullWidth onClick={() => setConfirmDelete(null)}>
               Cancel
             </Button>
-            <Button variant="danger" fullWidth onClick={handleDelete}>
+            <Button variant="danger" fullWidth onClick={handleDelete} loading={deleting} disabled={deleting}>
               Delete
             </Button>
           </div>

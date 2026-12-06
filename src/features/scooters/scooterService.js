@@ -48,7 +48,8 @@ function fromRow(row) {
     description: row.description || seed?.description || '',
     features: row.features || [],
     benefits: row.benefits || [],
-    variants: variants.length ? variants : Array.isArray(seed?.variants) ? seed.variants : [],
+    // Empty array from DB is intentional (admin cleared packs) — do not resurrect seed packs.
+    variants: Array.isArray(row.variants) ? row.variants : (Array.isArray(seed?.variants) ? seed.variants : []),
   };
 }
 
