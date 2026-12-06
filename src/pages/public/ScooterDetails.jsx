@@ -44,12 +44,12 @@ import { SalePriceStack } from '@/components/common/SaleMark';
 
 function Spec({ icon: Icon, label, value }) {
   return (
-    <div className="flex items-start gap-3 rounded-2xl bg-[#F6F7F4] p-4">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-ink">
-        <Icon className="h-4.5 w-4.5" strokeWidth={2.2} />
+    <div className="flex items-start gap-2.5 border-b border-line/80 py-2.5 sm:gap-3 sm:rounded-xl sm:border-0 sm:bg-[#F6F7F4] sm:px-3.5 sm:py-3.5">
+      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F6F7F4] text-ink sm:mt-0 sm:h-9 sm:w-9 sm:bg-white">
+        <Icon className="h-4 w-4 sm:h-[1.125rem] sm:w-[1.125rem]" strokeWidth={2.2} />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted">{label}</p>
+        <p className="text-[11px] font-medium uppercase tracking-wide text-muted sm:text-xs">{label}</p>
         <p className="break-words text-sm font-medium leading-snug text-ink">{value}</p>
       </div>
     </div>
@@ -179,7 +179,7 @@ function ScooterDetailsPage({ id, initialVariantId }) {
         noindex={!SCOOTER_SEO[scooter.id]}
       />
 
-      <div className="container-px min-w-0 pb-28 pt-6 sm:pb-14 sm:pt-10 lg:pb-14">
+      <div className="container-px min-w-0 pb-36 pt-5 sm:pb-14 sm:pt-10 lg:pb-14">
         <Breadcrumbs
           items={[
             { name: t('crumb.home'), to: '/' },
@@ -191,7 +191,7 @@ function ScooterDetailsPage({ id, initialVariantId }) {
           <ChevronLeft className="h-4 w-4 shrink-0" /> {t('pdp.allScooters')}
         </Link>
 
-        <div className="mt-6 grid min-w-0 gap-8 lg:grid-cols-2 lg:gap-12">
+        <div className="mt-5 grid min-w-0 gap-7 sm:mt-6 sm:gap-8 lg:grid-cols-2 lg:gap-12">
           {/* Gallery */}
           <Reveal className="min-w-0">
             <div className="relative">
@@ -201,22 +201,30 @@ function ScooterDetailsPage({ id, initialVariantId }) {
 
           {/* Summary */}
           <Reveal delay={0.05} className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <Badge tone={stock.tone}>{t(`stock.${scooter.stock}`)}</Badge>
               {scooter.noLicence && <Badge tone="brand">{t('card.noLicence')}*</Badge>}
-              {scooter.noRegistration && <Badge tone="accent">{t('card.noRegistration')}*</Badge>}
-              {popularityTags.map((b) => <Badge key={b.label} tone={b.tone}>{b.label}</Badge>)}
-              {valueBadges.map((b) => (
-                <Badge key={b.id} tone={b.tone}>{b.emoji} {b.label}</Badge>
+              {/* Keep first viewport lean on phones: hide secondary badges until sm */}
+              {scooter.noRegistration && (
+                <Badge tone="accent" className="hidden sm:inline-flex">{t('card.noRegistration')}*</Badge>
+              )}
+              {popularityTags.slice(0, 1).map((b) => (
+                <Badge key={b.label} tone={b.tone} className="hidden sm:inline-flex">{b.label}</Badge>
+              ))}
+              {valueBadges.slice(0, 1).map((b) => (
+                <Badge key={b.id} tone={b.tone} className="hidden sm:inline-flex">
+                  <span className="hidden md:inline" aria-hidden="true">{b.emoji} </span>
+                  {b.label}
+                </Badge>
               ))}
               {priceQuote.onSale && isBestDeal(scooter.id) ? (
                 <Badge tone="hot">{t('card.bestDeal')}</Badge>
               ) : null}
             </div>
-            <h1 className="mt-4 break-words font-display text-3xl font-normal tracking-tight text-ink sm:text-4xl">
+            <h1 className="mt-3 break-words font-display text-[1.65rem] font-normal leading-tight tracking-tight text-ink sm:mt-4 sm:text-3xl sm:leading-snug lg:text-4xl">
               {detailSeo.h1 || `${scooter.name} Electric Scooter in Berhampore — Price, Features & Test Ride`}
             </h1>
-            <p className="mt-1 break-words text-base text-muted">{scooter.tagline}</p>
+            <p className="mt-1 break-words text-sm text-muted sm:text-base">{scooter.tagline}</p>
 
             <div className="mt-5">
               {priceQuote.onSale ? (
@@ -230,9 +238,9 @@ function ScooterDetailsPage({ id, initialVariantId }) {
             <VariantSelector scooter={scooter} selectedId={variantId} onChange={handleVariantChange} />
 
             {/* Specs + colours — top of purchase decision area */}
-            <div className="mt-7">
-              <h2 className="break-words font-display text-2xl font-normal tracking-tight text-ink">{t('pdp.specs')}</h2>
-              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="mt-6 sm:mt-7">
+              <h2 className="break-words font-display text-xl font-normal tracking-tight text-ink sm:text-2xl">{t('pdp.specs')}</h2>
+              <div className="mt-2 grid grid-cols-1 sm:mt-4 sm:grid-cols-2 sm:gap-3">
                 <Spec icon={BatteryCharging} label={t('pdp.batteryType')} value={display.batteryType} />
                 {display.batteryWarranty && (
                   <Spec icon={ShieldCheck} label={t('pdp.batteryWarranty')} value={display.batteryWarranty} />
@@ -299,20 +307,22 @@ function ScooterDetailsPage({ id, initialVariantId }) {
               </Button>
             </div>
 
-            <p className="mt-8 break-words leading-relaxed text-body">{scooter.description}</p>
-            <div className="mt-6 space-y-6 text-sm leading-relaxed text-body sm:text-base">
+            <p className="mt-7 break-words text-sm leading-relaxed text-muted sm:mt-8 sm:text-base sm:text-body">
+              {scooter.description}
+            </p>
+            <div className="mt-5 space-y-5 text-xs leading-relaxed text-muted sm:mt-6 sm:space-y-6 sm:text-sm sm:text-body md:text-base">
               <div>
-                <h2 className="font-display text-2xl font-normal tracking-tight text-ink">
+                <h2 className="font-display text-lg font-normal tracking-tight text-ink/80 sm:text-2xl sm:text-ink">
                   Why riders in Berhampore choose the {scooter.name}
                 </h2>
-                <p className="mt-3">
+                <p className="mt-2 sm:mt-3">
                   The {scooter.name} is one of the most requested low-speed electric scooters at Biswajit
                   Power Hub in Berhampore, Murshidabad. Eligible units need no driving licence and no RTO
                   registration, charge at home for roughly ₹0.30–₹0.50 per km, and include 3 free servicing
                   plus 1 year motor &amp; controller warranty. Visit Chunakhali Bus Stand for a free test
                   ride, EMI guidance, and spare-parts support for your scooter.
                 </p>
-                <p className="mt-3">
+                <p className="mt-2 sm:mt-3">
                   Compare all options on our{' '}
                   <Link to="/best-electric-scooters-berhampore" className="font-semibold text-brand-600 hover:underline">
                     best electric scooters in Berhampore
@@ -329,10 +339,10 @@ function ScooterDetailsPage({ id, initialVariantId }) {
                 </p>
               </div>
               <div>
-                <h2 className="font-display text-2xl font-normal tracking-tight text-ink">
+                <h2 className="font-display text-lg font-normal tracking-tight text-ink/80 sm:text-2xl sm:text-ink">
                   Price, range &amp; showroom support in Murshidabad
                 </h2>
-                <p className="mt-3">
+                <p className="mt-2 sm:mt-3">
                   On-road pricing for the {scooter.name} {priceQuote.onSale ? `is ${formatINR(priceQuote.sale)} (was ${formatINR(priceQuote.list)})` : `starts near ${formatINR(display.price)}`} depending on
                   variant. Typical range is about {display.range} km per charge with a top speed of{' '}
                   {display.topSpeed} km/h — ideal for Berhampore town rides and many Murshidabad daily
@@ -436,9 +446,9 @@ function ScooterDetailsPage({ id, initialVariantId }) {
         <TestRideForm scooter={display} onSuccess={() => setTimeout(() => setTestRideOpen(false), 2500)} />
       </Modal>
 
-      {/* Purchase-intent sticky CTA — sits above global MobileLocalCTA */}
+      {/* Purchase-intent sticky CTA — above MobileLocalCTA dock (z-40 / bottom-3) */}
       <div
-        className="fixed inset-x-0 z-[9997] border-t border-line bg-surface px-3 py-2 shadow-card lg:hidden bottom-[calc(4rem+env(safe-area-inset-bottom))]"
+        className="fixed inset-x-0 z-[9997] border-t border-line bg-surface px-3 py-2.5 shadow-card lg:hidden bottom-[calc(4.25rem+env(safe-area-inset-bottom))]"
         role="region"
         aria-label={`Call about ${scooter.name}`}
       >
