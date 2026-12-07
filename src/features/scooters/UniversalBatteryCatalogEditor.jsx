@@ -16,9 +16,8 @@ import {
   createUniversalPack,
   defaultUniversalPacks,
 } from '@/lib/universalBatteryPacks';
-import { formatINR } from '@/lib/utils';
 
-function PackCard({ pack, scooters, onChange, onRemove, onDuplicate }) {
+function PackCard({ pack, scooters, batteryOnlyPrice, onBatteryOnlyPriceChange, onChange, onRemove, onDuplicate }) {
   const normalized = normalizeVariantFields(pack);
   const summary = summarizePack({
     ...normalized,
@@ -106,8 +105,8 @@ function PackCard({ pack, scooters, onChange, onRemove, onDuplicate }) {
         <Field label="Battery type">
           <Input value={pack.batteryType || ''} onChange={(e) => patch({ batteryType: e.target.value })} />
         </Field>
-        <Field label="Default price (₹)" hint="Used unless a scooter overrides it">
-          <Input type="number" value={pack.defaultPrice ?? 0} onChange={(e) => patch({ defaultPrice: e.target.value })} />
+        <Field label="Battery-only price (₹)" hint="Shared across compatible component-priced models">
+          <Input type="number" min="1" step="1" value={batteryOnlyPrice ?? ''} onChange={(e) => onBatteryOnlyPriceChange(pack.id, e.target.value)} placeholder="Not set" />
         </Field>
         <Field label="Default range (km)">
           <Input
@@ -121,7 +120,16 @@ function PackCard({ pack, scooters, onChange, onRemove, onDuplicate }) {
         </Field>
       </div>
 
-      <p className="mt-3 text-xs text-muted">{summary.label}</p>
+      <p className="mt-3 text-xs text-muted">Battery details: {summary.label}</p>
+
+      <details className="mt-3 rounded-xl bg-surface-alt px-3 py-2 text-sm">
+        <summary className="cursor-pointer font-semibold text-heading">Advanced · legacy bundled price (unchanged)</summary>
+        <div className="mt-3 max-w-xs">
+          <Field label="Legacy bundled total (₹)" hint="Existing all-in amount. Never used as a battery-only value.">
+            <Input type="number" value={pack.defaultPrice ?? 0} onChange={(e) => patch({ defaultPrice: e.target.value })} />
+          </Field>
+        </div>
+      </details>
 
       <div className="mt-4 space-y-3 border-t border-line pt-3">
         <AdminToggle
@@ -180,12 +188,20 @@ function PackCard({ pack, scooters, onChange, onRemove, onDuplicate }) {
 export function UniversalBatteryCatalogEditor({
   packs = [],
   scooters = [],
+  componentPricing = { packPrices: {} },
+  onComponentPricingChange,
   onChange,
 }) {
   const list = useMemo(() => packs || [], [packs]);
 
   const setPacks = (next) => {
     onChange(typeof next === 'function' ? next(list) : next);
+  };
+
+  const setBatteryOnlyPrice = (packId, value) => {
+    const packPrices = { ...(componentPricing.packPrices || {}) };
+    packPrices[String(packId)] = value === '' ? null : value;
+    onComponentPricingChange?.({ ...componentPricing, packPrices });
   };
 
   const addFromPreset = (preset) => {
@@ -248,6 +264,8 @@ export function UniversalBatteryCatalogEditor({
               key={pack.id || `pack-${index}`}
               pack={pack}
               scooters={scooters}
+              batteryOnlyPrice={componentPricing.packPrices?.[String(pack.id)]}
+              onBatteryOnlyPriceChange={setBatteryOnlyPrice}
               onChange={(next) =>
                 setPacks((current) => current.map((item, i) => (i === index ? next : item)))
               }
@@ -268,7 +286,7 @@ export function UniversalBatteryCatalogEditor({
       )}
 
       <p className="text-xs text-muted">
-        Tip: set a default price here ({list[0]?.defaultPrice ? formatINR(list[0].defaultPrice) : '₹…'}), then tweak per scooter in Inventory if a model is cheaper or dearer.
+        Battery-only prices are used only for models explicitly opted into component pricing. Existing bundled totals remain unchanged until then.
       </p>
     </div>
   );

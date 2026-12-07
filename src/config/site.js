@@ -341,6 +341,8 @@ export function mergeSiteSettings(partial = {}) {
       || (partial.scooterBatteryConfig && typeof partial.scooterBatteryConfig === 'object'
         ? partial.scooterBatteryConfig
         : {}),
+    componentPricing: content.componentPricing || partial.componentPricing || { version: 1, models: {}, packPrices: {} },
+    _updatedAt: partial._updatedAt || null,
   };
 }
 

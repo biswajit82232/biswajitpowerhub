@@ -9,12 +9,13 @@ const STOCK_FILTERS = [
   { value: 'out_of_stock', label: 'Out of stock' },
 ];
 
-export function InventoryStockSelect({ value, onChange, className, fullWidth = false }) {
+export function InventoryStockSelect({ value, onChange, className, fullWidth = false, disabled = false }) {
   return (
     <Select
       value={value}
       onChange={onChange}
       aria-label="Update stock"
+      disabled={disabled}
       className={cn(
         'h-9 rounded-xl px-2.5 text-xs',
         fullWidth ? 'w-full' : 'w-full sm:w-[8rem]',

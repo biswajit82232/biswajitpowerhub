@@ -21,11 +21,13 @@ export default function LowBudgetElectricScooters() {
   const { data: scooters } = useAsync(() => getScooters(), []);
   const { offers: saleOffers } = useSaleOffers();
   const list = scooters?.length ? scooters : SCOOTERS;
-  const rows = useMemo(() => buildComparisonRows(list, saleOffers), [list, saleOffers]);
+  // Prices can change when shared battery settings hydrate without new inventory rows.
+  const rows = buildComparisonRows(list, saleOffers);
   const fromPrice = formatCatalogFromPrice(list, saleOffers);
-  const faqs = useMemo(() => buildSiteFaqs(SITE_FAQS, list, saleOffers), [list, saleOffers]);
-  const entry = rows[0];
-  const under50k = rows.filter((r) => r.priceValue < 50000);
+  const faqs = buildSiteFaqs(SITE_FAQS, list, saleOffers);
+  const entry = rows.find((row) => row.priceValue != null);
+  const pricedRows = rows.filter((row) => row.priceValue != null);
+  const under50k = pricedRows.filter((row) => row.priceValue < 50000);
 
   const jsonLd = useMemo(
     () => [
@@ -73,7 +75,7 @@ export default function LowBudgetElectricScooters() {
       {rows.length > 1 && (
         <p>
           Current starting prices:{' '}
-          {rows.map((r, i) => (
+          {pricedRows.map((r, i) => (
             <span key={r.slug}>
               {i > 0 ? ', ' : ''}
               <Link to={`/scooters/${r.slug}`}>{r.model}</Link> ({r.price})
