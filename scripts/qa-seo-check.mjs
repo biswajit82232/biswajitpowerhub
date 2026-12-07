@@ -33,6 +33,7 @@ const routes = [
   '/community',
   '/about',
   '/service',
+  '/warranty-service-help',
   '/finance',
   '/offers',
   '/gallery',

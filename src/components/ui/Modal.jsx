@@ -28,6 +28,7 @@ export function Modal({
   size = 'md',
   centered = false,
   hideHeader = false,
+  ariaLabel,
 }) {
   const dialogRef = useRef(null);
 
@@ -106,8 +107,8 @@ export function Modal({
             ref={dialogRef}
             role="dialog"
             aria-modal="true"
-            aria-labelledby={title ? 'modal-title' : undefined}
-            aria-label={title ? undefined : 'Dialog'}
+            aria-labelledby={title && !hideHeader ? 'modal-title' : undefined}
+            aria-label={ariaLabel || (title ? undefined : 'Dialog')}
             tabIndex={-1}
             initial={{ opacity: 0, y: centered ? 12 : 40, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}

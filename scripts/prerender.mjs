@@ -27,6 +27,7 @@ const ROUTES = [
   '/battery-upgrade-berhampore',
   '/test-ride-berhampore',
   '/service',
+  '/warranty-service-help',
   '/finance',
   '/offers',
   '/contact',
