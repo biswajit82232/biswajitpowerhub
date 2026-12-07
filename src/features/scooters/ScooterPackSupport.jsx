@@ -17,6 +17,7 @@ export function ScooterPackSupport({
   scooterName,
   config,
   onChange,
+  componentPricingEnabled = false,
 }) {
   const { site } = useSite();
   const packs = (site.batteryPacks?.length ? site.batteryPacks : getUniversalBatteryPacks()) || [];
@@ -115,20 +116,17 @@ export function ScooterPackSupport({
                   </span>
                 </label>
                 <span className="text-xs font-medium text-muted">
-                  Default {formatINR(pack.defaultPrice || 0)}
+                  {componentPricingEnabled
+                    ? `Battery-only ${site.componentPricing?.packPrices?.[String(pack.id)] ? formatINR(site.componentPricing.packPrices[String(pack.id)]) : 'not set'}`
+                    : `Legacy bundled ${formatINR(pack.defaultPrice || 0)}`}
                 </span>
               </div>
 
               {checked && !lockedOut ? (
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                  <Field label={`${scooterName || 'This model'} price (₹)`} hint="Leave blank to use catalog default">
-                    <Input
-                      type="number"
-                      placeholder={String(pack.defaultPrice || '')}
-                      value={override.price ?? ''}
-                      onChange={(e) => setOverride(pack.id, 'price', e.target.value)}
-                    />
-                  </Field>
+                  {!componentPricingEnabled ? <Field label={`${scooterName || 'This model'} legacy bundled price (₹)`} hint="Leave blank to use the existing legacy bundled value">
+                    <Input type="number" placeholder={String(pack.defaultPrice || '')} value={override.price ?? ''} onChange={(e) => setOverride(pack.id, 'price', e.target.value)} />
+                  </Field> : <p className="rounded-lg bg-surface-alt p-3 text-xs text-muted">Shared battery-only amount is managed once in Battery packs. This model&apos;s base is shown above.</p>}
                   <Field label="Range (km)" hint="Leave blank to use catalog default">
                     <Input
                       type="number"

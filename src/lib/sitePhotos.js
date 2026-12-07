@@ -62,3 +62,8 @@ export function syncSitePhotoDraft(previousPhotos, nextPhotos, currentDraft) {
   }
   return structuredClone(nextPhotos);
 }
+
+/** Site photos occupy their own JSON column; don't advance site content revision. */
+export function buildSitePhotosUpdatePayload(raw) {
+  return { photos: normalizeSitePhotos(raw) };
+}

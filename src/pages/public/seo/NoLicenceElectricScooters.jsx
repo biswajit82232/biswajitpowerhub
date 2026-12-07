@@ -16,6 +16,7 @@ import {
 import { formatINR } from '@/lib/utils';
 import { useSaleOffers } from '@/context/SaleOffersContext';
 import { quoteStartingPrice } from '@/lib/salePrice';
+import { getVerifiedStartingPrice } from '@/lib/verifiedPricing';
 
 export default function NoLicenceElectricScooters() {
   const path = '/no-licence-electric-scooters-west-bengal';
@@ -28,7 +29,8 @@ export default function NoLicenceElectricScooters() {
   const { offers: saleOffers } = useSaleOffers();
   const models = noLicence.length ? noLicence : list;
   const fromPrice = formatCatalogFromPrice(models, saleOffers);
-  const faqs = useMemo(() => buildSiteFaqs(SITE_FAQS, list, saleOffers), [list, saleOffers]);
+  // Rebuild priced FAQ answers when shared battery settings hydrate.
+  const faqs = buildSiteFaqs(SITE_FAQS, list, saleOffers);
 
   const jsonLd = useMemo(
     () => [
@@ -89,8 +91,8 @@ export default function NoLicenceElectricScooters() {
             {BEST_FOR_BY_ID[s.id] || s.tagline || 'Daily rides'}
             {' · from '}
             {(() => {
-              const quote = quoteStartingPrice(s, saleOffers);
-              return formatINR(quote.sale);
+              const price = getVerifiedStartingPrice(s);
+              return price == null ? 'Ask for current price' : formatINR(quoteStartingPrice(s, saleOffers).sale);
             })()}
           </li>
         ))}

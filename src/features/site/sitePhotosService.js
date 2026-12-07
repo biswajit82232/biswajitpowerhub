@@ -8,7 +8,7 @@ import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { saveHeroImage } from '@/features/finance/financeService';
 import { resizeImageFile } from '@/lib/resizeImage';
 import { withTimeout, FETCH_TIMEOUT_MS, MUTATION_TIMEOUT_MS, UPLOAD_TIMEOUT_MS } from '@/lib/utils';
-import { DEFAULT_SITE_PHOTOS, normalizeSitePhotos } from '@/lib/sitePhotos';
+import { DEFAULT_SITE_PHOTOS, buildSitePhotosUpdatePayload, normalizeSitePhotos } from '@/lib/sitePhotos';
 import { commitSitePhotos } from '@/lib/sitePhotosPersistence';
 import { customerHandoverImagePath } from '@/lib/customerHandovers';
 
@@ -137,7 +137,8 @@ export async function saveSitePhotos(photos) {
   const next = normalizeSitePhotos(photos);
   return commitSitePhotos(next, {
     persistCloud: isSupabaseConfigured && supabase ? async (value) => {
-      const payload = { photos: value, updated_at: new Date().toISOString() };
+      // Photo-only edits must not invalidate the settings-content CAS revision.
+      const payload = buildSitePhotosUpdatePayload(value);
       const { data: updated, error: updateError } = await withTimeout(
         supabase.from('site_settings').update(payload).eq('id', SETTINGS_ROW_ID).select('id'),
         MUTATION_TIMEOUT_MS,

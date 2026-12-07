@@ -23,6 +23,7 @@ function fromRow(row) {
   return {
     id: row.id,
     ...pricingStatus,
+    legacyPrice: row.price == null ? null : Number(row.price),
     name: row.name,
     brand: row.brand,
     tagline: row.tagline || seed?.tagline || '',
@@ -66,7 +67,7 @@ export function toRow(s) {
     name: s.name,
     brand: s.brand,
     tagline: s.tagline,
-    price: s.price,
+    price: s.preserveLegacyPrice ? s.legacyPrice : s.price,
     hue: s.hue,
     images: s.images || [],
     battery_type: s.batteryType,
@@ -125,7 +126,7 @@ export async function getScooters() {
       console.warn('[Scooters] Supabase fetch failed:', err.message);
       throw err;
     }
-  }, CACHE_TTL).catch(() => normalizeAll(SCOOTERS));
+  }, CACHE_TTL, { maxStaleSeconds: 30 }).catch(() => normalizeAll(SCOOTERS));
 }
 
 export async function getScooterById(id) {

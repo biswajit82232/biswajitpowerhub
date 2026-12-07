@@ -20,6 +20,7 @@ import { normalizeScooterBatteryConfig, normalizeUniversalPacks, resolveVariants
 import { quotePrice, saleForScooter } from '../src/lib/salePrice.js';
 import { filterCurrentOffers } from '../src/lib/offerValidity.js';
 import { loadEnv } from './load-env.mjs';
+import { getComponentTotals, normalizeComponentPricing } from '../src/lib/componentPricing.js';
 
 const loadedEnv = loadEnv();
 for (const [k, v] of Object.entries(loadedEnv)) {
@@ -72,6 +73,11 @@ function formatINR(value) {
 
 function listStartingPriceOf(scooter) {
   const variants = Array.isArray(scooter?.variants) ? scooter.variants : [];
+  if (scooter?.componentPricingMode) {
+    if (!variants.length || variants.some((v) => !(Number(v.price) > 0))) return null;
+    const componentPrices = variants.map((v) => Number(v.price));
+    return Math.min(...componentPrices);
+  }
   const prices = variants.map((v) => Number(v.price)).filter((n) => Number.isFinite(n) && n > 0);
   if (prices.length) return Math.min(...prices);
   const p = Number(scooter?.price);
@@ -92,22 +98,29 @@ function startingPriceOf(scooter, offers = []) {
 }
 
 /** Merge seed scooters with live Supabase enrichment (admin inventory). */
-function mergeCatalog(enrichment = {}, batteryPacks = [], scooterConfig = {}) {
+function mergeCatalog(enrichment = {}, { packs = [], scooterConfig = {}, componentPricing } = {}) {
   const ids = new Set([...SCOOTERS.map((s) => s.id), ...Object.keys(enrichment)]);
   return [...ids].map((id) => {
     const seed = CATALOG[id] || {};
     const live = Object.hasOwn(enrichment, id) ? enrichment[id] : null;
     const base = { ...seed, ...live, id };
-    const catalogVariants = live && batteryPacks.length ? resolveVariantsFromCatalog(base, batteryPacks, scooterConfig) : null;
-    const variants = !live ? [] : batteryPacks.length
-      ? (Array.isArray(catalogVariants) ? catalogVariants : [])
+    const components = live ? getComponentTotals({ modelId: id, packs, scooterConfig, pricing: componentPricing }) : null;
+    const componentPricingMode = Boolean(components?.enabled);
+    // Keep raw prices here. One common quote step applies the active sale at render time.
+    const catalogVariants = live && packs.length && !componentPricingMode
+      ? resolveVariantsFromCatalog(base, packs, scooterConfig)
+      : null;
+    const variants = !live ? []
+      : componentPricingMode ? (components.complete ? components.variants : [])
+      : packs.length ? (Array.isArray(catalogVariants) ? catalogVariants : [])
       : (Array.isArray(live.variants) ? live.variants : []);
     return {
       ...base,
       id,
       name: live?.name || seed.name || humanizeId(id),
       // Never publish a seeded/demo price in prerendered production HTML.
-      price: live?.price ?? null,
+      price: componentPricingMode ? null : (live?.price ?? null),
+      componentPricingMode,
       variants,
       description: live?.description || seed.description || '',
     };
@@ -495,14 +508,18 @@ async function fetchPublicPriceSettings() {
     });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const rows = await response.json();
-    const content = rows?.[0]?.content || {};
+    if (!Array.isArray(rows) || (rows.length && (!rows[0]?.content || typeof rows[0].content !== 'object' || Array.isArray(rows[0].content)))) {
+      throw new Error('Unexpected public settings response');
+    }
+    const content = rows[0]?.content || {};
     return {
       packs: normalizeUniversalPacks(content.batteryPacks),
       scooterConfig: normalizeScooterBatteryConfig(content.scooterBatteryConfig),
+      componentPricing: normalizeComponentPricing(content.componentPricing),
     };
   } catch (error) {
-    console.warn('[fallback-prerender] public battery catalog unavailable; omitting it:', error.message);
-    return { packs: [], scooterConfig: {} };
+    // A failed read is not proof that opt-in is disabled. Do not deploy old totals.
+    throw new Error(`[fallback-prerender] component pricing settings unavailable; refusing to publish potentially stale totals: ${error.message}`);
   }
 }
 
@@ -1505,7 +1522,7 @@ const [enrichment, publicPriceSettings, activeSales, liveReviews, heroUrl] = awa
   fetchHeroImageUrlForBuild(),
 ]);
 setUniversalBatteryState(publicPriceSettings);
-const liveCatalog = mergeCatalog(enrichment, publicPriceSettings.packs, publicPriceSettings.scooterConfig);
+const liveCatalog = mergeCatalog(enrichment, publicPriceSettings);
 const publicEnrichment = Object.fromEntries(liveCatalog.map((scooter) => [scooter.id, scooter]));
 console.log(`[fallback-prerender] ${liveReviews.length} approved review(s) available; no business review rating schema`);
 console.log(

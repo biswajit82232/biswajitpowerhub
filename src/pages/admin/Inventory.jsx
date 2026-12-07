@@ -33,13 +33,14 @@ import { normalizeScooterBatteryConfig } from '@/lib/universalBatteryPacks';
 
 export default function Inventory() {
   const { toast } = useToast();
-  const { site, saveSiteSettings } = useSite();
+  const { site, loading: siteLoading, settingsVerified, saveSiteSettings, refresh: refreshSite } = useSite();
   const { data: scooters, loading, error, refetch } = useAsync(() => getScooters(), []);
   const [editing, setEditing] = useState(null);
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [stockSaving, setStockSaving] = useState({});
   const [search, setSearch] = useState('');
   const [stockFilter, setStockFilter] = useState('all');
 
@@ -64,36 +65,58 @@ export default function Inventory() {
   };
 
   const openNew = () => {
+    if (siteLoading || !settingsVerified) {
+      toast('Battery and pricing settings are still loading or unavailable. Refresh settings before editing inventory.', 'error');
+      refreshSite();
+      return;
+    }
     if (!guard()) return;
     setEditing(null);
     setOpen(true);
   };
   const openEdit = (s) => {
+    if (siteLoading || !settingsVerified) {
+      toast('Battery and pricing settings are still loading or unavailable. Refresh settings before editing inventory.', 'error');
+      refreshSite();
+      return;
+    }
     if (!guard()) return;
     setEditing(s);
     setOpen(true);
   };
 
   const handleSave = async (payload) => {
+    if (saving) return;
     setSaving(true);
+    let inventoryRecordSaved = false;
     try {
-      const { packConfig, ...scooterPayload } = payload;
+      const { packConfig, componentPricing, ...scooterPayload } = payload;
       await upsertScooter(scooterPayload);
-      if (packConfig && scooterPayload.id) {
+      inventoryRecordSaved = true;
+      const currentPackConfig = site.scooterBatteryConfig?.[scooterPayload.id];
+      const packConfigChanged = packConfig && JSON.stringify(packConfig) !== JSON.stringify(currentPackConfig || { mode: 'inherit', packIds: [], overrides: {} });
+      const componentPricingChanged = JSON.stringify(componentPricing) !== JSON.stringify(site.componentPricing);
+      if (scooterPayload.id && (packConfigChanged || componentPricingChanged)) {
         const nextConfig = normalizeScooterBatteryConfig({
           ...(site.scooterBatteryConfig || {}),
-          [scooterPayload.id]: packConfig,
+          ...(packConfigChanged ? { [scooterPayload.id]: packConfig } : {}),
         });
         await saveSiteSettings({
           ...site,
           scooterBatteryConfig: nextConfig,
+          componentPricing: componentPricing || site.componentPricing,
         });
       }
       toast('Scooter saved.', 'success');
       setOpen(false);
       refetch();
     } catch (e) {
-      toast(e.message || 'Save failed.', 'error');
+      toast(
+        inventoryRecordSaved
+          ? `Model details saved, but shared battery or pricing settings were not saved: ${e.message || 'Save failed.'} Public component pricing stays on its last saved version; reload settings and retry.`
+          : (e.message || 'Save failed.'),
+        'error',
+      );
     } finally {
       setSaving(false);
     }
@@ -115,13 +138,17 @@ export default function Inventory() {
   };
 
   const handleStock = async (id, stock) => {
+    if (stockSaving[id]) return;
     if (!guard()) return;
+    setStockSaving((current) => ({ ...current, [id]: true }));
     try {
       await updateStock(id, stock);
       toast('Stock updated.', 'success');
       refetch();
     } catch (e) {
       toast(e.message || 'Update failed.', 'error');
+    } finally {
+      setStockSaving((current) => ({ ...current, [id]: false }));
     }
   };
 
@@ -211,8 +238,10 @@ export default function Inventory() {
             <CompactInventoryList>
               {filtered.map((s) => {
                 const variants = getScooterVariants(s);
+                const startingPrice = getStartingPrice(s);
+                const componentMode = site.componentPricing?.models?.[s.id]?.mode === 'components';
                 const meta = [
-                  formatINR(getStartingPrice(s)),
+                  startingPrice > 0 ? `From ${formatINR(startingPrice)}` : (componentMode ? 'Bundle price unavailable' : null),
                   formatRangeRange(s),
                   s.topSpeed != null ? `${s.topSpeed} km/h` : null,
                 ]
@@ -241,9 +270,9 @@ export default function Inventory() {
                             className="inline-flex items-center rounded-md bg-[#F6F7F4] px-1.5 py-0.5 text-[10px] font-semibold text-ink ring-1 ring-line"
                           >
                             {v.name || v.batteryType || 'Pack'}
-                            {v.price != null ? (
-                              <span className="ml-1 font-bold text-brand-700">{formatINR(v.price)}</span>
-                            ) : null}
+                            {Number(v.price) > 0 ? (
+                              <span className="ml-1 font-bold text-brand-700">{formatINR(v.price)}{startingPrice === Number(v.price) ? ' · From' : ''}</span>
+                            ) : <span className="ml-1 text-muted">price unavailable</span>}
                           </span>
                         ))}
                         {s.featured && (
@@ -271,15 +300,13 @@ export default function Inventory() {
                     stockSelect={
                       <InventoryStockSelect
                         value={s.stock}
+                        disabled={Boolean(stockSaving[s.id])}
                         onChange={(e) => handleStock(s.id, e.target.value)}
                       />
                     }
                     actions={
                       <InventoryRowActions
                         onEdit={() => openEdit(s)}
-                        onDelete={() => {
-                          if (guard()) setConfirmDelete(s);
-                        }}
                       />
                     }
                   />
@@ -293,12 +320,19 @@ export default function Inventory() {
       <Modal open={open} onClose={() => setOpen(false)} title={editing ? `Edit ${editing.name}` : 'Add Scooter'} size="xl">
         <ScooterForm
           initial={editing}
+          componentPricing={site.componentPricing}
           packConfig={
             editing?.id
               ? site.scooterBatteryConfig?.[editing.id]
               : { mode: 'inherit', packIds: [], overrides: {} }
           }
           onSubmit={handleSave}
+          onRequestDelete={() => {
+            if (guard() && editing) {
+              setOpen(false);
+              setConfirmDelete(editing);
+            }
+          }}
           onCancel={() => setOpen(false)}
           saving={saving}
         />

@@ -8,6 +8,8 @@ Run **`supabase/schema.sql`** (hardened `is_admin()` RLS) and **`supabase/seed.s
 - `scooters.price` is a display/fallback; variant prices in `scooters.variants` JSON win when present.
 - Local `stock_status` is coarse (`in_stock` / `low_stock` / `out_of_stock`); exact qty lives in `vyapar_items`.
 - `site_settings` JSON columns (`photos`, `content`) store CMS blobs, not 3NF tables.
+- Component pricing uses the existing `site_settings.content.componentPricing` JSON object at version 1. `packPrices` are battery-only selling prices; `models[id].basePrice` is the model price without a battery. A model is opted in only with `mode: "components"` and complete positive prices for every compatible enabled pack. Do not copy `scooters.price`, `scooters.variants[].price`, universal `defaultPrice`, or per-model `overrides.price` into these fields: those existing values are bundled all-in totals and remain the fallback until an explicit per-model opt-in.
+- Site settings writes compare the row's `updated_at` revision before updating. Concurrent Admin saves return a conflict so the latest content is not silently overwritten.
 
 Then apply migrations locally:
 
