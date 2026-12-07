@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { classifyChannel, mergeFirstTouch, buildAttribution, CHANNEL } from '../src/lib/attribution.js';
 import { aggregateChannelCloseRates } from '../src/lib/channelReport.js';
-import { buildQuoteMessage, listQuoteTemplates } from '../src/lib/whatsappTemplates.js';
+import { buildQuoteMessage, findCatalogScooter, findCatalogVariant, listQuoteTemplates } from '../src/lib/whatsappTemplates.js';
 import { translate, missingBengaliKeys } from '../src/i18n/messages.js';
 
 test('gclid is classified as ads', () => {
@@ -94,6 +94,55 @@ test('price quote includes INR and EMI', () => {
   assert.match(msg, /Rahul/);
   assert.match(msg, /Activa/);
   assert.match(msg, /₹/);
+});
+
+test('admin quote preserves the booked battery pack and quotes its price and EMI', () => {
+  const scooter = {
+    id: 'zoom',
+    name: 'Zoom',
+    price: 45999,
+    stock: 'in_stock',
+    variants: [
+      { id: 'standard', name: 'Standard', price: 45999 },
+      { id: 'lithium-pro', name: 'Lithium Pro', price: 54999 },
+    ],
+  };
+  const offers = [{
+    kind: 'scooter_sale',
+    active: true,
+    discountPercent: 10,
+    scooterIds: ['zoom'],
+  }];
+  assert.equal(findCatalogScooter([scooter], 'Zoom — Lithium Pro'), scooter);
+  const variant = findCatalogVariant(scooter, 'Zoom — Lithium Pro');
+  assert.equal(variant.id, 'lithium-pro');
+  const msg = buildQuoteMessage({
+    id: 'price',
+    scooter,
+    scooterName: 'Zoom — Lithium Pro',
+    variant,
+    offers,
+    settings: { interestRate: 10, defaultTenure: 12, downPaymentPct: 20, fileCharges: 2500 },
+  });
+  assert.match(msg, /Zoom — Lithium Pro/);
+  assert.match(msg, /₹49,499/);
+  assert.match(msg, /EMI from ₹/);
+  assert.doesNotMatch(msg, /₹45,999/);
+});
+
+test('admin price / EMI quote refuses to guess a pack when the model has variants', () => {
+  const scooter = {
+    id: 'zoom',
+    name: 'Zoom',
+    price: 45999,
+    variants: [
+      { id: 'standard', name: 'Standard', price: 45999 },
+      { id: 'lithium-pro', name: 'Lithium Pro', price: 54999 },
+    ],
+  };
+  const msg = buildQuoteMessage({ id: 'price', scooter });
+  assert.match(msg, /select a specific battery pack/i);
+  assert.doesNotMatch(msg, /₹45,999/);
 });
 
 test('Bengali follow-up template is Bangla', () => {

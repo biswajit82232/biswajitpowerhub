@@ -5,10 +5,12 @@ import { getScooters } from '@/features/scooters/scooterService';
 import { useFinance } from '@/context/FinanceSettingsContext';
 import { useSaleOffers } from '@/context/SaleOffersContext';
 import { cn } from '@/lib/utils';
+import { getScooterVariants } from '@/lib/scooterVariants';
 import {
   WA_TPL_LANG_KEY,
   buildQuoteMessage,
   findCatalogScooter,
+  findCatalogVariant,
   listQuoteTemplates,
 } from '@/lib/whatsappTemplates';
 import { whatsappCustomerUrl } from '@/config/site';
@@ -42,7 +44,12 @@ export function WhatsAppQuoteMenu({
   const [open, setOpen] = useState(false);
   const [lang, setLang] = useState(readTplLang);
   const [modelId, setModelId] = useState('');
+  const [variantId, setVariantId] = useState('');
   const rootRef = useRef(null);
+
+  useEffect(() => {
+    setVariantId('');
+  }, [scooterName]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -57,6 +64,14 @@ export function WhatsAppQuoteMenu({
     () => findCatalogScooter(scooters || [], scooterName) || (scooters || []).find((s) => s.id === modelId) || null,
     [scooters, scooterName, modelId],
   );
+  const variants = useMemo(() => getScooterVariants(matched), [matched]);
+  const selectedVariant = useMemo(() => {
+    if (!matched) return null;
+    if (variantId) return variants.find((variant) => variant.id === variantId) || null;
+    if (!scooterName) return variants.length === 1 ? variants[0] : null;
+    return findCatalogVariant(matched, scooterName) || (variants.length === 1 ? variants[0] : null);
+  }, [matched, scooterName, variantId, variants]);
+  const needsVariant = Boolean(matched && variants.length > 1 && !selectedVariant);
 
   const templates = useMemo(
     () => listQuoteTemplates({ kind, scooterName, date, time, serviceKind }),
@@ -73,7 +88,8 @@ export function WhatsAppQuoteMenu({
         lang,
         name,
         scooter: matched,
-        scooterName: matched?.name || scooterName,
+        scooterName: matched && selectedVariant ? `${matched.name} — ${selectedVariant.name}` : matched?.name || scooterName,
+        variant: selectedVariant,
         settings,
         offers,
         date,
@@ -138,7 +154,10 @@ export function WhatsAppQuoteMenu({
                 Model for price / EMI
                 <select
                   value={modelId}
-                  onChange={(e) => setModelId(e.target.value)}
+                  onChange={(e) => {
+                    setModelId(e.target.value);
+                    setVariantId('');
+                  }}
                   className="mt-1 w-full rounded-lg border border-line bg-white px-2 py-1 text-xs text-heading"
                 >
                   <option value="">Select…</option>
@@ -151,8 +170,27 @@ export function WhatsAppQuoteMenu({
               </label>
             </div>
           )}
+          {matched && variants.length > 1 && (
+            <div className="border-b border-line px-3 py-2">
+              <label className="block text-[10px] font-semibold text-muted">
+                Battery pack for price / EMI
+                <select
+                  value={selectedVariant?.id || ''}
+                  onChange={(e) => setVariantId(e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-line bg-white px-2 py-1 text-xs text-heading"
+                >
+                  <option value="">Select battery pack…</option>
+                  {variants.map((variant) => (
+                    <option key={variant.id} value={variant.id}>
+                      {variant.name} · ₹{Number(variant.price).toLocaleString('en-IN')}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          )}
           {templates.map((tpl) => {
-            const disabled = tpl.needsModel && !matched;
+            const disabled = tpl.needsModel && (!matched || needsVariant);
             return (
               <a
                 key={tpl.id}
@@ -174,7 +212,9 @@ export function WhatsAppQuoteMenu({
               >
                 {tpl.label}
                 {disabled && (
-                  <span className="mt-0.5 block text-[10px] font-normal text-muted">Pick a model first</span>
+                  <span className="mt-0.5 block text-[10px] font-normal text-muted">
+                    {!matched ? 'Pick a model first' : 'Pick a battery pack first'}
+                  </span>
                 )}
               </a>
             );
@@ -187,7 +227,9 @@ export function WhatsAppQuoteMenu({
               name,
               scooter: matched,
               scooterName,
+              variant: selectedVariant,
               settings,
+              offers,
             }).slice(0, 72)}
             …
           </p>
