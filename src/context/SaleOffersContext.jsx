@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { getActiveOffers } from '@/features/offers/offerService';
 import { getScooters } from '@/features/scooters/scooterService';
-import { bestDealScooterId, quotePrice, saleForScooter } from '@/lib/salePrice';
+import { bestDealScooterId, quotePrice, quoteScooterPrice, saleForScooter } from '@/lib/salePrice';
 
 const SaleOffersContext = createContext(null);
 
@@ -37,7 +37,10 @@ export function SaleOffersProvider({ children }) {
       loading,
       refresh,
       saleFor: (scooterId) => saleForScooter(scooterId, offers),
-      quote: (listPrice, scooterId) => quotePrice(listPrice, saleForScooter(scooterId, offers)),
+      quote: (listPrice, scooterId) => {
+        const scooter = scooters.find((item) => String(item.id) === String(scooterId));
+        return quoteScooterPrice(listPrice, scooterId, offers, scooter);
+      },
       isBestDeal: (scooterId) => bestId != null && String(scooterId) === bestId,
     };
   }, [offers, scooters, loading, refresh]);

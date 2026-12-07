@@ -3,9 +3,20 @@ import { fetchWithCache, clearCache } from '@/lib/cache';
 import { getFinanceSettings } from '@/features/finance/financeService';
 import { compressForUpload } from '@/lib/resizeImage';
 import { withTimeout, FETCH_TIMEOUT_MS, MUTATION_TIMEOUT_MS, UPLOAD_TIMEOUT_MS } from '@/lib/utils';
-import { normalizePriceTechnique, normalizeSalePercent, parseScooterIds, SCOOTER_SALE_KIND } from '@/lib/salePrice';
+import {
+  AMOUNT_MODE,
+  normalizeDiscountMode,
+  normalizePriceTechnique,
+  normalizeSaleAmount,
+  normalizeSalePercent,
+  parseSalePrices,
+  parseScooterIds,
+  PERCENT_MODE,
+  SCOOTER_SALE_KIND,
+  STICKER_MODE,
+} from '@/lib/salePrice';
 
-const CACHE_KEY = 'promotional_offers_v5';
+const CACHE_KEY = 'promotional_offers_v6';
 const LEGACY_CACHE_KEY = 'promotional_offers_v4';
 const LOCAL_KEY = 'bph_promotional_offers';
 
@@ -23,13 +34,31 @@ function normalizeKind(kind) {
   return 'promo';
 }
 
+function saleDiscountText(kind, mode, discountPercent, discountAmount) {
+  if (kind !== SCOOTER_SALE_KIND) return '';
+  if (mode === AMOUNT_MODE && discountAmount) return `₹${discountAmount.toLocaleString('en-IN')} OFF`;
+  if (mode === STICKER_MODE) return 'Showroom price';
+  if (discountPercent) return `${discountPercent}% OFF`;
+  return '';
+}
+
 function mapRow(row) {
   const kind = normalizeKind(row.kind);
-  const discountPercent = kind === SCOOTER_SALE_KIND ? normalizeSalePercent(row.discount_percent ?? row.discountPercent) : null;
+  const discountMode = kind === SCOOTER_SALE_KIND
+    ? normalizeDiscountMode(row.discount_mode ?? row.discountMode)
+    : null;
+  const discountPercent = kind === SCOOTER_SALE_KIND && discountMode !== AMOUNT_MODE && discountMode !== STICKER_MODE
+    ? normalizeSalePercent(row.discount_percent ?? row.discountPercent)
+    : null;
+  const discountAmount = kind === SCOOTER_SALE_KIND && discountMode === AMOUNT_MODE
+    ? normalizeSaleAmount(row.discount_amount ?? row.discountAmount)
+    : null;
+  const salePrices = kind === SCOOTER_SALE_KIND && discountMode === STICKER_MODE
+    ? parseSalePrices(row.sale_prices ?? row.salePrices)
+    : {};
   const scooterIds = kind === SCOOTER_SALE_KIND ? parseScooterIds(row.scooter_ids ?? row.scooterIds) : [];
-  const discountText = kind === SCOOTER_SALE_KIND && discountPercent
-    ? `${discountPercent}% OFF`
-    : (row.discount_text || row.discountText || '');
+  const generated = saleDiscountText(kind, discountMode, discountPercent, discountAmount);
+  const discountText = generated || (row.discount_text || row.discountText || '');
   return {
     id: row.id,
     title: row.title || '',
@@ -40,6 +69,9 @@ function mapRow(row) {
     imageUrl: row.image_url || row.imageUrl || '',
     showOnHero: (row.show_on_hero ?? row.showOnHero) !== false,
     discountPercent,
+    discountMode,
+    discountAmount,
+    salePrices,
     scooterIds,
     priceTechnique: kind === SCOOTER_SALE_KIND ? normalizePriceTechnique(row.price_technique ?? row.priceTechnique) : null,
     active: Boolean(row.active),
@@ -51,17 +83,30 @@ function mapRow(row) {
 
 function toRow(offer) {
   const kind = normalizeKind(offer.kind);
-  const discountPercent = kind === SCOOTER_SALE_KIND ? normalizeSalePercent(offer.discountPercent) : null;
+  const discountMode = kind === SCOOTER_SALE_KIND ? normalizeDiscountMode(offer.discountMode) : null;
+  const discountPercent = kind === SCOOTER_SALE_KIND && discountMode === PERCENT_MODE
+    ? normalizeSalePercent(offer.discountPercent)
+    : null;
+  const discountAmount = kind === SCOOTER_SALE_KIND && discountMode === AMOUNT_MODE
+    ? normalizeSaleAmount(offer.discountAmount)
+    : null;
+  const salePrices = kind === SCOOTER_SALE_KIND && discountMode === STICKER_MODE
+    ? parseSalePrices(offer.salePrices)
+    : {};
   const scooterIds = kind === SCOOTER_SALE_KIND ? parseScooterIds(offer.scooterIds) : [];
+  const generated = saleDiscountText(kind, discountMode, discountPercent, discountAmount);
   return {
     title: offer.title?.trim() || '',
-    discount_text: discountPercent ? `${discountPercent}% OFF` : (offer.discountText?.trim() || ''),
+    discount_text: generated || (offer.discountText?.trim() || ''),
     promo_code: kind === 'promo' ? (offer.promoCode?.trim() || '') : '',
     description: offer.description?.trim() || '',
     kind,
     image_url: kind === 'free_with_purchase' ? (offer.imageUrl?.trim() || '') : '',
     show_on_hero: offer.showOnHero !== false,
     discount_percent: discountPercent,
+    discount_mode: discountMode,
+    discount_amount: discountAmount,
+    sale_prices: salePrices,
     scooter_ids: scooterIds,
     price_technique: kind === SCOOTER_SALE_KIND ? normalizePriceTechnique(offer.priceTechnique) : null,
     active: Boolean(offer.active),
@@ -75,6 +120,9 @@ function withoutSaleColumns(payload) {
   delete next.discount_percent;
   delete next.scooter_ids;
   delete next.price_technique;
+  delete next.discount_mode;
+  delete next.discount_amount;
+  delete next.sale_prices;
   return next;
 }
 
@@ -259,6 +307,15 @@ async function writeOfferRow(payload, id) {
     const msg = error?.message || '';
     if (/price_technique/i.test(msg) && Object.prototype.hasOwnProperty.call(row, 'price_technique')) {
       delete row.price_technique;
+      row = { ...row };
+      continue;
+    }
+    if (/discount_mode|discount_amount|sale_prices/i.test(msg)) {
+      const mode = normalizeDiscountMode(payload.discount_mode);
+      if (payload.kind === SCOOTER_SALE_KIND && mode !== PERCENT_MODE) throw saleMigrationError();
+      delete row.discount_mode;
+      delete row.discount_amount;
+      delete row.sale_prices;
       row = { ...row };
       continue;
     }
