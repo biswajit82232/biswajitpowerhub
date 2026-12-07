@@ -195,9 +195,9 @@ export function productReviewsSchema(reviews, scooterName, limit = 5) {
 function payableVariantPrices(scooter, saleOffers) {
   const variants = getScooterVariants(scooter);
   if (!variants.length) {
-    return [quoteScooterPrice(getStartingPrice(scooter), scooter?.id, saleOffers).sale];
+    return [quoteScooterPrice(getStartingPrice(scooter), scooter?.id, saleOffers, scooter).sale];
   }
-  return variants.map((variant) => quoteScooterPrice(variant.price, scooter.id, saleOffers).sale);
+  return variants.map((variant) => quoteScooterPrice(variant.price, scooter.id, saleOffers, scooter).sale);
 }
 
 export function buildScooterProductSchema(scooter, { reviews, site, offers: saleOffers } = {}) {
@@ -214,7 +214,7 @@ export function buildScooterProductSchema(scooter, { reviews, site, offers: sale
     const prices = payableVariantPrices(scooter, saleOffers)
       .map((p) => Number(p))
       .filter((p) => Number.isFinite(p) && p > 0);
-    const fallback = Number(quoteScooterPrice(getStartingPrice(scooter), scooter.id, saleOffers).sale);
+    const fallback = Number(quoteScooterPrice(getStartingPrice(scooter), scooter.id, saleOffers, scooter).sale);
     const safe = prices.length ? prices : [Number.isFinite(fallback) && fallback > 0 ? fallback : 0];
     offers = buildAggregateProductOffer({
       url,
@@ -227,7 +227,7 @@ export function buildScooterProductSchema(scooter, { reviews, site, offers: sale
   } else {
     offers = buildProductOffer({
       url,
-      price: quoteScooterPrice(scooter.price, scooter.id, saleOffers).sale,
+      price: quoteScooterPrice(scooter.price, scooter.id, saleOffers, scooter).sale,
       stock: scooter.stock,
       seller,
     });
