@@ -18,12 +18,13 @@ import { cn, formatINR } from '@/lib/utils';
 import { useLocale } from '@/context/LocaleContext';
 import { useSaleOffers } from '@/context/SaleOffersContext';
 import { offerHeadline, offerLook, offerSupport, presentOffers } from '@/components/offers/offerLook';
+import { askPriceMessage } from '@/lib/whatsappLinks';
 import { OfferPhoto } from '@/components/offers/OfferPhoto';
 
-function offerWhatsappMessage(offer, site) {
+function offerWhatsappMessage(offer, site, locale) {
   const isFree = offer.kind === 'free_with_purchase';
   if (offer.kind === 'scooter_sale') {
-    return `Hi ${site.name}, I want the ${offer.title || 'showroom sale'} on the selected scooters. Please confirm today's sale price.`;
+    return askPriceMessage({ offerTitle: offer.title, locale });
   }
   if (isFree) {
     return `Hi ${site.name}, I'd like the free gift "${offer.title}" (${offer.discountText}) with my scooter purchase.`;
@@ -35,13 +36,13 @@ function offerWhatsappMessage(offer, site) {
 }
 
 function OfferDetailsModal({ offer, site, open, onClose }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const [copied, setCopied] = useState(false);
   if (!offer) return null;
 
   const isFree = offer.kind === 'free_with_purchase';
   const isSale = offer.kind === 'scooter_sale';
-  const waMsg = offerWhatsappMessage(offer, site);
+  const waMsg = offerWhatsappMessage(offer, site, locale);
 
   const onCopy = async () => {
     if (!offer.promoCode) return;
@@ -161,11 +162,11 @@ function SaleModelPrices({ offer }) {
 }
 
 function OfferBanner({ offer, site, onOpen }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const look = offerLook(offer, t);
   const headline = offerHeadline(offer, t);
   const support = offerSupport(offer);
-  const waMsg = offerWhatsappMessage(offer, site);
+  const waMsg = offerWhatsappMessage(offer, site, locale);
   const Icon = look.Icon;
 
   return (
@@ -223,13 +224,13 @@ function OfferBanner({ offer, site, onOpen }) {
 }
 
 function OfferStrip({ offer, site, onOpen }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const [copied, setCopied] = useState(false);
   const look = offerLook(offer, t);
   const { isFree, isSale } = look;
   const headline = offerHeadline(offer, t);
   const support = offerSupport(offer);
-  const waMsg = offerWhatsappMessage(offer, site);
+  const waMsg = offerWhatsappMessage(offer, site, locale);
 
   const onCopy = async () => {
     if (!offer.promoCode) return;

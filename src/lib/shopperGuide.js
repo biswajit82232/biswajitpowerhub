@@ -68,12 +68,12 @@ export function buildShowroomGuides(scooters, offers) {
   return guides;
 }
 
-/** In-stock models first, then by the price a customer would actually pay. */
+/** Explicitly unavailable models go last; Array.sort retains the order of ties. */
+export const compareStockAvailability = (a, b) =>
+  Number(a?.stock === 'out_of_stock') - Number(b?.stock === 'out_of_stock');
+
+/** Available models first, then by the price a customer would actually pay. */
 export function sortByShowroomPrice(scooters, offers) {
-  return [...(scooters || [])].sort((a, b) => {
-    const stockA = a?.stock === 'out_of_stock' ? 1 : 0;
-    const stockB = b?.stock === 'out_of_stock' ? 1 : 0;
-    if (stockA !== stockB) return stockA - stockB;
-    return byPayablePrice(offers)(a, b);
-  });
+  return [...(scooters || [])].sort((a, b) =>
+    compareStockAvailability(a, b) || byPayablePrice(offers)(a, b));
 }
