@@ -53,8 +53,8 @@ export function Navbar() {
           aria-label={SITE.name}
         >
           <LogoMark size={36} className="!h-9 !w-9 shrink-0 sm:!h-10 sm:!w-10" />
-          <span className="min-w-0 leading-none">
-            <span className="block font-display text-[0.95rem] font-normal tracking-tight sm:text-lg">
+          <span className="min-w-0 max-w-full leading-tight">
+            <span className="block break-normal font-display text-[clamp(0.75rem,4.1vw,0.95rem)] font-normal tracking-tight sm:text-lg">
               Biswajit <span className="text-[#3F6B12]">Power Hub</span>
             </span>
             <span className="mt-1 hidden text-[10px] font-semibold uppercase tracking-[0.16em] text-muted sm:block">

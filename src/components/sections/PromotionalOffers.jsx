@@ -14,18 +14,11 @@ import { buildVerifiedOfferRows } from '@/lib/catalogCopy';
 import { telUrl, whatsappUrl } from '@/config/site';
 import { useSite } from '@/context/SiteSettingsContext';
 import { trackEvent, EVENT } from '@/lib/tracking';
-import { optimizedImageUrl, isSupabaseStorageUrl } from '@/lib/imageCdn';
 import { cn, formatINR } from '@/lib/utils';
 import { useLocale } from '@/context/LocaleContext';
 import { useSaleOffers } from '@/context/SaleOffersContext';
 import { offerHeadline, offerLook, offerSupport, presentOffers } from '@/components/offers/offerLook';
-
-function offerImage(url, size = 96) {
-  if (!url) return null;
-  return isSupabaseStorageUrl(url)
-    ? optimizedImageUrl(url, size, 78, { height: size, resize: 'cover' })
-    : url;
-}
+import { OfferPhoto } from '@/components/offers/OfferPhoto';
 
 function offerWhatsappMessage(offer, site) {
   const isFree = offer.kind === 'free_with_purchase';
@@ -48,7 +41,6 @@ function OfferDetailsModal({ offer, site, open, onClose }) {
 
   const isFree = offer.kind === 'free_with_purchase';
   const isSale = offer.kind === 'scooter_sale';
-  const img = offerImage(offer.imageUrl, 640);
   const waMsg = offerWhatsappMessage(offer, site);
 
   const onCopy = async () => {
@@ -65,22 +57,14 @@ function OfferDetailsModal({ offer, site, open, onClose }) {
   return (
     <Modal open={open} onClose={onClose} title={t('off.details')} size="md" centered>
       <div className="space-y-4">
-        {img ? (
-          <img
-            src={img}
-            alt=""
-            className="mx-auto h-36 w-36 rounded-2xl object-cover ring-1 ring-line sm:h-44 sm:w-44"
-            loading="lazy"
-            decoding="async"
+        {(offer.imageUrl || isFree || isSale) ? (
+          <OfferPhoto
+            url={offer.imageUrl}
+            Icon={isSale ? Star : isFree ? Gift : Tag}
+            label={isFree ? 'Free gift photo' : 'Offer image'}
+            className="mx-auto h-36 w-36 rounded-2xl ring-1 ring-line sm:h-44 sm:w-44"
+            iconClassName="h-9 w-9"
           />
-        ) : isSale ? (
-          <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-red-600 text-white">
-            <Star className="h-9 w-9" />
-          </span>
-        ) : isFree ? (
-          <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-red-600 text-white">
-            <Gift className="h-9 w-9" />
-          </span>
         ) : null}
 
         <div className="text-center">
@@ -182,7 +166,6 @@ function OfferBanner({ offer, site, onOpen }) {
   const headline = offerHeadline(offer, t);
   const support = offerSupport(offer);
   const waMsg = offerWhatsappMessage(offer, site);
-  const img = offerImage(offer.imageUrl, 96);
   const Icon = look.Icon;
 
   return (
@@ -193,21 +176,13 @@ function OfferBanner({ offer, site, onOpen }) {
         className="flex min-w-0 flex-1 items-center gap-3 py-3 pl-4 pr-2 text-left sm:pl-5"
       >
         <span className="sr-only">View details: </span>
-        {img ? (
-          <img
-            src={img}
-            alt=""
-            width={48}
-            height={48}
-            className="h-12 w-12 shrink-0 rounded-lg object-cover ring-1 ring-line"
-            loading="lazy"
-            decoding="async"
-          />
-        ) : (
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-surface-alt">
-            <Icon className="h-6 w-6" aria-hidden />
-          </span>
-        )}
+        <OfferPhoto
+          url={offer.imageUrl}
+          Icon={Icon}
+          label={look.isFree ? 'Free gift photo' : 'Offer image'}
+          className="h-12 w-12 rounded-lg ring-1 ring-line"
+          iconClassName="h-5 w-5"
+        />
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5">
             <span className="truncate text-[10px] font-semibold tracking-wide text-muted">
@@ -255,7 +230,6 @@ function OfferStrip({ offer, site, onOpen }) {
   const headline = offerHeadline(offer, t);
   const support = offerSupport(offer);
   const waMsg = offerWhatsappMessage(offer, site);
-  const img = offerImage(offer.imageUrl, 96);
 
   const onCopy = async () => {
     if (!offer.promoCode) return;
@@ -289,21 +263,13 @@ function OfferStrip({ offer, site, onOpen }) {
           ) : null}
         </span>
         <span className="mt-3 flex items-start gap-3">
-          {img ? (
-            <img
-              src={img}
-              alt=""
-              width={56}
-              height={56}
-              className="h-14 w-14 shrink-0 rounded-xl object-cover ring-2 ring-white/40"
-              loading="lazy"
-              decoding="async"
-            />
-          ) : (
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white/15">
-              <Icon className="h-6 w-6" aria-hidden />
-            </span>
-          )}
+          <OfferPhoto
+            url={offer.imageUrl}
+            Icon={Icon}
+            label={look.isFree ? 'Free gift photo' : 'Offer image'}
+            className="h-14 w-14 rounded-xl ring-2 ring-white/40"
+            iconClassName="h-6 w-6"
+          />
           <span className="min-w-0">
             <span className="block font-display text-xl font-black leading-tight">{headline}</span>
             {support ? (

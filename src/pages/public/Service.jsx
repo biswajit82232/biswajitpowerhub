@@ -54,7 +54,42 @@ export default function Service() {
 
       <section className="bg-white py-10 sm:py-14">
         <div className="container-px">
-          <div className="grid gap-6 sm:grid-cols-3">
+          <div
+            id="book"
+            className="service-booking-layout scroll-mt-24 grid gap-4 lg:grid-cols-5 lg:gap-8"
+          >
+            <div className="service-booking-copy lg:col-span-2">
+              <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#c8ec82]">{t('svc.bookOnline')}</p>
+              <h2 className="mt-2 font-display text-2xl font-normal tracking-tight text-white">
+                {t('svc.bookH2')}
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-body">{t('svc.bookBody')}</p>
+            </div>
+            <div className="min-w-0 rounded-2xl bg-white p-4 text-ink ring-1 ring-line shadow-soft sm:p-6 lg:col-span-3">
+              <ServiceBookingForm scooters={scooters || []} />
+            </div>
+            <div className="lg:col-span-5">
+              <ul className="grid gap-2 sm:grid-cols-3">
+                {['svc.bullet1', 'svc.bullet2', 'svc.bullet3'].map((item) => (
+                  <li key={item} className="flex items-start gap-2 text-sm text-white/80">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#c8ec82]" />
+                    {t(item)}
+                  </li>
+                ))}
+              </ul>
+              <Button
+                href={telUrl(undefined, site)}
+                target="_self"
+                variant="dealerSecondary"
+                className="mt-4"
+                onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'service-book' })}
+              >
+                {t('svc.orCall')}
+              </Button>
+            </div>
+          </div>
+
+          <div className="mt-10 grid gap-6 sm:grid-cols-3">
             {perks.map((p) => {
               const Icon = ICONS[p.id] || Wrench;
               return (
@@ -69,41 +104,6 @@ export default function Service() {
                 </article>
               );
             })}
-          </div>
-
-          <div
-            id="book"
-            className="service-booking-layout mt-12 scroll-mt-24 grid gap-8 lg:grid-cols-5 lg:gap-10"
-          >
-            <div className="service-booking-copy lg:col-span-2">
-              <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#3F6B12]">{t('svc.bookOnline')}</p>
-              <h2 className="mt-2 font-display text-2xl font-normal tracking-tight text-ink">
-                {t('svc.bookH2')}
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-body">
-                {t('svc.bookBody')}
-              </p>
-              <ul className="mt-4 space-y-2">
-                {['svc.bullet1', 'svc.bullet2', 'svc.bullet3'].map((item) => (
-                  <li key={item} className="flex items-start gap-2 text-sm text-body">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-500" />
-                    {t(item)}
-                  </li>
-                ))}
-              </ul>
-              <Button
-                href={telUrl(undefined, site)}
-                target="_self"
-                variant="dealerSecondary"
-                className="mt-5"
-                onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'service-book' })}
-              >
-                {t('svc.orCall')}
-              </Button>
-            </div>
-            <div className="rounded-2xl bg-white p-4 ring-1 ring-line shadow-soft sm:p-6 lg:col-span-3">
-              <ServiceBookingForm scooters={scooters || []} />
-            </div>
           </div>
 
           <div className="mt-12 rounded-[28px] bg-[#F6F7F4] p-6 sm:p-8">

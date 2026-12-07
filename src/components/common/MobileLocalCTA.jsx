@@ -63,7 +63,11 @@ export function MobileLocalCTA() {
     };
   }, [scooters, t, tick]);
 
-  if (formFocused || /^\/(?:service|test-ride-berhampore)(?:\/|$)/.test(pathname)) return null;
+  if (
+    formFocused ||
+    pathname === '/contact' ||
+    /^\/(?:service|test-ride-berhampore)(?:\/|$)/.test(pathname)
+  ) return null;
 
   return (
     <motion.nav
