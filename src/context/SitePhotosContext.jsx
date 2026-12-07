@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   DEFAULT_SITE_PHOTOS,
   loadSitePhotos,
@@ -6,6 +6,7 @@ import {
   saveSitePhotos as persistPhotos,
 } from '@/features/site/sitePhotosService';
 import { getFinanceSettings } from '@/features/finance/financeService';
+import { createSitePhotosSaveQueue } from '@/lib/sitePhotosPersistence';
 
 const SitePhotosContext = createContext(null);
 
@@ -20,6 +21,15 @@ export function SitePhotosProvider({ children }) {
       return DEFAULT_SITE_PHOTOS;
     }
   });
+  const photosRef = useRef(photos);
+  const saveQueueRef = useRef(null);
+  if (!saveQueueRef.current) {
+    saveQueueRef.current = createSitePhotosSaveQueue({
+      getCurrent: () => photosRef.current,
+      setCurrent: (saved) => { photosRef.current = saved; setPhotos(saved); },
+      persist: persistPhotos,
+    });
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -34,7 +44,10 @@ export function SitePhotosProvider({ children }) {
         } catch {
           /* ignore */
         }
-        if (!cancelled) setPhotos(loaded);
+        if (!cancelled) {
+          photosRef.current = loaded;
+          setPhotos(loaded);
+        }
       } catch {
         /* keep cached / default photos */
       }
@@ -44,17 +57,17 @@ export function SitePhotosProvider({ children }) {
     };
   }, []);
 
-  const savePhotos = useCallback(async (next) => {
-    const saved = await persistPhotos(next);
-    setPhotos(saved);
-    return saved;
-  }, []);
+  const savePhotos = useCallback((update) => saveQueueRef.current(update), []);
 
   const value = useMemo(
     () => ({
       photos,
       savePhotos,
-      refresh: async () => setPhotos(await loadSitePhotos()),
+      refresh: async () => {
+        const loaded = await loadSitePhotos();
+        photosRef.current = loaded;
+        setPhotos(loaded);
+      },
     }),
     [photos, savePhotos],
   );

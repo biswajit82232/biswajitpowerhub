@@ -1,9 +1,12 @@
+import { getPublishedCustomerHandovers } from './customerHandovers.js';
+
 export const DEFAULT_SITE_PHOTOS = {
   hero: {
     url: null,
     alt: 'Biswajit Power Hub electric scooter showroom at Chunakhali Bus Stand Berhampore Murshidabad',
   },
   gallery: [],
+  customerHandovers: [],
   models: {
     activa: { url: null, alt: 'Activa electric scooter at Biswajit Power Hub Berhampore' },
     zoom: { url: null, alt: 'Zoom electric scooter at Biswajit Power Hub Berhampore' },
@@ -29,6 +32,9 @@ export function normalizeSitePhotos(raw) {
       };
     });
   }
+  if (Array.isArray(raw.customerHandovers)) {
+    base.customerHandovers = getPublishedCustomerHandovers(raw.customerHandovers);
+  }
   if (raw.models) {
     for (const id of Object.keys(raw.models)) {
       base.models[id] = {
@@ -41,6 +47,20 @@ export function normalizeSitePhotos(raw) {
   }
   if (raw.about) base.about = { ...base.about, ...raw.about };
   return base;
+}
+
+// Handover publication updates the shared photo settings object. Preserve any
+// unrelated, unsaved Site Photos fields while syncing that separate collection.
+export function syncSitePhotoDraft(previousPhotos, nextPhotos, currentDraft) {
+  const withoutHandovers = (value) => {
+    const fields = { ...(value || {}) };
+    delete fields.customerHandovers;
+    return fields;
+  };
+  if (JSON.stringify(withoutHandovers(previousPhotos)) === JSON.stringify(withoutHandovers(nextPhotos))) {
+    return { ...currentDraft, customerHandovers: nextPhotos?.customerHandovers || [] };
+  }
+  return structuredClone(nextPhotos);
 }
 
 /** Site photos occupy their own JSON column; don't advance site content revision. */

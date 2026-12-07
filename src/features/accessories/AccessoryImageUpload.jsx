@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { ImagePlus, X, Loader2, GripVertical, AlertCircle } from 'lucide-react';
 import { uploadAccessoryImage } from './accessoryService';
 import { cn } from '@/lib/utils';
+import { ImageUploadGuidance } from '@/components/admin/ImageUploadGuidance';
 
 const MAX_MB = 8;
 const ACCEPT = 'image/jpeg,image/png,image/webp';
@@ -62,7 +63,7 @@ export function AccessoryImageUpload({ images = [], onChange, accessoryId }) {
                   COVER
                 </span>
               )}
-              <div className="absolute inset-0 flex items-center justify-center gap-1 rounded-xl bg-heading/40 opacity-0 transition-opacity group-hover:opacity-100">
+              <div className="absolute inset-0 flex items-center justify-center gap-1 rounded-xl bg-heading/40 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
                 {idx > 0 && (
                   <button
                     type="button"
@@ -144,6 +145,7 @@ export function AccessoryImageUpload({ images = [], onChange, accessoryId }) {
           First photo is the cover. Hover a photo and tap ⠿ to promote it.
         </p>
       )}
+      <ImageUploadGuidance dimensions="1200 × 900 px max" ratio="any ratio; upload preserves it" formats="JPEG / PNG / WebP" size="8 MB per original; under 400 KB is practical" destination="Accessories catalog cards and the matching accessory detail page" saveAction="After upload, click Save Accessory" crop="catalog cards display a 4:3 cover crop" />
     </div>
   );
 }
