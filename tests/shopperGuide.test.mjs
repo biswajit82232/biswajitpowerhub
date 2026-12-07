@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildShowroomGuides, sortByShowroomPrice } from '../src/lib/shopperGuide.js';
+import { buildShowroomGuides, compareStockAvailability, sortByShowroomPrice } from '../src/lib/shopperGuide.js';
 
 function scooter(id, price, range, stock = 'in_stock') {
   return {
@@ -49,4 +49,13 @@ test('sorts payable prices with out-of-stock last', () => {
     scooter('low', 40000, 45),
   ], []);
   assert.deepEqual(sorted.map((scooter) => scooter.id), ['low', 'high', 'late']);
+});
+
+test('stable catalog stock sort groups explicit out-of-stock models last', () => {
+  const list = [
+    { id: 'gone-a', stock: 'out_of_stock' }, { id: 'few', stock: 'low_stock' },
+    { id: 'gone-b', stock: 'out_of_stock' }, { id: 'ready', stock: 'in_stock' },
+  ];
+  assert.deepEqual([...list].sort(compareStockAvailability).map(({ id }) => id), ['few', 'ready', 'gone-a', 'gone-b']);
+  assert.equal(list[0].id, 'gone-a');
 });

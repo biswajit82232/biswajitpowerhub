@@ -17,3 +17,17 @@ export function whatsappCatalogUrl(site = {}) {
   const num = digits.length === 10 ? `91${digits}` : digits;
   return `https://wa.me/c/${num}`;
 }
+
+/** Short, editable draft for public Ask price links. */
+export function askPriceMessage({ scooterName, offerTitle, locale } = {}) {
+  const model = String(scooterName || '').trim();
+  const offer = String(offerTitle || '').trim();
+  if (locale === 'bn') {
+    if (model) return `নমস্কার, ${model}-এর দাম কত?`;
+    if (offer) return `নমস্কার, “${offer}” অফারে দাম কত?`;
+    return 'নমস্কার, ইলেকট্রিক স্কুটারের দাম কত?';
+  }
+  if (model) return `Hi, what’s the price of the ${model}?`;
+  if (offer) return `Hi, what’s the price with the “${offer}” offer?`;
+  return 'Hi, what are your electric scooter prices?';
+}
