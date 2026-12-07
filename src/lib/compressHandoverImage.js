@@ -103,10 +103,13 @@ export async function compressHandoverImage(file) {
     let width = initial.width;
     let height = initial.height;
     let best = null;
-    while (Math.max(width, height) >= MIN_LONG_SIDE) {
+    // Always encode once, even when the original is already smaller than the
+    // downscale floor. The floor only constrains subsequent resize attempts.
+    while (true) {
       const encoded = await encodeAtSize(decoded, width, height);
       if (encoded && (!best || encoded.blob.size < best.blob.size)) best = encoded;
       if (encoded?.blob.size <= TARGET_BYTES) break;
+      if (Math.max(width, height) <= MIN_LONG_SIDE) break;
       const ratio = Math.max(0.78, Math.min(0.9, Math.sqrt(TARGET_BYTES / Math.max(encoded?.blob.size || 1, 1))));
       const next = getHandoverDimensions(width, height, Math.max(MIN_LONG_SIDE, Math.floor(Math.max(width, height) * ratio)));
       if (next.width === width && next.height === height) break;

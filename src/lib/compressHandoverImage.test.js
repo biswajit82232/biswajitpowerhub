@@ -44,6 +44,30 @@ test('compression applies EXIF-aware decode and falls back to JPEG when WebP is 
   }
 });
 
+test('compression encodes supported photos smaller than the downscale floor', async () => {
+  const previousBitmap = globalThis.createImageBitmap;
+  const previousDocument = globalThis.document;
+  globalThis.createImageBitmap = async () => ({ width: 600, height: 400, close() {} });
+  globalThis.document = {
+    createElement: () => ({
+      width: 0,
+      height: 0,
+      getContext: () => ({ drawImage() {} }),
+      toBlob: (callback, type) => callback(new Blob([new Uint8Array(1000)], { type })),
+    }),
+  };
+  try {
+    const source = Object.assign(new Blob([new Uint8Array(3000)], { type: 'image/jpeg' }), { name: 'small.jpg' });
+    const result = await compressHandoverImage(source);
+    assert.equal(result.width, 600);
+    assert.equal(result.height, 400);
+    assert.equal(result.compressedBytes, 1000);
+  } finally {
+    globalThis.createImageBitmap = previousBitmap;
+    globalThis.document = previousDocument;
+  }
+});
+
 test('corrupt or unsupported images fail instead of returning the uncompressed source', async () => {
   const previousBitmap = globalThis.createImageBitmap;
   globalThis.createImageBitmap = async () => { throw new Error('decode failed'); };
