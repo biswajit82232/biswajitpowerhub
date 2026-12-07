@@ -14,6 +14,7 @@ import {
   recommendScooter,
   readQuizAnswers,
 } from '@/lib/shopperIntelligence';
+import { askPriceMessage } from '@/lib/whatsappLinks';
 import { useAsync } from '@/hooks/useAsync';
 import { getScooters } from '@/features/scooters/scooterService';
 
@@ -23,7 +24,7 @@ import { getScooters } from '@/features/scooters/scooterService';
 export function MobileLocalCTA() {
   const { pathname } = useLocation();
   const { site } = useSite();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const directions = site.maps?.link || SITE.maps?.link;
   const { data: scooters } = useAsync(() => getScooters(), []);
   const [tick, setTick] = useState(0);
@@ -58,10 +59,12 @@ export function MobileLocalCTA() {
       hot,
       // tick refreshes after local tracking events in this tab
       version: tick,
-      message: buildSmartWhatsappMessage({ scooter, answers, mood }),
-      label: hot ? 'Ask price' : t('cta.whatsapp'),
+      message: hot
+        ? askPriceMessage({ scooterName: scooter?.name, locale })
+        : buildSmartWhatsappMessage({ scooter, answers, mood }),
+      label: hot ? t('off.askPrice') : t('cta.whatsapp'),
     };
-  }, [scooters, t, tick]);
+  }, [scooters, locale, t, tick]);
 
   if (
     formFocused ||
@@ -88,7 +91,7 @@ export function MobileLocalCTA() {
         onClick={() => trackEvent(EVENT.WHATSAPP_CLICK, { from: 'showroom_dock', smart: smart.hot })}
         className="mobile-action"
       >
-        <MessageCircle size={17} aria-hidden="true" /> <span>{smart.hot ? 'Ask price' : t('cta.whatsapp')}</span>
+        <MessageCircle size={17} aria-hidden="true" /> <span>{smart.label}</span>
       </a>
       <a
         href={directions}
