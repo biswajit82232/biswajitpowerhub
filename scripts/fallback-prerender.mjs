@@ -9,7 +9,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import { isScooterIndexable } from '../src/data/seoReady.js';
+import { isAccessoryIndexable, isScooterIndexable } from '../src/data/seoReady.js';
 import { SCOOTERS } from '../src/data/scooters.js';
 import { SERVICE_LOCATIONS } from '../src/data/locations.js';
 import { BLOG_POSTS } from '../src/data/blogPosts.js';
@@ -456,10 +456,10 @@ function humanizeId(id) {
     .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-async function fetchCatalogRows(table, select = 'id,name') {
+async function fetchCatalogRows(table, select = 'id,name', fallback = []) {
   const url = process.env.VITE_SUPABASE_URL;
   const key = process.env.VITE_SUPABASE_ANON_KEY;
-  if (!url || !key) return [];
+  if (!url || !key) return fallback;
 
   try {
     const res = await fetch(`${url}/rest/v1/${table}?select=${encodeURIComponent(select)}&order=name.asc`, {
@@ -467,10 +467,10 @@ async function fetchCatalogRows(table, select = 'id,name') {
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const rows = await res.json();
-    return Array.isArray(rows) ? rows : [];
+    return Array.isArray(rows) ? rows : fallback;
   } catch (e) {
     console.warn(`[fallback-prerender] Supabase ${table} fetch failed:`, e.message);
-    return [];
+    return fallback;
   }
 }
 
@@ -657,11 +657,9 @@ function heroLcpImg(heroUrl) {
 }
 
 async function buildNoindexCatalogRoutes(scooters) {
-  const accessories = await fetchCatalogRows('accessories');
+  const liveAccessories = await fetchCatalogRows('accessories', 'id,name,description', null);
+  const accessories = liveAccessories ?? ACCESSORIES;
   const routes = [];
-  const seedAccessoryIds = new Set(
-    ACCESSORIES.filter((a) => String(a.description || '').trim().length >= 40).map((a) => a.id),
-  );
 
   for (const row of scooters) {
     if (!row?.id || isScooterIndexable(row)) continue;
@@ -676,33 +674,12 @@ async function buildNoindexCatalogRoutes(scooters) {
     });
   }
 
-  // Always union seed catalog + live Supabase rows so sitemap URLs never 404 when
-  // production has a different (or empty) accessories table than local seeds.
-  const byId = new Map();
-  for (const a of ACCESSORIES) {
-    if (!a?.id) continue;
-    byId.set(String(a.id), {
-      id: a.id,
-      name: a.name,
-      description: a.description,
-    });
-  }
+  // Use the same live-vs-fallback catalog as the sitemap and browser.
   for (const row of accessories) {
-    if (!row?.id) continue;
-    const id = String(row.id);
-    const prev = byId.get(id) || {};
-    byId.set(id, {
-      id,
-      name: row.name || prev.name,
-      description: row.description || prev.description,
-    });
-  }
-
-  for (const row of byId.values()) {
     if (!row?.id) continue;
     const name = row.name || humanizeId(row.id);
     const desc = String(row.description || '').trim();
-    const indexable = desc.length >= 40 || seedAccessoryIds.has(row.id);
+    const indexable = isAccessoryIndexable(row);
     routes.push({
       path: `/accessories/${row.id}`,
       title: `${name} | Biswajit Power Hub`,

@@ -11,3 +11,8 @@ export function isScooterIndexable(scooter) {
     String(scooter.description || '').trim().length >= 40
   ));
 }
+
+/** Accessory detail needs a genuine, substantive description in its active catalog. */
+export function isAccessoryIndexable(accessory) {
+  return Boolean(accessory?.id && String(accessory.description || '').trim().length >= 40);
+}

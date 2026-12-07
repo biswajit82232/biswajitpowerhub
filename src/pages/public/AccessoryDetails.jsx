@@ -1,3 +1,4 @@
+import { isAccessoryIndexable } from '@/data/seoReady';
 import { useParams, Link } from 'react-router-dom';
 import { ChevronLeft, MessageCircle, Wrench, Tag, Phone } from 'lucide-react';
 import { SEO } from '@/components/common/SEO';
@@ -92,7 +93,7 @@ export default function AccessoryDetails() {
 
   const stock = STOCK_LABELS[accessory.stock] || STOCK_LABELS.in_stock;
   const waMessage = `Hi BISWAJIT POWER HUB, I'm interested in ${accessory.name} (${formatINR(accessory.price)}). Is it available?`;
-  const indexable = String(accessory.description || '').trim().length >= 40;
+  const indexable = isAccessoryIndexable(accessory);
 
   const productSchema = buildAccessoryProductSchema(accessory, { site });
 
