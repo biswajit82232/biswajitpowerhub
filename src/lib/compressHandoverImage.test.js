@@ -68,6 +68,33 @@ test('compression encodes supported photos smaller than the downscale floor', as
   }
 });
 
+test('compression keeps the smallest supported encoding when every quality is above the target', async () => {
+  const previousBitmap = globalThis.createImageBitmap;
+  const previousDocument = globalThis.document;
+  globalThis.createImageBitmap = async () => ({ width: 640, height: 480, close() {} });
+  globalThis.document = {
+    createElement: () => ({
+      width: 0,
+      height: 0,
+      getContext: () => ({ drawImage() {} }),
+      toBlob: (callback, type, quality) => {
+        const size = quality === 0.84 ? 500 * 1024 : quality === 0.76 ? 300 * 1024 : 360 * 1024;
+        callback(new Blob([new Uint8Array(size)], { type }));
+      },
+    }),
+  };
+  try {
+    const source = Object.assign(new Blob([new Uint8Array(700 * 1024)], { type: 'image/jpeg' }), { name: 'medium.jpg' });
+    const result = await compressHandoverImage(source);
+    assert.equal(result.width, 640);
+    assert.equal(result.height, 480);
+    assert.equal(result.compressedBytes, 300 * 1024);
+  } finally {
+    globalThis.createImageBitmap = previousBitmap;
+    globalThis.document = previousDocument;
+  }
+});
+
 test('corrupt or unsupported images fail instead of returning the uncompressed source', async () => {
   const previousBitmap = globalThis.createImageBitmap;
   globalThis.createImageBitmap = async () => { throw new Error('decode failed'); };

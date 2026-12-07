@@ -78,7 +78,7 @@ async function encodeAtSize(decoded, width, height) {
       const blob = await canvasBlob(canvas, type, quality);
       // Some browsers silently return PNG when WebP is unsupported.
       if (blob.type !== type) break;
-      if (!best || blob.size < best.size) best = { blob, type, width, height };
+      if (!best || blob.size < best.blob.size) best = { blob, type, width, height };
       if (blob.size <= TARGET_BYTES) return { blob, type, width, height };
     }
   }
