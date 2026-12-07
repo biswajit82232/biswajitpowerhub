@@ -38,6 +38,7 @@ const AreasWeServe = lazy(() => import('@/pages/public/AreasWeServe'));
 const Social = lazy(() => import('@/pages/public/Social'));
 const Gallery = lazy(() => import('@/pages/public/Gallery'));
 const SalesTerms = lazy(() => import('@/pages/public/SalesTerms'));
+const WarrantyServiceHelp = lazy(() => import('@/pages/public/WarrantyServiceHelp'));
 
 // Admin (separate chunk)
 const AdminLogin = lazy(() => import('@/pages/admin/AdminLogin'));
@@ -80,6 +81,7 @@ export default function App() {
         <Route path="offers" element={<OffersPage />} />
         <Route path="gallery" element={<Gallery />} />
         <Route path="sales-terms" element={<SalesTerms />} />
+        <Route path="warranty-service-help" element={<WarrantyServiceHelp />} />
         <Route path="contact" element={<Contact />} />
         <Route path="best-electric-scooters-berhampore" element={<BestElectricScooters />} />
         <Route path="low-budget-electric-scooters-berhampore" element={<LowBudgetElectricScooters />} />

@@ -50,6 +50,7 @@ const QUIZ_STEPS = [
 function Shell({ children, onClose, title }) {
   return (
     <motion.div
+      data-shopper-assist="true"
       className="pointer-events-none fixed inset-x-0 z-[9996] flex justify-center px-3 lg:hidden bottom-[calc(5.25rem+env(safe-area-inset-bottom))]"
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}

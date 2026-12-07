@@ -7,6 +7,8 @@ import {
 } from '@/lib/purchaseReadiness';
 import { getVisitorEventsMap } from '@/features/analytics/popularityService';
 import { normalizeIndianMobile } from '@/features/leads/validation';
+import { callbackAnalyticsMetadata } from '@/features/leads/callbackPrompt';
+import { orderCallbacksForAdmin, runCallbackSubmission } from '@/features/leads/callbackFlow';
 import { withTimeout, FETCH_TIMEOUT_MS, MUTATION_TIMEOUT_MS } from '@/lib/utils';
 import { attributionPayload } from '@/lib/attribution';
 
@@ -104,26 +106,30 @@ async function upsertLead({ name, phone, source, scooter }) {
 export async function submitCallback({ name, phone, interest }) {
   const cleanName = String(name || '').trim();
   const cleanPhone = normalizeIndianMobile(phone);
-  await trackEvent(EVENT.CALLBACK_REQUEST, { name: cleanName, interest: interest || null });
-  if (isSupabaseConfigured && supabase) {
-    const { error } = await insertPublicRow('callbacks', {
+  return runCallbackSubmission({
+    persist: async () => {
+      if (isSupabaseConfigured && supabase) {
+        const { error } = await insertPublicRow('callbacks', {
+          name: cleanName,
+          phone: cleanPhone,
+          visitor_id: getVisitorId(),
+          attribution: attributionPayload(),
+        });
+        if (error) throw error;
+        return true;
+      }
+      requirePersistence('Callback');
+      await new Promise((r) => setTimeout(r, 600));
+      return true;
+    },
+    track: () => trackEvent(EVENT.CALLBACK_REQUEST, callbackAnalyticsMetadata({ interest })),
+    updateLead: () => upsertLead({
       name: cleanName,
       phone: cleanPhone,
-      visitor_id: getVisitorId(),
-      attribution: attributionPayload(),
-    });
-    if (error) throw error;
-  } else {
-    requirePersistence('Callback');
-    await new Promise((r) => setTimeout(r, 600));
-  }
-  await upsertLead({
-    name: cleanName,
-    phone: cleanPhone,
-    source: 'callback',
-    scooter: interest || null,
+      source: 'callback',
+      scooter: interest || null,
+    }),
   });
-  return { ok: true };
 }
 
 export async function submitTestRide({ name, phone, date, time, scooter, scooterId }) {
@@ -221,7 +227,7 @@ export async function getCallbacks() {
     'Callbacks fetch timed out',
   );
   if (error) throw error;
-  return data;
+  return orderCallbacksForAdmin(data || []);
 }
 
 export async function getTestRides() {
