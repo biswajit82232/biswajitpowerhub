@@ -19,7 +19,7 @@ test('sales terms preserve owner-supplied bilingual policy and print identity', 
     'T&amp;C v17 · Aug 2026',
     'Powering Every Ride',
     'E-Scooty | Battery',
-    'Biswajit Power Hub | Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal 742149 | +91 96355 05436 | T&amp;C v17 · Aug 2026',
+    'Biswajit Power Hub | Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal {SHOWROOM_PIN} | +91 96355 05436 | T&amp;C v17 · Aug 2026',
   ]) {
     assert.ok(page.includes(exactPhrase), `missing supplied phrase: ${exactPhrase}`);
   }

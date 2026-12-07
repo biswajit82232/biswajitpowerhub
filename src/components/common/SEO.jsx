@@ -1,12 +1,13 @@
 import { useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { SITE, SITE_URL } from '@/config/site';
+import { GOOGLE_SITE_VERIFICATION } from '@/config/businessFacts';
 
 const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`;
 const GSC_VERIFICATION =
   import.meta.env.VITE_GOOGLE_SITE_VERIFICATION?.trim() ||
   import.meta.env.VITE_GSC_VERIFICATION?.trim() ||
-  '';
+  GOOGLE_SITE_VERIFICATION;
 
 /**
  * Per-page SEO: title, description, canonical, OG/Twitter, optional JSON-LD.

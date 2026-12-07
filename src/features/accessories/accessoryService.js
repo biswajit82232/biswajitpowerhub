@@ -5,7 +5,7 @@ import { compressForUpload } from '@/lib/resizeImage';
 import { withTimeout, FETCH_TIMEOUT_MS, MUTATION_TIMEOUT_MS, UPLOAD_TIMEOUT_MS } from '@/lib/utils';
 
 const CACHE_KEY = 'accessories_v2';
-const CACHE_TTL = 60;
+const CACHE_TTL = 30;
 
 function fromRow(row) {
   return {

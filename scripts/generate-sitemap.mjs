@@ -10,7 +10,24 @@ import { BLOG_POSTS } from '../src/data/blogPosts.js';
 import { ACCESSORIES } from '../src/data/accessories.js';
 
 const BASE = (process.env.VITE_SITE_URL || 'https://biswajitpowerhub.in').replace(/\/$/, '');
-const TODAY = new Date().toISOString().slice(0, 10);
+
+async function fetchPublicRows(table, fields) {
+  const url = process.env.VITE_SUPABASE_URL;
+  const key = process.env.VITE_SUPABASE_ANON_KEY;
+  if (!url || !key) return null;
+  try {
+    const query = new URLSearchParams({ select: fields, order: 'name.asc' });
+    const response = await fetch(`${url}/rest/v1/${table}?${query}`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const rows = await response.json();
+    return Array.isArray(rows) ? rows : [];
+  } catch (error) {
+    console.warn(`[sitemap] ${table} anonymous read failed: ${error.message}`);
+    return null;
+  }
+}
 
 const STATIC_PAGES = [
   { path: '/', priority: '1.0', changefreq: 'weekly' },
@@ -44,14 +61,22 @@ const STATIC_PAGES = [
 function urlEntry(loc, priority, changefreq) {
   return `  <url>
     <loc>${loc}</loc>
-    <lastmod>${TODAY}</lastmod>
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>
   </url>`;
 }
 
-const scooterIds = [...SEO_READY_SCOOTER_IDS];
-const indexableAccessories = ACCESSORIES.filter(
+const [liveScooters, liveAccessories] = await Promise.all([
+  fetchPublicRows('scooters', 'id,name,description'),
+  fetchPublicRows('accessories', 'id,name,description'),
+]);
+const seoReadyIds = new Set(SEO_READY_SCOOTER_IDS);
+const scooterRows = liveScooters ?? SEO_READY_SCOOTER_IDS.map((id) => ({ id }));
+const scooterIds = [...new Set(scooterRows
+  .filter((row) => row?.id && (seoReadyIds.has(row.id) || String(row.description || '').trim().length >= 40))
+  .map((row) => String(row.id)))];
+const accessoryRows = liveAccessories ?? ACCESSORIES;
+const indexableAccessories = accessoryRows.filter(
   (a) => a?.id && String(a.description || '').trim().length >= 40,
 );
 

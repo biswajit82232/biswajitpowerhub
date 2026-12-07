@@ -217,7 +217,7 @@ export async function getActiveOffers() {
       console.warn('[Offers] Supabase fetch failed:', err.message);
       throw err;
     }
-  }, 60).then((offers) => filterCurrentOffers(offers)).catch(async () => {
+  }, 30).then((offers) => filterCurrentOffers(offers)).catch(async () => {
     const local = filterCurrentOffers(readLocal()).sort((a, b) => a.sortOrder - b.sortOrder);
     if (local.length) return local;
     return filterCurrentOffers(await legacyOffersFromFinance());

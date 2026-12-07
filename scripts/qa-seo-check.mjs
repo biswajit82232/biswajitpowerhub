@@ -119,6 +119,14 @@ for (const route of routes) {
 const sm = readFileSync('public/sitemap.xml', 'utf8');
 const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 log(`sitemap urls: ${locs.length}`);
+if (new Set(locs).size !== locs.length) {
+  log('FAIL sitemap contains duplicate canonical URLs');
+  fail += 1;
+}
+if (/<lastmod>/.test(sm)) {
+  log('FAIL sitemap has lastmod values without a source-of-truth content timestamp');
+  fail += 1;
+}
 if (locs.length < 30) {
   log('FAIL sitemap too small');
   fail += 1;
@@ -152,6 +160,26 @@ for (const needle of ['Disallow: /admin', 'Disallow: /ad-landing', 'Sitemap:']) 
     log(`FAIL robots missing ${needle}`);
     fail += 1;
   }
+}
+
+const homeHtml = readFileSync(join(DIST, 'index.html'), 'utf8');
+const verificationTags = [...homeHtml.matchAll(/<meta\s+name="google-site-verification"\s+content="[^"]+"\s*\/?\s*>/gi)];
+if (verificationTags.length !== 1) {
+  log(`FAIL homepage must contain exactly one Google verification tag; found ${verificationTags.length}`);
+  fail += 1;
+}
+if (/742149/.test(homeHtml)) {
+  log('FAIL homepage HTML contains the superseded showroom PIN');
+  fail += 1;
+}
+if (/AggregateRating/.test(homeHtml)) {
+  log('FAIL homepage must not publish self-serving business review rating schema');
+  fail += 1;
+}
+const communityHtmlPath = join(DIST, 'community', 'index.html');
+if (existsSync(communityHtmlPath) && /Subhankar D\.|Riya S\., Berhampore|AggregateRating/.test(readFileSync(communityHtmlPath, 'utf8'))) {
+  log('FAIL community prerender contains old seed testimonials or business review rating schema');
+  fail += 1;
 }
 
 const siteSrc = readFileSync('src/config/site.js', 'utf8');

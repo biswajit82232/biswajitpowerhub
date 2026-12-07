@@ -1,7 +1,6 @@
 import { SEO } from '@/components/common/SEO';
 import { Reveal, RevealGroup, RevealItem } from '@/components/common/Reveal';
 import { DealerPageHero } from '@/components/common/DealerPageHero';
-import { Stars } from '@/components/ui/StarRating';
 import Button from '@/components/ui/Button';
 import { ReviewCard } from '@/features/reviews/ReviewCard';
 import { ReviewForm } from '@/features/reviews/ReviewForm';
@@ -10,10 +9,8 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { useAsync } from '@/hooks/useAsync';
 import { getApprovedReviews } from '@/features/reviews/reviewService';
 import { getScooters } from '@/features/scooters/scooterService';
-import { breadcrumbList, postalAddressSchema, siteAggregateRating } from '@/lib/schemaHelpers';
-import { SITE_URL, GBP_RATING, siteSameAs } from '@/config/site';
+import { breadcrumbList } from '@/lib/schemaHelpers';
 import { useSite } from '@/context/SiteSettingsContext';
-import { REVIEWS as SEED_REVIEWS } from '@/data/reviews';
 import { Star, PenLine, ChevronDown, Users } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useLocale } from '@/context/LocaleContext';
@@ -28,14 +25,8 @@ export default function Reviews() {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const displayReviews = useMemo(() => {
-    if (reviews?.length) return reviews;
-    return SEED_REVIEWS.filter((r) => r.status === 'approved');
+    return reviews || [];
   }, [reviews]);
-
-  const avg = useMemo(() => {
-    if (!displayReviews?.length) return GBP_RATING.ratingValue;
-    return displayReviews.reduce((a, r) => a + r.rating, 0) / displayReviews.length;
-  }, [displayReviews]);
 
   const visibleReviews = useMemo(
     () => (displayReviews || []).slice(0, visibleCount),
@@ -50,54 +41,8 @@ export default function Reviews() {
       { name: 'Home', path: '/' },
       { name: 'Our Community', path: '/community' },
     ]);
-    const list = displayReviews || [];
-    // Derived from the same reviews rendered on this page — never a
-    // hand-typed number. Omitted from the schema entirely when there are no
-    // real reviews yet (see siteAggregateRating).
-    const aggregateRating = siteAggregateRating(list);
-
-    return [
-      crumbs,
-      {
-        '@context': 'https://schema.org',
-        '@type': ['LocalBusiness', 'MotorcycleDealer', 'Store'],
-        '@id': `${SITE_URL}/#dealership`,
-        name: site.name,
-        url: SITE_URL,
-        logo: `${SITE_URL}/logo-512.png`,
-        image: `${SITE_URL}/logo-512.png`,
-        description: site.description,
-        telephone: `+91${site.phones[0]}`,
-        address: postalAddressSchema(site.address),
-        geo: {
-          '@type': 'GeoCoordinates',
-          latitude: site.geo.latitude,
-          longitude: site.geo.longitude,
-        },
-        hasMap: site.maps?.link,
-        sameAs: siteSameAs(site),
-        ...(aggregateRating ? { aggregateRating } : {}),
-        // Nested reviews must describe the LocalBusiness — do not point
-        // itemReviewed at a Product (GSC Review mismatch errors).
-        ...(list.length
-          ? {
-              review: list.slice(0, 5).map((r) => ({
-                '@type': 'Review',
-                author: { '@type': 'Person', name: r.name },
-                datePublished: r.created_at || undefined,
-                reviewRating: {
-                  '@type': 'Rating',
-                  ratingValue: String(r.rating),
-                  bestRating: '5',
-                  worstRating: '1',
-                },
-                reviewBody: r.review,
-              })),
-            }
-          : {}),
-      },
-    ];
-  }, [displayReviews, site]);
+    return [crumbs];
+  }, []);
 
   return (
     <>
@@ -115,23 +60,15 @@ export default function Reviews() {
         subtitle={t('com.sub')}
         breadcrumbs={[{ name: t('crumb.home'), to: '/' }, { name: t('com.h1') }]}
       >
-        <div className="mt-4 flex items-center gap-3">
-          <Stars value={Number(avg)} size={20} />
-          <span className="font-display text-xl font-medium text-white">
-            {Number(avg).toFixed(1)}
-          </span>
-          <span className="text-sm text-white/70">
-            {t('com.stories', { n: displayReviews?.length || GBP_RATING.reviewCount })}
-          </span>
-        </div>
+        {displayReviews.length > 0 ? (
+          <p className="mt-4 text-sm text-white/70">{t('com.stories', { n: displayReviews.length })}</p>
+        ) : null}
       </DealerPageHero>
 
       <div className="container-px py-10 sm:py-12">
         <h2 className="dealer-section-title !text-left">{t('com.says')}</h2>
         <p className="mt-4 max-w-3xl text-sm leading-relaxed text-body sm:text-base">
-          From first-time EV buyers in Berhampore town to longer Murshidabad commuters, customers praise
-          free test rides, clear EMI guidance, battery upgrade options, and the convenience of a showroom
-          right at Chunakhali Bus Stand.
+          Compare scooter options, try a ride, and ask our showroom team about EMI, battery choices, or service support at Chunakhali Bus Stand.
         </p>
 
         <div className="mt-8">

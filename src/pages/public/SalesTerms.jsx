@@ -1,5 +1,6 @@
 import { Printer } from 'lucide-react';
 import { SEO } from '@/components/common/SEO';
+import { SHOWROOM_PIN } from '@/config/businessFacts';
 import Button from '@/components/ui/Button';
 import { Breadcrumbs } from '@/components/common/Breadcrumbs';
 import { useLocale } from '@/context/LocaleContext';
@@ -115,7 +116,7 @@ export default function SalesTerms() {
         </div>
 
         <footer className="break-inside-avoid mt-6 rounded-2xl bg-[#253122] p-4 text-xs leading-relaxed text-white/85 sm:p-5">
-          <p>Biswajit Power Hub | Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal 742149 | +91 96355 05436 | T&amp;C v17 · Aug 2026</p>
+          <p>Biswajit Power Hub | Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal {SHOWROOM_PIN} | +91 96355 05436 | T&amp;C v17 · Aug 2026</p>
         </footer>
       </article>
     </>

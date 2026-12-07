@@ -8,6 +8,7 @@ import { Reveal } from '@/components/common/Reveal';
 import { SiteImage } from '@/components/common/SiteImage';
 import { Field, Input, Textarea } from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
+import { SHOWROOM_PIN } from '@/config/businessFacts';
 import { CallbackForm } from '@/features/leads/CallbackForm';
 import { useToast } from '@/components/ui/Toast';
 import { submitContact } from '@/features/leads/leadService';
@@ -266,7 +267,7 @@ export default function Contact() {
                 <br />
                 Chunakhali Bus Stand, Nimtala
                 <br />
-                Berhampore, Murshidabad, West Bengal — 742149
+                Berhampore, Murshidabad, West Bengal — {SHOWROOM_PIN}
               </address>
 
               <div className="mt-6 overflow-hidden ring-1 ring-line">

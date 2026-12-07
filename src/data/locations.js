@@ -3,6 +3,8 @@
  * Paths are absolute (no trailing slash). Showroom stays Berhampore.
  */
 
+import { SHOWROOM_PIN } from '../config/businessFacts.js';
+
 function buildLocation({
   slug,
   name,
@@ -75,7 +77,7 @@ export const SERVICE_LOCATIONS = [
       {
         question: 'Where is the electric scooter showroom near me in Berhampore?',
         answer:
-          'Biswajit Power Hub is at Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad 742149. Search BISWAJIT POWER HUB on Google Maps or call 096355 05436.',
+          `Biswajit Power Hub is at Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad ${SHOWROOM_PIN}. Search BISWAJIT POWER HUB on Google Maps or call 096355 05436.`,
       },
       {
         question: 'Do I need a licence for your scooters in Berhampore?',

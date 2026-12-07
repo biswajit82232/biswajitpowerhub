@@ -8,7 +8,7 @@ import { getInventoryPricingStatus } from '@/lib/inventoryPricing';
 import { DEFAULT_REAL_RANGE_FACTOR } from '@/lib/rangeDefaults';
 
 const CACHE_KEY = 'scooters_v7';
-const CACHE_TTL = 60;
+const CACHE_TTL = 30;
 const SEED_BY_ID = Object.fromEntries(SCOOTERS.map((s) => [s.id, s]));
 
 /**
