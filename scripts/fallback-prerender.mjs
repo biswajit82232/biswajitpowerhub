@@ -19,6 +19,7 @@ import { GOOGLE_SITE_VERIFICATION } from '../src/config/businessFacts.js';
 import { normalizeScooterBatteryConfig, normalizeUniversalPacks, resolveVariantsFromCatalog, setUniversalBatteryState } from '../src/lib/universalBatteryPacks.js';
 import { quotePrice, saleForScooter } from '../src/lib/salePrice.js';
 import { filterCurrentOffers } from '../src/lib/offerValidity.js';
+import { resolveVerifiedListPrices } from '../src/lib/verifiedPricing.js';
 import { loadEnv } from './load-env.mjs';
 import { getComponentTotals, normalizeComponentPricing } from '../src/lib/componentPricing.js';
 
@@ -72,16 +73,8 @@ function formatINR(value) {
 }
 
 function listStartingPriceOf(scooter) {
-  const variants = Array.isArray(scooter?.variants) ? scooter.variants : [];
-  if (scooter?.componentPricingMode) {
-    if (!variants.length || variants.some((v) => !(Number(v.price) > 0))) return null;
-    const componentPrices = variants.map((v) => Number(v.price));
-    return Math.min(...componentPrices);
-  }
-  const prices = variants.map((v) => Number(v.price)).filter((n) => Number.isFinite(n) && n > 0);
-  if (prices.length) return Math.min(...prices);
-  const p = Number(scooter?.price);
-  return Number.isFinite(p) && p > 0 ? p : null;
+  const prices = resolveVerifiedListPrices(scooter);
+  return prices.length ? Math.min(...prices) : null;
 }
 
 function quotedPriceOf(scooter, price, offers = []) {
@@ -931,9 +924,7 @@ function productSchema(route, enrichment = {}, reviews = [], saleOffers = []) {
   const name = route.productName || live.name || seed.name || 'Electric Scooter';
   const shortName = (seed.name || live.name || name).replace(/\s*Electric Scooter$/i, '');
   // Prefer live Supabase catalog when available so admin price updates match schema.
-  const variants = Array.isArray(live.variants) && live.variants.length ? live.variants : [];
-  const listPrices = variants.map((v) => Number(v.price)).filter((n) => Number.isFinite(n) && n > 0);
-  if (!listPrices.length && Number(live.price) > 0) listPrices.push(Number(live.price));
+  const listPrices = resolveVerifiedListPrices(live);
   const anchor = listPrices.length ? Math.min(...listPrices) : 0;
   const prices = listPrices.map((value) => {
     const sale = saleForScooter(id, saleOffers, value, anchor);
