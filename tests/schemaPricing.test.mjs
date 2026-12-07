@@ -1,20 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { registerHooks } from 'node:module';
+import { register } from 'node:module';
 
-// Mirror Vite's source alias for this direct Node import of the schema builder.
-const alias = registerHooks({
-  resolve(specifier, context, nextResolve) {
+// Mirror Vite's source alias in this isolated Node test process.
+const src = new URL('../src/', import.meta.url).href;
+const aliasLoader = `
+  export function resolve(specifier, context, nextResolve) {
     if (!specifier.startsWith('@/')) return nextResolve(specifier, context);
-    return nextResolve(new URL(`../src/${specifier.slice(2)}.js`, import.meta.url).href, context);
-  },
-});
-let buildScooterProductSchema;
-try {
-  ({ buildScooterProductSchema } = await import('../src/lib/schemaHelpers.js'));
-} finally {
-  alias.deregister();
-}
+    return nextResolve(new URL(specifier.slice(2) + '.js', ${JSON.stringify(src)}).href, context);
+  }
+`;
+register('data:text/javascript,' + encodeURIComponent(aliasLoader), import.meta.url);
+const { buildScooterProductSchema } = await import('../src/lib/schemaHelpers.js');
 
 test('typed showroom offer Product schema preserves the battery-pack price difference', () => {
   const scooter = {
