@@ -34,11 +34,13 @@ export function SiteSettingsProvider({ children }) {
       syncBatteryRegistry(data, isVerified);
       setSettingsVerified(isVerified);
       setSite(data);
+      return data;
     } catch {
       const fallback = mergeSiteSettings({});
       syncBatteryRegistry(fallback);
       setSettingsVerified(false);
       setSite(fallback);
+      return fallback;
     } finally {
       setLoading(false);
     }

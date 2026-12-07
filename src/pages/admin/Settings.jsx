@@ -113,8 +113,7 @@ export default function Settings() {
   }));
 
   const retrySettingsLoad = async () => {
-    await refreshSiteSettings();
-    const refreshed = await getSiteSettings({ bypassCache: true });
+    const refreshed = await refreshSiteSettings();
     if (!isSupabaseConfigured || (refreshed?._source === 'supabase' && refreshed?._updatedAt)) {
       setForm(formFromSite(refreshed));
     }
