@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { PhoneCall, CheckCircle2 } from 'lucide-react';
 import { Field, Input } from '@/components/ui/Input';
@@ -16,11 +16,12 @@ export function CallbackForm({ compact = false }) {
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
+  const submitLock = useRef(false);
 
   const onSubmit = async (ev) => {
     ev.preventDefault();
+    if (submitLock.current || loading || done) return;
     if (isHoneypotFilled(form.website)) {
-      setDone(true);
       return;
     }
     const e = {};
@@ -31,6 +32,7 @@ export function CallbackForm({ compact = false }) {
       focusFirstError(ev.currentTarget, e);
       return;
     }
+    submitLock.current = true;
     setLoading(true);
     try {
       const phone = normalizeIndianMobile(form.phone);
@@ -40,6 +42,7 @@ export function CallbackForm({ compact = false }) {
     } catch {
       toast(t('toast.callbackFail'), 'error');
     } finally {
+      submitLock.current = false;
       setLoading(false);
     }
   };

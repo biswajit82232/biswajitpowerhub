@@ -126,6 +126,14 @@ export default function Service() {
               </Button>
             </div>
           </div>
+
+          <div className="mt-8 flex flex-col gap-3 rounded-2xl border border-line bg-white p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div className="max-w-2xl">
+              <h2 className="font-display text-xl font-normal tracking-tight text-ink">{t('warranty.title')}</h2>
+              <p className="mt-1 text-sm leading-relaxed text-body">{t('warranty.intro')}</p>
+            </div>
+            <Button to="/warranty-service-help" variant="dealerSecondary" className="shrink-0">{t('warranty.title')}</Button>
+          </div>
         </div>
       </section>
 

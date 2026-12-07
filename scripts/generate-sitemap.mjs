@@ -8,12 +8,14 @@ import { isAccessoryIndexable, isScooterIndexable, SEO_READY_SCOOTER_IDS } from 
 import { SERVICE_LOCATIONS } from '../src/data/locations.js';
 import { BLOG_POSTS } from '../src/data/blogPosts.js';
 import { ACCESSORIES } from '../src/data/accessories.js';
+import { loadEnv } from './load-env.mjs';
 
-const BASE = (process.env.VITE_SITE_URL || 'https://biswajitpowerhub.in').replace(/\/$/, '');
+const env = loadEnv();
+const BASE = (env.VITE_SITE_URL || 'https://biswajitpowerhub.in').replace(/\/$/, '');
 
 async function fetchPublicRows(table, fields) {
-  const url = process.env.VITE_SUPABASE_URL;
-  const key = process.env.VITE_SUPABASE_ANON_KEY;
+  const url = env.VITE_SUPABASE_URL;
+  const key = env.VITE_SUPABASE_ANON_KEY;
   if (!url || !key) return null;
   try {
     const query = new URLSearchParams({ select: fields, order: 'name.asc' });
@@ -48,6 +50,7 @@ const STATIC_PAGES = [
   { path: '/compare', priority: '0.5', changefreq: 'monthly' },
   { path: '/about', priority: '0.6', changefreq: 'monthly' },
   { path: '/service', priority: '0.7', changefreq: 'monthly' },
+  { path: '/warranty-service-help', priority: '0.65', changefreq: 'monthly' },
   { path: '/finance', priority: '0.75', changefreq: 'monthly' },
   { path: '/offers', priority: '0.7', changefreq: 'weekly' },
   { path: '/gallery', priority: '0.55', changefreq: 'monthly' },

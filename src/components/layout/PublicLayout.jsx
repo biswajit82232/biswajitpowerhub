@@ -1,5 +1,5 @@
 import { lazyRetry as lazy } from '@/lib/lazyRetry';
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
@@ -11,9 +11,9 @@ import { ErrorBoundary, SoftBoundary } from '@/components/common/ErrorBoundary';
 import { RouteLoader } from '@/components/ui/Loading';
 import { usePageTracking } from '@/hooks/usePageTracking';
 
-const FirstVisitNoLicencePrompt = lazy(() =>
-  import('@/components/common/FirstVisitNoLicencePrompt').then((m) => ({
-    default: m.FirstVisitNoLicencePrompt,
+const FirstVisitCallbackPrompt = lazy(() =>
+  import('@/components/common/FirstVisitCallbackPrompt').then((m) => ({
+    default: m.FirstVisitCallbackPrompt,
   })),
 );
 
@@ -44,32 +44,6 @@ function FadeOutlet() {
     <div ref={ref} className="min-w-0">
       <Outlet />
     </div>
-  );
-}
-
-function DeferredFirstVisitPrompt() {
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    let idleId;
-    let timeoutId;
-    const enable = () => setReady(true);
-    if ('requestIdleCallback' in window) {
-      idleId = window.requestIdleCallback(enable, { timeout: 8000 });
-    } else {
-      timeoutId = window.setTimeout(enable, 4000);
-    }
-    return () => {
-      if (idleId != null && 'cancelIdleCallback' in window) window.cancelIdleCallback(idleId);
-      if (timeoutId != null) window.clearTimeout(timeoutId);
-    };
-  }, []);
-  if (!ready) return null;
-  return (
-    <SoftBoundary>
-      <Suspense fallback={null}>
-        <FirstVisitNoLicencePrompt />
-      </Suspense>
-    </SoftBoundary>
   );
 }
 
@@ -114,7 +88,11 @@ export function PublicLayout() {
           <SmartAssistDesktopHint />
         </Suspense>
       </SoftBoundary>
-      <DeferredFirstVisitPrompt />
+      <SoftBoundary>
+        <Suspense fallback={null}>
+          <FirstVisitCallbackPrompt />
+        </Suspense>
+      </SoftBoundary>
     </div>
   );
 }

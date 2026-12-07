@@ -362,6 +362,14 @@ function buildRoutes(catalog, offers = []) {
     schema: 'crumbs',
   },
   {
+    path: '/warranty-service-help',
+    title: 'Warranty & Service Help | Biswajit Power Hub',
+    description: 'What to bring and where to start for manufacturer warranty claims or scooter service at Biswajit Power Hub, Berhampore.',
+    h1: 'Warranty & Service Help',
+    schema: 'crumbs',
+    crawlText: 'Manufacturer warranties follow the manufacturer’s terms, and claims are handled by the manufacturer or an authorised service centre. Biswajit Power Hub can guide you through the process. Bring your original purchase invoice, scooter model information, and a short description of the issue. Do not upload your invoice. Use the Service booking form for service or repair. See Sales Terms & Warranty or contact the showroom.',
+  },
+  {
     path: '/finance',
     title: 'Finance & EMI | Biswajit Power Hub Berhampore',
     description:
