@@ -9,6 +9,7 @@ import { DEFAULT_HOURS_SUMMARY } from '@/features/site/siteHours';
 import { useAsync } from '@/hooks/useAsync';
 import { getScooters } from '@/features/scooters/scooterService';
 import { useLocale } from '@/context/LocaleContext';
+import { SHOWROOM_PIN } from '@/config/businessFacts';
 
 export default function TestRide() {
   const path = '/test-ride-berhampore';
@@ -87,7 +88,7 @@ export default function TestRide() {
         What to expect at our showroom: a friendly walkthrough of no-licence rules in West Bengal,
         side-by-side comparison of Activa, Zoom, Single Light, and Double Light, and a supervised ride on
         safe nearby roads around Chunakhali when weather and traffic allow. Address: Chunakhali Bus Stand,
-        Nimtala, Berhampore, Murshidabad, West Bengal 742149 — easy landmark for anyone travelling across
+        Nimtala, Berhampore, Murshidabad, West Bengal {SHOWROOM_PIN} — easy landmark for anyone travelling across
         the district.
       </p>
       <p>

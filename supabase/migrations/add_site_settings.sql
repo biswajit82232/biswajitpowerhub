@@ -6,10 +6,10 @@ create table if not exists public.site_settings (
   address_line    text not null default 'Nimtala, Chunakhali, Berhampore',
   address_city    text not null default 'Berhampore',
   address_state   text not null default 'West Bengal',
-  address_pincode text not null default '742149',
+  address_pincode text not null default '742102',
   address_country text not null default 'India',
   maps_link       text default 'https://maps.app.goo.gl/jRPDFP7DyfPocFEj8?g_st=ac',
-  maps_embed      text default 'https://www.google.com/maps?q=Nimtala%2C%20Chunakhali%2C%20Berhampore%2C%20West%20Bengal%20742149&output=embed',
+  maps_embed      text default 'https://www.google.com/maps?q=Nimtala%2C%20Chunakhali%2C%20Berhampore%2C%20West%20Bengal%20742102&output=embed',
   hours           jsonb not null default '{
     "mon": {"open": "10:00", "close": "20:00", "closed": false},
     "tue": {"open": "10:00", "close": "20:00", "closed": false},

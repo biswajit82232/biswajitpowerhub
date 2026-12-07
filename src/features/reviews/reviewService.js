@@ -4,8 +4,8 @@ import { REVIEWS } from '@/data/reviews';
 import { compressForUpload } from '@/lib/resizeImage';
 import { withTimeout, FETCH_TIMEOUT_MS, MUTATION_TIMEOUT_MS, UPLOAD_TIMEOUT_MS } from '@/lib/utils';
 
-const CACHE_KEY = 'reviews_approved_v3';
-const CACHE_TTL = 60;
+const CACHE_KEY = 'reviews_approved_v4';
+const CACHE_TTL = 30;
 
 function fromRow(row) {
   return {
@@ -63,7 +63,7 @@ export async function uploadReviewPhoto(file) {
 export async function getApprovedReviews() {
   return fetchWithCache(CACHE_KEY, async () => {
     if (!isSupabaseConfigured || !supabase) {
-      return REVIEWS.filter((r) => r.status === 'approved');
+      return [];
     }
 
     try {
@@ -87,7 +87,7 @@ export async function getApprovedReviews() {
       console.warn('[Reviews] Supabase fetch failed:', err.message);
       throw err;
     }
-  }, CACHE_TTL).catch(() => REVIEWS.filter((r) => r.status === 'approved'));
+  }, CACHE_TTL).catch(() => []);
 }
 
 export async function getFeaturedReviews(limit = 6) {

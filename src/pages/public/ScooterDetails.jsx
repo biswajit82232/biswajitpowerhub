@@ -27,6 +27,7 @@ import { formatVariantNames, getScooterVariants, withVariant } from '@/lib/scoot
 import { summarizePack } from '@/lib/batteryPack';
 import { resolveLegacyScooterId } from '@/lib/legacyScooters';
 import { STOCK_LABELS } from '@/data/scooters';
+import { isScooterIndexable } from '@/data/seoReady';
 import { whatsappUrl, batteryUpgradeWhatsappMessage, telUrl } from '@/config/site';
 import { useSite } from '@/context/SiteSettingsContext';
 import { useLocale } from '@/context/LocaleContext';
@@ -179,7 +180,7 @@ function ScooterDetailsPage({ id, initialVariantId }) {
         image={scooter.images?.[0]}
         jsonLd={detailJsonLd}
         titleTemplate={false}
-        noindex={!SCOOTER_SEO[scooter.id]}
+        noindex={!isScooterIndexable(scooter)}
       />
 
       <div className="container-px min-w-0 pb-36 pt-5 sm:pb-14 sm:pt-10 lg:pb-14">

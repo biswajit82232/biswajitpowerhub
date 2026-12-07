@@ -5,6 +5,7 @@ import { HomeGrab } from '@/components/sections/HomeGrab';
 import { HomeModelPrices } from '@/components/sections/HomeModelPrices';
 import { HomeOwnership } from '@/components/sections/HomeOwnership';
 import { HomeShowroom } from '@/components/sections/HomeShowroom';
+import { GoogleReviewsWidget } from '@/components/sections/GoogleReviewsWidget';
 import { DealerFaq } from '@/components/sections/DealerFaq';
 import { useAsync } from '@/hooks/useAsync';
 import { getScooters } from '@/features/scooters/scooterService';
@@ -127,6 +128,7 @@ export default function Home() {
       <HomeGrab />
       <HomeModelPrices scooters={catalog} />
       <HomeOwnership />
+      <GoogleReviewsWidget />
       <HomeShowroom />
       <DealerFaq faqs={faqs} />
     </>

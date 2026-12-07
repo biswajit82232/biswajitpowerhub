@@ -4,13 +4,32 @@
  * Accessory detail URLs with substantive seed copy are included; thin stubs stay out.
  */
 import { writeFileSync } from 'fs';
-import { SEO_READY_SCOOTER_IDS } from '../src/data/seoReady.js';
+import { isAccessoryIndexable, isScooterIndexable, SEO_READY_SCOOTER_IDS } from '../src/data/seoReady.js';
 import { SERVICE_LOCATIONS } from '../src/data/locations.js';
 import { BLOG_POSTS } from '../src/data/blogPosts.js';
 import { ACCESSORIES } from '../src/data/accessories.js';
+import { loadEnv } from './load-env.mjs';
 
-const BASE = (process.env.VITE_SITE_URL || 'https://biswajitpowerhub.in').replace(/\/$/, '');
-const TODAY = new Date().toISOString().slice(0, 10);
+const env = loadEnv();
+const BASE = (env.VITE_SITE_URL || 'https://biswajitpowerhub.in').replace(/\/$/, '');
+
+async function fetchPublicRows(table, fields) {
+  const url = env.VITE_SUPABASE_URL;
+  const key = env.VITE_SUPABASE_ANON_KEY;
+  if (!url || !key) return null;
+  try {
+    const query = new URLSearchParams({ select: fields, order: 'name.asc' });
+    const response = await fetch(`${url}/rest/v1/${table}?${query}`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const rows = await response.json();
+    return Array.isArray(rows) ? rows : [];
+  } catch (error) {
+    console.warn(`[sitemap] ${table} anonymous read failed: ${error.message}`);
+    return null;
+  }
+}
 
 const STATIC_PAGES = [
   { path: '/', priority: '1.0', changefreq: 'weekly' },
@@ -45,16 +64,21 @@ const STATIC_PAGES = [
 function urlEntry(loc, priority, changefreq) {
   return `  <url>
     <loc>${loc}</loc>
-    <lastmod>${TODAY}</lastmod>
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>
   </url>`;
 }
 
-const scooterIds = [...SEO_READY_SCOOTER_IDS];
-const indexableAccessories = ACCESSORIES.filter(
-  (a) => a?.id && String(a.description || '').trim().length >= 40,
-);
+const [liveScooters, liveAccessories] = await Promise.all([
+  fetchPublicRows('scooters', 'id,name,description'),
+  fetchPublicRows('accessories', 'id,name,description'),
+]);
+const scooterRows = liveScooters ?? SEO_READY_SCOOTER_IDS.map((id) => ({ id }));
+const scooterIds = [...new Set(scooterRows
+  .filter(isScooterIndexable)
+  .map((row) => String(row.id)))];
+const accessoryRows = liveAccessories ?? ACCESSORIES;
+const indexableAccessories = accessoryRows.filter(isAccessoryIndexable);
 
 const urls = [
   ...STATIC_PAGES.map((p) => urlEntry(`${BASE}${p.path === '/' ? '/' : p.path}`, p.priority, p.changefreq)),

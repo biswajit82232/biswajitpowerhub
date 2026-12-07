@@ -3,6 +3,7 @@
  */
 
 import { DEFAULT_HOURS_SUMMARY_SHORT } from '@/features/site/siteHours';
+import { SHOWROOM_PIN } from '@/config/businessFacts';
 
 export const SITE_FAQS = [
   {
@@ -49,9 +50,9 @@ export const SITE_FAQS = [
     question: 'Where is your showroom located?',
     bnQuestion: 'শোরুম কোথায়?',
     answer:
-      'We are located at Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad — 742149, West Bengal. We are right at the bus stand, easy to find from anywhere in Murshidabad district.',
+      `We are located at Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad — ${SHOWROOM_PIN}, West Bengal. We are right at the bus stand, easy to find from anywhere in Murshidabad district.`,
     bnAnswer:
-      'চুনাখালি বাস স্ট্যান্ড, নিমতলা, বহরমপুর, মুর্শিদাবাদ — 742149। বাস স্ট্যান্ডের পাশেই, মুর্শিদাবাদ জেলা থেকে সহজে পাওয়া যায়।',
+      `চুনাখালি বাস স্ট্যান্ড, নিমতলা, বহরমপুর, মুর্শিদাবাদ — ${SHOWROOM_PIN}। বাস স্ট্যান্ডের পাশেই, মুর্শিদাবাদ জেলা থেকে সহজে পাওয়া যায়।`,
   },
   {
     question: 'Do you sell batteries and spare parts separately?',

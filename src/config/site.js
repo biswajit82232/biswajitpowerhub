@@ -6,6 +6,7 @@
 import { toLegacyHours } from '@/features/site/siteHours';
 import { SITE_FAQS as DEFAULT_SITE_FAQS } from '@/data/seoContent';
 import { safeMapsEmbedUrl } from '@/lib/mapsEmbed';
+import { canonicalizeShowroomAddress, SHOWROOM_PIN } from '@/config/businessFacts';
 
 export { safeMapsEmbedUrl };
 
@@ -50,7 +51,7 @@ export const GBP_NAP = {
   phoneDisplay: '096355 05436',
   phoneDigits: '9635505436',
   address:
-    'Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal 742149',
+    `Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal ${SHOWROOM_PIN}`,
   hoursSummary: 'Open all days 9:00 AM – 8:30 PM',
 };
 
@@ -101,9 +102,9 @@ export const CONTACT_DEFAULTS = {
     city: 'Berhampore',
     district: 'Murshidabad',
     state: 'West Bengal',
-    pincode: '742149',
+    pincode: SHOWROOM_PIN,
     country: 'India',
-    full: 'Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal 742149',
+    full: `Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal ${SHOWROOM_PIN}`,
   },
   maps: {
     link: 'https://maps.app.goo.gl/2SPHtdi1dhLUHHtb7',
@@ -273,10 +274,10 @@ export function mergeSiteSettings(partial = {}) {
   gbp.ratingValue = Number(gbp.ratingValue) || GBP_RATING.ratingValue;
   gbp.reviewCount = Number(gbp.reviewCount) || GBP_RATING.reviewCount;
 
-  const address = {
+  const address = canonicalizeShowroomAddress({
     ...CONTACT_DEFAULTS.address,
     ...partial.address,
-  };
+  });
   address.full = buildAddressFull(address);
 
   const hoursPerDay = partial.hours || CONTACT_DEFAULTS.hours;

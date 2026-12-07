@@ -20,7 +20,7 @@
 ## Step 2: Fix address wording (NAP — do in dashboard)
 Paste **exactly** (matches website + schema):
 
-`Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal 742149`
+`Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal 742102`
 
 Current public GBP shows shorter “Chunakhali, Nimtala…” — add **Bus Stand** + **Murshidabad**.
 
@@ -74,7 +74,7 @@ For each, add photo + price range + description:
 - [ ] Q: Do you provide servicing?
   A: Yes, 3 free servicing sessions included with every purchase.
 - [ ] Q: Where is your showroom?
-  A: Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal 742149.
+  A: Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal 742102.
 
 ## Step 10: Enable Messaging
 - [ ] Turn on chat

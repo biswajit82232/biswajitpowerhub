@@ -1,6 +1,17 @@
 import { getScooterVariants, getStartingPrice } from './scooterVariants.js';
 import { isComponentPricingForScooter, isUniversalBatteryStateHydrated } from './universalBatteryPacks.js';
 
+/** Convert complete catalog prices to quote inputs without guessing a price for a missing pack. */
+export function resolveVerifiedListPrices({ price, variants, componentPricingMode = false } = {}) {
+  if (Array.isArray(variants) && variants.length) {
+    const amounts = variants.map((variant) => Number(variant?.price));
+    return amounts.every((amount) => Number.isFinite(amount) && amount > 0) ? amounts : [];
+  }
+  if (componentPricingMode) return [];
+  const base = Number(price);
+  return Number.isFinite(base) && base > 0 ? [base] : [];
+}
+
 /** Return only prices whose source is the current inventory/pack catalog. */
 export function getVerifiedStartingPrice(scooter) {
   if (!scooter || !isUniversalBatteryStateHydrated()) return null;
@@ -11,13 +22,12 @@ export function getVerifiedStartingPrice(scooter) {
   // hydrates the universal catalog. Do not trust the verification snapshot made
   // when that inventory row was fetched: catalog packs may arrive later.
   if (scooter.pricingOrigin === 'inventory') {
-    if (variants.length) {
-      if (!variants.every((variant) => Number(variant?.price) > 0)) return null;
-      const price = getStartingPrice(scooter);
-      return Number.isFinite(price) && price > 0 ? price : null;
-    }
-    const price = Number(scooter.price);
-    return Number.isFinite(price) && price > 0 ? price : null;
+    const amounts = resolveVerifiedListPrices({
+      price: scooter.price,
+      variants,
+      componentPricingMode: isComponentPricingForScooter(scooter.id),
+    });
+    return amounts.length ? Math.min(...amounts) : null;
   }
 
   if (scooter.pricingVerified !== true) return null;
@@ -35,7 +45,7 @@ export function hasVerifiedPackPrices(scooter) {
   if (isComponentPricingForScooter(scooter?.id) && !getScooterVariants(scooter).length) return false;
   if (scooter?.pricingOrigin === 'inventory') {
     const variants = getScooterVariants(scooter);
-    return variants.length > 0 && variants.every((variant) => Number(variant?.price) > 0);
+    return variants.length > 0 && resolveVerifiedListPrices({ variants }).length > 0;
   }
   return Boolean(
     scooter?.verifiedVariantPrices === true

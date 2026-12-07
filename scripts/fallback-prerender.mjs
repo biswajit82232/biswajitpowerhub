@@ -9,16 +9,19 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import { SEO_READY_SCOOTER_IDS } from '../src/data/seoReady.js';
+import { isAccessoryIndexable, isScooterIndexable } from '../src/data/seoReady.js';
 import { SCOOTERS } from '../src/data/scooters.js';
-import { REVIEWS } from '../src/data/reviews.js';
 import { SERVICE_LOCATIONS } from '../src/data/locations.js';
 import { BLOG_POSTS } from '../src/data/blogPosts.js';
 import { ACCESSORIES } from '../src/data/accessories.js';
+import { SHOWROOM_PIN } from '../src/config/businessFacts.js';
+import { GOOGLE_SITE_VERIFICATION } from '../src/config/businessFacts.js';
+import { normalizeScooterBatteryConfig, normalizeUniversalPacks, resolveVariantsFromCatalog, setUniversalBatteryState } from '../src/lib/universalBatteryPacks.js';
+import { quotePrice, saleForScooter } from '../src/lib/salePrice.js';
+import { filterCurrentOffers } from '../src/lib/offerValidity.js';
+import { resolveVerifiedListPrices } from '../src/lib/verifiedPricing.js';
 import { loadEnv } from './load-env.mjs';
 import { getComponentTotals, normalizeComponentPricing } from '../src/lib/componentPricing.js';
-import { filterCurrentOffers } from '../src/lib/offerValidity.js';
-import { quotePrice, saleForScooter, SCOOTER_SALE_KIND } from '../src/lib/salePrice.js';
 
 const loadedEnv = loadEnv();
 for (const [k, v] of Object.entries(loadedEnv)) {
@@ -29,11 +32,10 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 const DIST = join(ROOT, 'dist');
 const BASE = (process.env.VITE_SITE_URL || 'https://biswajitpowerhub.in').replace(/\/$/, '');
-const SEO_READY = new Set(SEO_READY_SCOOTER_IDS);
 const GSC_VERIFICATION = (
   process.env.VITE_GOOGLE_SITE_VERIFICATION ||
   process.env.VITE_GSC_VERIFICATION ||
-  ''
+  GOOGLE_SITE_VERIFICATION
 ).trim();
 const CATALOG = Object.fromEntries(SCOOTERS.map((s) => [s.id, s]));
 
@@ -70,77 +72,74 @@ function formatINR(value) {
   }).format(Number(value));
 }
 
-function startingPriceOf(scooter) {
-  const variants = Array.isArray(scooter?.variants) ? scooter.variants : [];
-  if (scooter?.componentPricingMode) {
-    if (!variants.length || variants.some((v) => !(Number(v.price) > 0))) return null;
-    const componentPrices = variants.map((v) => Number(v.price));
-    return Math.min(...componentPrices);
-  }
-  const prices = variants.map((v) => Number(v.price)).filter((n) => Number.isFinite(n) && n > 0);
-  if (prices.length) return Math.min(...prices);
-  const p = Number(scooter?.price);
-  return Number.isFinite(p) && p > 0 ? p : null;
+function listStartingPriceOf(scooter) {
+  const prices = resolveVerifiedListPrices(scooter);
+  return prices.length ? Math.min(...prices) : null;
+}
+
+function quotedPriceOf(scooter, price, offers = []) {
+  if (!(Number(price) > 0)) return null;
+  const anchor = listStartingPriceOf(scooter) || Number(price);
+  const sale = saleForScooter(scooter?.id, offers, price, anchor);
+  const quote = quotePrice(price, sale, { anchorList: anchor, scooterId: scooter?.id });
+  return Number.isFinite(Number(quote.sale)) && Number(quote.sale) > 0 ? Number(quote.sale) : Number(price);
+}
+
+function startingPriceOf(scooter, offers = []) {
+  const list = listStartingPriceOf(scooter);
+  return list == null ? null : quotedPriceOf(scooter, list, offers);
 }
 
 /** Merge seed scooters with live Supabase enrichment (admin inventory). */
-function mergeCatalog(enrichment = {}, siteContent = {}, activeOffers = []) {
-  return SCOOTERS.map((seed) => {
-    const live = enrichment[seed.id] || {};
-    const componentPricing = normalizeComponentPricing(siteContent.componentPricing);
-    const componentTotals = getComponentTotals({
-      modelId: seed.id,
-      packs: Array.isArray(siteContent.batteryPacks) ? siteContent.batteryPacks : [],
-      scooterConfig: siteContent.scooterBatteryConfig || {},
-      pricing: componentPricing,
-    });
-    const componentPricingMode = Boolean(componentTotals?.enabled);
-    const listVariants = componentPricingMode
-      ? (componentTotals?.variants || [])
-      : (Array.isArray(live.variants) && live.variants.length ? live.variants : []);
-    const complete = listVariants.length > 0 && listVariants.every((variant) => Number(variant.price) > 0);
-    const anchor = complete ? Math.min(...listVariants.map((variant) => Number(variant.price))) : null;
-    const variants = complete
-      ? listVariants.map((variant) => {
-        const sale = saleForScooter(seed.id, activeOffers, Number(variant.price), anchor);
-        const quote = quotePrice(Number(variant.price), sale, { anchorList: anchor, scooterId: seed.id });
-        return { ...variant, price: quote.sale };
-      })
-      : listVariants;
+function mergeCatalog(enrichment = {}, { packs = [], scooterConfig = {}, componentPricing } = {}) {
+  const ids = new Set([...SCOOTERS.map((s) => s.id), ...Object.keys(enrichment)]);
+  return [...ids].map((id) => {
+    const seed = CATALOG[id] || {};
+    const live = Object.hasOwn(enrichment, id) ? enrichment[id] : null;
+    const base = { ...seed, ...live, id };
+    const components = live ? getComponentTotals({ modelId: id, packs, scooterConfig, pricing: componentPricing }) : null;
+    const componentPricingMode = Boolean(components?.enabled);
+    // Keep raw prices here. One common quote step applies the active sale at render time.
+    const catalogVariants = live && packs.length && !componentPricingMode
+      ? resolveVariantsFromCatalog(base, packs, scooterConfig)
+      : null;
+    const variants = !live ? []
+      : componentPricingMode ? (components.complete ? components.variants : [])
+      : packs.length ? (Array.isArray(catalogVariants) ? catalogVariants : [])
+      : (Array.isArray(live.variants) ? live.variants : []);
     return {
-      ...seed,
-      ...live,
-      id: seed.id,
-      name: live.name || seed.name,
+      ...base,
+      id,
+      name: live?.name || seed.name || humanizeId(id),
       // Never publish a seeded/demo price in prerendered production HTML.
-      price: componentPricingMode ? null : (live.price ?? null),
+      price: componentPricingMode ? null : (live?.price ?? null),
       componentPricingMode,
       variants,
-      description: live.description || seed.description,
+      description: live?.description || seed.description || '',
     };
   }).sort((a, b) => (startingPriceOf(a) || 0) - (startingPriceOf(b) || 0));
 }
 
-function catalogFromPrice(catalog) {
-  const prices = catalog.map(startingPriceOf).filter((n) => n != null);
+function catalogFromPrice(catalog, offers = []) {
+  const prices = catalog.map((scooter) => startingPriceOf(scooter, offers)).filter((n) => n != null);
   if (!prices.length) return null;
   return formatINR(Math.min(...prices));
 }
 
-function priceListPhrase(catalog) {
+function priceListPhrase(catalog, offers = []) {
   return catalog
     .map((s) => {
-      const p = formatINR(startingPriceOf(s));
+      const p = formatINR(startingPriceOf(s, offers));
       return p ? `${s.name} from ${p}` : '';
     })
     .filter(Boolean)
     .join(', ');
 }
 
-function buildScooterSeo(id, catalog) {
+function buildScooterSeo(id, catalog, offers = []) {
   const meta = SCOOTER_SEO_META[id] || {};
   const scooter = catalog.find((s) => s.id === id) || CATALOG[id] || {};
-  const price = formatINR(startingPriceOf(scooter));
+  const price = formatINR(startingPriceOf(scooter, offers));
   const short = (scooter.name || meta.name || 'Scooter').replace(/\s*Electric Scooter$/i, '');
   return {
     title: meta.title || `${short} Electric Scooter Berhampore — Price & Test Ride`,
@@ -188,43 +187,10 @@ function reviewsForScooter(reviews, displayName, limit = 5) {
   }));
 }
 
-/** Site-wide AggregateRating from real approved reviews — mirrors src/lib/schemaHelpers.js
- *  siteAggregateRating(). Returns null (omit from schema) when there are none yet. */
-function siteAggregateRatingForBuild(reviews) {
-  const valid = (reviews || []).filter((r) => Number(r?.rating) > 0);
-  if (!valid.length) return null;
-  const sum = valid.reduce((a, r) => a + Number(r.rating), 0);
-  return {
-    '@type': 'AggregateRating',
-    ratingValue: (sum / valid.length).toFixed(1),
-    bestRating: '5',
-    worstRating: '1',
-    reviewCount: String(valid.length),
-  };
-}
-
-/** Review[] from real approved reviews — mirrors siteReviewsSchema(). */
-function siteReviewsSchemaForBuild(reviews, limit = 5) {
-  const valid = (reviews || []).filter((r) => Number(r?.rating) > 0).slice(0, limit);
-  if (!valid.length) return undefined;
-  return valid.map((r) => ({
-    '@type': 'Review',
-    author: { '@type': 'Person', name: r.name },
-    ...(r.created_at ? { datePublished: r.created_at } : {}),
-    reviewRating: {
-      '@type': 'Rating',
-      ratingValue: String(r.rating),
-      bestRating: '5',
-      worstRating: '1',
-    },
-    reviewBody: r.review,
-  }));
-}
-
-function buildRoutes(catalog) {
-  const fromPrice = catalogFromPrice(catalog);
+function buildRoutes(catalog, offers = []) {
+  const fromPrice = catalogFromPrice(catalog, offers);
   const fromBit = fromPrice ? ` From ${fromPrice}.` : '';
-  const pricesPhrase = priceListPhrase(catalog);
+  const pricesPhrase = priceListPhrase(catalog, offers);
 
   return [
   {
@@ -246,7 +212,7 @@ function buildRoutes(catalog) {
     schema: 'faq',
   },
   ...Object.keys(SCOOTER_SEO_META).map((id) => {
-    const seo = buildScooterSeo(id, catalog);
+    const seo = buildScooterSeo(id, catalog, offers);
     return {
       path: `/scooters/${id}`,
       title: seo.title,
@@ -257,6 +223,16 @@ function buildRoutes(catalog) {
       productId: id,
     };
   }),
+  ...catalog.filter((scooter) => !SCOOTER_SEO_META[scooter.id] && isScooterIndexable(scooter)).map((scooter) => ({
+    path: `/scooters/${scooter.id}`,
+    title: `${scooter.name} Electric Scooter in Berhampore | Biswajit Power Hub`,
+    description: `${String(scooter.description).trim().slice(0, 145)}${String(scooter.description).trim().length > 145 ? '…' : ''}`,
+    h1: `${scooter.name} at Biswajit Power Hub`,
+    schema: 'product',
+    productName: scooter.name,
+    productId: scooter.id,
+    crawlText: `${String(scooter.description).trim()} Ask the showroom to confirm the current battery package, price, range, and stock for this model.`,
+  })),
   {
     path: '/best-electric-scooters-berhampore',
     title: 'Best Electric Scooters in Berhampore (2026) | Power Hub',
@@ -494,10 +470,10 @@ function humanizeId(id) {
     .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-async function fetchCatalogRows(table, select = 'id,name') {
+async function fetchCatalogRows(table, select = 'id,name', fallback = []) {
   const url = process.env.VITE_SUPABASE_URL;
   const key = process.env.VITE_SUPABASE_ANON_KEY;
-  if (!url || !key) return [];
+  if (!url || !key) return fallback;
 
   try {
     const res = await fetch(`${url}/rest/v1/${table}?select=${encodeURIComponent(select)}&order=name.asc`, {
@@ -505,16 +481,16 @@ async function fetchCatalogRows(table, select = 'id,name') {
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const rows = await res.json();
-    return Array.isArray(rows) ? rows : [];
+    return Array.isArray(rows) ? rows : fallback;
   } catch (e) {
     console.warn(`[fallback-prerender] Supabase ${table} fetch failed:`, e.message);
-    return [];
+    return fallback;
   }
 }
 
 /** Live catalog images/prices keyed by scooter id (Supabase when available). */
 async function fetchScooterEnrichment() {
-  const rows = await fetchCatalogRows('scooters', 'id,name,price,images,variants');
+  const rows = await fetchCatalogRows('scooters', 'id,name,price,images,variants,description,stock_status');
   const map = {};
   for (const row of rows) {
     if (!row?.id) continue;
@@ -523,63 +499,68 @@ async function fetchScooterEnrichment() {
   return map;
 }
 
-/** Public pack and model pricing config shares the existing anonymous site settings read. */
-async function fetchComponentPricingSettings() {
+async function fetchPublicPriceSettings() {
   const url = process.env.VITE_SUPABASE_URL;
   const key = process.env.VITE_SUPABASE_ANON_KEY;
-  if (!url || !key) return {};
+  if (!url || !key) return { packs: [], scooterConfig: {} };
   try {
-    const res = await fetch(`${url}/rest/v1/site_settings?select=content&id=eq.1`, {
+    const response = await fetch(`${url}/rest/v1/site_settings?select=content&id=eq.1`, {
       headers: { apikey: key, Authorization: `Bearer ${key}` },
     });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const rows = await res.json();
-    return rows?.[0]?.content && typeof rows[0].content === 'object' ? rows[0].content : {};
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const rows = await response.json();
+    if (!Array.isArray(rows) || (rows.length && (!rows[0]?.content || typeof rows[0].content !== 'object' || Array.isArray(rows[0].content)))) {
+      throw new Error('Unexpected public settings response');
+    }
+    const content = rows[0]?.content || {};
+    return {
+      packs: normalizeUniversalPacks(content.batteryPacks),
+      scooterConfig: normalizeScooterBatteryConfig(content.scooterBatteryConfig),
+      componentPricing: normalizeComponentPricing(content.componentPricing),
+    };
   } catch (error) {
-    // Do not treat a failed settings read as proof that component pricing is
-    // disabled: that could expose an opted-in model's preserved legacy total.
-    // Fail this build so the last known-good deployment remains in place.
+    // A failed read is not proof that opt-in is disabled. Do not deploy old totals.
     throw new Error(`[fallback-prerender] component pricing settings unavailable; refusing to publish potentially stale totals: ${error.message}`);
   }
 }
 
-async function fetchActivePriceOffers() {
+async function fetchCurrentSales() {
   const url = process.env.VITE_SUPABASE_URL;
   const key = process.env.VITE_SUPABASE_ANON_KEY;
   if (!url || !key) return [];
+  const fields = 'id,kind,active,discount_percent,discount_mode,discount_amount,sale_prices,scooter_ids,price_technique,start_date,end_date,sort_order';
   try {
-    const query = 'select=kind,active,scooter_ids,discount_mode,discount_percent,discount_amount,sale_prices,price_technique,start_date,end_date,sort_order';
-    const res = await fetch(`${url}/rest/v1/promotional_offers?${query}&active=eq.true&order=sort_order.asc`, {
+    const response = await fetch(`${url}/rest/v1/promotional_offers?select=${encodeURIComponent(fields)}&active=eq.true&order=sort_order.asc`, {
       headers: { apikey: key, Authorization: `Bearer ${key}` },
     });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const rows = await res.json();
-    return filterCurrentOffers((Array.isArray(rows) ? rows : []).map((row) => ({
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const rows = await response.json();
+    const offers = Array.isArray(rows) ? rows.map((row) => ({
+      id: row.id,
       kind: row.kind,
-      active: Boolean(row.active),
-      scooterIds: row.scooter_ids || [],
-      discountMode: row.discount_mode || 'percent',
+      active: row.active === true,
       discountPercent: row.discount_percent,
+      discountMode: row.discount_mode,
       discountAmount: row.discount_amount,
-      salePrices: row.sale_prices || {},
+      salePrices: row.sale_prices,
+      scooterIds: row.scooter_ids,
       priceTechnique: row.price_technique,
       startsOn: row.start_date || '',
       endsOn: row.end_date || '',
       sortOrder: row.sort_order || 0,
-    })).filter((offer) => offer.kind === SCOOTER_SALE_KIND));
+    })) : [];
+    return filterCurrentOffers(offers);
   } catch (error) {
-    console.warn('[fallback-prerender] active price offers unavailable; prerendering list totals without offers:', error.message);
+    console.warn('[fallback-prerender] active offers unavailable; using verified list prices:', error.message);
     return [];
   }
 }
 
-/** Live approved reviews (Supabase) — same source of truth as getApprovedReviews()
- *  on the client. Falls back to the local seed file only when Supabase env vars
- *  are missing or the request fails, so the build never crashes. */
+/** Public review schema includes only records returned by the live approved view. */
 async function fetchApprovedReviewsForBuild() {
   const url = process.env.VITE_SUPABASE_URL;
   const key = process.env.VITE_SUPABASE_ANON_KEY;
-  if (!url || !key) return REVIEWS.filter((r) => r.status === 'approved');
+  if (!url || !key) return [];
 
   try {
     const res = await fetch(
@@ -599,8 +580,8 @@ async function fetchApprovedReviewsForBuild() {
         }))
       : [];
   } catch (e) {
-    console.warn('[fallback-prerender] Supabase reviews fetch failed, using seed data:', e.message);
-    return REVIEWS.filter((r) => r.status === 'approved');
+    console.warn('[fallback-prerender] Supabase reviews fetch failed; omitting review claims:', e.message);
+    return [];
   }
 }
 
@@ -693,16 +674,13 @@ function heroLcpImg(heroUrl) {
   return `<img src="${escapeHtml(href)}" srcset="${escapeHtml(srcSet)}" sizes="100vw" width="960" height="420" alt="Biswajit Power Hub electric scooter showroom at Chunakhali Bus Stand Berhampore Murshidabad" fetchpriority="high" decoding="async" style="width:100%;aspect-ratio:16/7;object-fit:cover;object-position:center;display:block;min-height:220px;background:#e8eef5" />`;
 }
 
-async function buildNoindexCatalogRoutes() {
-  const scooters = await fetchCatalogRows('scooters');
-  const accessories = await fetchCatalogRows('accessories');
+async function buildNoindexCatalogRoutes(scooters) {
+  const liveAccessories = await fetchCatalogRows('accessories', 'id,name,description', null);
+  const accessories = liveAccessories ?? ACCESSORIES;
   const routes = [];
-  const seedAccessoryIds = new Set(
-    ACCESSORIES.filter((a) => String(a.description || '').trim().length >= 40).map((a) => a.id),
-  );
 
   for (const row of scooters) {
-    if (!row?.id || SEO_READY.has(row.id)) continue;
+    if (!row?.id || isScooterIndexable(row)) continue;
     const name = row.name || humanizeId(row.id);
     routes.push({
       path: `/scooters/${row.id}`,
@@ -714,33 +692,12 @@ async function buildNoindexCatalogRoutes() {
     });
   }
 
-  // Always union seed catalog + live Supabase rows so sitemap URLs never 404 when
-  // production has a different (or empty) accessories table than local seeds.
-  const byId = new Map();
-  for (const a of ACCESSORIES) {
-    if (!a?.id) continue;
-    byId.set(String(a.id), {
-      id: a.id,
-      name: a.name,
-      description: a.description,
-    });
-  }
+  // Use the same live-vs-fallback catalog as the sitemap and browser.
   for (const row of accessories) {
-    if (!row?.id) continue;
-    const id = String(row.id);
-    const prev = byId.get(id) || {};
-    byId.set(id, {
-      id,
-      name: row.name || prev.name,
-      description: row.description || prev.description,
-    });
-  }
-
-  for (const row of byId.values()) {
     if (!row?.id) continue;
     const name = row.name || humanizeId(row.id);
     const desc = String(row.description || '').trim();
-    const indexable = desc.length >= 40 || seedAccessoryIds.has(row.id);
+    const indexable = isAccessoryIndexable(row);
     routes.push({
       path: `/accessories/${row.id}`,
       title: `${name} | Biswajit Power Hub`,
@@ -807,7 +764,7 @@ function sellerRef() {
       streetAddress: 'Chunakhali Bus Stand, Nimtala, Murshidabad',
       addressLocality: 'Berhampore',
       addressRegion: 'West Bengal',
-      postalCode: '742149',
+      postalCode: SHOWROOM_PIN,
       addressCountry: 'IN',
     },
   };
@@ -831,7 +788,7 @@ function localBusinessSchema() {
       streetAddress: 'Chunakhali Bus Stand, Nimtala, Murshidabad',
       addressLocality: 'Berhampore',
       addressRegion: 'West Bengal',
-      postalCode: '742149',
+      postalCode: SHOWROOM_PIN,
       addressCountry: 'IN',
     },
     geo: { '@type': 'GeoCoordinates', latitude: '24.116865', longitude: '88.2914134' },
@@ -911,7 +868,7 @@ function webPageAboutDealership({ name, url, description, areaServed }) {
         streetAddress: 'Chunakhali Bus Stand, Nimtala, Murshidabad',
         addressLocality: 'Berhampore',
         addressRegion: 'West Bengal',
-        postalCode: '742149',
+        postalCode: SHOWROOM_PIN,
         addressCountry: 'IN',
       },
       geo: { '@type': 'GeoCoordinates', latitude: '24.116865', longitude: '88.2914134' },
@@ -960,30 +917,29 @@ function itemListSchema() {
   };
 }
 
-function productSchema(route, enrichment = {}, reviews = []) {
+function productSchema(route, enrichment = {}, reviews = [], saleOffers = []) {
   const id = route.productId;
   const seed = CATALOG[id] || {};
   const live = enrichment[id] || {};
   const name = route.productName || live.name || seed.name || 'Electric Scooter';
   const shortName = (seed.name || live.name || name).replace(/\s*Electric Scooter$/i, '');
   // Prefer live Supabase catalog when available so admin price updates match schema.
-  const projected = route._catalog?.find((item) => item.id === id);
-  const variants = Array.isArray(projected?.variants) && projected.variants.length
-    ? projected.variants
-    : (Array.isArray(live.variants) && live.variants.length ? live.variants : []);
-  const prices = variants.map((v) => Number(v.price)).filter((n) => Number.isFinite(n) && n > 0);
-  const low = projected?.componentPricingMode
-    ? (startingPriceOf(projected) || 0)
-    : prices.length
-    ? Math.min(...prices)
-    : Number(live.price || 0);
-  const high = prices.length ? Math.max(...prices) : low;
+  const listPrices = resolveVerifiedListPrices(live);
+  const anchor = listPrices.length ? Math.min(...listPrices) : 0;
+  const prices = listPrices.map((value) => {
+    const sale = saleForScooter(id, saleOffers, value, anchor);
+    return Number(quotePrice(value, sale, { anchorList: anchor, scooterId: id }).sale);
+  }).filter((value) => Number.isFinite(value) && value > 0);
+  const low = prices.length ? Math.min(...prices) : 0;
+  const high = prices.length ? Math.max(...prices) : 0;
   const images = (Array.isArray(live.images) ? live.images : seed.images || []).filter(Boolean);
   const rating = ratingForScooter(reviews, shortName);
   const review = reviewsForScooter(reviews, shortName);
   const seller = sellerRef();
 
-  const offers = low > 0
+  const stockKnown = ['in_stock', 'low_stock', 'out_of_stock'].includes(live.stock_status);
+  const availability = live.stock_status === 'out_of_stock' ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock';
+  const offers = low > 0 && stockKnown
     ? prices.length > 1
       ? {
           '@type': 'AggregateOffer',
@@ -993,15 +949,15 @@ function productSchema(route, enrichment = {}, reviews = []) {
           lowPrice: String(low),
           highPrice: String(high),
           offerCount: String(prices.length),
-          availability: 'https://schema.org/InStock',
+          availability,
           seller,
         }
       : {
           '@type': 'Offer',
           url: canonicalFor(route.path),
           priceCurrency: 'INR',
-          price: String(low || high || 0),
-          availability: 'https://schema.org/InStock',
+          price: String(low),
+          availability,
           seller,
         }
     : null;
@@ -1023,9 +979,9 @@ function productSchema(route, enrichment = {}, reviews = []) {
   };
 }
 
-function faqSchema(catalog = SCOOTERS) {
-  const fromPrice = catalogFromPrice(catalog);
-  const pricesPhrase = priceListPhrase(catalog);
+function faqSchema(catalog = SCOOTERS, offers = []) {
+  const fromPrice = catalogFromPrice(catalog, offers);
+  const pricesPhrase = priceListPhrase(catalog, offers);
   const priceAnswer = fromPrice
     ? `At Biswajit Power Hub, electric scooters start from ${fromPrice}. Current starting prices: ${pricesPhrase}. EMI options are available — confirm today’s offer at the showroom.`
     : 'At Biswajit Power Hub, electric scooter prices depend on model and battery pack. Ask for today’s starting price and EMI at our Berhampore showroom.';
@@ -1079,7 +1035,7 @@ function faqSchema(catalog = SCOOTERS) {
         name: 'Where is your showroom located?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'We are located at Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad — 742149, West Bengal. We are right at the bus stand, easy to find from anywhere in Murshidabad district.',
+          text: `We are located at Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad — ${SHOWROOM_PIN}, West Bengal. We are right at the bus stand, easy to find from anywhere in Murshidabad district.`,
         },
       },
       {
@@ -1094,54 +1050,24 @@ function faqSchema(catalog = SCOOTERS) {
   };
 }
 
-function schemasFor(route, enrichment = {}, reviews = []) {
+function schemasFor(route, enrichment = {}, reviews = [], saleOffers = []) {
   if (route.schema === 'none' || route.noindex) return [];
   const crumbs = breadcrumbSchema(route.path, route.h1 || route.title);
   const catalog = route._catalog || mergeCatalog(enrichment);
   if (route.schema === 'local') {
-    return [crumbs, localBusinessSchema(), organizationSchema(), websiteSchema(), faqSchema(catalog)];
+    return [crumbs, localBusinessSchema(), organizationSchema(), websiteSchema(), faqSchema(catalog, saleOffers)];
   }
   if (route.schema === 'faq') {
-    return [crumbs, itemListSchema(), faqSchema(catalog)];
+    return [crumbs, itemListSchema(), faqSchema(catalog, saleOffers)];
   }
-  if (route.schema === 'product') return [crumbs, productSchema(route, enrichment, reviews)];
-  if (route.schema === 'community' || route.path === '/community') {
-    const aggregateRating = siteAggregateRatingForBuild(reviews);
-    const reviewList = siteReviewsSchemaForBuild(reviews);
-    return [
-      crumbs,
-      {
-        '@context': 'https://schema.org',
-        '@type': ['LocalBusiness', 'MotorcycleDealer', 'Store'],
-        '@id': `${BASE}/#dealership`,
-        name: 'Biswajit Power Hub',
-        url: BASE,
-        logo: `${BASE}/logo-512.png`,
-        image: `${BASE}/logo-512.png`,
-        description:
-          'Premium low-speed electric scooter dealer in Berhampore, West Bengal. No licence, no registration on eligible models.',
-        telephone: '+919635505436',
-        address: {
-          '@type': 'PostalAddress',
-          streetAddress: 'Chunakhali Bus Stand, Nimtala, Murshidabad',
-          addressLocality: 'Berhampore',
-          addressRegion: 'West Bengal',
-          postalCode: '742149',
-          addressCountry: 'IN',
-        },
-        geo: { '@type': 'GeoCoordinates', latitude: '24.116865', longitude: '88.2914134' },
-        hasMap: 'https://maps.app.goo.gl/2SPHtdi1dhLUHHtb7',
-        ...(aggregateRating ? { aggregateRating } : {}),
-        ...(reviewList ? { review: reviewList } : {}),
-      },
-    ];
-  }
+  if (route.schema === 'product') return [crumbs, productSchema(route, enrichment, reviews, saleOffers)];
+  if (route.schema === 'community' || route.path === '/community') return [crumbs];
   if (route.schema === 'near-me') {
     const faq = faqFromItems([
       {
         question: 'Where is an electric scooter showroom near me in Berhampore?',
         answer:
-          'Biswajit Power Hub is at Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal 742149. Search BISWAJIT POWER HUB on Google Maps or call 096355 05436.',
+          `Biswajit Power Hub is at Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal ${SHOWROOM_PIN}. Search BISWAJIT POWER HUB on Google Maps or call 096355 05436.`,
       },
       {
         question: 'Do I need a licence for electric scooters near Berhampore?',
@@ -1221,13 +1147,13 @@ function schemasFor(route, enrichment = {}, reviews = []) {
 const MAPS_URL = 'https://maps.app.goo.gl/2SPHtdi1dhLUHHtb7';
 
 /** Per-route H2 sections for crawlable HTML (Google reads this without JS). */
-function pageH2s(catalog = SCOOTERS) {
-  const fromPrice = catalogFromPrice(catalog);
+function pageH2s(catalog = SCOOTERS, offers = []) {
+  const fromPrice = catalogFromPrice(catalog, offers);
   const fromBit = fromPrice ? ` from ${fromPrice}` : '';
-  const pricesPhrase = priceListPhrase(catalog);
+  const pricesPhrase = priceListPhrase(catalog, offers);
   const entry = catalog[0];
   const entryLine = entry
-    ? `${entry.name}${formatINR(startingPriceOf(entry)) ? ` from ${formatINR(startingPriceOf(entry))}` : ''}`
+    ? `${entry.name}${formatINR(startingPriceOf(entry, offers)) ? ` from ${formatINR(startingPriceOf(entry, offers))}` : ''}`
     : 'our entry model';
 
   return {
@@ -1250,7 +1176,7 @@ function pageH2s(catalog = SCOOTERS) {
     },
     {
       h2: 'Visit Our Showroom — Chunakhali Bus Stand, Berhampore',
-      p: 'Visit our showroom at Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal — 742149. Landmark: right at the bus stand, easy to find from anywhere in Murshidabad district. Hours: Open all days 9:00 AM – 8:30 PM. We do not sell online — call, WhatsApp, or get directions and meet us in person for a free test ride.',
+      p: `Visit our showroom at Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal — ${SHOWROOM_PIN}. Landmark: right at the bus stand, easy to find from anywhere in Murshidabad district. Hours: Open all days 9:00 AM – 8:30 PM. We do not sell online — call, WhatsApp, or get directions and meet us in person for a free test ride.`,
     },
     {
       h2: 'Frequently Asked Questions',
@@ -1316,7 +1242,7 @@ function pageH2s(catalog = SCOOTERS) {
     },
     {
       h2: 'What to Expect at Our Showroom',
-      p: 'Expect a friendly walkthrough of no-licence rules in West Bengal, side-by-side comparison of Activa, Zoom, Single Light, and Double Light, and a supervised ride on safe nearby roads around Chunakhali when weather and traffic allow. Address: Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal 742149. After the ride we can discuss EMI, battery upgrades, and today’s on-road price for riders across Murshidabad.',
+      p: `Expect a friendly walkthrough of no-licence rules in West Bengal, side-by-side comparison of Activa, Zoom, Single Light, and Double Light, and a supervised ride on safe nearby roads around Chunakhali when weather and traffic allow. Address: Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal ${SHOWROOM_PIN}. After the ride we can discuss EMI, battery upgrades, and today’s on-road price for riders across Murshidabad.`,
     },
   ],
   '/community': [
@@ -1342,7 +1268,7 @@ function pageH2s(catalog = SCOOTERS) {
   '/contact': [
     {
       h2: 'Visit Our Showroom in Berhampore',
-      p: 'Find Biswajit Power Hub at Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal — 742149. Landmark: Near Chunakhali Bus Stand. We do not sell online — visit for free test rides, EMI guidance, and battery upgrades. Get directions on Google Maps or call before you arrive.',
+      p: `Find Biswajit Power Hub at Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal — ${SHOWROOM_PIN}. Landmark: Near Chunakhali Bus Stand. We do not sell online — visit for free test rides, EMI guidance, and battery upgrades. Get directions on Google Maps or call before you arrive.`,
     },
     {
       h2: 'Contact Information',
@@ -1375,7 +1301,7 @@ const MODEL_H2S = [
 
 function sectionsHtml(route) {
   const catalog = route._catalog || SCOOTERS;
-  let sections = pageH2s(catalog)[route.path];
+  let sections = pageH2s(catalog, route._offers || [])[route.path];
   if (!sections && route.path?.startsWith('/scooters/') && route.schema === 'product') {
     sections = MODEL_H2S.map((s) => ({
       h2: s.h2.replace('this model', route.productName || 'this scooter'),
@@ -1392,7 +1318,7 @@ function sectionsHtml(route) {
       },
       {
         h2: 'Visit Our Showroom',
-        p: 'Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal 742149. Get directions on Google Maps or WhatsApp us before you arrive.',
+        p: `Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal ${SHOWROOM_PIN}. Get directions on Google Maps or WhatsApp us before you arrive.`,
       },
     ];
   }
@@ -1404,11 +1330,11 @@ function sectionsHtml(route) {
     .join('\n');
 }
 
-function modelCardsHtml(catalog = SCOOTERS) {
+function modelCardsHtml(catalog = SCOOTERS, offers = []) {
   const models = catalog.map((s) => ({
     id: s.id,
     name: s.name,
-    price: formatINR(startingPriceOf(s)) || 'Ask showroom',
+    price: formatINR(startingPriceOf(s, offers)) || 'Ask showroom',
   }));
   return `<div style="display:grid;gap:1rem;margin:1.5rem 0;">${models
     .map(
@@ -1450,7 +1376,7 @@ ${homeLcp}
   <p>${desc}</p>
   ${midImage}
   ${sectionsHtml(route)}
-  ${showCards ? `<h2 style="font-size:1.35rem;color:#1a1a1a;margin-top:2rem;">Popular Models: Activa, Zoom, Single Light &amp; Double Light</h2>${modelCardsHtml(catalog)}` : ''}
+  ${showCards ? `<h2 style="font-size:1.35rem;color:#1a1a1a;margin-top:2rem;">Popular Models: Activa, Zoom, Single Light &amp; Double Light</h2>${modelCardsHtml(catalog, route._offers || [])}` : ''}
   <p style="margin-top:2rem;"><a href="${BASE}/scooters">Electric scooters in Berhampore</a> · <a href="${BASE}/best-electric-scooters-berhampore">Best electric scooters Berhampore</a> · <a href="${BASE}/contact">Visit showroom</a> · <a href="${BASE}/test-ride-berhampore">Free test ride</a></p>
 </main>
 <footer style="background:#212121;color:#fff;padding:2rem 1rem 6rem;">
@@ -1469,7 +1395,7 @@ ${homeLcp}
       <address style="font-style:normal;margin:0.5rem 0;color:rgba(255,255,255,0.8);line-height:1.6;">
         Chunakhali Bus Stand, Nimtala<br />
         Berhampore, Murshidabad<br />
-        West Bengal — 742149
+        West Bengal — ${SHOWROOM_PIN}
       </address>
       <p style="margin:0.5rem 0;">Phone: <a href="tel:+919635505436" style="color:#fff;">+91 96355 05436</a></p>
       <p style="margin:0.5rem 0;">WhatsApp: <a href="https://wa.me/919635505436" style="color:#fff;">Chat on WhatsApp</a></p>
@@ -1560,7 +1486,7 @@ function injectMeta(html, route, { heroUrl } = {}) {
   // Strip previous injected ld+json from fallback runs; keep GA scripts
   out = out.replace(/<script type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>\s*/gi, '');
 
-  const scripts = schemasFor(route, route._enrichment || {}, route._reviews || [])
+  const scripts = schemasFor(route, route._enrichment || {}, route._reviews || [], route._offers || [])
     .map((s) => `    <script type="application/ld+json" data-prerender-jsonld="true">${JSON.stringify(s)}</script>`)
     .join('\n');
   if (scripts) out = out.replace('</head>', `${scripts}\n  </head>`);
@@ -1587,25 +1513,28 @@ if (!existsSync(shellPath)) {
 }
 
 const shell = readFileSync(shellPath, 'utf8');
-const [enrichment, componentPricingSettings, activePriceOffers] = await Promise.all([
+const [enrichment, publicPriceSettings, activeSales, liveReviews, heroUrl] = await Promise.all([
   fetchScooterEnrichment(),
-  fetchComponentPricingSettings(),
-  fetchActivePriceOffers(),
+  fetchPublicPriceSettings(),
+  fetchCurrentSales(),
+  fetchApprovedReviewsForBuild(),
+  fetchHeroImageUrlForBuild(),
 ]);
-const liveCatalog = mergeCatalog(enrichment, componentPricingSettings, activePriceOffers);
-const liveReviews = await fetchApprovedReviewsForBuild();
-const heroUrl = await fetchHeroImageUrlForBuild();
-console.log(`[fallback-prerender] using ${liveReviews.length} approved review(s) for rating schema`);
+setUniversalBatteryState(publicPriceSettings);
+const liveCatalog = mergeCatalog(enrichment, publicPriceSettings);
+const publicEnrichment = Object.fromEntries(liveCatalog.map((scooter) => [scooter.id, scooter]));
+console.log(`[fallback-prerender] ${liveReviews.length} approved review(s) available; no business review rating schema`);
 console.log(
-  `[fallback-prerender] catalog from-price ${catalogFromPrice(liveCatalog) || 'n/a'} (${liveCatalog.length} models)`,
+  `[fallback-prerender] catalog from-price ${catalogFromPrice(liveCatalog, activeSales) || 'n/a'} (${liveCatalog.length} models)`,
 );
 console.log(`[fallback-prerender] homepage hero preload ${heroUrl ? 'yes' : 'no'}`);
-const catalogNoindex = await buildNoindexCatalogRoutes();
+const catalogNoindex = await buildNoindexCatalogRoutes(liveCatalog);
 const allRoutes = [
-  ...buildRoutes(liveCatalog).map((r) => ({
+  ...buildRoutes(liveCatalog, activeSales).map((r) => ({
     ...r,
     _catalog: liveCatalog,
-    ...(r.schema === 'product' ? { _enrichment: enrichment } : {}),
+    ...(r.schema === 'product' ? { _enrichment: publicEnrichment } : {}),
+    _offers: activeSales,
     _reviews: liveReviews,
   })),
   ...catalogNoindex,

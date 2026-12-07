@@ -36,7 +36,7 @@ Match NAP exactly to the site:
 |-------|--------|
 | Name | BISWAJIT POWER HUB |
 | Phone | 096355 05436 |
-| Address | Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal 742149 |
+| Address | Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal 742102 |
 | Website | https://biswajitpowerhub.in |
 | Hours | Open all days 9:00 AM – 8:30 PM |
 

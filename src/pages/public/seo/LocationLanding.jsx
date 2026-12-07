@@ -9,6 +9,7 @@ import { getScooters } from '@/features/scooters/scooterService';
 import { SCOOTERS } from '@/data/scooters';
 import { formatCatalogFromPrice } from '@/lib/catalogCopy';
 import { useSaleOffers } from '@/context/SaleOffersContext';
+import { SHOWROOM_PIN } from '@/config/businessFacts';
 
 /**
  * Shared local service-area page — one town, one job: bring riders to Berhampore showroom.
@@ -127,7 +128,7 @@ export default function LocationLanding({ location }) {
 
       <h2>Visit from {location.name}</h2>
       <p>
-        Address: Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal 742149. Hours: open all
+        Address: Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal {SHOWROOM_PIN}. Hours: open all
         days 9:00 AM – 8:30 PM. Call 096355 05436 or book a{' '}
         <Link to="/test-ride-berhampore">free test ride</Link> before you travel. Need more range for{' '}
         {location.name} routes? Ask about a{' '}

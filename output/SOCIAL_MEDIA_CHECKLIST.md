@@ -64,7 +64,7 @@ No Licence Needed | 📞 09635505436
 
 ```
 Buy Activa electric scooter at Biswajit Power Hub, Berhampore.
-📍 Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, WB 742149
+📍 Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, WB 742102
 📞 Call: 096355 05436
 💬 WhatsApp: https://wa.me/919635505436
 No licence or registration required for eligible models.
