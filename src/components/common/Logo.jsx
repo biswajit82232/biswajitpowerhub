@@ -29,10 +29,11 @@ export function Logo({ to = '/', className, compact = false, light = false, mark
           decoding="async"
           onError={(e) => {
             if (e.currentTarget.src.includes(LOGO_FALLBACK)) return;
+            e.currentTarget.parentElement?.querySelector('source')?.removeAttribute('srcset');
             e.currentTarget.src = LOGO_FALLBACK;
           }}
           className={cn(
-            'shrink-0 rounded-xl object-cover shadow-sm transition-transform duration-300 group-hover:scale-105',
+            'shrink-0 rounded-xl object-contain shadow-sm transition-transform duration-300 group-hover:scale-105',
             compact ? 'h-9 w-9 sm:h-10 sm:w-10' : 'h-10 w-10 sm:h-11 sm:w-11',
             light ? 'ring-1 ring-white/20' : 'ring-1 ring-black/10',
           )}
@@ -79,9 +80,10 @@ export function LogoMark({ className, size = 36 }) {
         decoding="async"
         onError={(e) => {
           if (e.currentTarget.src.includes(LOGO_FALLBACK)) return;
+          e.currentTarget.parentElement?.querySelector('source')?.removeAttribute('srcset');
           e.currentTarget.src = LOGO_FALLBACK;
         }}
-        className={cn('rounded-xl object-cover shadow-sm ring-1 ring-black/10', className)}
+        className={cn('rounded-xl object-contain shadow-sm ring-1 ring-black/10', className)}
         style={{ width: size, height: size }}
       />
     </picture>

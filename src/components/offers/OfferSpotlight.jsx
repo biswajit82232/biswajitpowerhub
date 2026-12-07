@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useLocale } from '@/context/LocaleContext';
 import { offerHeadline, offerLook, offerSupport, presentOffers } from '@/components/offers/offerLook';
 import { cn } from '@/lib/utils';
+import { OfferPhoto } from '@/components/offers/OfferPhoto';
 
 /** Every active offer, side by side. Nothing is hidden behind a rotator. */
 export function OfferSpotlight({ offers, layout = 'row', includeSales = false }) {
@@ -47,8 +48,14 @@ export function OfferSpotlight({ offers, layout = 'row', includeSales = false })
                   </span>
                 ) : null}
               </span>
-              <span className="mt-3 flex items-end gap-2">
-                <Icon className="mb-0.5 h-5 w-5 shrink-0" aria-hidden />
+              <span className="mt-3 flex min-w-0 items-end gap-2">
+                <OfferPhoto
+                  url={offer.imageUrl}
+                  Icon={Icon}
+                  label={look.isFree ? 'Free gift photo' : 'Offer image'}
+                  className="h-12 w-12 rounded-lg ring-1 ring-black/5"
+                  iconClassName="h-5 w-5"
+                />
                 <span className="min-w-0">
                   <span className="block font-display text-lg font-black leading-tight">{headline}</span>
                   {title ? (

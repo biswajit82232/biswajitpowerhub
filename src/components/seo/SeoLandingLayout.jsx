@@ -1,51 +1,63 @@
-import { Phone, MessageCircle, Navigation } from 'lucide-react';
+import { CalendarCheck, Phone, MessageCircle, Navigation } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { SEO } from '@/components/common/SEO';
 import { Breadcrumbs } from '@/components/common/Breadcrumbs';
 import { Reveal } from '@/components/common/Reveal';
 import Button from '@/components/ui/Button';
-import { SITE, whatsappUrl, telUrl, formatPhoneDisplay } from '@/config/site';
+import { SITE, whatsappUrl, telUrl } from '@/config/site';
 import { useSite } from '@/context/SiteSettingsContext';
 import { trackEvent, EVENT } from '@/lib/tracking';
 import { SITE_FAQS } from '@/data/seoContent';
 import { useLocale } from '@/context/LocaleContext';
 
-export function ShowroomCtaRow({ from = 'seo-landing' }) {
+export function ShowroomCtaRow({ from = 'seo-landing', whatsappMessage }) {
   const { site } = useSite();
   const { t } = useLocale();
+  const directionsNeededInline = from === 'contact' || from === '/test-ride-berhampore';
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-      <Button
-        href={telUrl(undefined, site)}
-        target="_self"
-        variant="dealerPrimary"
-        size="lg"
-        icon={Phone}
-        className="min-h-12"
-        onClick={() => trackEvent(EVENT.CALL_CLICK, { from })}
-      >
-        Call: {formatPhoneDisplay(site.phones[0]).replace('+91 ', '0')}
-      </Button>
-      <Button
-        href={whatsappUrl(undefined, site)}
-        variant="whatsapp"
-        size="lg"
-        icon={MessageCircle}
-        className="min-h-12 !rounded-dealer"
-        onClick={() => trackEvent(EVENT.WHATSAPP_CLICK, { from })}
-      >
-        {t('cta.whatsapp')}
-      </Button>
-      <Button
-        href={site.maps.link}
-        variant="dealerSecondary"
-        size="lg"
-        icon={Navigation}
-        className="min-h-12"
+    <div>
+      <nav className="grid w-full grid-cols-3 gap-2 sm:gap-3" aria-label={t('nav.showroom')}>
+        <Button
+          to="/test-ride-berhampore"
+          variant="dealerSecondary"
+          size="sm"
+          icon={CalendarCheck}
+          aria-label={t('cta.bookRide')}
+          className="!h-auto min-h-[3.5rem] min-w-0 !whitespace-normal !px-1 py-2 text-[0.65rem] leading-tight sm:min-h-12 sm:!px-3 sm:text-sm"
+        >
+          {t('cta.testRideShort')}
+        </Button>
+        <Button
+          href={telUrl(undefined, site)}
+          target="_self"
+          variant="dealerPrimary"
+          size="sm"
+          icon={Phone}
+          aria-label={t('cta.callShowroom')}
+          className="!h-auto min-h-[3.5rem] min-w-0 !whitespace-normal !px-1 py-2 text-[0.65rem] leading-tight sm:min-h-12 sm:!px-3 sm:text-sm"
+          onClick={() => trackEvent(EVENT.CALL_CLICK, { from })}
+        >
+          {t('cta.callShort')}
+        </Button>
+        <Button
+          href={whatsappUrl(whatsappMessage, site)}
+          variant="whatsapp"
+          size="sm"
+          icon={MessageCircle}
+          aria-label={t('cta.whatsapp')}
+          className="!h-auto min-h-[3.5rem] min-w-0 !rounded-dealer !whitespace-normal !px-1 py-2 text-[0.65rem] leading-tight sm:min-h-12 sm:!px-3 sm:text-sm"
+          onClick={() => trackEvent(EVENT.WHATSAPP_CLICK, { from })}
+        >
+          {t('cta.whatsapp')}
+        </Button>
+      </nav>
+      <a
+        href={site.maps?.link || SITE.maps.link}
         onClick={() => trackEvent(EVENT.DIRECTIONS_CLICK, { from })}
+        className={`mt-2 ${directionsNeededInline ? 'inline-flex' : 'hidden sm:inline-flex'} min-h-9 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-ink underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500`}
       >
-        {t('home.getDirection')}
-      </Button>
+        <Navigation className="h-3.5 w-3.5" aria-hidden="true" /> {t('home.getDirection')}
+      </a>
     </div>
   );
 }

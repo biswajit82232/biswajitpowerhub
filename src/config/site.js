@@ -382,11 +382,9 @@ export const FOOTER_MORE_LINKS = [
 /** Footer Explore — hubs only; town pages live under Areas we serve */
 export const FOOTER_QUICK_LINKS = [
   { label: 'Contact', to: '/contact' },
-  { label: 'Test ride', to: '/test-ride-berhampore' },
   { label: 'Battery scooty', to: '/battery-scooty-berhampore' },
   { label: 'Near me', to: '/electric-scooter-near-me-berhampore' },
   { label: 'Areas we serve', to: '/areas-we-serve' },
-  { label: 'Battery upgrade', to: '/battery-upgrade-berhampore' },
 ];
 
 /** @deprecated use FOOTER_QUICK_LINKS */

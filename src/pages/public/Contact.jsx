@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { riseProps } from '@/lib/motion';
 import { Link } from 'react-router-dom';
-import { Phone, MapPin, Clock, MessageCircle, Send, Navigation } from 'lucide-react';
+import { MapPin, Clock, Send } from 'lucide-react';
 import { SEO } from '@/components/common/SEO';
 import { Reveal } from '@/components/common/Reveal';
 import { SiteImage } from '@/components/common/SiteImage';
@@ -22,14 +22,14 @@ import {
 } from '@/features/leads/validation';
 import { HoneypotField } from '@/features/leads/HoneypotField';
 import { useLocale } from '@/context/LocaleContext';
-import { SITE, SITE_URL, whatsappUrl, telUrl, formatPhoneDisplay, siteSameAs } from '@/config/site';
+import { SITE, SITE_URL, siteSameAs } from '@/config/site';
 import { safeMapsEmbedUrl } from '@/lib/mapsEmbed';
 import { getPriorityLocations, getServiceAreaNames } from '@/data/locations';
 import { useSite } from '@/context/SiteSettingsContext';
 import { useSitePhotos } from '@/context/SitePhotosContext';
-import { trackEvent, EVENT } from '@/lib/tracking';
 import { breadcrumbList, postalAddressSchema, openingHoursSchema } from '@/lib/schemaHelpers';
 import { Breadcrumbs } from '@/components/common/Breadcrumbs';
+import { ShowroomCtaRow } from '@/components/seo/SeoLandingLayout';
 
 function ContactMessageForm() {
   const { toast } = useToast();
@@ -210,7 +210,7 @@ export default function Contact() {
       />
 
       {/* Atmosphere: landmark / entrance photo first */}
-      <section className="relative isolate -mt-[var(--header-offset)] min-h-[70vh] overflow-hidden bg-[#071018] sm:min-h-[78vh]">
+      <section className="relative isolate -mt-[var(--header-offset)] min-h-[38vh] overflow-hidden bg-[#071018] sm:min-h-[48vh]">
         <SiteImage
           src={landmarkPhoto}
           alt={landmarkAlt}
@@ -225,7 +225,7 @@ export default function Contact() {
           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-heading via-heading/55 to-heading/25"
           aria-hidden
         />
-        <div className="container-px relative flex flex-col justify-end pb-8 pt-24 sm:min-h-[78vh] sm:pb-16 sm:pt-28">
+        <div className="container-px relative flex min-h-[38vh] flex-col justify-end pb-8 pt-24 sm:min-h-[48vh] sm:pb-12 sm:pt-28">
           <Breadcrumbs
             items={[{ name: t('crumb.home'), to: '/' }, { name: t('nav.contact') }]}
             className="mb-0 text-white/70 [&_a]:text-white/80 [&_a:hover]:text-white [&_[aria-current]]:text-white"
@@ -238,6 +238,20 @@ export default function Contact() {
               {t('contact.heroSub')}
             </p>
           </Reveal>
+        </div>
+      </section>
+
+      <section className="border-b border-line bg-white py-8 sm:py-10" aria-labelledby="contact-form-heading">
+        <div className="container-px">
+          <div className="mx-auto max-w-3xl rounded-2xl bg-[#f6f7f4] p-5 ring-1 ring-line sm:p-8">
+            <h2 id="contact-form-heading" className="font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+              {t('contact.send')}
+            </h2>
+            <p className="mt-1 text-sm text-muted">{t('contact.sendHint')}</p>
+            <div className="mt-5">
+              <ContactMessageForm />
+            </div>
+          </div>
         </div>
       </section>
 
@@ -276,36 +290,8 @@ export default function Contact() {
                 </p>
               </div>
 
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                <Button
-                  href={telUrl(undefined, site)}
-                  target="_self"
-                  variant="dealerPrimary"
-                  size="lg"
-                  icon={Phone}
-                  onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'contact' })}
-                >
-                  {t('cta.call')}: {formatPhoneDisplay(site.phones[0])}
-                </Button>
-                <Button
-                  href={whatsappUrl(undefined, site)}
-                  variant="whatsapp"
-                  size="lg"
-                  icon={MessageCircle}
-                  className="!rounded-dealer"
-                  onClick={() => trackEvent(EVENT.WHATSAPP_CLICK, { from: 'contact' })}
-                >
-                  {t('contact.chatWa')}
-                </Button>
-                <Button
-                  href={site.maps.link}
-                  variant="dealerSecondary"
-                  size="lg"
-                  icon={Navigation}
-                  onClick={() => trackEvent(EVENT.DIRECTIONS_CLICK, { from: 'contact' })}
-                >
-                  {t('home.getDirection')}
-                </Button>
+              <div className="mt-6">
+                <ShowroomCtaRow from="contact" />
               </div>
             </Reveal>
 
@@ -346,16 +332,8 @@ export default function Contact() {
             </Reveal>
           </div>
 
-          {/* Forms secondary */}
+          {/* Callback form remains available after the primary contact form. */}
           <div className="space-y-8">
-            <Reveal>
-              <h3 className="font-display text-xl font-normal tracking-tight text-ink">{t('contact.send')}</h3>
-              <p className="mt-1 text-sm text-muted">{t('contact.sendHint')}</p>
-              <div className="mt-5 border-t border-line pt-5">
-                <ContactMessageForm />
-              </div>
-            </Reveal>
-
             <Reveal delay={0.08}>
               <div id="callback" className="scroll-mt-24 border-t border-line pt-8">
                 <h3 className="font-display text-xl font-normal tracking-tight text-ink">{t('contact.callback')}</h3>

@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Facebook, Instagram } from 'lucide-react';
 import { riseProps } from '@/lib/motion';
@@ -17,30 +16,15 @@ import { useLocale } from '@/context/LocaleContext';
 import { FOOTER_PATH_KEYS } from '@/i18n/messages';
 
 const linkClass =
-  'inline-flex min-h-7 items-center py-0.5 text-xs leading-snug text-white/65 transition hover:text-white sm:min-h-8 sm:text-[13px]';
+  'inline-flex min-h-8 max-w-full items-center py-1 text-xs leading-snug text-white/70 transition hover:text-white focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8ec82] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0c0e11] sm:text-[13px]';
 
 function FooterLinkColumn({ title, links, extra, t }) {
-  const detailsRef = useRef(null);
-  const [desktop, setDesktop] = useState(false);
-
-  useEffect(() => {
-    const media = window.matchMedia('(min-width: 1024px)');
-    const sync = () => setDesktop(media.matches);
-    sync();
-    media.addEventListener?.('change', sync);
-    return () => media.removeEventListener?.('change', sync);
-  }, []);
-
-  useEffect(() => {
-    if (detailsRef.current) detailsRef.current.open = desktop;
-  }, [desktop]);
-
   return (
-    <details ref={detailsRef} className="footer-link-group">
-      <summary className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#c8ec82] sm:text-xs">
+    <section className="min-w-0">
+      <h2 className="text-[10px] font-bold uppercase tracking-[0.13em] text-[#c8ec82] sm:text-xs sm:tracking-[0.16em]">
         {title}
-      </summary>
-      <ul className="mt-1.5 space-y-0 sm:mt-2">
+      </h2>
+      <ul className="mt-2 space-y-0.5 sm:mt-3">
         {links.map((link) => (
           <li key={link.to}>
             <Link to={link.to} className={linkClass}>
@@ -50,7 +34,7 @@ function FooterLinkColumn({ title, links, extra, t }) {
         ))}
         {extra}
       </ul>
-    </details>
+    </section>
   );
 }
 
@@ -64,17 +48,17 @@ export function Footer() {
   return (
     <footer className="relative mt-auto overflow-x-hidden border-t border-white/10 bg-[#0c0e11] pb-[calc(5rem+env(safe-area-inset-bottom))] text-white">
       <div className="container-px py-5 sm:py-7">
-        <motion.div className="grid grid-cols-2 gap-x-4 gap-y-4 sm:gap-x-7 sm:gap-y-6 lg:grid-cols-3 xl:grid-cols-6" {...riseProps()}>
-          <div className="col-span-2 border-b border-white/10 pb-3 sm:col-span-1 sm:border-0 sm:pb-0">
-            <p className="font-display text-lg font-semibold tracking-tight sm:text-xl">Biswajit <span className="text-[#c8ec82]">Power Hub</span></p>
-            <address className="mt-1.5 max-w-xs not-italic text-[11px] leading-relaxed text-white/55 sm:text-xs">
+        <motion.div className="grid grid-cols-2 gap-x-5 gap-y-6 sm:grid-cols-3 sm:gap-x-7 lg:grid-cols-4 xl:grid-cols-7" {...riseProps()}>
+          <div className="col-span-2 min-w-0 border-b border-white/10 pb-4 sm:col-span-1 sm:border-0 sm:pb-0">
+            <p className="font-display text-base font-semibold leading-tight tracking-tight sm:text-lg">Biswajit <span className="text-[#c8ec82]">Power Hub</span></p>
+            <address className="mt-2 max-w-xs break-words not-italic text-xs leading-relaxed text-white/60">
               {addressLine}
             </address>
-            <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
               <a
                 href={telUrl(primaryPhone, site)}
                 onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'footer' })}
-                className="font-semibold text-white hover:text-[#c8ec82]"
+                className="min-h-8 py-1 font-semibold text-white hover:text-[#c8ec82] focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8ec82]"
               >
                 {formatPhoneDisplay(primaryPhone)}
               </a>
@@ -83,7 +67,7 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => trackEvent(EVENT.WHATSAPP_CLICK, { from: 'footer' })}
-                className="font-semibold text-white hover:text-[#c8ec82]"
+                className="min-h-8 py-1 font-semibold text-white hover:text-[#c8ec82] focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8ec82]"
               >
                 {t('cta.whatsapp')}
               </a>
@@ -145,6 +129,16 @@ export function Footer() {
             ]}
           />
           <FooterLinkColumn title={t('footer.support')} t={t} links={FOOTER_QUICK_LINKS} />
+          <FooterLinkColumn
+            title={t('footer.legal') || 'Legal & Gallery'}
+            t={t}
+            links={[
+              { label: 'Gallery', to: '/gallery' },
+              { label: 'Sales Terms & Warranty', to: '/sales-terms' },
+              { label: 'Terms & Conditions', to: '/terms' },
+              { label: 'Privacy Policy', to: '/privacy' },
+            ]}
+          />
         </motion.div>
       </div>
 
@@ -156,26 +150,7 @@ export function Footer() {
             </p>
             <p className="mt-1 max-w-xl text-[11px] leading-snug text-white/40">{t('footer.rangeNote')}</p>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 text-[11px] sm:gap-x-3 sm:text-sm">
-            <Link to="/terms" className="text-white/50 hover:text-white">
-              {t('footer.terms')}
-            </Link>
-            <Link to="/sales-terms" className="text-white/50 hover:text-white">
-              {t('salesTerms.footer')}
-            </Link>
-            <Link to="/gallery" className="text-white/50 hover:text-white">
-              {t('footer.gallery')}
-            </Link>
-            <Link to="/privacy" className="text-white/50 hover:text-white">
-              {t('footer.privacyShort')}
-            </Link>
-            <Link to="/about" className="text-white/50 hover:text-white">
-              {t('footer.about')}
-            </Link>
-            <Link to="/social" className="text-white/50 hover:text-white">
-              {t('social.nav')}
-            </Link>
-          </div>
+          <p className="text-[11px] text-white/45 sm:text-right sm:text-xs">Berhampore · Murshidabad</p>
         </div>
       </div>
     </footer>

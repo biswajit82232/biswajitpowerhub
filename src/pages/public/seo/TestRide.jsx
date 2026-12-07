@@ -43,6 +43,18 @@ export default function TestRide() {
       breadcrumbs={[{ name: t('crumb.home'), to: '/' }, { name: t('page.testRide') }]}
       jsonLd={jsonLd}
     >
+      <div className="test-ride-booking-card !mt-0 !mb-7">
+        <h2 className="!mt-0 font-display text-2xl font-normal tracking-tight text-ink">
+          {t('ride.bookOnline')}
+        </h2>
+        <p className="mt-1 text-sm text-body">
+          {t('ride.bookHint')}
+        </p>
+        <div className="mt-5">
+          <TestRideForm scooters={scooters || []} />
+        </div>
+      </div>
+
       <h2>How to Book a Free Test Ride</h2>
       <p>
         How to book a free test ride in Berhampore: simply walk into Biswajit Power Hub at Chunakhali Bus
@@ -64,18 +76,6 @@ export default function TestRide() {
           <Link to="/battery-upgrade-berhampore">battery upgrades</Link> after the ride
         </li>
       </ul>
-
-      <div className="test-ride-booking-card">
-        <h2 className="!mt-0 font-display text-2xl font-normal tracking-tight text-ink">
-          {t('ride.bookOnline')}
-        </h2>
-        <p className="mt-1 text-sm text-body">
-          {t('ride.bookHint')}
-        </p>
-        <div className="mt-5">
-          <TestRideForm scooters={scooters || []} />
-        </div>
-      </div>
 
       <p>
         Customers across Murshidabad appreciate that we never rush the decision — sit on multiple models,

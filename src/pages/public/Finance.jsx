@@ -1,17 +1,13 @@
-import { Phone, MessageCircle } from 'lucide-react';
 import { SEO } from '@/components/common/SEO';
 import { DealerPageHero } from '@/components/common/DealerPageHero';
+import { ShowroomCtaRow } from '@/components/seo/SeoLandingLayout';
 import { LocateUs } from '@/components/sections/LocateUs';
-import Button from '@/components/ui/Button';
 import { EMICalculator } from '@/features/emi/EMICalculator';
 import { EVSimulator } from '@/features/simulator/EVSimulator';
 import { useAsync } from '@/hooks/useAsync';
 import { getScooters } from '@/features/scooters/scooterService';
 import { useFinance } from '@/context/FinanceSettingsContext';
-import { useSite } from '@/context/SiteSettingsContext';
-import { telUrl, whatsappUrl } from '@/config/site';
 import { breadcrumbList } from '@/lib/schemaHelpers';
-import { trackEvent, EVENT } from '@/lib/tracking';
 import { SCOOTERS } from '@/data/scooters';
 import { useLocale } from '@/context/LocaleContext';
 
@@ -21,7 +17,6 @@ const FINANCE_WA =
 export default function FinancePage() {
   const { data: scooters, loading } = useAsync(() => getScooters(), []);
   const { settings } = useFinance();
-  const { site } = useSite();
   const { t } = useLocale();
   const list = scooters?.length ? scooters : SCOOTERS;
 
@@ -46,26 +41,8 @@ export default function FinancePage() {
         subtitle={t('fin.sub')}
         breadcrumbs={[{ name: t('crumb.home'), to: '/' }, { name: t('nav.finance') }]}
       >
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Button
-              href={telUrl(undefined, site)}
-              target="_self"
-              variant="dealerPrimary"
-              icon={Phone}
-              onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'finance-page' })}
-            >
-              {t('cta.callShowroom')}
-            </Button>
-            <Button
-              href={whatsappUrl(FINANCE_WA, site)}
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="dealerSecondary"
-              icon={MessageCircle}
-              onClick={() => trackEvent(EVENT.WHATSAPP_CLICK, { from: 'finance-page' })}
-            >
-              {t('fin.wa')}
-            </Button>
+          <div className="mt-6 max-w-md">
+            <ShowroomCtaRow from="finance-page" whatsappMessage={FINANCE_WA} />
           </div>
       </DealerPageHero>
 
