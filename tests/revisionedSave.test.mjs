@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { REVISION_CONFLICT_MESSAGE, saveAtRevision } from '../src/lib/revisionedSave.js';
+import { REVISION_CONFLICT_MESSAGE, REVISION_REQUIRED_MESSAGE, saveAtRevision } from '../src/lib/revisionedSave.js';
 import { buildSitePhotosUpdatePayload } from '../src/lib/sitePhotos.js';
 
 test('revisioned save rejects stale concurrent settings edits instead of overwriting', async () => {
@@ -28,6 +28,18 @@ test('revisioned save exposes storage errors for a retry rather than reporting l
     }),
     /Network unavailable/,
   );
+});
+
+test('revisioned save refuses stale fallback form data without loading its own current revision', async () => {
+  let writeCount = 0;
+  await assert.rejects(
+    saveAtRevision({
+      expectedRevision: null,
+      conditionalWrite: async () => { writeCount += 1; return { ok: true }; },
+    }),
+    { message: REVISION_REQUIRED_MESSAGE },
+  );
+  assert.equal(writeCount, 0);
 });
 
 test('photo-only save does not advance settings revision; Inventory and Battery saves can follow and repeat', async () => {

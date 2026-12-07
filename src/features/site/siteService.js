@@ -265,12 +265,6 @@ export async function saveSiteSettings(settings) {
     };
     const savedRow = await withTimeout(saveAtRevision({
       expectedRevision: settings._updatedAt,
-      readRevision: async () => {
-        const { data: current, error: readError } = await supabase
-          .from('site_settings').select('updated_at').eq('id', ROW_ID).maybeSingle();
-        if (readError) throw readError;
-        return current?.updated_at || null;
-      },
       conditionalWrite: async (expectedRevision) => {
         let update = supabase.from('site_settings').update(row).eq('id', ROW_ID);
         update = expectedRevision ? update.eq('updated_at', expectedRevision) : update.is('updated_at', null);

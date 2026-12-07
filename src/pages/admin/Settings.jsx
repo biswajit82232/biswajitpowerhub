@@ -83,7 +83,7 @@ function formFromSite(data) {
 
 export default function Settings() {
   const { toast } = useToast();
-  const { site, saveSiteSettings } = useSite();
+  const { site, saveSiteSettings, settingsVerified, refresh: refreshSiteSettings } = useSite();
   const { data, loading, error, refetch } = useAsync(() => getSiteSettings(), []);
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -122,6 +122,11 @@ export default function Settings() {
 
   const onSave = async (e) => {
     e.preventDefault();
+    if (isSupabaseConfigured && (!settingsVerified || !form?._updatedAt)) {
+      toast('Latest cloud settings are not verified yet. Refresh settings before saving.', 'error');
+      refreshSiteSettings();
+      return;
+    }
     const phones = form.phones.map((p) => p.replace(/\D/g, '')).filter(Boolean);
     if (!phones.length) {
       toast('Add at least one phone number.', 'error');
@@ -216,6 +221,13 @@ export default function Settings() {
       {!isSupabaseConfigured && (
         <div className="mb-5 max-w-3xl rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-700">
           Demo mode — settings save to this browser only. Connect Supabase to sync everywhere.
+        </div>
+      )}
+
+      {isSupabaseConfigured && (!settingsVerified || !form?._updatedAt) && (
+        <div role="status" className="mb-5 max-w-3xl rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          Cloud settings are not verified yet. Saving is disabled until the latest settings and revision load.
+          <button type="button" className="ml-2 font-semibold underline" onClick={refreshSiteSettings}>Retry</button>
         </div>
       )}
 
@@ -628,7 +640,7 @@ export default function Settings() {
 
         <div className="fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-40 border-t border-line bg-white px-4 py-3 lg:bottom-0 lg:left-64">
           <div className="mx-auto flex max-w-3xl justify-end">
-            <Button type="submit" variant="primary" size="lg" icon={Save} loading={saving} className="w-full sm:w-auto">
+            <Button type="submit" variant="primary" size="lg" icon={Save} loading={saving} disabled={isSupabaseConfigured && (!settingsVerified || !form?._updatedAt)} className="w-full sm:w-auto">
               Save Settings
             </Button>
           </div>
