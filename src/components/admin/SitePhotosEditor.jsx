@@ -9,6 +9,7 @@ import { useAsync } from '@/hooks/useAsync';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { SiteImage } from '@/components/common/SiteImage';
 import { ImageUploadGuidance } from '@/components/admin/ImageUploadGuidance';
+import { syncSitePhotoDraft } from '@/lib/sitePhotos';
 
 function SlotEditor({ title, hint, slot, onChange, folder, maxW, maxH, guidance }) {
   const inputRef = useRef(null);
@@ -98,11 +99,14 @@ export function SitePhotosEditor() {
   const { photos, savePhotos } = useSitePhotos();
   const { data: scooters } = useAsync(() => getScooters(), []);
   const [draft, setDraft] = useState(() => structuredClone(photos));
+  const previousPhotos = useRef(photos);
   const [saving, setSaving] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
-    setDraft(structuredClone(photos));
+    const previous = previousPhotos.current;
+    previousPhotos.current = photos;
+    setDraft((current) => syncSitePhotoDraft(previous, photos, current));
   }, [photos]);
 
   useEffect(() => {

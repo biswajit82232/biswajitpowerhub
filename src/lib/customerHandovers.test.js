@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
-import { splitCustomerHandovers, readCustomerHandoverDrafts, writeCustomerHandoverDrafts, getPublishedCustomerHandovers, prepareCustomerHandoverForPublish } from './customerHandovers.js';
+import { applyPhotoResultToMatchingDraft, splitCustomerHandovers, readCustomerHandoverDrafts, writeCustomerHandoverDrafts, getPublishedCustomerHandovers, prepareCustomerHandoverForPublish } from './customerHandovers.js';
 import { normalizeSitePhotos } from './sitePhotos.js';
 
 const fixture = [
@@ -19,6 +19,18 @@ test('public settings retain only complete published handover entries', () => {
   assert.equal(sitePhotos.customerHandovers[0].height, 1200);
   assert.equal(sitePhotos.gallery[0].url, 'showroom.webp');
   assert.deepEqual(splitCustomerHandovers(fixture).drafts.map((entry) => entry.id), ['draft-one']);
+});
+
+test('async photo selection cannot attach one draft photo to another draft', () => {
+  const draftB = { id: 'draft-b', modelId: 'zoom', caption: 'B', imageUrl: 'existing.webp' };
+  const photoFromA = { imageData: 'data:image/webp;base64,AA==', width: 600, height: 900 };
+  assert.equal(applyPhotoResultToMatchingDraft(draftB, 'draft-a', photoFromA), draftB);
+  assert.deepEqual(applyPhotoResultToMatchingDraft({ ...draftB, id: 'draft-a' }, 'draft-a', photoFromA), {
+    ...draftB,
+    id: 'draft-a',
+    imageUrl: '',
+    ...photoFromA,
+  });
 });
 
 test('local fixture supports draft create, read, edit, and remove without publishing', () => {

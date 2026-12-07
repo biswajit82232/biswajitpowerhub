@@ -7,7 +7,7 @@ import { useAsync } from '@/hooks/useAsync';
 import { getScooters } from '@/features/scooters/scooterService';
 import { uploadCustomerHandoverPhoto } from '@/features/site/sitePhotosService';
 import { compressHandoverImage, readFileAsDataUrl } from '@/lib/compressHandoverImage';
-import { getPublishedCustomerHandovers, prepareCustomerHandoverForPublish, readCustomerHandoverDrafts, replacePublishedCustomerHandover, writeCustomerHandoverDrafts } from '@/lib/customerHandovers';
+import { applyPhotoResultToMatchingDraft, getPublishedCustomerHandovers, prepareCustomerHandoverForPublish, readCustomerHandoverDrafts, replacePublishedCustomerHandover, writeCustomerHandoverDrafts } from '@/lib/customerHandovers';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import Button from '@/components/ui/Button';
 
@@ -44,19 +44,19 @@ export function CustomerHandoversEditor() {
 
   const choosePhoto = async (file) => {
     if (!file) return;
+    const originId = form?.id;
+    if (!originId || processing || saving) return;
     setProcessing(true);
     try {
       const result = await compressHandoverImage(file);
       const imageData = await readFileAsDataUrl(result.file);
-      setForm((current) => current ? ({
-        ...current,
-        imageUrl: '',
+      setForm((current) => applyPhotoResultToMatchingDraft(current, originId, {
         imageData,
         width: result.width,
         height: result.height,
         originalBytes: result.originalBytes,
         compressedBytes: result.compressedBytes,
-      }) : current);
+      }));
       toast(`Photo prepared · ${fileSize(result.originalBytes)} → ${fileSize(result.compressedBytes)}`, 'success');
     } catch (error) {
       toast(error?.message || 'This photo could not be prepared. Choose another image.', 'error');
@@ -250,8 +250,8 @@ export function CustomerHandoversEditor() {
                   {item.published ? (
                     <Button type="button" variant="secondary" size="xs" disabled={saving} onClick={() => unpublish(item)}>{t('handoverAdmin.unpublish')}</Button>
                   ) : <>
-                    <Button type="button" variant="softBrand" size="xs" onClick={() => editDraft(item)}>{t('handoverAdmin.edit')}</Button>
-                    <Button type="button" variant="softNeutral" size="xs" icon={Trash2} onClick={() => removeDraft(item)}>{t('handoverAdmin.removeDraft')}</Button>
+                    <Button type="button" variant="softBrand" size="xs" disabled={processing || saving} onClick={() => editDraft(item)}>{t('handoverAdmin.edit')}</Button>
+                    <Button type="button" variant="softNeutral" size="xs" icon={Trash2} disabled={processing || saving} onClick={() => removeDraft(item)}>{t('handoverAdmin.removeDraft')}</Button>
                   </>}
                 </div>
               </div>

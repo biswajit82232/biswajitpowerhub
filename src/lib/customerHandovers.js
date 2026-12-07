@@ -44,6 +44,11 @@ export function getPublishedCustomerHandovers(items) {
   return splitCustomerHandovers(items).published;
 }
 
+export function applyPhotoResultToMatchingDraft(current, originatingId, photo) {
+  if (!current || current.id !== originatingId) return current;
+  return { ...current, imageUrl: '', ...photo };
+}
+
 /** Prepare the public record through an injected storage uploader for testability. */
 export async function prepareCustomerHandoverForPublish(item, uploadPhoto) {
   let imageUrl = String(item.imageUrl || '').trim();

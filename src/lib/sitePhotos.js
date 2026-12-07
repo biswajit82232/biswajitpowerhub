@@ -48,3 +48,17 @@ export function normalizeSitePhotos(raw) {
   if (raw.about) base.about = { ...base.about, ...raw.about };
   return base;
 }
+
+// Handover publication updates the shared photo settings object. Preserve any
+// unrelated, unsaved Site Photos fields while syncing that separate collection.
+export function syncSitePhotoDraft(previousPhotos, nextPhotos, currentDraft) {
+  const withoutHandovers = (value) => {
+    const fields = { ...(value || {}) };
+    delete fields.customerHandovers;
+    return fields;
+  };
+  if (JSON.stringify(withoutHandovers(previousPhotos)) === JSON.stringify(withoutHandovers(nextPhotos))) {
+    return { ...currentDraft, customerHandovers: nextPhotos?.customerHandovers || [] };
+  }
+  return structuredClone(nextPhotos);
+}
