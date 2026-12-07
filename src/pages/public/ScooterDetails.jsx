@@ -235,6 +235,10 @@ function ScooterDetailsPage({ id, initialVariantId }) {
 
             <VariantSelector scooter={scooter} selectedId={variantId} onChange={handleVariantChange} />
 
+            <div className="mt-6 min-w-0 sm:mt-7">
+              <EMICalculator price={display.price} settings={settings} scooterId={scooter.id} />
+            </div>
+
             {/* Specs + colours — top of purchase decision area */}
             <div className="mt-6 sm:mt-7">
               <h2 className="break-words font-display text-xl font-normal tracking-tight text-ink sm:text-2xl">{t('pdp.specs')}</h2>
@@ -402,47 +406,39 @@ function ScooterDetailsPage({ id, initialVariantId }) {
           </Reveal>
         </div>
 
-        {/* Features + EMI */}
-        <div className="mt-14 grid min-w-0 gap-8 lg:grid-cols-5 lg:gap-12">
-          <div className="order-2 min-w-0 lg:order-1 lg:col-span-3">
-            <div>
-              <h3 className="flex items-center gap-2 font-display text-2xl font-normal tracking-tight text-ink">
-                <Sparkles className="h-5 w-5 text-brand-500" /> {t('pdp.features')}
-              </h3>
-              <ul className="mt-4 grid grid-cols-1 gap-3">
-                {scooter.features?.map((f) => (
-                  <li key={f} className="flex items-start gap-2.5 break-words text-sm text-body">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[#3F6B12]">
+        {/* Features */}
+        <div className="mt-14 min-w-0">
+          <div>
+            <h3 className="flex items-center gap-2 font-display text-2xl font-normal tracking-tight text-ink">
+              <Sparkles className="h-5 w-5 text-brand-500" /> {t('pdp.features')}
+            </h3>
+            <ul className="mt-4 grid grid-cols-1 gap-3">
+              {scooter.features?.map((f) => (
+                <li key={f} className="flex items-start gap-2.5 break-words text-sm text-body">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[#3F6B12]">
+                    <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                  </span>
+                  {f}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {scooter.benefits?.length > 0 && (
+            <div className="mt-8 rounded-[28px] bg-[#F6F7F4] p-6">
+              <h3 className="font-display text-2xl font-normal tracking-tight text-ink">Why Riders Love It</h3>
+              <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {scooter.benefits.map((b) => (
+                  <li key={b} className="flex items-start gap-2.5 break-words text-sm font-medium text-body">
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink text-white">
                       <Check className="h-3.5 w-3.5" strokeWidth={3} />
                     </span>
-                    {f}
+                    {b}
                   </li>
                 ))}
               </ul>
             </div>
-
-            {scooter.benefits?.length > 0 && (
-              <div className="mt-8 rounded-[28px] bg-[#F6F7F4] p-6">
-                <h3 className="font-display text-2xl font-normal tracking-tight text-ink">Why Riders Love It</h3>
-                <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {scooter.benefits.map((b) => (
-                    <li key={b} className="flex items-start gap-2.5 break-words text-sm font-medium text-body">
-                      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink text-white">
-                        <Check className="h-3.5 w-3.5" strokeWidth={3} />
-                      </span>
-                      {b}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-
-          <div className="order-1 min-w-0 lg:order-2 lg:col-span-2">
-            <div className="lg:sticky lg:top-[calc(var(--header-offset)+1.5rem)] lg:self-start">
-              <EMICalculator price={display.price} settings={settings} scooterId={scooter.id} />
-            </div>
-          </div>
+          )}
         </div>
       </div>
 
