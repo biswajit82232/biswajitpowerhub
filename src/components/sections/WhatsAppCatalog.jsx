@@ -4,7 +4,6 @@ import { ScooterImage } from '@/components/common/ScooterImage';
 import { useAsync } from '@/hooks/useAsync';
 import { getScooters } from '@/features/scooters/scooterService';
 import { SCOOTERS } from '@/data/scooters';
-import { getStartingPrice } from '@/lib/scooterVariants';
 import { formatINR } from '@/lib/utils';
 import { useSaleOffers } from '@/context/SaleOffersContext';
 import { whatsappCatalogUrl } from '@/lib/whatsappLinks';
@@ -12,6 +11,7 @@ import { useSite } from '@/context/SiteSettingsContext';
 import { useSitePhotos } from '@/context/SitePhotosContext';
 import { useLocale } from '@/context/LocaleContext';
 import { trackEvent, EVENT } from '@/lib/tracking';
+import { getVerifiedStartingPrice } from '@/lib/verifiedPricing';
 
 function trackCatalog(from, extra = {}) {
   trackEvent(EVENT.WHATSAPP_CLICK, { from, channel: 'whatsapp-catalog', ...extra });
@@ -64,7 +64,8 @@ export function WhatsAppCatalog() {
           <ul className="-mx-4 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden">
             {scooters.map((scooter) => {
               const img = photos?.models?.[scooter.id]?.url || scooter.images?.[0];
-              const priceQuote = quote(getStartingPrice(scooter), scooter.id);
+              const verifiedPrice = getVerifiedStartingPrice(scooter);
+              const priceQuote = quote(verifiedPrice || 0, scooter.id);
               const price = priceQuote.sale;
               return (
                 <li
@@ -93,7 +94,7 @@ export function WhatsAppCatalog() {
                     <p className="mt-2 font-display text-sm font-normal tracking-tight text-ink">
                       {scooter.name}
                     </p>
-                    {scooter.pricingVerified === true && price ? (
+                    {verifiedPrice != null && price ? (
                       <p className={`mt-0.5 text-sm font-semibold ${priceQuote.onSale ? 'text-red-600' : 'text-body'}`}>
                         {priceQuote.onSale ? (
                           <span className="mr-1 text-xs font-medium text-muted line-through">{formatINR(priceQuote.list)}</span>

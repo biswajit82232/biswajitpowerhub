@@ -14,9 +14,9 @@ import {
 import { whatsappUrl } from '@/config/site';
 import { useSite } from '@/context/SiteSettingsContext';
 import { formatINR } from '@/lib/utils';
-import { getStartingPrice } from '@/lib/scooterVariants';
 import { trackEvent, EVENT } from '@/lib/tracking';
 import { EASE_OUT } from '@/lib/motion';
+import { getVerifiedStartingPrice } from '@/lib/verifiedPricing';
 
 const QUIZ_STEPS = [
   {
@@ -140,8 +140,8 @@ function NudgeCard({
             <p className="mt-2 text-xs font-semibold text-ink">
               <Bike className="mr-1 inline h-3.5 w-3.5" />
               {scooter.name}
-              {scooter.pricingVerified === true ? (
-                <>{' · from '}{formatINR(getStartingPrice(scooter))}</>
+              {getVerifiedStartingPrice(scooter) != null ? (
+                <>{' · from '}{formatINR(getVerifiedStartingPrice(scooter))}</>
               ) : null}
             </p>
           ) : null}

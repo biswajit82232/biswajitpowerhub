@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { ArrowUpRight, BatteryCharging, Gauge } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -22,7 +22,7 @@ export function HomeModelPrices({ scooters = [] }) {
   const { quote, offers } = useSaleOffers();
   const { settings } = useFinance();
   const { photos } = useSitePhotos();
-  const board = useMemo(() => sortByShowroomPrice(scooters, offers), [scooters, offers]);
+  const board = sortByShowroomPrice(scooters, offers);
   const [modelId, setModelId] = useState('');
   const selected = board.find((scooter) => String(scooter.id) === String(modelId)) || board[0];
   const variants = selected ? getScooterVariants(selected) : [];

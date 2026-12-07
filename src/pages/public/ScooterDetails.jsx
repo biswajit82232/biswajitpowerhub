@@ -75,7 +75,7 @@ function ScooterDetailsPage({ id, initialVariantId }) {
   const { data: scooter, loading } = useAsync(() => getScooterById(id), [id]);
   const { data: reviews } = useAsync(() => getApprovedReviews(), []);
   const { settings } = useFinance();
-  const { offers: saleOffers, quote, isBestDeal } = useSaleOffers();
+  const { offers: saleOffers, quote, isBestDeal, batteryRevision } = useSaleOffers();
   const { data: insights } = useAsync(async () => {
     const all = await getScooters();
     return getScooterInsights(all);
@@ -95,7 +95,7 @@ function ScooterDetailsPage({ id, initialVariantId }) {
         : variants[0]?.id;
       setVariantId(preferred ?? null);
     }
-  }, [scooter, initialVariantId]);
+  }, [scooter, initialVariantId, batteryRevision]);
 
   const display = scooter ? withVariant(scooter, variantId) : null;
   const packNames = scooter ? formatVariantNames(scooter) : null;

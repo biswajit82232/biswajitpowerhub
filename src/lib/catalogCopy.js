@@ -46,8 +46,8 @@ export function formatCatalogFromPrice(scooters = [], offers) {
 export function buildComparisonRows(scooters = [], offers) {
   const list = [...(scooters || [])];
   list.sort((a, b) => {
-    const pa = a.pricingVerified === true ? startingQuote(a, offers).sale : Number.POSITIVE_INFINITY;
-    const pb = b.pricingVerified === true ? startingQuote(b, offers).sale : Number.POSITIVE_INFINITY;
+    const pa = getVerifiedStartingPrice(a) != null ? startingQuote(a, offers).sale : Number.POSITIVE_INFINITY;
+    const pb = getVerifiedStartingPrice(b) != null ? startingQuote(b, offers).sale : Number.POSITIVE_INFINITY;
     if (pa !== pb) return pa - pb;
     const ia = FALLBACK_ORDER.indexOf(a.id);
     const ib = FALLBACK_ORDER.indexOf(b.id);
@@ -56,7 +56,7 @@ export function buildComparisonRows(scooters = [], offers) {
 
   return list.map((s) => {
     const quote = startingQuote(s, offers);
-    const verified = s.pricingVerified === true;
+    const verified = getVerifiedStartingPrice(s) != null;
     return {
       id: s.id,
       slug: s.id,
@@ -76,7 +76,7 @@ export function buildComparisonRows(scooters = [], offers) {
 
 /** Soft price FAQ answer from live catalog. */
 export function buildPriceFaqAnswer(scooters = [], offers) {
-  const rows = buildComparisonRows((scooters || []).filter((s) => s.pricingVerified === true), offers);
+  const rows = buildComparisonRows((scooters || []).filter((s) => getVerifiedStartingPrice(s) != null), offers);
   if (!rows.length) {
     return 'At Biswajit Power Hub, electric scooter prices depend on model and battery pack. Ask for today’s starting price and EMI at our Berhampore showroom.';
   }

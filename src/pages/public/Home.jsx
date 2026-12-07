@@ -36,13 +36,8 @@ export default function Home() {
   const { settings: financeSettings } = useFinance();
   const { offers: saleOffers } = useSaleOffers();
   const catalog = allScooters?.length ? allScooters : SCOOTERS;
-  const fromPrice = allScooters?.some((scooter) => scooter.pricingVerified === true)
-    ? formatCatalogFromPrice(allScooters, saleOffers)
-    : '';
-  const faqs = useMemo(
-    () => buildSiteFaqs(site.faqs?.length ? site.faqs : SITE_FAQS, catalog, saleOffers),
-    [site.faqs, catalog, saleOffers],
-  );
+  const fromPrice = formatCatalogFromPrice(allScooters || [], saleOffers) || '';
+  const faqs = buildSiteFaqs(site.faqs?.length ? site.faqs : SITE_FAQS, catalog, saleOffers);
 
   const heroSrc = photos?.hero?.url || financeSettings?.heroImageUrl || photos?.gallery?.find((photo) => photo?.url)?.url || null;
   const heroPreload = heroSrc ? heroImageSources(heroSrc) : null;

@@ -2,11 +2,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   createUniversalPack,
+  getUniversalBatteryRevision,
   normalizeUniversalPacks,
+  subscribeUniversalBatteryState,
   setUniversalBatteryState,
 } from '../src/lib/universalBatteryPacks.js';
 import { getInventoryPricingStatus } from '../src/lib/inventoryPricing.js';
-import { getVerifiedStartingPrice, hasVerifiedPackPrices } from '../src/lib/verifiedPricing.js';
+import { formatCatalogFromPrice } from '../src/lib/catalogCopy.js';
+import { quoteScooterPrice } from '../src/lib/salePrice.js';
+import { SCOOTERS } from '../src/data/scooters.js';
+import { getVerifiedStartingPrice, hasVerifiedPackPrices, isPricingVerified } from '../src/lib/verifiedPricing.js';
 
 const packs = normalizeUniversalPacks([
   createUniversalPack({
@@ -19,7 +24,23 @@ const packs = normalizeUniversalPacks([
   }),
 ]);
 
-test('resolved universal catalog prices verify a live model without stored variants', () => {
+test('inventory-first cold load starts quoting universal prices after battery settings hydrate', () => {
+  setUniversalBatteryState({ packs: [], scooterConfig: {} });
+  const row = { id: 'activa', price: null, variants: [] };
+  const status = getInventoryPricingStatus(row);
+  const scooter = { ...row, ...status };
+
+  assert.deepEqual(status, {
+    pricingOrigin: 'inventory',
+    pricingVerified: false,
+    verifiedVariantPrices: false,
+  });
+  assert.equal(getVerifiedStartingPrice(scooter), null);
+  assert.equal(isPricingVerified(scooter), false);
+
+  const previousRevision = getUniversalBatteryRevision();
+  let notified = 0;
+  const unsubscribe = subscribeUniversalBatteryState(() => { notified += 1; });
   setUniversalBatteryState({
     packs,
     scooterConfig: {
@@ -30,13 +51,29 @@ test('resolved universal catalog prices verify a live model without stored varia
       },
     },
   });
-  const row = { id: 'activa', price: null, variants: [] };
-  const status = getInventoryPricingStatus(row);
-  const scooter = { ...row, ...status };
+  unsubscribe();
 
-  assert.deepEqual(status, { pricingVerified: true, verifiedVariantPrices: true });
+  // The inventory object and its pre-hydration flags are unchanged. Consumers
+  // re-read the resolved catalog and its override at the point of use.
+  assert.equal(scooter.verifiedVariantPrices, false);
+  assert.equal(getUniversalBatteryRevision(), previousRevision + 1);
+  assert.equal(notified, 1);
   assert.equal(getVerifiedStartingPrice(scooter), 38999);
   assert.equal(hasVerifiedPackPrices(scooter), true);
+  assert.equal(isPricingVerified(scooter), true);
+  assert.equal(formatCatalogFromPrice([scooter]), '₹38,999');
+
+  const sale = {
+    kind: 'scooter_sale', active: true, scooterIds: ['activa'],
+    discountMode: 'percent', discountPercent: 10, priceTechnique: 'exact',
+  };
+  const offerPrice = quoteScooterPrice(getVerifiedStartingPrice(scooter), scooter.id, [sale], scooter);
+  assert.equal(offerPrice.onSale, true);
+  assert.ok(offerPrice.sale < 38999);
+
+  // A demo model with the same id remains unverified despite the hydrated catalog.
+  const seedActiva = SCOOTERS.find((model) => model.id === 'activa');
+  assert.equal(getVerifiedStartingPrice(seedActiva), null);
 });
 
 test('unpriced fallback catalog rows do not become verified', () => {
@@ -47,7 +84,11 @@ test('unpriced fallback catalog rows do not become verified', () => {
   const row = { id: 'activa', price: null, variants: [] };
   const status = getInventoryPricingStatus(row);
 
-  assert.deepEqual(status, { pricingVerified: false, verifiedVariantPrices: false });
+  assert.deepEqual(status, {
+    pricingOrigin: 'inventory',
+    pricingVerified: false,
+    verifiedVariantPrices: false,
+  });
   assert.equal(getVerifiedStartingPrice({ ...row, ...status }), null);
 });
 
@@ -63,6 +104,10 @@ test('live stored per-model pack prices remain verified when no catalog is confi
   };
   const status = getInventoryPricingStatus(row);
 
-  assert.deepEqual(status, { pricingVerified: true, verifiedVariantPrices: true });
+  assert.deepEqual(status, {
+    pricingOrigin: 'inventory',
+    pricingVerified: true,
+    verifiedVariantPrices: true,
+  });
   assert.equal(getVerifiedStartingPrice({ ...row, ...status }), 42000);
 });

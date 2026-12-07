@@ -2,10 +2,12 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { getActiveOffers } from '@/features/offers/offerService';
 import { getScooters } from '@/features/scooters/scooterService';
 import { bestDealScooterId, quotePrice, quoteScooterPrice, saleForScooter } from '@/lib/salePrice';
+import { useUniversalBatteryRevision } from '@/hooks/useUniversalBatteryRevision';
 
 const SaleOffersContext = createContext(null);
 
 export function SaleOffersProvider({ children }) {
+  const batteryRevision = useUniversalBatteryRevision();
   const [offers, setOffers] = useState([]);
   const [scooters, setScooters] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -36,6 +38,7 @@ export function SaleOffersProvider({ children }) {
       offers,
       loading,
       refresh,
+      batteryRevision,
       saleFor: (scooterId) => saleForScooter(scooterId, offers),
       quote: (listPrice, scooterId) => {
         const scooter = scooters.find((item) => String(item.id) === String(scooterId));
@@ -43,7 +46,7 @@ export function SaleOffersProvider({ children }) {
       },
       isBestDeal: (scooterId) => bestId != null && String(scooterId) === bestId,
     };
-  }, [offers, scooters, loading, refresh]);
+  }, [offers, scooters, loading, refresh, batteryRevision]);
 
   return (
     <SaleOffersContext.Provider value={value}>
@@ -59,6 +62,7 @@ export function useSaleOffers() {
       offers: [],
       loading: false,
       refresh: async () => {},
+      batteryRevision: 0,
       saleFor: () => null,
       quote: (listPrice) => quotePrice(listPrice, null),
       isBestDeal: () => false,

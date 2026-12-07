@@ -42,10 +42,10 @@ function compareRows(settings, t, offers) {
     {
       id: 'emi',
       label: t('cmp.emi'),
-      get: (s) => s.pricingVerified === true
+      get: (s) => getVerifiedStartingPrice(s) != null
         ? `${formatINR(emiFrom({ price: quoteScooterPrice(getVerifiedStartingPrice(s), s.id, offers).sale, settings }))}/mo*`
         : t('pdp.priceUnavailable'),
-      compareKey: (s) => s.pricingVerified === true
+      compareKey: (s) => getVerifiedStartingPrice(s) != null
         ? emiFrom({ price: quoteScooterPrice(getVerifiedStartingPrice(s), s.id, offers).sale, settings })
         : null,
     },
@@ -261,7 +261,7 @@ export default function Compare() {
   const { settings } = useFinance();
   const { t } = useLocale();
   const { offers } = useSaleOffers();
-  const rows = useMemo(() => compareRows(settings, t, offers), [settings, t, offers]);
+  const rows = compareRows(settings, t, offers);
   const [selected, setSelected] = useState([]);
   const tracked = useRef(false);
 

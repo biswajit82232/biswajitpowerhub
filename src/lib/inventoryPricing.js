@@ -12,6 +12,7 @@ export function getInventoryPricingStatus(row) {
     && effectiveVariants.every((variant) => Number(variant?.price) > 0);
 
   return {
+    pricingOrigin: 'inventory',
     pricingVerified: verifiedBasePrice || verifiedVariantPrices,
     verifiedVariantPrices,
   };

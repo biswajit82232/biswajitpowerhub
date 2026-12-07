@@ -3,8 +3,9 @@ import { formatINR } from '@/lib/utils';
 import { getCheapestVariant, getScooterVariants } from '@/lib/scooterVariants';
 import { useSaleOffers } from '@/context/SaleOffersContext';
 import { useLocale } from '@/context/LocaleContext';
+import { hasVerifiedPackPrices } from '@/lib/verifiedPricing';
 
-export function VariantSelector({ scooter, selectedId, onChange, showPrices = scooter?.pricingVerified === true }) {
+export function VariantSelector({ scooter, selectedId, onChange, showPrices = hasVerifiedPackPrices(scooter) }) {
   const { quote } = useSaleOffers();
   const { t } = useLocale();
   const variants = getScooterVariants(scooter);

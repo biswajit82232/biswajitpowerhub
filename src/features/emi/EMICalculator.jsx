@@ -14,6 +14,7 @@ import {
 } from '@/lib/scooterVariants';
 import { useLocale } from '@/context/LocaleContext';
 import { useSaleOffers } from '@/context/SaleOffersContext';
+import { getVerifiedStartingPrice, hasVerifiedPackPrices } from '@/lib/verifiedPricing';
 
 function Amount({ value, className }) {
   const display = useCountUp(value, { active: true, duration: 600 });
@@ -27,11 +28,14 @@ function Amount({ value, className }) {
  */
 export function EMICalculator({ price: priceProp, settings, scooterId: scooterIdProp, scooters }) {
   const { t } = useLocale();
-  const { quote } = useSaleOffers();
-  const verifiedScooters = useMemo(
-    () => (Array.isArray(scooters) ? scooters.filter((s) => s.pricingVerified === true) : []),
-    [scooters],
-  );
+  const { quote, batteryRevision } = useSaleOffers();
+  const verifiedCatalog = useMemo(() => ({
+    revision: batteryRevision,
+    scooters: Array.isArray(scooters)
+      ? scooters.filter((s) => getVerifiedStartingPrice(s) != null)
+      : [],
+  }), [scooters, batteryRevision]);
+  const verifiedScooters = verifiedCatalog.scooters;
   const showPicker = verifiedScooters.length > 0;
   const tenureOptions = settings?.tenureOptions || [6, 12, 18, 24, 36];
   const [downPct, setDownPct] = useState(settings?.downPaymentPct ?? 20);
@@ -55,28 +59,23 @@ export function EMICalculator({ price: priceProp, settings, scooterId: scooterId
     );
   }, [showPicker, verifiedScooters]);
 
-  const scooter = useMemo(
-    () => (showPicker ? verifiedScooters.find((s) => s.id === scooterId) ?? null : null),
-    [showPicker, verifiedScooters, scooterId]
-  );
+  const scooter = showPicker ? verifiedScooters.find((s) => s.id === scooterId) ?? null : null;
 
-  const variants = useMemo(
-    () => (scooter?.verifiedVariantPrices === true ? getScooterVariants(scooter) : []),
-    [scooter],
-  );
+  const resolvedVariantState = useMemo(() => ({
+    revision: batteryRevision,
+    variants: hasVerifiedPackPrices(scooter) ? getScooterVariants(scooter) : [],
+  }), [scooter, batteryRevision]);
+  const variants = resolvedVariantState.variants;
 
   useEffect(() => {
     if (!scooter) return;
-    const list = getScooterVariants(scooter);
+    const list = resolvedVariantState.variants;
     setVariantId((current) =>
       current && list.some((v) => v.id === current) ? current : list[0]?.id || ''
     );
-  }, [scooterId, scooter]);
+  }, [scooterId, scooter, resolvedVariantState]);
 
-  const selected = useMemo(
-    () => (scooter && variantId ? withVariant(scooter, variantId) : scooter),
-    [scooter, variantId]
-  );
+  const selected = scooter && variantId ? withVariant(scooter, variantId) : scooter;
 
   const listPrice = showPicker
     ? (selected?.price ?? getStartingPrice(scooter) ?? 0)
