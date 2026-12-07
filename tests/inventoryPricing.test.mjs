@@ -8,7 +8,7 @@ import {
   setUniversalBatteryState,
 } from '../src/lib/universalBatteryPacks.js';
 import { getInventoryPricingStatus } from '../src/lib/inventoryPricing.js';
-import { formatCatalogFromPrice } from '../src/lib/catalogCopy.js';
+import { buildVerifiedOfferRows, formatCatalogFromPrice } from '../src/lib/catalogCopy.js';
 import { quoteScooterPrice } from '../src/lib/salePrice.js';
 import { SCOOTERS } from '../src/data/scooters.js';
 import { getVerifiedStartingPrice, hasVerifiedPackPrices, isPricingVerified } from '../src/lib/verifiedPricing.js';
@@ -90,6 +90,27 @@ test('unpriced fallback catalog rows do not become verified', () => {
     verifiedVariantPrices: false,
   });
   assert.equal(getVerifiedStartingPrice({ ...row, ...status }), null);
+});
+
+test('offer price rows omit seed fallback prices until live inventory and pack pricing verify', () => {
+  const offer = {
+    kind: 'scooter_sale', active: true, scooterIds: ['single-light'],
+    discountMode: 'percent', discountPercent: 10, priceTechnique: 'exact',
+  };
+  const seedModel = SCOOTERS.find((model) => model.id === 'single-light');
+  setUniversalBatteryState({ packs: [], scooterConfig: {} });
+  assert.deepEqual(buildVerifiedOfferRows([seedModel], [offer]), []);
+
+  const row = { id: 'single-light', name: 'Single Light', price: null, variants: [] };
+  const scooter = { ...row, ...getInventoryPricingStatus(row) };
+  assert.deepEqual(buildVerifiedOfferRows([scooter], [offer]), []);
+
+  setUniversalBatteryState({ packs, scooterConfig: {} });
+  const rows = buildVerifiedOfferRows([scooter], [offer]);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].scooter, scooter);
+  assert.equal(rows[0].quote.list, 40000);
+  assert.equal(rows[0].quote.sale, 36000);
 });
 
 test('live stored per-model pack prices remain verified when no catalog is configured', () => {

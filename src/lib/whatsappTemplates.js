@@ -1,8 +1,9 @@
 import { formatINR } from './utils.js';
 import { emiFrom } from './finance.js';
-import { getScooterVariants, getStartingPrice } from './scooterVariants.js';
+import { getScooterVariants } from './scooterVariants.js';
 import { quoteScooterPrice } from './salePrice.js';
 import { STOCK_LABELS } from '../data/scooters.js';
+import { getVerifiedStartingPrice } from './verifiedPricing.js';
 
 export const WA_TPL_LANG_KEY = 'bph_wa_tpl_lang';
 
@@ -31,9 +32,13 @@ export function findCatalogVariant(scooter, scooterName) {
 
 function priceLine(scooter, settings, offers, variant) {
   if (!scooter) return null;
-  if (getScooterVariants(scooter).length > 1 && !variant) return null;
-  const selected = variant || getScooterVariants(scooter)[0] || null;
-  const listPrice = selected?.price ?? getStartingPrice(scooter);
+  const verifiedStartingPrice = getVerifiedStartingPrice(scooter);
+  if (verifiedStartingPrice == null) return null;
+  const variants = getScooterVariants(scooter);
+  if (variants.length > 1 && !variant) return null;
+  const selected = variant || variants[0] || null;
+  const listPrice = selected?.price ?? verifiedStartingPrice;
+  if (!Number.isFinite(Number(listPrice)) || Number(listPrice) <= 0) return null;
   const quoted = quoteScooterPrice(listPrice, scooter.id, offers, scooter);
   const price = quoted.sale;
   const emi = emiFrom({ price, settings });
@@ -128,6 +133,11 @@ export function buildQuoteMessage({
   serviceKind,
 }) {
   const pack = TPL[lang] || TPL.en;
+  if ((id === 'price' || id === 'emi') && getVerifiedStartingPrice(scooter) == null) {
+    return lang === 'bn'
+      ? 'এই মডেলের যাচাই করা বর্তমান দাম এখন উপলভ্য নয়।'
+      : 'A verified live price for this model is unavailable right now.';
+  }
   if ((id === 'price' || id === 'emi') && getScooterVariants(scooter).length > 1 && !variant) {
     return lang === 'bn'
       ? 'দাম বা EMI জানানোর আগে অনুগ্রহ করে নির্দিষ্ট ব্যাটারি প্যাকটি বেছে নিন।'

@@ -10,13 +10,14 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { useAsync } from '@/hooks/useAsync';
 import { getActiveOffers } from '@/features/offers/offerService';
 import { getScooters } from '@/features/scooters/scooterService';
-import { quoteStartingPrice } from '@/lib/salePrice';
+import { buildVerifiedOfferRows } from '@/lib/catalogCopy';
 import { telUrl, whatsappUrl } from '@/config/site';
 import { useSite } from '@/context/SiteSettingsContext';
 import { trackEvent, EVENT } from '@/lib/tracking';
 import { optimizedImageUrl, isSupabaseStorageUrl } from '@/lib/imageCdn';
 import { cn, formatINR } from '@/lib/utils';
 import { useLocale } from '@/context/LocaleContext';
+import { useSaleOffers } from '@/context/SaleOffersContext';
 import { offerHeadline, offerLook, offerSupport, presentOffers } from '@/components/offers/offerLook';
 
 function offerImage(url, size = 96) {
@@ -151,13 +152,16 @@ function OfferDetailsModal({ offer, site, open, onClose }) {
 
 function SaleModelPrices({ offer }) {
   const { data: scooters } = useAsync(() => getScooters(), []);
+  useSaleOffers();
   const ids = new Set(offer.scooterIds || []);
-  const selected = (scooters || []).filter((scooter) => ids.has(String(scooter.id)));
+  const selected = buildVerifiedOfferRows(
+    (scooters || []).filter((scooter) => ids.has(String(scooter.id))),
+    [offer],
+  );
   if (!selected.length) return null;
   return (
     <ul className="space-y-2 text-left">
-      {selected.map((scooter) => {
-        const quote = quoteStartingPrice(scooter, [offer]);
+      {selected.map(({ scooter, quote }) => {
         return (
           <li key={scooter.id} className="flex items-center justify-between gap-3 rounded-xl bg-red-50 px-3 py-2 ring-1 ring-red-100">
             <span className="font-semibold text-heading">{scooter.name}</span>

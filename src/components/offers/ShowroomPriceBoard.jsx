@@ -3,7 +3,7 @@ import { useAsync } from '@/hooks/useAsync';
 import { getScooters } from '@/features/scooters/scooterService';
 import { useSaleOffers } from '@/context/SaleOffersContext';
 import { SalePriceStack } from '@/components/common/SaleMark';
-import { quoteStartingPrice } from '@/lib/salePrice';
+import { buildVerifiedOfferRows } from '@/lib/catalogCopy';
 import { useLocale } from '@/context/LocaleContext';
 
 /** Models whose website price is coming from a showroom offer. */
@@ -11,9 +11,7 @@ export function ShowroomPriceBoard() {
   const { t } = useLocale();
   const { offers } = useSaleOffers();
   const { data: scooters } = useAsync(() => getScooters(), []);
-  const rows = (scooters || [])
-    .map((scooter) => ({ scooter, quote: quoteStartingPrice(scooter, offers) }))
-    .filter((row) => row.quote.onSale);
+  const rows = buildVerifiedOfferRows(scooters || [], offers);
 
   if (!rows.length) return null;
 

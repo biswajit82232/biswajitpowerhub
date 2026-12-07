@@ -6,6 +6,7 @@ import { useFinance } from '@/context/FinanceSettingsContext';
 import { useSaleOffers } from '@/context/SaleOffersContext';
 import { cn } from '@/lib/utils';
 import { getScooterVariants } from '@/lib/scooterVariants';
+import { getVerifiedStartingPrice, hasVerifiedPackPrices } from '@/lib/verifiedPricing';
 import {
   WA_TPL_LANG_KEY,
   buildQuoteMessage,
@@ -39,7 +40,7 @@ export function WhatsAppQuoteMenu({
   onOpen,
 }) {
   const { settings } = useFinance();
-  const { offers } = useSaleOffers();
+  const { offers, batteryRevision } = useSaleOffers();
   const { data: scooters } = useAsync(() => getScooters(), []);
   const [open, setOpen] = useState(false);
   const [lang, setLang] = useState(readTplLang);
@@ -64,7 +65,11 @@ export function WhatsAppQuoteMenu({
     () => findCatalogScooter(scooters || [], scooterName) || (scooters || []).find((s) => s.id === modelId) || null,
     [scooters, scooterName, modelId],
   );
-  const variants = useMemo(() => getScooterVariants(matched), [matched]);
+  const resolvedVariantState = useMemo(() => ({
+    revision: batteryRevision,
+    variants: getScooterVariants(matched),
+  }), [matched, batteryRevision]);
+  const variants = resolvedVariantState.variants;
   const selectedVariant = useMemo(() => {
     if (!matched) return null;
     if (variantId) return variants.find((variant) => variant.id === variantId) || null;
@@ -182,7 +187,10 @@ export function WhatsAppQuoteMenu({
                   <option value="">Select battery pack…</option>
                   {variants.map((variant) => (
                     <option key={variant.id} value={variant.id}>
-                      {variant.name} · ₹{Number(variant.price).toLocaleString('en-IN')}
+                      {variant.name}
+                      {hasVerifiedPackPrices(matched)
+                        ? ` · ₹${Number(variant.price).toLocaleString('en-IN')}`
+                        : ''}
                     </option>
                   ))}
                 </select>
@@ -190,7 +198,9 @@ export function WhatsAppQuoteMenu({
             </div>
           )}
           {templates.map((tpl) => {
-            const disabled = tpl.needsModel && (!matched || needsVariant);
+            const needsVerifiedPrice = (tpl.id === 'price' || tpl.id === 'emi')
+              && getVerifiedStartingPrice(matched) == null;
+            const disabled = tpl.needsModel && (!matched || needsVariant || needsVerifiedPrice);
             return (
               <a
                 key={tpl.id}
@@ -213,7 +223,11 @@ export function WhatsAppQuoteMenu({
                 {tpl.label}
                 {disabled && (
                   <span className="mt-0.5 block text-[10px] font-normal text-muted">
-                    {!matched ? 'Pick a model first' : 'Pick a battery pack first'}
+                    {!matched
+                      ? 'Pick a model first'
+                      : needsVariant
+                        ? 'Pick a battery pack first'
+                        : 'Verified live price unavailable'}
                   </span>
                 )}
               </a>

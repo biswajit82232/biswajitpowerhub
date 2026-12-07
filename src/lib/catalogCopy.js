@@ -5,7 +5,7 @@ import {
   formatRangeRange,
   getScooterVariants,
 } from './scooterVariants.js';
-import { quoteScooterPrice } from './salePrice.js';
+import { quoteScooterPrice, quoteStartingPrice } from './salePrice.js';
 import { getVerifiedStartingPrice } from './verifiedPricing.js';
 
 /** Editorial “best for” lines — not inventory fields. */
@@ -37,6 +37,14 @@ export function catalogMinPrice(scooters = [], offers) {
 export function formatCatalogFromPrice(scooters = [], offers) {
   const min = catalogMinPrice(scooters, offers);
   return min != null ? formatINR(min) : null;
+}
+
+/** Sale rows must only advertise prices backed by a verified inventory source. */
+export function buildVerifiedOfferRows(scooters = [], offers) {
+  return (scooters || [])
+    .filter((scooter) => getVerifiedStartingPrice(scooter) != null)
+    .map((scooter) => ({ scooter, quote: quoteStartingPrice(scooter, offers) }))
+    .filter((row) => row.quote.onSale);
 }
 
 /**
