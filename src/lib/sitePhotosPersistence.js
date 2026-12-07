@@ -11,3 +11,18 @@ export async function commitSitePhotos(next, { persistCloud, syncHero, writeLoca
   }
   return writeLocal(next);
 }
+
+export function createSitePhotosSaveQueue({ getCurrent, setCurrent, persist }) {
+  let queue = Promise.resolve();
+  return (update) => {
+    const result = queue.then(async () => {
+      const current = getCurrent();
+      const next = typeof update === 'function' ? update(current) : update;
+      const saved = await persist(next);
+      setCurrent(saved);
+      return saved;
+    });
+    queue = result.catch(() => {});
+    return result;
+  };
+}

@@ -128,7 +128,7 @@ export function SitePhotosEditor() {
   const onSave = async () => {
     setSaving(true);
     try {
-      await savePhotos(draft);
+      await savePhotos((current) => ({ ...draft, customerHandovers: current.customerHandovers }));
       toast('Site photos saved.', 'success');
     } catch (err) {
       toast(err?.message || 'Save failed.', 'error');

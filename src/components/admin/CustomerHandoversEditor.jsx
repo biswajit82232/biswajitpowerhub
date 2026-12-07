@@ -116,7 +116,7 @@ export function CustomerHandoversEditor() {
         if (writeCustomerHandoverDrafts(localRetry)) setDrafts(localRetry);
       }
       const next = replacePublishedCustomerHandover(published, record);
-      await savePhotos({ ...photos, customerHandovers: next });
+      await savePhotos((current) => ({ ...current, customerHandovers: next }));
       const remainingDrafts = drafts.filter((item) => item.id !== record.id);
       writeCustomerHandoverDrafts(remainingDrafts);
       setDrafts(remainingDrafts);
@@ -139,10 +139,8 @@ export function CustomerHandoversEditor() {
       const nextDrafts = [...drafts.filter((draft) => draft.id !== item.id), localDraft];
       if (!writeCustomerHandoverDrafts(nextDrafts)) throw new Error(t('handoverAdmin.draftStorageError'));
       setDrafts(nextDrafts);
-      await savePhotos({
-        ...photos,
-        customerHandovers: published.filter((entry) => entry.id !== item.id),
-      });
+      const nextHandovers = published.filter((entry) => entry.id !== item.id);
+      await savePhotos((current) => ({ ...current, customerHandovers: nextHandovers }));
       toast(t('handoverAdmin.unpublished'), 'success');
       setFilter('drafts');
     } catch (error) {
