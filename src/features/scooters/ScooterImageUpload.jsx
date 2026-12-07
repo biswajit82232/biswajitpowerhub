@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { ImagePlus, X, Loader2, GripVertical, AlertCircle } from 'lucide-react';
 import { uploadScooterImage } from './scooterService';
 import { cn } from '@/lib/utils';
+import { ImageUploadGuidance } from '@/components/admin/ImageUploadGuidance';
 
 const MAX_MB = 8;
 const ACCEPT = 'image/jpeg,image/png,image/webp';
@@ -59,7 +60,7 @@ export function ScooterImageUpload({ images = [], onChange, scooterId }) {
       {images.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {images.map((url, idx) => (
-            <div key={url + idx} className="group relative">
+              <div key={url + idx} className="group relative">
               <img
                 src={url}
                 alt={`Photo ${idx + 1}`}
@@ -72,7 +73,7 @@ export function ScooterImageUpload({ images = [], onChange, scooterId }) {
                 </span>
               )}
               {/* Actions */}
-              <div className="absolute inset-0 flex items-center justify-center gap-1 rounded-xl bg-heading/40 opacity-0 transition-opacity group-hover:opacity-100">
+              <div className="absolute inset-0 flex items-center justify-center gap-1 rounded-xl bg-heading/40 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
                 {idx > 0 && (
                   <button
                     type="button"
@@ -155,6 +156,7 @@ export function ScooterImageUpload({ images = [], onChange, scooterId }) {
           First photo is the cover. Hover a photo and tap ⠿ to promote it.
         </p>
       )}
+      <ImageUploadGuidance dimensions="1600 × 1200 px max" ratio="any ratio; upload preserves it" formats="JPEG / PNG / WebP" size="8 MB per original; under 500 KB is practical" destination="Inventory model cover and product photo gallery on public scooter pages" saveAction="After upload, click Save Scooter in Inventory" crop="some cards and product frames crop to 4:3" />
     </div>
   );
 }

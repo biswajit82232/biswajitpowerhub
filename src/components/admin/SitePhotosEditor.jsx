@@ -8,8 +8,10 @@ import { getScooters } from '@/features/scooters/scooterService';
 import { useAsync } from '@/hooks/useAsync';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { SiteImage } from '@/components/common/SiteImage';
+import { ImageUploadGuidance } from '@/components/admin/ImageUploadGuidance';
+import { syncSitePhotoDraft } from '@/lib/sitePhotos';
 
-function SlotEditor({ title, hint, slot, onChange, folder, maxW, maxH }) {
+function SlotEditor({ title, hint, slot, onChange, folder, maxW, maxH, guidance }) {
   const inputRef = useRef(null);
   const [uploading, setUploading] = useState(false);
   const { toast } = useToast();
@@ -88,6 +90,7 @@ function SlotEditor({ title, hint, slot, onChange, folder, maxW, maxH }) {
           </Button>
         </div>
       </div>
+      {guidance ? <ImageUploadGuidance {...guidance} /> : null}
     </div>
   );
 }
@@ -96,11 +99,14 @@ export function SitePhotosEditor() {
   const { photos, savePhotos } = useSitePhotos();
   const { data: scooters } = useAsync(() => getScooters(), []);
   const [draft, setDraft] = useState(() => structuredClone(photos));
+  const previousPhotos = useRef(photos);
   const [saving, setSaving] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
-    setDraft(structuredClone(photos));
+    const previous = previousPhotos.current;
+    previousPhotos.current = photos;
+    setDraft((current) => syncSitePhotoDraft(previous, photos, current));
   }, [photos]);
 
   useEffect(() => {
@@ -122,7 +128,7 @@ export function SitePhotosEditor() {
   const onSave = async () => {
     setSaving(true);
     try {
-      await savePhotos(draft);
+      await savePhotos((current) => ({ ...draft, customerHandovers: current.customerHandovers }));
       toast('Site photos saved.', 'success');
     } catch (err) {
       toast(err?.message || 'Save failed.', 'error');
@@ -162,6 +168,7 @@ export function SitePhotosEditor() {
         folder="hero"
         maxW={1200}
         maxH={600}
+        guidance={{ dimensions: '1200 × 600 px', ratio: '2:1', formats: 'JPEG / PNG / WebP', size: 'under 20 MB; smaller is faster', destination: 'Home hero (with existing Finance hero fallback)', saveAction: 'Click Save Photos' }}
         onChange={(hero) => setDraft((d) => ({ ...d, hero }))}
       />
 
@@ -191,11 +198,12 @@ export function SitePhotosEditor() {
           <div key={`gallery-${i}`} className="space-y-1">
             <SlotEditor
               title={`Showroom gallery ${i + 1}`}
-              hint="Recommended 800×600"
+              hint="Recommended 1200×800 (3:2 source; public frame crops to 4:3)"
               slot={g}
               folder={`gallery/${i + 1}`}
               maxW={800}
               maxH={600}
+              guidance={{ dimensions: '1200 × 800 px', ratio: '3:2 source', formats: 'JPEG / PNG / WebP', size: 'under 10 MB; under 500 KB is practical', destination: '/gallery showroom photos; fallback on About and Contact', saveAction: 'Click Save Photos', crop: 'existing public frame crops to 4:3' }}
               onChange={(next) =>
                 setDraft((d) => {
                   const gallery = [...d.gallery];
@@ -222,11 +230,12 @@ export function SitePhotosEditor() {
           <SlotEditor
             key={id}
             title={`Model — ${name}`}
-            hint="Recommended 600×400 · shown on Explore Our Range"
+            hint="Recommended 800×600 · homepage model-card overrides"
             slot={slot || { url: null, alt: '' }}
             folder={`model/${id}`}
             maxW={600}
             maxH={400}
+            guidance={{ dimensions: '800 × 600 px', ratio: '4:3 source', formats: 'JPEG / PNG / WebP', size: 'under 10 MB; under 400 KB is practical', destination: 'Home model cards, price modules and WhatsApp catalog; inventory images remain the product-page source', saveAction: 'Click Save Photos' }}
             onChange={(next) =>
               setDraft((d) => ({
                 ...d,
@@ -239,11 +248,12 @@ export function SitePhotosEditor() {
 
       <SlotEditor
         title="About page team photo"
-        hint="Recommended 800×600"
+        hint="Recommended 1200×800 (About hero crops wide)"
         slot={draft.about}
         folder="about"
         maxW={800}
         maxH={600}
+        guidance={{ dimensions: '1200 × 800 px', ratio: '3:2 source', formats: 'JPEG / PNG / WebP', size: 'under 10 MB; under 500 KB is practical', destination: '/about hero; fallback on Contact when no gallery or hero photo is set', saveAction: 'Click Save Photos', crop: 'About hero uses cover cropping' }}
         onChange={(about) => setDraft((d) => ({ ...d, about }))}
       />
     </section>
