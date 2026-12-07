@@ -8,6 +8,7 @@ import { useSite } from '@/context/SiteSettingsContext';
 import { useAsync } from '@/hooks/useAsync';
 import { getScooterInsights } from '@/features/analytics/popularityService';
 import { getScooterDiscoveryTags, sortScootersByFame } from '@/lib/catalogRank';
+import { compareStockAvailability } from '@/lib/shopperGuide';
 import { DEFAULT_RANGE_TABS } from '@/config/site';
 import { cn } from '@/lib/utils';
 import { useLocale } from '@/context/LocaleContext';
@@ -58,8 +59,8 @@ export function ExploreRange({ scooters = [], loading = false, title }) {
 
   const ranked = useMemo(() => {
     const list = scooters || [];
-    if (!insights) return list;
-    return sortScootersByFame(list, insights);
+    const byFame = insights ? sortScootersByFame(list, insights) : list;
+    return [...byFame].sort(compareStockAvailability);
   }, [scooters, insights]);
 
   const filtered = useMemo(
