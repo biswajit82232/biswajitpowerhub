@@ -34,10 +34,10 @@ function RankList({ title, rows, empty }) {
 
 export default function Analytics() {
   const { data: agg, loading, error, refetch } = useAsync(() => getEventAggregates(), []);
-  const { data: overview } = useAsync(() => getOverview(), []);
-  const { data: popularity } = useAsync(() => getPopularityEngine(), []);
-  const { data: scooters } = useAsync(() => getScooters(), []);
-  const { data: channels } = useAsync(() => getChannelCloseRates(), []);
+  const { data: overview, error: overviewError, refetch: refetchOverview } = useAsync(() => getOverview(), []);
+  const { data: popularity, error: popularityError, refetch: refetchPopularity } = useAsync(() => getPopularityEngine(), []);
+  const { data: scooters, error: scootersError, refetch: refetchScooters } = useAsync(() => getScooters(), []);
+  const { data: channels, error: channelsError, refetch: refetchChannels } = useAsync(() => getChannelCloseRates(), []);
 
   const o = overview || {};
   const resolveName = (id) => scooters?.find((s) => s.id === id || s.name === id)?.name || id;
@@ -74,6 +74,10 @@ export default function Analytics() {
       />
 
       <AsyncError error={error} onRetry={refetch} />
+      <AsyncError error={overviewError} onRetry={refetchOverview} />
+      <AsyncError error={popularityError} onRetry={refetchPopularity} />
+      <AsyncError error={scootersError} onRetry={refetchScooters} />
+      <AsyncError error={channelsError} onRetry={refetchChannels} />
 
       {loading ? (
         <div className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">

@@ -5,10 +5,10 @@ export default {
     extend: {
       colors: {
         // Showroom — black type, leaf-green actions, white page
-        bg: '#FFFFFF',
+        bg: '#F7F6F2',
         surface: '#FFFFFF',
-        'surface-alt': '#F6F7F4',
-        ink: '#212121',
+        'surface-alt': '#F1EFEA',
+        ink: '#17191B',
         go: '#81C032',
         brand: {
           DEFAULT: '#DE0039',
@@ -48,10 +48,10 @@ export default {
           600: '#002E7A',
           700: '#002566',
         },
-        heading: '#212121',
-        body: '#212121',
-        muted: '#5A6577',
-        line: '#E4E7E0',
+        heading: '#17191B',
+        body: '#303236',
+        muted: '#66676A',
+        line: '#E7E3DC',
       },
       fontFamily: {
         sans: [
@@ -85,9 +85,9 @@ export default {
         '3xl': '1rem',
       },
       boxShadow: {
-        soft: '0 10px 40px rgba(0,0,0,0.12)',
-        card: 'none',
-        'card-hover': 'none',
+        soft: '0 18px 50px rgba(20,18,16,0.10)',
+        card: '0 8px 28px rgba(20,18,16,0.055)',
+        'card-hover': '0 18px 40px rgba(20,18,16,0.12)',
         glow: 'none',
         'inner-line': 'inset 0 0 0 1px rgba(229, 231, 238, 0.9)',
       },

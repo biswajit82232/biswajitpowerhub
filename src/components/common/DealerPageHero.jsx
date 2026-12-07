@@ -4,8 +4,7 @@ import { cn } from '@/lib/utils';
 import { riseProps } from '@/lib/motion';
 
 /**
- * Showroom page header — white, large type, thin rule.
- * Same rhythm on every public page (Hero / Suzuki dealer style).
+ * Editorial page header shared across the public showroom site.
  */
 export function DealerPageHero({
   eyebrow,
@@ -16,15 +15,16 @@ export function DealerPageHero({
   className,
 }) {
   return (
-    <section className={cn('border-b border-line bg-white', className)}>
-      <div className="container-px pb-10 pt-8 sm:pb-14 sm:pt-12">
+    <section className={cn('relative isolate overflow-hidden border-b border-[#e5e1d9] bg-[#f4f2ed]', className)}>
+      <div className="pointer-events-none absolute -right-24 -top-28 -z-10 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(190,222,132,0.24),transparent_70%)]" aria-hidden />
+      <div className="container-px pb-8 pt-6 sm:pb-12 sm:pt-9">
         {breadcrumbs?.length ? (
           <Breadcrumbs items={breadcrumbs} />
         ) : null}
         {eyebrow ? (
           <p
             className={cn(
-              'text-[11px] font-semibold uppercase tracking-[0.22em] text-[#3F6B12]',
+              'text-[10px] font-bold uppercase tracking-[0.2em] text-[#6c8e35] sm:text-[11px]',
               breadcrumbs?.length ? 'mt-6' : '',
             )}
           >
@@ -33,7 +33,7 @@ export function DealerPageHero({
         ) : null}
         <motion.h1
           className={cn(
-            'max-w-4xl font-display text-4xl font-normal leading-[1.05] tracking-tight text-ink sm:text-6xl',
+            'max-w-4xl font-display text-[2.15rem] font-semibold leading-[0.98] tracking-[-0.045em] text-[#171d1a] sm:text-5xl lg:text-6xl',
             eyebrow || breadcrumbs?.length ? 'mt-3' : '',
           )}
           {...riseProps(0.04)}
@@ -41,11 +41,11 @@ export function DealerPageHero({
           {title}
         </motion.h1>
         {subtitle ? (
-          <motion.p className="mt-4 max-w-2xl text-base leading-relaxed text-body sm:text-lg" {...riseProps(0.08)}>
+          <motion.p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#626761] sm:mt-4 sm:text-base" {...riseProps(0.08)}>
             {subtitle}
           </motion.p>
         ) : null}
-        {children ? <div className="mt-6">{children}</div> : null}
+        {children ? <div className="mt-5">{children}</div> : null}
       </div>
     </section>
   );

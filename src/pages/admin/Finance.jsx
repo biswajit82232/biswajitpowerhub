@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Save } from 'lucide-react';
 import { AdminSEO } from '@/components/admin/AdminSEO';
 import { AdminHeader } from '@/components/admin/AdminHeader';
+import { AsyncError } from '@/components/admin/AsyncError';
 import { Field, Input } from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -14,7 +15,7 @@ import { isSupabaseConfigured } from '@/lib/supabase';
 export default function Finance() {
   const { toast } = useToast();
   const { refresh: refreshFinanceSettings } = useFinance();
-  const { data, loading, refetch } = useAsync(() => getFinanceSettings(), []);
+  const { data, loading, error, refetch } = useAsync(() => getFinanceSettings(), []);
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
 
@@ -59,7 +60,7 @@ export default function Finance() {
     return (
       <>
         <AdminHeader title="Finance Settings" />
-        <Skeleton className="h-96 max-w-2xl" />
+        {error ? <AsyncError error={error} onRetry={refetch} /> : <Skeleton className="h-96 max-w-2xl" />}
       </>
     );
   }

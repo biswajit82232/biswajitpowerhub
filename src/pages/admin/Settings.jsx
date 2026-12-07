@@ -4,6 +4,7 @@ import {
 } from 'lucide-react';
 import { AdminSEO } from '@/components/admin/AdminSEO';
 import { AdminHeader } from '@/components/admin/AdminHeader';
+import { AsyncError } from '@/components/admin/AsyncError';
 import { AdminToggle } from '@/components/admin/AdminToggle';
 import { AdminPushCard } from '@/components/admin/AdminPushCard';
 import { ResetAllCountsButton } from '@/components/admin/ResetAllCountsButton';
@@ -81,7 +82,7 @@ function formFromSite(data) {
 export default function Settings() {
   const { toast } = useToast();
   const { site, saveSiteSettings } = useSite();
-  const { data, loading } = useAsync(() => getSiteSettings(), []);
+  const { data, loading, error, refetch } = useAsync(() => getSiteSettings(), []);
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
   const [panel, setPanel] = useState('contact');
@@ -181,7 +182,7 @@ export default function Settings() {
     return (
       <>
         <AdminHeader title="Site Settings" />
-        <Skeleton className="h-96 max-w-3xl" />
+        {error ? <AsyncError error={error} onRetry={refetch} /> : <Skeleton className="h-96 max-w-3xl" />}
       </>
     );
   }
@@ -620,7 +621,7 @@ export default function Settings() {
           </section>
         )}
 
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white px-4 py-3 lg:left-64">
+        <div className="fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-40 border-t border-line bg-white px-4 py-3 lg:bottom-0 lg:left-64">
           <div className="mx-auto flex max-w-3xl justify-end">
             <Button type="submit" variant="primary" size="lg" icon={Save} loading={saving} className="w-full sm:w-auto">
               Save Settings

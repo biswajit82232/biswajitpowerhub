@@ -17,8 +17,6 @@ const SEED_BY_ID = Object.fromEntries(SCOOTERS.map((s) => [s.id, s]));
 function fromRow(row) {
   const seed = SEED_BY_ID[row.id];
   const images = Array.isArray(row.images) ? row.images : [];
-  const variants = Array.isArray(row.variants) ? row.variants : [];
-
   return {
     id: row.id,
     name: row.name,

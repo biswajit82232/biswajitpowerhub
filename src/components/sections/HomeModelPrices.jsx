@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { riseProps } from '@/lib/motion';
 import { ScooterImage } from '@/components/common/ScooterImage';
 import { SalePriceStack } from '@/components/common/SaleMark';
@@ -20,15 +20,19 @@ const ROLE_CLASS = {
   next: 'bg-white text-ink ring-1 ring-black/10',
 };
 
-const DRIFT_PX_PER_SEC = 36;
-
 function ModelCard({ scooter, role, priceQuote, emi, range, imgSrc, t }) {
   const colours = (scooter.colors || []).filter(Boolean).slice(0, 3);
   return (
-    <li className="w-[min(18.5rem,78vw)] shrink-0 snap-start">
+    <motion.li
+      className="min-w-0"
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+    >
       <Link
         to={`/scooters/${scooter.id}`}
-        className="flex h-full min-h-[24rem] flex-col overflow-hidden bg-[#F6F7F4] transition duration-300 hover:-translate-y-0.5"
+        className="group flex h-full min-h-[17rem] flex-col overflow-hidden rounded-2xl border border-[#e8e5df] bg-[#f6f5f1] shadow-[0_8px_22px_rgba(23,25,27,0.045)] transition duration-300 hover:-translate-y-1 hover:border-[#d5d0c8] hover:bg-white hover:shadow-[0_18px_40px_rgba(23,25,27,0.11)] sm:min-h-[21rem]"
       >
         <ScooterImage
           src={imgSrc}
@@ -38,16 +42,16 @@ function ModelCard({ scooter, role, priceQuote, emi, range, imgSrc, t }) {
           width={480}
           height={360}
           loading="lazy"
-          className="aspect-[4/3] w-full bg-white"
+          className="aspect-[1.5/1] w-full bg-white sm:aspect-[4/3]"
           fit="cover"
         />
-        <span className="flex flex-1 flex-col p-4">
+        <span className="flex flex-1 flex-col p-3 sm:p-4">
           {role === 'bestDeal' || role === 'lowest' ? (
             <span className={`mb-2 inline-flex w-fit px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${ROLE_CLASS[role]}`}>
               {t(`guide.${role}`)}
             </span>
           ) : null}
-          <span className="font-display text-2xl font-normal tracking-tight text-ink">
+          <span className="font-display text-lg font-semibold tracking-tight text-ink sm:text-2xl">
             {scooter.name}
           </span>
           {colours.length ? (
@@ -65,24 +69,19 @@ function ModelCard({ scooter, role, priceQuote, emi, range, imgSrc, t }) {
           </span>
         </span>
       </Link>
-    </li>
+    </motion.li>
   );
 }
 
 /**
- * Horizontal price board. Cheapest payable price first, with up to three
- * honest labels (lowest price, best rupee save, most km per rupee).
- * The row drifts on its own and pauses while someone is reading or swiping.
+ * All available models, ordered by current starting price.
  */
 export function HomeModelPrices({ scooters = [] }) {
   const { t } = useLocale();
   const { quote, offers } = useSaleOffers();
   const { settings } = useFinance();
   const { photos } = useSitePhotos();
-  const reduce = useReducedMotion();
   const [pack, setPack] = useState('standard');
-  const scroller = useRef(null);
-  const holds = useRef(new Set());
 
   if (!scooters.length) return null;
 
@@ -114,65 +113,12 @@ export function HomeModelPrices({ scooters = [] }) {
       onPack={setPack}
       standardLabel={t('home.batteryStandard')}
       lithiumLabel={t('home.batteryLithium')}
-      reduce={!!reduce}
-      scroller={scroller}
-      holds={holds}
       cards={cards}
     />
   );
 }
 
-function ModelRow({ title, pack, onPack, standardLabel, lithiumLabel, reduce, scroller, holds, cards }) {
-  const touchTimer = useRef(0);
-  useEffect(() => {
-    if (reduce) return undefined;
-    const el = scroller.current;
-    if (!el) return undefined;
-    let frame = 0;
-    let last = performance.now();
-    const tick = (now) => {
-      const dt = Math.min(32, now - last);
-      last = now;
-      const track = el.firstElementChild;
-      const first = track?.firstElementChild;
-      if (first && holds.current.size === 0 && !document.hidden) {
-        const gap = Number.parseFloat(getComputedStyle(track).columnGap) || 0;
-        const loopAt = first.offsetWidth + gap;
-        if (el.scrollWidth > el.clientWidth + 8) {
-          el.scrollLeft += (DRIFT_PX_PER_SEC * dt) / 1000;
-          if (el.scrollLeft >= loopAt) el.scrollLeft -= loopAt;
-        }
-      }
-      frame = window.requestAnimationFrame(tick);
-    };
-    frame = window.requestAnimationFrame(tick);
-    const onHide = () => {
-      if (document.hidden) holds.current.add('hidden');
-      else holds.current.delete('hidden');
-    };
-    document.addEventListener('visibilitychange', onHide);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.clearTimeout(touchTimer.current);
-      document.removeEventListener('visibilitychange', onHide);
-    };
-  }, [reduce, scroller, holds]);
-
-  const hold = (name) => () => {
-    holds.current.add(name);
-  };
-  const release = (name) => () => {
-    holds.current.delete(name);
-  };
-  const pauseTouch = () => {
-    window.clearTimeout(touchTimer.current);
-    holds.current.add('touch');
-  };
-  const resumeTouch = () => {
-    window.clearTimeout(touchTimer.current);
-    touchTimer.current = window.setTimeout(() => holds.current.delete('touch'), 1400);
-  };
-
+function ModelRow({ title, pack, onPack, standardLabel, lithiumLabel, cards }) {
   return (
     <section className="overflow-hidden bg-white py-8 sm:py-14" aria-labelledby="prices-heading">
       <div className="container-px">
@@ -198,34 +144,10 @@ function ModelRow({ title, pack, onPack, standardLabel, lithiumLabel, reduce, sc
           </div>
         </div>
       </div>
-      <div className="relative mt-8">
-      <div
-        ref={scroller}
-        className="no-scrollbar flex overflow-x-auto"
-        aria-label={title}
-        onPointerEnter={(event) => {
-          if (event.pointerType === 'mouse') hold('hover')();
-        }}
-        onPointerLeave={(event) => {
-          if (event.pointerType === 'mouse') release('hover')();
-        }}
-        onPointerDown={pauseTouch}
-        onPointerUp={resumeTouch}
-        onPointerCancel={resumeTouch}
-        onFocusCapture={hold('focus')}
-        onBlurCapture={release('focus')}
-      >
-        <div className={`flex w-max gap-4 py-1 ${reduce ? 'pl-4 pr-4 sm:pl-6 sm:pr-6 lg:pl-8 lg:pr-8' : 'pl-4 sm:pl-6 lg:pl-8'}`}>
-          <ul className="flex gap-4">{cards}</ul>
-          {reduce ? null : (
-            <ul className="flex gap-4" aria-hidden="true">
-              {cards}
-            </ul>
-          )}
-        </div>
-      </div>
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-white to-transparent sm:w-14" aria-hidden />
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-white to-transparent sm:w-14" aria-hidden />
+      <div className="container-px">
+        <ul className="mt-5 grid grid-cols-2 gap-3 sm:mt-7 sm:gap-4 lg:grid-cols-4" aria-label={title}>
+          {cards}
+        </ul>
       </div>
     </section>
   );

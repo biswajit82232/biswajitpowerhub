@@ -11,7 +11,7 @@ const TONES = {
 
 export function StatCard({ icon: Icon, label, value, prefix = '', suffix = '', tone = 'brand', hint }) {
   return (
-    <div className="rounded-xl bg-surface ring-1 ring-line shadow-soft sm:rounded-2xl">
+    <div className="rounded-2xl border border-[#e7e4dc] bg-white shadow-[0_8px_24px_rgba(25,28,26,0.045)] transition duration-200 hover:shadow-[0_14px_32px_rgba(25,28,26,0.085)]">
       {/* Mobile: horizontal compact row */}
       <div className="flex items-center gap-2.5 p-3 sm:hidden">
         <span className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-lg', TONES[tone])}>

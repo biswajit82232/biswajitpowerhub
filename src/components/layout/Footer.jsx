@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Facebook, Instagram } from 'lucide-react';
 import { riseProps } from '@/lib/motion';
-import { Logo } from '@/components/common/Logo';
 import {
   FOOTER_QUICK_LINKS,
   FOOTER_MODEL_LINKS,
@@ -17,15 +16,15 @@ import { useLocale } from '@/context/LocaleContext';
 import { FOOTER_PATH_KEYS } from '@/i18n/messages';
 
 const linkClass =
-  'inline-flex min-h-8 items-center py-0.5 text-[13px] leading-snug text-white/70 transition hover:text-white sm:min-h-9 sm:text-sm';
+  'inline-flex min-h-7 items-center py-0.5 text-xs leading-snug text-white/65 transition hover:text-white sm:min-h-8 sm:text-[13px]';
 
 function FooterLinkColumn({ title, links, extra, t }) {
   return (
     <div>
-      <h3 className="text-sm font-medium text-go">
+      <h3 className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#c8ec82] sm:text-xs">
         {title}
       </h3>
-      <ul className="mt-2 space-y-0.5 sm:mt-3 sm:space-y-1">
+      <ul className="mt-1.5 space-y-0 sm:mt-2">
         {links.map((l) => (
           <li key={l.to}>
             <Link to={l.to} className={linkClass}>
@@ -47,89 +46,41 @@ export function Footer() {
   const addressLine = formatShowroomAddress(site.address);
 
   return (
-    <footer className="relative mt-auto overflow-x-hidden border-t border-white/10 bg-[#0c0e11] pb-[calc(6rem+env(safe-area-inset-bottom))] text-white">
-      <div className="container-px border-b border-white/10 py-10 sm:py-14">
-        <p className="font-display text-3xl font-normal tracking-tight sm:text-5xl">
-          Biswajit <span className="text-[#B7E06A]">Power Hub</span>
-        </p>
-        <p className="mt-3 max-w-md text-sm text-white/70">{site.tagline}</p>
-      </div>
-      <div className="container-px py-8 sm:py-12">
-        <div className="mb-5 sm:mb-8 lg:mb-0 lg:hidden">
-          <Logo compact light className="origin-left scale-90 sm:scale-100" />
-          <address className="mt-2 not-italic text-xs leading-relaxed text-white/60 sm:mt-3 sm:text-sm">
-            {addressLine}
-          </address>
-          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs sm:mt-3 sm:text-sm">
-            <a
-              href={telUrl(primaryPhone, site)}
-              onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'footer' })}
-              className="font-semibold text-white hover:text-go"
-            >
-              {formatPhoneDisplay(primaryPhone)}
-            </a>
-            <span className="text-line" aria-hidden>
-              |
-            </span>
-            <a
-              href={whatsappUrl(undefined, site)}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => trackEvent(EVENT.WHATSAPP_CLICK, { from: 'footer' })}
-              className="font-semibold text-white hover:text-go"
-            >
-              {t('cta.whatsapp')}
-            </a>
-          </div>
-          <div className="mt-3 flex gap-3">
-            {site.social?.instagram ? (
-              <a href={site.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="text-white/70 hover:text-white">
-                <Instagram className="h-5 w-5" />
-              </a>
-            ) : null}
-            {site.social?.facebook ? (
-              <a href={site.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="text-white/70 hover:text-white">
-                <Facebook className="h-5 w-5" />
-              </a>
-            ) : null}
-          </div>
-        </div>
-
-        <motion.div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:gap-x-6 sm:gap-y-8 lg:grid-cols-3 xl:grid-cols-6 xl:gap-8" {...riseProps()}>
-          <div className="hidden lg:block">
-            <Logo compact light className="origin-left" />
-            <address className="mt-4 not-italic text-sm leading-relaxed text-white/60">
+    <footer className="relative mt-auto overflow-x-hidden border-t border-white/10 bg-[#0c0e11] pb-[calc(5rem+env(safe-area-inset-bottom))] text-white">
+      <div className="container-px py-5 sm:py-7">
+        <motion.div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:gap-x-7 sm:gap-y-7 lg:grid-cols-3 xl:grid-cols-6" {...riseProps()}>
+          <div className="col-span-2 border-b border-white/10 pb-4 sm:col-span-1 sm:border-0 sm:pb-0">
+            <p className="font-display text-lg font-semibold tracking-tight sm:text-xl">Biswajit <span className="text-[#c8ec82]">Power Hub</span></p>
+            <address className="mt-1.5 max-w-xs not-italic text-[11px] leading-relaxed text-white/55 sm:text-xs">
               {addressLine}
             </address>
-            <p className="mt-3">
+            <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
               <a
                 href={telUrl(primaryPhone, site)}
                 onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'footer' })}
-                className="text-sm font-semibold text-white hover:text-go"
+                className="font-semibold text-white hover:text-[#c8ec82]"
               >
                 {formatPhoneDisplay(primaryPhone)}
               </a>
-            </p>
-            <p className="mt-1">
               <a
                 href={whatsappUrl(undefined, site)}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => trackEvent(EVENT.WHATSAPP_CLICK, { from: 'footer' })}
-                className="text-sm font-semibold text-white hover:text-go"
+                className="font-semibold text-white hover:text-[#c8ec82]"
               >
                 {t('cta.whatsapp')}
               </a>
-            </p>
-            <div className="mt-4 flex gap-3">
+            </div>
+            <div className="mt-2 flex gap-2.5">
               {site.social?.instagram ? (
-                <a href={site.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="text-white/70 hover:text-white">
-                  <Instagram className="h-5 w-5" />
+                <a href={site.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="text-white/65 hover:text-white">
+                  <Instagram className="h-4 w-4" />
                 </a>
               ) : null}
               {site.social?.facebook ? (
-                <a href={site.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="text-white/70 hover:text-white">
-                  <Facebook className="h-5 w-5" />
+                <a href={site.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="text-white/65 hover:text-white">
+                  <Facebook className="h-4 w-4" />
                 </a>
               ) : null}
             </div>
@@ -186,7 +137,7 @@ export function Footer() {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="container-px flex flex-col items-center gap-1 py-3 text-center sm:flex-row sm:justify-between sm:gap-2 sm:py-5 sm:text-left">
+        <div className="container-px flex flex-col items-center gap-1 py-2.5 text-center sm:flex-row sm:justify-between sm:gap-2 sm:py-3 sm:text-left">
           <div>
             <p className="text-[11px] leading-snug text-white/50 sm:text-sm">
               © {year} {site.name}. {t('footer.copy')}

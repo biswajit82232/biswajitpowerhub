@@ -6,6 +6,30 @@
   :root {
     --header-height: 64px;
     --header-offset: calc(var(--header-height) + env(safe-area-inset-top, 0px));
+    --showroom-paper: #f7f6f2;
+    --showroom-ink: #17191b;
+    --showroom-line: #e7e3dc;
+    --showroom-accent: #9b1733;
+  }
+
+  h1, h2, h3, h4 {
+    letter-spacing: -0.035em;
+    text-wrap: pretty;
+  }
+
+  button, input, select, textarea {
+    font: inherit;
+  }
+
+  input:not([type='checkbox']):not([type='radio']), select, textarea {
+    border-radius: 0.75rem;
+    border-color: var(--showroom-line);
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--showroom-accent);
+    box-shadow: 0 0 0 3px rgb(155 23 51 / 12%);
   }
 
   html {
@@ -22,6 +46,8 @@
 
   body {
     @apply bg-bg text-body font-sans antialiased;
+    background-color: var(--showroom-paper);
+    color: var(--showroom-ink);
     text-rendering: optimizeLegibility;
     overflow-x: clip;
     overflow-wrap: anywhere;
@@ -93,16 +119,36 @@
   }
 
   .dealer-section-title {
-    font-family: Montserrat, system-ui, sans-serif;
+    font-family: Inter, Montserrat, system-ui, sans-serif;
     font-size: 2rem;
     font-weight: 400;
     letter-spacing: -0.035em;
     line-height: 1.05;
-    color: #121417;
+    color: #17191b;
   }
   @media (min-width: 768px) {
     .dealer-section-title {
       font-size: 2.75rem;
+    }
+  }
+
+  /* Shared editorial details give catalog, service and information pages one system. */
+  .container-px {
+    max-width: 1440px;
+  }
+
+  main a:not([class*='bg-']):not([class*='rounded-full']) {
+    text-underline-offset: 0.2em;
+  }
+
+  main section {
+    scroll-margin-top: var(--header-offset);
+  }
+
+  @media (min-width: 768px) {
+    .dealer-section-title {
+      font-size: clamp(2.5rem, 4vw, 3.5rem);
+      line-height: 1.02;
     }
   }
 

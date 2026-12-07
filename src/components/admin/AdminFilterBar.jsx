@@ -51,8 +51,8 @@ export function AdminFilterChip({ active, onClick, children, count, className })
       className={cn(
         'inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold transition',
         active
-          ? 'bg-heading text-white'
-          : 'bg-surface text-body ring-1 ring-line hover:bg-brand-50 hover:text-brand-700',
+          ? 'bg-[#24352a] text-white shadow-sm'
+          : 'bg-white text-body ring-1 ring-line hover:bg-[#f1f6e9] hover:text-[#516d2c]',
         className,
       )}
     >

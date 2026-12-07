@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Plus, Package, RefreshCw } from 'lucide-react';
 import { AdminSEO } from '@/components/admin/AdminSEO';
 import { AdminHeader } from '@/components/admin/AdminHeader';
+import { AsyncError } from '@/components/admin/AsyncError';
 import { CompactInventoryList, CompactInventoryItem } from '@/components/admin/CompactInventoryList';
 import { InventoryRowActions } from '@/components/admin/InventoryRowActions';
 import {
@@ -30,11 +31,12 @@ import { formatINR } from '@/lib/utils';
 
 export default function AccessoryInventory() {
   const { toast } = useToast();
-  const { data: accessories, loading, refetch } = useAsync(() => getAccessories(), []);
+  const { data: accessories, loading, error, refetch } = useAsync(() => getAccessories(), []);
   const [editing, setEditing] = useState(null);
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const [search, setSearch] = useState('');
   const [stockFilter, setStockFilter] = useState('all');
   const [categoryFilter, setCategoryFilter] = useState('all');
@@ -95,6 +97,8 @@ export default function AccessoryInventory() {
   };
 
   const handleDelete = async () => {
+    if (!confirmDelete?.id || deleting) return;
+    setDeleting(true);
     try {
       await deleteAccessory(confirmDelete.id);
       toast('Accessory deleted.', 'success');
@@ -102,6 +106,8 @@ export default function AccessoryInventory() {
       refetch();
     } catch (e) {
       toast(e.message || 'Delete failed.', 'error');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -143,13 +149,15 @@ export default function AccessoryInventory() {
         </div>
       )}
 
+      <AsyncError error={error} onRetry={refetch} />
+
       {loading ? (
         <div className="space-y-2">
           {Array.from({ length: 6 }).map((_, i) => (
             <Skeleton key={i} className="h-20 rounded-2xl" />
           ))}
         </div>
-      ) : !hasItems ? (
+      ) : error ? null : !hasItems ? (
         <EmptyState
           icon={Package}
           title="No accessories yet"
@@ -275,10 +283,10 @@ export default function AccessoryInventory() {
             Delete <span className="font-bold text-heading">{confirmDelete?.name}</span>? This cannot be undone.
           </p>
           <div className="mt-2 flex w-full gap-3">
-            <Button variant="secondary" fullWidth onClick={() => setConfirmDelete(null)}>
+            <Button variant="secondary" fullWidth onClick={() => setConfirmDelete(null)} disabled={deleting}>
               Cancel
             </Button>
-            <Button variant="danger" fullWidth onClick={handleDelete}>
+            <Button variant="danger" fullWidth onClick={handleDelete} loading={deleting} disabled={deleting}>
               Delete
             </Button>
           </div>

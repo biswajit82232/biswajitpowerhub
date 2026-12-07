@@ -106,17 +106,18 @@ export function SeoLandingLayout({
     <>
       <SEO title={title} description={description} path={path} jsonLd={jsonLd} titleTemplate={false} />
       <article>
-        <header className="border-b border-line bg-white">
-          <div className="container-px pb-10 pt-8 sm:pb-14 sm:pt-12">
+        <header className="relative isolate overflow-hidden border-b border-[#e5e1d9] bg-[#f4f2ed]">
+          <div className="pointer-events-none absolute -right-24 -top-28 -z-10 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(190,222,132,0.24),transparent_70%)]" aria-hidden />
+          <div className="container-px pb-8 pt-6 sm:pb-12 sm:pt-9">
             <Breadcrumbs items={breadcrumbs} />
             <Reveal>
-              <h1 className="mt-6 max-w-4xl font-display text-4xl font-normal leading-[1.05] tracking-tight text-ink sm:text-6xl">
+              <h1 className="mt-4 max-w-4xl font-display text-[2.15rem] font-semibold leading-[0.98] tracking-[-0.045em] text-[#171d1a] sm:mt-5 sm:text-5xl lg:text-6xl">
                 {h1}
               </h1>
               {intro ? (
-                <p className="mt-4 max-w-2xl text-base leading-relaxed text-body sm:text-lg">{intro}</p>
+                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:mt-4 sm:text-base">{intro}</p>
               ) : null}
-              <div className="mt-8">
+              <div className="mt-5 sm:mt-6">
                 <ShowroomCtaRow from={path} />
               </div>
             </Reveal>
@@ -125,13 +126,13 @@ export function SeoLandingLayout({
 
         <div className="container-px py-12 sm:py-16">
           <Reveal>
-            <div className="prose-seo mx-auto max-w-[800px] space-y-6 px-0 text-body [&_p_a]:font-semibold [&_p_a]:text-ink [&_p_a]:underline-offset-2 hover:[&_p_a]:underline [&_li_a]:font-semibold [&_li_a]:text-ink [&_li_a]:underline-offset-2 hover:[&_li_a]:underline [&_h2]:mt-10 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-normal [&_h2]:tracking-tight [&_h2]:text-ink [&_li]:leading-relaxed [&_p]:leading-relaxed [&_strong]:text-ink [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
+            <div className="prose-seo mx-auto max-w-[800px] space-y-5 px-0 text-body [&_p_a]:font-semibold [&_p_a]:text-ink [&_p_a]:underline-offset-2 hover:[&_p_a]:underline [&_li_a]:font-semibold [&_li_a]:text-ink [&_li_a]:underline-offset-2 hover:[&_li_a]:underline [&_h2]:mt-8 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:tracking-tight [&_h2]:text-ink [&_li]:leading-relaxed [&_p]:text-[0.94rem] [&_p]:leading-relaxed [&_strong]:text-ink [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
               {children}
             </div>
           </Reveal>
 
-          <div className="mx-auto mt-12 max-w-[800px] rounded-[28px] bg-[#F6F7F4] p-6 sm:p-8">
-            <p className="font-display text-2xl font-normal tracking-tight text-ink">{t('seo.visit')}</p>
+          <div className="mx-auto mt-10 max-w-[800px] rounded-3xl border border-[#e7e4dc] bg-white p-5 shadow-[0_12px_32px_rgba(25,28,26,0.055)] sm:mt-12 sm:p-8">
+            <p className="font-display text-xl font-semibold tracking-tight text-ink sm:text-2xl">{t('seo.visit')}</p>
             <p className="mt-1 text-sm text-muted">
               {t('seo.visitBefore')}
               <Link to="/scooters" className="font-semibold text-brand-600 hover:underline">

@@ -26,7 +26,7 @@ export function HeroCarousel({ heroImageUrl, fromPrice }) {
   return (
     <section
       ref={frame}
-      className="relative isolate -mt-[var(--header-offset)] flex min-h-[88dvh] flex-col overflow-hidden bg-[#071018] text-white sm:min-h-[92dvh]"
+      className="relative isolate -mt-[var(--header-offset)] flex min-h-[68dvh] flex-col overflow-hidden bg-[#071018] text-white sm:min-h-[74dvh] lg:min-h-[78dvh]"
       aria-label="Hero"
     >
       <motion.div className="absolute inset-0" style={{ scale }}>
@@ -57,9 +57,9 @@ export function HeroCarousel({ heroImageUrl, fromPrice }) {
         aria-hidden
       />
 
-      <div className="relative mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center px-5 pb-16 pt-[calc(var(--header-offset)+2rem)] text-center sm:pb-24 sm:pt-[calc(var(--header-offset)+3rem)]">
+      <div className="relative mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center px-5 pb-10 pt-[calc(var(--header-offset)+1.25rem)] text-center sm:pb-14 sm:pt-[calc(var(--header-offset)+2rem)]">
         <motion.p
-          className="font-display text-[2.35rem] font-normal leading-[0.95] tracking-tight text-white sm:text-6xl lg:text-7xl"
+          className="font-display text-[2rem] font-semibold leading-[0.98] tracking-[-0.045em] text-white sm:text-5xl lg:text-6xl"
           initial={reduce ? false : { opacity: 0, y: 22 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, ease: EASE_OUT }}
@@ -68,7 +68,7 @@ export function HeroCarousel({ heroImageUrl, fromPrice }) {
         </motion.p>
 
         <motion.h1
-          className="mt-5 max-w-2xl text-base font-medium leading-snug text-white/90 sm:text-xl"
+          className="mt-3 max-w-2xl text-lg font-semibold leading-snug text-white sm:mt-4 sm:text-2xl"
           initial={reduce ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.12, ease: EASE_OUT }}
@@ -77,17 +77,21 @@ export function HeroCarousel({ heroImageUrl, fromPrice }) {
         </motion.h1>
 
         <motion.p
-          className="mt-3 max-w-xl text-sm text-white/70 sm:text-base"
+          className="mt-3 inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs font-medium uppercase tracking-[0.12em] text-white/80 sm:text-sm"
           initial={reduce ? false : { opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.22, ease: EASE_OUT }}
         >
-          {site.tagline}
-          {fromPrice ? ` · ${t('home.fromPrice', { price: fromPrice })}` : ''}
+          <span>{site.tagline}</span>
+          {fromPrice ? (
+            <span className="rounded-full border border-[#d9f99d]/35 bg-[#d9f99d]/15 px-3 py-1.5 font-bold tracking-normal text-[#e5ffb2] shadow-[0_8px_30px_rgba(185,230,98,0.15)]">
+              {t('home.fromPrice', { price: fromPrice })}
+            </span>
+          ) : null}
         </motion.p>
 
         <motion.div
-          className="mt-8 flex flex-wrap items-center justify-center gap-3"
+          className="mt-5 flex flex-wrap items-center justify-center gap-2.5 sm:mt-6"
           initial={reduce ? false : { opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.32, ease: EASE_OUT }}

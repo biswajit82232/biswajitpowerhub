@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { AdminSEO } from '@/components/admin/AdminSEO';
 import { AdminHeader } from '@/components/admin/AdminHeader';
+import { AsyncError } from '@/components/admin/AsyncError';
 import { AdminToggle } from '@/components/admin/AdminToggle';
 import { InventoryRowActions } from '@/components/admin/InventoryRowActions';
 import Button from '@/components/ui/Button';
@@ -55,7 +56,7 @@ function formatWhen(iso) {
 
 export default function VyaparSync() {
   const { toast } = useToast();
-  const { data, loading, refetch } = useAsync(async () => {
+  const { data, loading, error, refetch } = useAsync(async () => {
     const [settings, items, scooters, accessories] = await Promise.all([
       getVyaparSettings(),
       getVyaparItems(),
@@ -321,13 +322,14 @@ export default function VyaparSync() {
         </Select>
       </div>
 
+      <AsyncError error={error} onRetry={refetch} />
       {loading ? (
         <div className="space-y-2">
           {Array.from({ length: 6 }).map((_, i) => (
             <Skeleton key={i} className="h-14" />
           ))}
         </div>
-      ) : !items.length ? (
+      ) : error ? null : !items.length ? (
         <EmptyState
           icon={CloudDownload}
           title="No Vyapar items yet"

@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -23,13 +23,13 @@ const BOTTOM_TABS = [
   { to: '/admin/callbacks', label: 'Callbacks', icon: PhoneCall, badgeKey: 'callbacks' },
 ];
 
-function AdminMark({ onNavigate }) {
+function AdminMark({ onNavigate, inverse = false }) {
   return (
     <NavLink
       to="/admin"
       end
       onClick={onNavigate}
-      className="inline-flex items-center gap-2.5 font-display text-base font-normal tracking-tight text-ink"
+      className={cn('inline-flex items-center gap-2.5 font-display text-base font-semibold tracking-tight', inverse ? 'text-white' : 'text-ink')}
     >
       <img
         src="/logo.png"
@@ -91,7 +91,7 @@ function NavItems({ onNavigate, compact, badges }) {
       {NAV_GROUPS.map((group) => (
         <div key={group.label || 'top'}>
           {group.label && (
-            <p className="mb-1 px-3.5 text-xs font-semibold text-muted">
+            <p className={cn('mb-1 px-3.5 text-[10px] font-bold uppercase tracking-[0.16em]', compact ? 'text-white/45' : 'text-muted')}>
               {group.label}
             </p>
           )}
@@ -107,8 +107,8 @@ function NavItems({ onNavigate, compact, badges }) {
                     'tap-target flex min-h-10 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition active:scale-[0.98]',
                     compact && 'min-h-11 py-3 text-[0.9375rem]',
                     isActive
-                      ? 'bg-ink text-white [&_.nav-badge]:bg-white/25'
-                      : 'text-body hover:bg-[#F6F7F4] hover:text-ink',
+                      ? 'bg-[#c8ec82] text-[#172019] shadow-sm [&_.nav-badge]:bg-black/10 [&_.nav-badge]:text-[#172019]'
+                      : compact ? 'text-white/75 hover:bg-white/10 hover:text-white' : 'text-body hover:bg-black/[0.045] hover:text-ink',
                   )
                 }
               >
@@ -130,16 +130,16 @@ function NavItems({ onNavigate, compact, badges }) {
 
 function SidebarFooter({ onSignOut }) {
   return (
-    <div className="border-t border-line pt-3">
+    <div className="border-t border-white/10 pt-3">
       {!isSupabaseConfigured && (
-        <p className="mb-2 rounded-lg bg-amber-50 px-3 py-2 text-[0.7rem] font-medium leading-snug text-amber-700">
+          <p className="mb-2 rounded-lg bg-amber-300/10 px-3 py-2 text-[0.7rem] font-medium leading-snug text-amber-100">
           Demo mode — connect Supabase to enable data & login.
         </p>
       )}
       <button
         type="button"
         onClick={onSignOut}
-        className="tap-target flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3.5 py-3 text-[0.9375rem] font-semibold text-red-500 transition hover:bg-red-50 active:scale-[0.98]"
+        className="tap-target flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3.5 py-3 text-[0.9375rem] font-semibold text-red-300 transition hover:bg-white/10 active:scale-[0.98]"
       >
         <LogOut className="h-5 w-5 shrink-0" /> Sign out
       </button>
@@ -153,6 +153,7 @@ export default function AdminLayout() {
   const location = useLocation();
   const [open, setOpen] = useState(false);
   const [badges, setBadges] = useState({});
+  const drawerRef = useRef(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -175,13 +176,48 @@ export default function AdminLayout() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!open) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    const previouslyFocused = document.activeElement;
+    document.body.style.overflow = 'hidden';
+    const focusables = () => drawerRef.current?.querySelectorAll(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])',
+    ) || [];
+    const frame = requestAnimationFrame(() => focusables()[0]?.focus());
+    const manageDrawerKeys = (event) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const items = [...focusables()];
+      if (!items.length) {
+        event.preventDefault();
+      } else if (event.shiftKey && document.activeElement === items[0]) {
+        event.preventDefault();
+        items.at(-1).focus();
+      } else if (!event.shiftKey && document.activeElement === items.at(-1)) {
+        event.preventDefault();
+        items[0].focus();
+      }
+    };
+    window.addEventListener('keydown', manageDrawerKeys);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      cancelAnimationFrame(frame);
+      window.removeEventListener('keydown', manageDrawerKeys);
+      if (previouslyFocused instanceof HTMLElement && previouslyFocused.isConnected) previouslyFocused.focus();
+    };
+  }, [open]);
+
   const handleSignOut = async () => {
     await signOut();
     navigate('/admin/login');
   };
 
   return (
-    <div className="admin-shell min-h-dvh min-h-screen bg-bg">
+    <div className="admin-shell min-h-dvh min-h-screen bg-[#f2f1ed]">
       <AdminPwaSetup />
       <a
         href="#admin-main"
@@ -189,15 +225,15 @@ export default function AdminLayout() {
       >
         Skip to admin content
       </a>
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-line bg-surface p-5 pt-[max(1.25rem,env(safe-area-inset-top))] lg:flex">
-        <AdminMark />
-        <div className="mt-8 flex-1 overflow-y-auto">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-white/10 bg-[#171d1a] p-4 pt-[max(1.25rem,env(safe-area-inset-top))] text-white lg:flex">
+        <AdminMark inverse />
+        <div className="mt-7 flex-1 overflow-y-auto">
           <NavItems badges={badges} />
         </div>
         <SidebarFooter onSignOut={handleSignOut} />
       </aside>
 
-      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-line bg-surface px-3 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] lg:hidden">
+      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-white/10 bg-[#171d1a] px-3 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] text-white shadow-lg lg:hidden">
         <div className="flex items-center gap-2">
           <AdminMark />
           {badges.total > 0 && (
@@ -206,7 +242,7 @@ export default function AdminLayout() {
             </span>
           )}
         </div>
-        <button onClick={() => setOpen(true)} className="tap-target rounded-xl p-2 text-heading" aria-label="Open menu">
+        <button onClick={() => setOpen(true)} className="tap-target rounded-xl p-2 text-white hover:bg-white/10" aria-label="Open menu" aria-expanded={open} aria-controls="admin-mobile-menu">
           <Menu className="h-5 w-5" />
         </button>
       </header>
@@ -214,17 +250,22 @@ export default function AdminLayout() {
       <AnimatePresence>
         {open && (
           <div className="fixed inset-0 z-50 lg:hidden">
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-heading/45" onClick={() => setOpen(false)} />
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-black/55 backdrop-blur-sm" onClick={() => setOpen(false)} />
             <motion.aside
+              ref={drawerRef}
+              id="admin-mobile-menu"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Admin navigation"
               initial={{ x: '-100%' }}
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-              className="absolute inset-y-0 left-0 flex w-[min(19rem,86vw)] flex-col bg-surface p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]"
+              className="absolute inset-y-0 left-0 flex w-[min(19rem,86vw)] flex-col bg-[#171d1a] p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] text-white shadow-2xl"
             >
               <div className="flex shrink-0 items-center justify-between">
-                <AdminMark onNavigate={() => setOpen(false)} />
-                <button onClick={() => setOpen(false)} className="tap-target rounded-xl p-2 text-muted" aria-label="Close">
+                <AdminMark onNavigate={() => setOpen(false)} inverse />
+                <button onClick={() => setOpen(false)} className="tap-target rounded-xl p-2 text-white/60 hover:bg-white/10 hover:text-white" aria-label="Close">
                   <X className="h-5 w-5" />
                 </button>
               </div>
@@ -238,7 +279,7 @@ export default function AdminLayout() {
       </AnimatePresence>
 
       <main id="admin-main" tabIndex={-1} className="lg:pl-64 outline-none">
-        <div className="mx-auto max-w-6xl px-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] py-3 pb-[calc(4.75rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-6 lg:pb-8">
+        <div className="mx-auto max-w-6xl px-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] py-4 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-7 lg:pb-8">
           <ErrorBoundary key={location.pathname}>
             <Suspense fallback={<PageLoader />}>
               <AdminInstallBanner />
@@ -249,7 +290,7 @@ export default function AdminLayout() {
       </main>
 
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#171d1a] pb-[env(safe-area-inset-bottom)] text-white shadow-[0_-8px_28px_rgba(0,0,0,0.18)] lg:hidden"
         aria-label="Admin primary"
       >
         <div className="mx-auto flex max-w-6xl items-stretch justify-around px-1 pt-1">
@@ -261,7 +302,7 @@ export default function AdminLayout() {
               className={({ isActive }) =>
                 cn(
                   'tap-target relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[0.65rem] font-semibold transition',
-                  isActive ? 'text-ink' : 'text-muted',
+                  isActive ? 'text-[#d8f49d]' : 'text-white/55',
                 )
               }
             >
@@ -269,7 +310,7 @@ export default function AdminLayout() {
                 <>
                   <span className="relative">
                     <tab.icon
-                      className={cn('h-5 w-5', isActive && 'text-ink')}
+                      className={cn('h-5 w-5', isActive && 'text-[#d8f49d]')}
                       strokeWidth={isActive ? 2.4 : 2}
                     />
                     {!!(tab.badgeKey && badges?.[tab.badgeKey]) && (
@@ -278,7 +319,7 @@ export default function AdminLayout() {
                       </span>
                     )}
                   </span>
-                  <span className={cn('truncate', isActive && 'text-ink')}>{tab.label}</span>
+                  <span className={cn('truncate', isActive && 'text-[#d8f49d]')}>{tab.label}</span>
                 </>
               )}
             </NavLink>
@@ -286,7 +327,7 @@ export default function AdminLayout() {
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="tap-target relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[0.65rem] font-semibold text-muted transition"
+            className="tap-target relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[0.65rem] font-semibold text-white/55 transition hover:text-white"
             aria-label="More menu"
           >
             <MoreHorizontal className="h-5 w-5" strokeWidth={2} />

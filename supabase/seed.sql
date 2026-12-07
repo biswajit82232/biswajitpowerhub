@@ -8,13 +8,13 @@ insert into public.scooters
    real_range_factor, top_speed, charging_time, warranty, motor, weight, load_capacity,
    colors, stock_status, featured, description, features, benefits, variants)
 values
-  ('single-light', 'Single Light', 'PowerHub', 'Compact, budget-friendly city runabout', 43000, 'blue',
+  ('single-light', 'Single Light', 'PowerHub', 'Compact, budget-friendly city runabout', 25999, 'blue',
    'Standard battery', '48V / 24Ah', 50, 0.82, 25, '4–5 hrs', '2 years', '250W BLDC Hub Motor', '58 kg', '130 kg',
    '["Pearl White","Matte Black","Sky Blue"]', 'in_stock', true,
    'The Single Light is our most accessible model — perfect for short daily hops, school drops, and market runs.',
    '["LED headlamp & tail lamp","Digital LCD console","Regenerative braking","Side-stand motor cut-off","Comfortable wide seat","Home charging from any 5A socket"]',
    '["No licence required for eligible riders","No registration paperwork","Two battery options — pick what fits your budget","Low running cost vs petrol"]',
-   '[{"id":"standard","name":"Standard","price":43000,"batteryType":"Standard battery","batteryCapacity":"48V / 24Ah","range":50},{"id":"lithium-pro","name":"Lithium Pro","price":55000,"batteryType":"Lithium Pro battery","batteryCapacity":"48V / 40Ah","range":65}]'),
+   '[{"id":"standard","name":"Standard","price":25999,"batteryType":"Standard battery","batteryCapacity":"48V / 24Ah","range":50},{"id":"lithium-pro","name":"Lithium Pro","price":55000,"batteryType":"Lithium Pro battery","batteryCapacity":"48V / 40Ah","range":65}]'),
 
   ('double-light', 'Double Light', 'PowerHub', 'Everyday errands, extra comfort', 45000, 'teal',
    'Standard battery', '48V / 24Ah', 60, 0.82, 25, '4–5 hrs', '2 years', '250W BLDC Hub Motor', '65 kg', '140 kg',
