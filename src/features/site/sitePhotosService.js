@@ -10,6 +10,7 @@ import { resizeImageFile } from '@/lib/resizeImage';
 import { withTimeout, FETCH_TIMEOUT_MS, MUTATION_TIMEOUT_MS, UPLOAD_TIMEOUT_MS } from '@/lib/utils';
 import { DEFAULT_SITE_PHOTOS, normalizeSitePhotos } from '@/lib/sitePhotos';
 import { commitSitePhotos } from '@/lib/sitePhotosPersistence';
+import { customerHandoverImagePath } from '@/lib/customerHandovers';
 
 // Re-export for existing importers.
 export { DEFAULT_SITE_PHOTOS, resizeImageFile };
@@ -110,9 +111,7 @@ export async function uploadCustomerHandoverPhoto(file, handoverId) {
     throw new Error('The prepared photo format is not supported. Select the photo again.');
   }
   if (isSupabaseConfigured && supabase) {
-    const extension = file.type === 'image/webp' ? 'webp' : 'jpg';
-    const id = String(handoverId || globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`).replace(/[^a-zA-Z0-9_-]/g, '');
-    const path = `customer-handovers/${id}.${extension}`;
+    const path = await customerHandoverImagePath(file, handoverId);
     const { error } = await withTimeout(
       supabase.storage
         .from('scooter-images')

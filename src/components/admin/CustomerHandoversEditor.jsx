@@ -7,7 +7,7 @@ import { useAsync } from '@/hooks/useAsync';
 import { getScooters } from '@/features/scooters/scooterService';
 import { uploadCustomerHandoverPhoto } from '@/features/site/sitePhotosService';
 import { compressHandoverImage, readFileAsDataUrl } from '@/lib/compressHandoverImage';
-import { applyPhotoResultToMatchingDraft, getPublishedCustomerHandovers, prepareCustomerHandoverForPublish, readCustomerHandoverDrafts, replacePublishedCustomerHandover, writeCustomerHandoverDrafts } from '@/lib/customerHandovers';
+import { applyPhotoResultToMatchingDraft, customerHandoverSettingsUpdate, getPublishedCustomerHandovers, prepareCustomerHandoverForPublish, readCustomerHandoverDrafts, writeCustomerHandoverDrafts } from '@/lib/customerHandovers';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import Button from '@/components/ui/Button';
 
@@ -83,7 +83,7 @@ export function CustomerHandoversEditor() {
 
   const saveDraft = () => {
     if (!validate()) return;
-    const next = [...drafts.filter((item) => item.id !== form.id), {
+    const next = [...readCustomerHandoverDrafts().filter((item) => item.id !== form.id), {
       ...form,
       imageUrl: form.imageUrl || form.imageData,
       imageData: '',
@@ -112,12 +112,11 @@ export function CustomerHandoversEditor() {
       record = await prepareCustomerHandoverForPublish(record, uploadCustomerHandoverPhoto);
       if (record.imageUrl !== form.imageUrl) {
         setForm(record);
-        const localRetry = [...drafts.filter((item) => item.id !== record.id), { ...record, published: false }];
+        const localRetry = [...readCustomerHandoverDrafts().filter((item) => item.id !== record.id), { ...record, published: false }];
         if (writeCustomerHandoverDrafts(localRetry)) setDrafts(localRetry);
       }
-      const next = replacePublishedCustomerHandover(published, record);
-      await savePhotos((current) => ({ ...current, customerHandovers: next }));
-      const remainingDrafts = drafts.filter((item) => item.id !== record.id);
+      await savePhotos(customerHandoverSettingsUpdate(record.id, record));
+      const remainingDrafts = readCustomerHandoverDrafts().filter((item) => item.id !== record.id);
       writeCustomerHandoverDrafts(remainingDrafts);
       setDrafts(remainingDrafts);
       toast(t('handoverAdmin.published'), 'success');
@@ -136,11 +135,10 @@ export function CustomerHandoversEditor() {
     setSaving(true);
     try {
       const localDraft = { ...item, published: false, imageData: '' };
-      const nextDrafts = [...drafts.filter((draft) => draft.id !== item.id), localDraft];
+      const nextDrafts = [...readCustomerHandoverDrafts().filter((draft) => draft.id !== item.id), localDraft];
       if (!writeCustomerHandoverDrafts(nextDrafts)) throw new Error(t('handoverAdmin.draftStorageError'));
       setDrafts(nextDrafts);
-      const nextHandovers = published.filter((entry) => entry.id !== item.id);
-      await savePhotos((current) => ({ ...current, customerHandovers: nextHandovers }));
+      await savePhotos(customerHandoverSettingsUpdate(item.id));
       toast(t('handoverAdmin.unpublished'), 'success');
       setFilter('drafts');
     } catch (error) {
@@ -152,7 +150,7 @@ export function CustomerHandoversEditor() {
 
   const removeDraft = (item) => {
     if (!window.confirm(t('handoverAdmin.removeDraftConfirm'))) return;
-    const next = drafts.filter((draft) => draft.id !== item.id);
+    const next = readCustomerHandoverDrafts().filter((draft) => draft.id !== item.id);
     if (!writeCustomerHandoverDrafts(next)) {
       toast(t('handoverAdmin.draftStorageError'), 'error');
       return;

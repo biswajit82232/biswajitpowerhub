@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
-import { applyPhotoResultToMatchingDraft, splitCustomerHandovers, readCustomerHandoverDrafts, writeCustomerHandoverDrafts, getPublishedCustomerHandovers, prepareCustomerHandoverForPublish } from './customerHandovers.js';
+import { applyPhotoResultToMatchingDraft, customerHandoverImagePath, customerHandoverSettingsUpdate, splitCustomerHandovers, readCustomerHandoverDrafts, writeCustomerHandoverDrafts, getPublishedCustomerHandovers, prepareCustomerHandoverForPublish } from './customerHandovers.js';
+import { createSitePhotosSaveQueue } from './sitePhotosPersistence.js';
 import { normalizeSitePhotos } from './sitePhotos.js';
 
 const fixture = [
@@ -81,4 +82,41 @@ test('isolated upload → publish save → anonymous settings reload loads the s
   assert.equal(loadedImage.width, visible[0].width);
   assert.equal(loadedImage.height, visible[0].height);
   assert.equal(loadedImage.width / loadedImage.height, 1.5);
+});
+
+test('a replacement image cannot overwrite the currently published image if the settings save fails', async () => {
+  const storage = new Map();
+  const put = async (file, id) => {
+    const path = await customerHandoverImagePath(file, id);
+    storage.set(path, await file.text());
+    return path;
+  };
+  const oldImage = new File(['original portrait'], 'old.webp', { type: 'image/webp' });
+  const newImage = new File(['replacement portrait'], 'new.webp', { type: 'image/webp' });
+  const liveSettings = { image: await put(oldImage, 'same-handover') };
+  const replacement = await put(newImage, 'same-handover');
+  // No successful settings commit: the public record continues to point to the original name and bytes.
+  assert.notEqual(replacement, liveSettings.image);
+  assert.equal(storage.get(liveSettings.image), 'original portrait');
+  assert.equal(await put(newImage, 'same-handover'), replacement);
+  assert.equal(storage.size, 2);
+});
+
+test('queued handover writes carry forward sibling photos and other handovers', async () => {
+  const existing = fixture[0];
+  const makeRecord = (id) => ({ ...existing, id, imageUrl: `https://media.example/${id}.webp` });
+  let settings = { hero: { url: 'old.jpg' }, customerHandovers: [existing] };
+  const save = createSitePhotosSaveQueue({
+    getCurrent: () => settings,
+    setCurrent: (saved) => { settings = saved; },
+    persist: async (next) => next,
+  });
+  await Promise.all([
+    save((current) => ({ ...current, hero: { url: 'new.jpg' } })),
+    save(customerHandoverSettingsUpdate('a', makeRecord('a'))),
+    save(customerHandoverSettingsUpdate(existing.id)),
+    save(customerHandoverSettingsUpdate('b', makeRecord('b'))),
+  ]);
+  assert.deepEqual(settings.customerHandovers.map((item) => item.id), ['a', 'b']);
+  assert.equal(settings.hero.url, 'new.jpg');
 });

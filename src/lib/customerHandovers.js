@@ -49,6 +49,16 @@ export function applyPhotoResultToMatchingDraft(current, originatingId, photo) {
   return { ...current, imageUrl: '', ...photo };
 }
 
+/** Derive a stable upload path for retries without replacing a different published image. */
+export async function customerHandoverImagePath(file, handoverId) {
+  const id = String(handoverId || '').replace(/[^a-zA-Z0-9_-]/g, '');
+  if (!id) throw new Error('The handover is missing its ID. Reopen the draft and retry.');
+  const extension = file.type === 'image/webp' ? 'webp' : 'jpg';
+  const bytes = await globalThis.crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+  const version = Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, '0')).join('');
+  return `customer-handovers/${id}-${version}.${extension}`;
+}
+
 /** Prepare the public record through an injected storage uploader for testability. */
 export async function prepareCustomerHandoverForPublish(item, uploadPhoto) {
   let imageUrl = String(item.imageUrl || '').trim();
@@ -63,6 +73,16 @@ export async function prepareCustomerHandoverForPublish(item, uploadPhoto) {
 
 export function replacePublishedCustomerHandover(items, item) {
   return [...getPublishedCustomerHandovers(items).filter((existing) => existing.id !== item.id), item];
+}
+
+/** Defer reading the collection until the provider's save queue runs. */
+export function customerHandoverSettingsUpdate(id, record = null) {
+  return (current) => ({
+    ...current,
+    customerHandovers: record
+      ? replacePublishedCustomerHandover(current.customerHandovers, record)
+      : getPublishedCustomerHandovers(current.customerHandovers).filter((item) => item.id !== id),
+  });
 }
 
 export function readCustomerHandoverDrafts(storage) {

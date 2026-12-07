@@ -26,3 +26,5 @@ This guide maps every supported Admin photo upload to its actual public consumer
 ## Safe verification
 
 Use local browser fixtures or an isolated non-production Supabase project. Verify upload, the explicit save/publish action, a fresh anonymous page load, and the image `load` event at `/gallery`, product/catalog destinations, offer destinations, or approved review cards as appropriate. Do not add test images to production. Do not delete a Storage object unless its references are verified across all records; the Admin remove/unpublish controls only remove a reference and preserve shared assets.
+
+For Customer Handovers, **Save draft** never uploads a new image. **Publish** uploads to public Storage before updating the Gallery; if that update fails, the image can remain in Storage even though the Gallery has not changed. Only publish with the customer’s permission.
