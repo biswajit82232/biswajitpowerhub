@@ -22,22 +22,13 @@ const ROLE_CLASS = {
 
 const DRIFT_PX_PER_SEC = 36;
 
-const THEME_DOT = {
-  blue: 'bg-sky-500',
-  teal: 'bg-teal-500',
-  sky: 'bg-sky-400',
-  green: 'bg-emerald-500',
-  indigo: 'bg-indigo-500',
-  cyan: 'bg-cyan-500',
-};
-
 function ModelCard({ scooter, role, priceQuote, emi, range, imgSrc, t }) {
-  const colours = (scooter.colors || []).filter(Boolean).slice(0, 4);
+  const colours = (scooter.colors || []).filter(Boolean).slice(0, 3);
   return (
-    <li className="w-[min(20rem,78vw)] shrink-0 snap-start">
+    <li className="w-[min(18.5rem,78vw)] shrink-0 snap-start">
       <Link
         to={`/scooters/${scooter.id}`}
-        className="flex h-full min-h-[26rem] flex-col overflow-hidden rounded-[28px] bg-[#F6F7F4] ring-1 ring-black/5 transition duration-300 hover:-translate-y-1 hover:ring-black/10"
+        className="flex h-full min-h-[24rem] flex-col overflow-hidden bg-[#F6F7F4] transition duration-300 hover:-translate-y-0.5"
       >
         <ScooterImage
           src={imgSrc}
@@ -51,8 +42,8 @@ function ModelCard({ scooter, role, priceQuote, emi, range, imgSrc, t }) {
           fit="cover"
         />
         <span className="flex flex-1 flex-col p-4">
-          {role ? (
-            <span className={`mb-2 inline-flex w-fit rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${ROLE_CLASS[role] || ROLE_CLASS.next}`}>
+          {role === 'bestDeal' || role === 'lowest' ? (
+            <span className={`mb-2 inline-flex w-fit px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${ROLE_CLASS[role]}`}>
               {t(`guide.${role}`)}
             </span>
           ) : null}
@@ -60,27 +51,14 @@ function ModelCard({ scooter, role, priceQuote, emi, range, imgSrc, t }) {
             {scooter.name}
           </span>
           {colours.length ? (
-            <span className="mt-2 flex flex-wrap items-center gap-1.5" aria-label={t('home.modelTheme')}>
-              <span className={`h-2.5 w-2.5 rounded-full ${THEME_DOT[scooter.hue] || THEME_DOT.blue}`} aria-hidden />
-              {colours.map((colour) => (
-                <span
-                  key={colour}
-                  className="rounded-full bg-white px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted ring-1 ring-black/5"
-                >
-                  {colour}
-                </span>
-              ))}
-            </span>
-          ) : scooter.hue ? (
-            <span className="mt-2 inline-flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wide text-muted">
-              <span className={`h-2.5 w-2.5 rounded-full ${THEME_DOT[scooter.hue] || THEME_DOT.blue}`} aria-hidden />
-              {t('home.modelTheme')}: {scooter.hue}
+            <span className="mt-2 text-xs text-muted" aria-label={t('home.modelTheme')}>
+              {colours.join(' · ')}
             </span>
           ) : null}
-          <span className="mt-2 text-[11px] font-medium uppercase tracking-[0.16em] text-muted">
+          <span className="mt-3 text-[11px] font-medium uppercase tracking-[0.16em] text-muted">
             {t('home.yoursFrom')}
           </span>
-          <SalePriceStack quote={priceQuote} size="sm" align="start" className="mt-2" caption={false} />
+          <SalePriceStack quote={priceQuote} size="sm" align="start" className="mt-1.5" caption={false} />
           <span className="mt-auto pt-3 text-xs font-semibold text-brand-700">
             {range ? `${range} km · ` : ''}
             {t('card.emiFrom', { amount: formatINR(emi) })}

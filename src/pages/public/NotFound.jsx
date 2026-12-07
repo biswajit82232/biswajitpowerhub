@@ -16,29 +16,25 @@ export default function NotFound() {
         noindex
         titleTemplate={false}
       />
-      <div className="px-2 pt-2 sm:px-3">
-        <div className="container-px flex flex-col items-center rounded-[28px] bg-[#121417] px-6 py-14 text-center text-white sm:py-20">
-          <span className="flex h-14 w-14 items-center justify-center rounded-full border border-white/20 text-white">
-            <Bike className="h-7 w-7" strokeWidth={1.6} />
-          </span>
-          <p className="mt-5 text-xs font-medium uppercase tracking-[0.22em] text-[#81C032]">404</p>
-          <h1 className="mt-3 font-display text-3xl font-normal tracking-tight text-white sm:text-5xl">
-            {t('nf.h1')}
-          </h1>
-          <p className="mt-3 max-w-sm text-white/75">
-            {t('nf.body')}
-          </p>
-          <div className="mt-8 flex w-full max-w-xs flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center">
-            <Button to="/" variant="dealerPrimary" icon={Home}>
-              {t('nf.home')}
-            </Button>
-            <Button to="/scooters" variant="dealerSecondary">
-              {t('nf.browse')}
-            </Button>
-            <Button to="/contact" variant="outline" className="!border-white/25 !text-white hover:!bg-white/10">
-              {t('nf.contact')}
-            </Button>
-          </div>
+      <div className="container-px flex flex-col items-start py-16 sm:py-24">
+        <Bike className="h-8 w-8 text-ink" strokeWidth={1.4} />
+        <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#3F6B12]">404</p>
+        <h1 className="mt-3 font-display text-4xl font-normal tracking-tight text-ink sm:text-6xl">
+          {t('nf.h1')}
+        </h1>
+        <p className="mt-4 max-w-md text-base text-body">
+          {t('nf.body')}
+        </p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Button to="/" variant="dealerPrimary" icon={Home}>
+            {t('nf.home')}
+          </Button>
+          <Button to="/scooters" variant="dealerSecondary">
+            {t('nf.browse')}
+          </Button>
+          <Button to="/contact" variant="outline">
+            {t('nf.contact')}
+          </Button>
         </div>
       </div>
     </>

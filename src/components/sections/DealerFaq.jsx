@@ -14,7 +14,7 @@ export function DealerFaq({ faqs, title }) {
   return (
     <section className="bg-white py-10 sm:py-14" aria-labelledby="dealer-faq-heading">
       <div className="container-px">
-        <motion.h2 id="dealer-faq-heading" className="dealer-section-title text-center" {...riseProps()}>
+        <motion.h2 id="dealer-faq-heading" className="dealer-section-title" {...riseProps()}>
           {heading}
         </motion.h2>
         <div className="mx-auto mt-8 max-w-3xl space-y-2">
@@ -22,7 +22,7 @@ export function DealerFaq({ faqs, title }) {
             <motion.div key={f.question} {...riseProps(Math.min(index, 6) * 0.05)}>
             <details
               key={f.question}
-              className="group rounded-2xl bg-[#F6F7F4] open:bg-white open:ring-1 open:ring-black/5"
+              className="group border-b border-line"
             >
               <summary className="cursor-pointer list-none px-4 py-3.5 text-sm font-normal text-ink marker:content-none sm:px-5 sm:text-base [&::-webkit-details-marker]:hidden">
                 <span className="flex items-center justify-between gap-3">
