@@ -528,8 +528,10 @@ async function fetchComponentPricingSettings() {
     const rows = await res.json();
     return rows?.[0]?.content && typeof rows[0].content === 'object' ? rows[0].content : {};
   } catch (error) {
-    console.warn('[fallback-prerender] component pricing settings unavailable; using verified legacy inventory prices only:', error.message);
-    return {};
+    // Do not treat a failed settings read as proof that component pricing is
+    // disabled: that could expose an opted-in model's preserved legacy total.
+    // Fail this build so the last known-good deployment remains in place.
+    throw new Error(`[fallback-prerender] component pricing settings unavailable; refusing to publish potentially stale totals: ${error.message}`);
   }
 }
 

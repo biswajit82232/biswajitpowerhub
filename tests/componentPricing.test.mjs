@@ -4,6 +4,7 @@ import {
   assembleComponentPrice,
   buildBatteryPriceImpact,
   getComponentTotals,
+  getCheapestVariant,
   normalizeComponentPricing,
   validateComponentPackPrices,
 } from '../src/lib/componentPricing.js';
@@ -102,6 +103,14 @@ test('price rounding is rupee based and scheduled offers apply once to assembled
   const percent = quotePrice(total, { discountMode: 'percent', discountPercent: 10, priceTechnique: 'exact' }, { scooterId: 'city' });
   assert.equal(percent.list, 40000);
   assert.equal(percent.sale, 36000);
+});
+
+test('inventory save safely finds the cheapest complete component variant', () => {
+  assert.equal(getCheapestVariant([]), null);
+  assert.deepEqual(
+    getCheapestVariant([{ id: 'larger', price: 51000 }, { id: 'lower', price: 49000 }]),
+    { id: 'lower', price: 49000 },
+  );
 });
 
 test('global battery price preview shows before and after starting totals for affected opted-in models', () => {

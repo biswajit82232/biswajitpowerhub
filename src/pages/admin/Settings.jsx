@@ -144,7 +144,7 @@ export default function Settings() {
     }
     setSaving(true);
     try {
-      await saveSiteSettings({
+      const saved = await saveSiteSettings({
         phones,
         whatsapp: form.whatsapp.replace(/\D/g, '') || `91${phones[0]}`,
         address: form.address,
@@ -174,6 +174,7 @@ export default function Settings() {
         componentPricing: form.componentPricing,
         _updatedAt: form._updatedAt,
       });
+      setForm((current) => ({ ...current, _updatedAt: saved?._updatedAt || current?._updatedAt }));
       toast('Site settings saved.', 'success');
     } catch (err) {
       toast(err.message || 'Save failed.', 'error');

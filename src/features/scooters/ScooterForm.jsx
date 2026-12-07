@@ -7,7 +7,7 @@ import { AdminToggle } from '@/components/admin/AdminToggle';
 import { formatINR, slugify } from '@/lib/utils';
 import { DEFAULT_REAL_RANGE_FACTOR } from '@/lib/rangeDefaults';
 import { normalizeVariantFields, validatePack } from '@/lib/batteryPack';
-import { getComponentTotals, normalizeComponentPricing } from '@/lib/componentPricing';
+import { getCheapestVariant, getComponentTotals, normalizeComponentPricing } from '@/lib/componentPricing';
 import {
   getUniversalBatteryPacks,
   resolveVariantsFromCatalog,
@@ -205,7 +205,7 @@ export function ScooterForm({ initial, onSubmit, onCancel, onRequestDelete, savi
       return;
     }
     const cheapest = componentEnabled
-      ? (componentTotals?.variants || []).reduce((a, b) => (a.price <= b.price ? a : b), null)
+      ? getCheapestVariant(componentTotals?.variants)
       : (variants.length
         ? variants.reduce((a, b) => (a.price <= b.price ? a : b))
         : null);

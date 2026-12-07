@@ -37,6 +37,12 @@ export function assembleComponentPrice(basePrice, batteryOnlyPrice) {
   return Math.round(base + battery);
 }
 
+export function getCheapestVariant(variants = []) {
+  return (variants || []).reduce((cheapest, candidate) => (
+    !cheapest || Number(candidate?.price) < Number(cheapest.price) ? candidate : cheapest
+  ), null);
+}
+
 export function validateComponentPackPrices(pricing) {
   for (const [id, value] of Object.entries(pricing?.packPrices || {})) {
     if (value == null || value === '') continue;

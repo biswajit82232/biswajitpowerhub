@@ -95,7 +95,7 @@ export default function Batteries() {
             <Button to="/admin/inventory" variant="secondary" size="sm">
               Open inventory
             </Button>
-            <Button type="button" size="sm" onClick={handleSave} disabled={saving || !hasUnsavedChanges || siteLoading || !settingsVerified}>
+            <Button type="button" size="sm" onClick={() => handleSave(false)} disabled={saving || !hasUnsavedChanges || siteLoading || !settingsVerified}>
               {saving ? 'Saving…' : hasUnsavedChanges ? 'Save changes' : 'Saved'}
             </Button>
           </div>
