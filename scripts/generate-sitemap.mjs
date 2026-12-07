@@ -4,7 +4,7 @@
  * Accessory detail URLs with substantive seed copy are included; thin stubs stay out.
  */
 import { writeFileSync } from 'fs';
-import { SEO_READY_SCOOTER_IDS } from '../src/data/seoReady.js';
+import { isScooterIndexable, SEO_READY_SCOOTER_IDS } from '../src/data/seoReady.js';
 import { SERVICE_LOCATIONS } from '../src/data/locations.js';
 import { BLOG_POSTS } from '../src/data/blogPosts.js';
 import { ACCESSORIES } from '../src/data/accessories.js';
@@ -70,10 +70,9 @@ const [liveScooters, liveAccessories] = await Promise.all([
   fetchPublicRows('scooters', 'id,name,description'),
   fetchPublicRows('accessories', 'id,name,description'),
 ]);
-const seoReadyIds = new Set(SEO_READY_SCOOTER_IDS);
 const scooterRows = liveScooters ?? SEO_READY_SCOOTER_IDS.map((id) => ({ id }));
 const scooterIds = [...new Set(scooterRows
-  .filter((row) => row?.id && (seoReadyIds.has(row.id) || String(row.description || '').trim().length >= 40))
+  .filter(isScooterIndexable)
   .map((row) => String(row.id)))];
 const accessoryRows = liveAccessories ?? ACCESSORIES;
 const indexableAccessories = accessoryRows.filter(

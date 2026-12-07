@@ -9,7 +9,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import { SEO_READY_SCOOTER_IDS } from '../src/data/seoReady.js';
+import { isScooterIndexable } from '../src/data/seoReady.js';
 import { SCOOTERS } from '../src/data/scooters.js';
 import { SERVICE_LOCATIONS } from '../src/data/locations.js';
 import { BLOG_POSTS } from '../src/data/blogPosts.js';
@@ -30,7 +30,6 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 const DIST = join(ROOT, 'dist');
 const BASE = (process.env.VITE_SITE_URL || 'https://biswajitpowerhub.in').replace(/\/$/, '');
-const SEO_READY = new Set(SEO_READY_SCOOTER_IDS);
 const GSC_VERIFICATION = (
   process.env.VITE_GOOGLE_SITE_VERIFICATION ||
   process.env.VITE_GSC_VERIFICATION ||
@@ -97,20 +96,20 @@ function mergeCatalog(enrichment = {}, batteryPacks = [], scooterConfig = {}) {
   const ids = new Set([...SCOOTERS.map((s) => s.id), ...Object.keys(enrichment)]);
   return [...ids].map((id) => {
     const seed = CATALOG[id] || {};
-    const live = enrichment[id] || {};
+    const live = Object.hasOwn(enrichment, id) ? enrichment[id] : null;
     const base = { ...seed, ...live, id };
-    const catalogVariants = resolveVariantsFromCatalog(base, batteryPacks, scooterConfig);
-    const variants = batteryPacks.length
+    const catalogVariants = live && batteryPacks.length ? resolveVariantsFromCatalog(base, batteryPacks, scooterConfig) : null;
+    const variants = !live ? [] : batteryPacks.length
       ? (Array.isArray(catalogVariants) ? catalogVariants : [])
-      : (Array.isArray(live.variants) && live.variants.length ? live.variants : []);
+      : (Array.isArray(live.variants) ? live.variants : []);
     return {
       ...base,
       id,
-      name: live.name || seed.name || humanizeId(id),
+      name: live?.name || seed.name || humanizeId(id),
       // Never publish a seeded/demo price in prerendered production HTML.
-      price: live.price ?? null,
+      price: live?.price ?? null,
       variants,
-      description: live.description || seed.description || '',
+      description: live?.description || seed.description || '',
     };
   }).sort((a, b) => (startingPriceOf(a) || 0) - (startingPriceOf(b) || 0));
 }
@@ -218,7 +217,7 @@ function buildRoutes(catalog, offers = []) {
       productId: id,
     };
   }),
-  ...catalog.filter((scooter) => !SCOOTER_SEO_META[scooter.id] && String(scooter.description || '').trim().length >= 40).map((scooter) => ({
+  ...catalog.filter((scooter) => !SCOOTER_SEO_META[scooter.id] && isScooterIndexable(scooter)).map((scooter) => ({
     path: `/scooters/${scooter.id}`,
     title: `${scooter.name} Electric Scooter in Berhampore | Biswajit Power Hub`,
     description: `${String(scooter.description).trim().slice(0, 145)}${String(scooter.description).trim().length > 145 ? '…' : ''}`,
@@ -657,8 +656,7 @@ function heroLcpImg(heroUrl) {
   return `<img src="${escapeHtml(href)}" srcset="${escapeHtml(srcSet)}" sizes="100vw" width="960" height="420" alt="Biswajit Power Hub electric scooter showroom at Chunakhali Bus Stand Berhampore Murshidabad" fetchpriority="high" decoding="async" style="width:100%;aspect-ratio:16/7;object-fit:cover;object-position:center;display:block;min-height:220px;background:#e8eef5" />`;
 }
 
-async function buildNoindexCatalogRoutes() {
-  const scooters = await fetchCatalogRows('scooters');
+async function buildNoindexCatalogRoutes(scooters) {
   const accessories = await fetchCatalogRows('accessories');
   const routes = [];
   const seedAccessoryIds = new Set(
@@ -666,8 +664,7 @@ async function buildNoindexCatalogRoutes() {
   );
 
   for (const row of scooters) {
-    if (!row?.id || SEO_READY.has(row.id)) continue;
-    if (String(row.description || '').trim().length >= 40) continue;
+    if (!row?.id || isScooterIndexable(row)) continue;
     const name = row.name || humanizeId(row.id);
     routes.push({
       path: `/scooters/${row.id}`,
@@ -1538,7 +1535,7 @@ console.log(
   `[fallback-prerender] catalog from-price ${catalogFromPrice(liveCatalog, activeSales) || 'n/a'} (${liveCatalog.length} models)`,
 );
 console.log(`[fallback-prerender] homepage hero preload ${heroUrl ? 'yes' : 'no'}`);
-const catalogNoindex = await buildNoindexCatalogRoutes();
+const catalogNoindex = await buildNoindexCatalogRoutes(liveCatalog);
 const allRoutes = [
   ...buildRoutes(liveCatalog, activeSales).map((r) => ({
     ...r,

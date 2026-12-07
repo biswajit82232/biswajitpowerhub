@@ -9,6 +9,8 @@ import { saveHeroImage } from '@/features/finance/financeService';
 import { resizeImageFile } from '@/lib/resizeImage';
 import { withTimeout, FETCH_TIMEOUT_MS, MUTATION_TIMEOUT_MS, UPLOAD_TIMEOUT_MS } from '@/lib/utils';
 import { DEFAULT_SITE_PHOTOS, normalizeSitePhotos } from '@/lib/sitePhotos';
+import { commitSitePhotos } from '@/lib/sitePhotosPersistence';
+import { customerHandoverImagePath } from '@/lib/customerHandovers';
 
 // Re-export for existing importers.
 export { DEFAULT_SITE_PHOTOS, resizeImageFile };
@@ -103,49 +105,60 @@ export async function uploadSitePhotoFile(file, folder = 'site') {
   });
 }
 
-export async function saveSitePhotos(photos) {
-  const next = writeSitePhotos(photos);
-
+/** Upload an already-compressed handover image without retaining its original. */
+export async function uploadCustomerHandoverPhoto(file, handoverId) {
+  if (!file || !['image/webp', 'image/jpeg'].includes(file.type)) {
+    throw new Error('The prepared photo format is not supported. Select the photo again.');
+  }
   if (isSupabaseConfigured && supabase) {
-    const payload = { photos: next, updated_at: new Date().toISOString() };
-    const { data: updated, error: updateError } = await withTimeout(
-      supabase.from('site_settings').update(payload).eq('id', SETTINGS_ROW_ID).select('id'),
-      MUTATION_TIMEOUT_MS,
-      'Site photos save timed out',
+    const path = await customerHandoverImagePath(file, handoverId);
+    const { error } = await withTimeout(
+      supabase.storage
+        .from('scooter-images')
+        .upload(path, file, { upsert: true, contentType: file.type }),
+      UPLOAD_TIMEOUT_MS,
+      'Customer handover photo upload timed out',
     );
+    if (error) throw new Error(error.message || 'Customer handover photo upload failed.');
+    const { data } = supabase.storage.from('scooter-images').getPublicUrl(path);
+    if (!data?.publicUrl) throw new Error('Photo uploaded, but its public image URL could not be created.');
+    return data.publicUrl;
+  }
 
-    if (updateError) {
-      const missingCol =
-        /photos/i.test(updateError.message || '') ||
-        updateError.code === 'PGRST204' ||
-        updateError.code === '42703';
-      if (!missingCol) {
-        throw new Error(updateError.message || 'Could not save photos to cloud.');
-      }
-      console.warn(
-        '[sitePhotos] photos column missing — run add_site_photos_json.sql. Saving hero URL only.',
-      );
-    } else if (!updated?.length) {
-      const { error: insertError } = await withTimeout(
-        supabase.from('site_settings').insert({
-          id: SETTINGS_ROW_ID,
-          photos: next,
-        }),
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('Could not prepare this photo in demo mode.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+export async function saveSitePhotos(photos) {
+  const next = normalizeSitePhotos(photos);
+  return commitSitePhotos(next, {
+    persistCloud: isSupabaseConfigured && supabase ? async (value) => {
+      const payload = { photos: value, updated_at: new Date().toISOString() };
+      const { data: updated, error: updateError } = await withTimeout(
+        supabase.from('site_settings').update(payload).eq('id', SETTINGS_ROW_ID).select('id'),
         MUTATION_TIMEOUT_MS,
-        'Site photos insert timed out',
+        'Site photos save timed out',
       );
-      if (insertError && !/photos/i.test(insertError.message || '')) {
-        throw new Error(insertError.message || 'Could not save photos to cloud.');
+      if (updateError) {
+        const missingCol = /photos/i.test(updateError.message || '') || updateError.code === 'PGRST204' || updateError.code === '42703';
+        throw new Error(missingCol
+          ? 'The site photo settings column is unavailable. No cloud photo changes were saved; apply the existing site photos schema before retrying.'
+          : updateError.message || 'Could not save photos to cloud.');
       }
-    }
-  }
-
-  if (isSupabaseConfigured) {
-    try {
-      await saveHeroImage(next.hero?.url || null);
-    } catch (e) {
-      console.warn('[sitePhotos] hero sync failed:', e?.message || e);
-    }
-  }
-  return next;
+      if (!updated?.length) {
+        const { error: insertError } = await withTimeout(
+          supabase.from('site_settings').insert({ id: SETTINGS_ROW_ID, photos: value }),
+          MUTATION_TIMEOUT_MS,
+          'Site photos insert timed out',
+        );
+        if (insertError) throw new Error(insertError.message || 'Could not save photos to cloud.');
+      }
+    } : null,
+    syncHero: isSupabaseConfigured ? (url) => saveHeroImage(url) : null,
+    writeLocal: writeSitePhotos,
+  });
 }
