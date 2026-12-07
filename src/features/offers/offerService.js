@@ -2,6 +2,7 @@ import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { fetchWithCache, clearCache } from '@/lib/cache';
 import { getFinanceSettings } from '@/features/finance/financeService';
 import { filterCurrentOffers, isOfferCurrentlyActive } from '@/lib/offerValidity';
+import { writeOfferWithCompatibility } from '@/lib/offerSaveCompatibility';
 import { compressForUpload } from '@/lib/resizeImage';
 import { withTimeout, FETCH_TIMEOUT_MS, MUTATION_TIMEOUT_MS, UPLOAD_TIMEOUT_MS } from '@/lib/utils';
 import {
@@ -118,21 +119,6 @@ function toRow(offer) {
     end_date: offer.endsOn || null,
     updated_at: new Date().toISOString(),
   };
-}
-
-function withoutSaleColumns(payload) {
-  const next = { ...payload };
-  delete next.discount_percent;
-  delete next.scooter_ids;
-  delete next.price_technique;
-  delete next.discount_mode;
-  delete next.discount_amount;
-  delete next.sale_prices;
-  return next;
-}
-
-function saleMigrationError() {
-  return new Error('Scooter sale needs a database update. Run npm run db:migrate, then save again.');
 }
 
 function readLocal() {
@@ -304,43 +290,8 @@ async function writeOfferRow(payload, id) {
       : supabase.from('promotional_offers').insert(row).select().single();
     return withTimeout(query, MUTATION_TIMEOUT_MS, 'Offer save timed out');
   };
-
-  let row = { ...payload };
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    const { data, error } = await run(row);
-    if (!error) return mapRow(data);
-    const msg = error?.message || '';
-    if (/price_technique/i.test(msg) && Object.prototype.hasOwnProperty.call(row, 'price_technique')) {
-      delete row.price_technique;
-      row = { ...row };
-      continue;
-    }
-    if (/start_date|end_date/i.test(msg)) {
-      if (payload.start_date || payload.end_date) {
-        throw new Error('Offer date windows need a database update. Apply add_offer_validity_dates.sql, then save again.');
-      }
-      delete row.start_date;
-      delete row.end_date;
-      row = { ...row };
-      continue;
-    }
-    if (/discount_mode|discount_amount|sale_prices/i.test(msg)) {
-      const mode = normalizeDiscountMode(payload.discount_mode);
-      if (payload.kind === SCOOTER_SALE_KIND && mode !== PERCENT_MODE) throw saleMigrationError();
-      delete row.discount_mode;
-      delete row.discount_amount;
-      delete row.sale_prices;
-      row = { ...row };
-      continue;
-    }
-    if (/discount_percent|scooter_ids/i.test(msg)) {
-      if (payload.kind === SCOOTER_SALE_KIND) throw saleMigrationError();
-      row = withoutSaleColumns(row);
-      continue;
-    }
-    throw error;
-  }
-  throw new Error('Offer save failed');
+  const data = await writeOfferWithCompatibility(run, payload);
+  return mapRow(data);
 }
 
 export async function saveOffer(offer) {

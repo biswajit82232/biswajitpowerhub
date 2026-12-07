@@ -4,6 +4,7 @@ import { withTimeout, FETCH_TIMEOUT_MS, MUTATION_TIMEOUT_MS, UPLOAD_TIMEOUT_MS }
 import { compressForUpload } from '@/lib/resizeImage';
 import { SCOOTERS } from '@/data/scooters';
 import { normalizeScooter } from '@/lib/scooterVariants';
+import { getInventoryPricingStatus } from '@/lib/inventoryPricing';
 import { DEFAULT_REAL_RANGE_FACTOR } from '@/lib/rangeDefaults';
 
 const CACHE_KEY = 'scooters_v7';
@@ -18,12 +19,10 @@ function fromRow(row) {
   const seed = SEED_BY_ID[row.id];
   const images = Array.isArray(row.images) ? row.images : [];
   const variants = Array.isArray(row.variants) ? row.variants : [];
-  const verifiedBasePrice = Number(row.price) > 0;
-  const verifiedVariantPrice = variants.length > 0 && variants.every((variant) => Number(variant?.price) > 0);
+  const pricingStatus = getInventoryPricingStatus({ id: row.id, price: row.price, variants });
   return {
     id: row.id,
-    pricingVerified: verifiedBasePrice || verifiedVariantPrice,
-    verifiedVariantPrices: verifiedVariantPrice,
+    ...pricingStatus,
     name: row.name,
     brand: row.brand,
     tagline: row.tagline || seed?.tagline || '',
