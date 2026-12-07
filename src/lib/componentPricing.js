@@ -75,7 +75,7 @@ export function getComponentTotals({ modelId, packs = [], scooterConfig = {}, pr
     batteryType: pack.batteryType,
     batteryCapacity: pack.batteryCapacity,
     batteryWarranty: pack.batteryWarranty,
-    range: Number(pack.defaultRange || pack.range) || 0,
+    range: Number(config?.overrides?.[String(pack.id)]?.range) || Number(pack.defaultRange || pack.range) || 0,
     chemistryId: pack.chemistryId,
     voltage: pack.voltage,
     ah: pack.ah,

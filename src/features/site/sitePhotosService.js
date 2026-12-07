@@ -8,7 +8,7 @@ import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { saveHeroImage } from '@/features/finance/financeService';
 import { resizeImageFile } from '@/lib/resizeImage';
 import { withTimeout, FETCH_TIMEOUT_MS, MUTATION_TIMEOUT_MS, UPLOAD_TIMEOUT_MS } from '@/lib/utils';
-import { DEFAULT_SITE_PHOTOS, normalizeSitePhotos } from '@/lib/sitePhotos';
+import { DEFAULT_SITE_PHOTOS, buildSitePhotosUpdatePayload, normalizeSitePhotos } from '@/lib/sitePhotos';
 
 // Re-export for existing importers.
 export { DEFAULT_SITE_PHOTOS, resizeImageFile };
@@ -107,7 +107,8 @@ export async function saveSitePhotos(photos) {
   const next = writeSitePhotos(photos);
 
   if (isSupabaseConfigured && supabase) {
-    const payload = { photos: next, updated_at: new Date().toISOString() };
+    // Photo-only edits must not invalidate the settings-content CAS revision.
+    const payload = buildSitePhotosUpdatePayload(next);
     const { data: updated, error: updateError } = await withTimeout(
       supabase.from('site_settings').update(payload).eq('id', SETTINGS_ROW_ID).select('id'),
       MUTATION_TIMEOUT_MS,

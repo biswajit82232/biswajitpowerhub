@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { REVISION_CONFLICT_MESSAGE, saveAtRevision } from '../src/lib/revisionedSave.js';
+import { buildSitePhotosUpdatePayload } from '../src/lib/sitePhotos.js';
 
 test('revisioned save rejects stale concurrent settings edits instead of overwriting', async () => {
   const state = { revision: 'r1', value: 'before' };
@@ -27,4 +28,30 @@ test('revisioned save exposes storage errors for a retry rather than reporting l
     }),
     /Network unavailable/,
   );
+});
+
+test('photo-only save does not advance settings revision; Inventory and Battery saves can follow and repeat', async () => {
+  const state = { revision: 'r1', content: { packs: [] }, photos: null };
+  const photoPayload = buildSitePhotosUpdatePayload({ hero: { url: 'https://example.test/hero.webp' } });
+  assert.deepEqual(Object.keys(photoPayload), ['photos']);
+  state.photos = photoPayload.photos;
+  assert.equal(state.revision, 'r1');
+
+  const settingsSave = async (expectedRevision, content) => saveAtRevision({
+    expectedRevision,
+    conditionalWrite: async (expected) => {
+      if (state.revision !== expected) return null;
+      state.content = content;
+      state.revision = `${expected}-next`;
+      return { ...state };
+    },
+  });
+  const inventorySaved = await settingsSave('r1', { packs: ['inventory'] });
+  const batterySaved = await settingsSave(inventorySaved.revision, { packs: ['inventory', 'battery'] });
+  const repeatedBatterySave = await settingsSave(batterySaved.revision, { packs: ['inventory', 'battery', 'retry'] });
+  assert.deepEqual(state.photos.hero, {
+    url: 'https://example.test/hero.webp',
+    alt: 'Biswajit Power Hub electric scooter showroom at Chunakhali Bus Stand Berhampore Murshidabad',
+  });
+  assert.equal(repeatedBatterySave.content.packs.at(-1), 'retry');
 });

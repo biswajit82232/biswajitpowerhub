@@ -91,6 +91,18 @@ test('custom compatibility and disabled packs are respected in component mode', 
   assert.deepEqual(totals.variants.map((variant) => [variant.id, variant.price]), [['pro', 38000]]);
 });
 
+test('component totals preserve per-model range overrides without applying legacy price overrides', () => {
+  const pricing = { version: 1, packPrices: { std: 6000, pro: 8000 }, models: { city: { mode: 'components', basePrice: 30000 } } };
+  const totals = getComponentTotals({
+    modelId: 'city',
+    packs,
+    scooterConfig: { city: { mode: 'inherit', overrides: { std: { range: 70, price: 1 } } } },
+    pricing,
+  });
+  assert.equal(totals.variants.find((variant) => variant.id === 'std').range, 70);
+  assert.equal(totals.variants.find((variant) => variant.id === 'std').price, 36000);
+});
+
 test('price rounding is rupee based and scheduled offers apply once to assembled totals', () => {
   assert.equal(assembleComponentPrice(10000.5, 2500.5), 12501);
   const pricing = { version: 1, packPrices: { std: 7000, pro: 11999 }, models: { city: { mode: 'components', basePrice: 33000 } } };

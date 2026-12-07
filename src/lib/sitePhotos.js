@@ -42,3 +42,8 @@ export function normalizeSitePhotos(raw) {
   if (raw.about) base.about = { ...base.about, ...raw.about };
   return base;
 }
+
+/** Site photos occupy their own JSON column; don't advance site content revision. */
+export function buildSitePhotosUpdatePayload(raw) {
+  return { photos: normalizeSitePhotos(raw) };
+}
