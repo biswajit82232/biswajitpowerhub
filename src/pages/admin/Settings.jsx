@@ -112,6 +112,14 @@ export default function Settings() {
     phones: f.phones.filter((_, idx) => idx !== i),
   }));
 
+  const retrySettingsLoad = async () => {
+    await refreshSiteSettings();
+    const refreshed = await getSiteSettings({ bypassCache: true });
+    if (!isSupabaseConfigured || (refreshed?._source === 'supabase' && refreshed?._updatedAt)) {
+      setForm(formFromSite(refreshed));
+    }
+  };
+
   const setDayHours = (day, key, value) => setForm((f) => ({
     ...f,
     hours: {
@@ -227,7 +235,7 @@ export default function Settings() {
       {isSupabaseConfigured && (!settingsVerified || !form?._updatedAt) && (
         <div role="status" className="mb-5 max-w-3xl rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
           Cloud settings are not verified yet. Saving is disabled until the latest settings and revision load.
-          <button type="button" className="ml-2 font-semibold underline" onClick={refreshSiteSettings}>Retry</button>
+          <button type="button" className="ml-2 font-semibold underline" onClick={retrySettingsLoad}>Retry</button>
         </div>
       )}
 
