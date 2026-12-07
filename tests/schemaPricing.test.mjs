@@ -9,6 +9,13 @@ const aliasLoader = `
     if (!specifier.startsWith('@/')) return nextResolve(specifier, context);
     return nextResolve(new URL(specifier.slice(2) + '.js', ${JSON.stringify(src)}).href, context);
   }
+  export async function load(url, context, nextLoad) {
+    const result = await nextLoad(url, context);
+    if (result.format !== 'module' || !url.startsWith(${JSON.stringify(src)}) || result.source == null) return result;
+    const source = typeof result.source === 'string' ? result.source : Buffer.from(result.source).toString('utf8');
+    if (!source.includes('import.meta.env')) return result;
+    return { ...result, source: 'import.meta.env ??= {};\\n' + source };
+  }
 `;
 register('data:text/javascript,' + encodeURIComponent(aliasLoader), import.meta.url);
 const { buildScooterProductSchema } = await import('../src/lib/schemaHelpers.js');
