@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Gift, ImagePlus, Loader2, Percent, Plus, Tag, Save, X } from 'lucide-react';
 import { AdminSEO } from '@/components/admin/AdminSEO';
 import { AdminHeader } from '@/components/admin/AdminHeader';
+import { AsyncError } from '@/components/admin/AsyncError';
 import { InventoryRowActions } from '@/components/admin/InventoryRowActions';
 import { Field, Input, Textarea, Select } from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
@@ -56,12 +57,13 @@ export default function Offers() {
   const { toast } = useToast();
   const { refresh: refreshPublicSales } = useSaleOffers();
   const fileRef = useRef(null);
-  const { data, loading, refetch } = useAsync(() => getAllOffers(), []);
-  const { data: scooters } = useAsync(() => getScooters(), []);
+  const { data, loading, error, refetch } = useAsync(() => getAllOffers(), []);
+  const { data: scooters, error: scooterError, refetch: refetchScooters } = useAsync(() => getScooters(), []);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(null);
 
   useEffect(() => {
@@ -152,6 +154,8 @@ export default function Offers() {
 
   const onDelete = async () => {
     const id = confirmDelete;
+    if (!id || deleting) return;
+    setDeleting(true);
     try {
       await deleteOffer(id);
       toast('Offer deleted.', 'success');
@@ -161,6 +165,8 @@ export default function Offers() {
       refreshPublicSales();
     } catch (err) {
       toast(err.message || 'Delete failed.', 'error');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -193,11 +199,14 @@ export default function Offers() {
         </div>
       )}
 
+      <AsyncError error={error} onRetry={refetch} />
+      <AsyncError error={scooterError} onRetry={refetchScooters} />
+
       <div className="grid gap-4 lg:grid-cols-5 lg:gap-6">
         <div className="lg:col-span-2">
           {loading ? (
             <Skeleton className="h-64" />
-          ) : !data?.length ? (
+          ) : error ? null : !data?.length ? (
             <EmptyState
               icon={Tag}
               title="No offers yet"
@@ -658,8 +667,8 @@ export default function Offers() {
           </span>
           <p className="text-sm text-body">Delete this offer? This cannot be undone.</p>
           <div className="mt-2 flex w-full gap-3">
-            <Button variant="secondary" fullWidth onClick={() => setConfirmDelete(null)}>Cancel</Button>
-            <Button variant="danger" fullWidth onClick={onDelete}>Delete</Button>
+            <Button variant="secondary" fullWidth onClick={() => setConfirmDelete(null)} disabled={deleting}>Cancel</Button>
+            <Button variant="danger" fullWidth onClick={onDelete} loading={deleting} disabled={deleting}>Delete</Button>
           </div>
         </div>
       </Modal>

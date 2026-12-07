@@ -121,6 +121,7 @@ export default function Home() {
 
       <HeroCarousel
         heroImageUrl={heroSrc}
+        fromPrice={fromPrice}
         offers={heroOffers}
       />
       <HomeGrab />

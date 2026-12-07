@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AdminSEO } from '@/components/admin/AdminSEO';
 import { AdminHeader } from '@/components/admin/AdminHeader';
+import { AsyncError } from '@/components/admin/AsyncError';
 import Button from '@/components/ui/Button';
 import { useSite } from '@/context/SiteSettingsContext';
 import { useAsync } from '@/hooks/useAsync';
@@ -14,7 +15,7 @@ import {
 
 export default function Batteries() {
   const { site, saveSiteSettings } = useSite();
-  const { data: scooters } = useAsync(() => getScooters(), []);
+  const { data: scooters, error: scooterError, refetch: refetchScooters } = useAsync(() => getScooters(), []);
   const [packs, setPacks] = useState(() => normalizeUniversalPacks(site.batteryPacks));
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
@@ -64,6 +65,8 @@ export default function Batteries() {
           </div>
         )}
       />
+
+      <AsyncError error={scooterError} onRetry={refetchScooters} />
 
       {message ? <p className="mb-4 rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{message}</p> : null}
       {error ? <p className="mb-4 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}

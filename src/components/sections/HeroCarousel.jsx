@@ -10,7 +10,7 @@ import { useLocale } from '@/context/LocaleContext';
 import { OfferSpotlight } from '@/components/offers/OfferSpotlight';
 
 /** Editorial showroom opener: real owner media, clear actions, compact height. */
-export function HeroCarousel({ heroImageUrl, offers = [] }) {
+export function HeroCarousel({ heroImageUrl, fromPrice, offers = [] }) {
   const { site } = useSite();
   const { t } = useLocale();
   const { photos } = useSitePhotos();
@@ -38,6 +38,11 @@ export function HeroCarousel({ heroImageUrl, offers = [] }) {
           {site.tagline}
         </motion.h1>
         <p className="showroom-hero-tagline">{t('home.h1')}</p>
+        {fromPrice ? (
+          <p className="showroom-hero-price">
+            {t('home.fromPrice', { price: fromPrice })}
+          </p>
+        ) : null}
         <div className="showroom-hero-actions">
           <Link to="/test-ride-berhampore" className="showroom-hero-primary">
             {t('cta.bookRide')} <ArrowUpRight size={17} aria-hidden="true" />

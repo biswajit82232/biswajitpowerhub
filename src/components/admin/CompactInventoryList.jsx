@@ -4,7 +4,7 @@ export function CompactInventoryList({ children, className }) {
   return (
     <div
       className={cn(
-        'divide-y divide-line overflow-hidden rounded-2xl bg-surface ring-1 ring-line shadow-soft',
+        'divide-y divide-[#eeece6] overflow-hidden rounded-2xl border border-[#e7e4dc] bg-white shadow-[0_8px_24px_rgba(25,28,26,0.04)]',
         className,
       )}
     >
@@ -19,7 +19,7 @@ export function CompactInventoryList({ children, className }) {
  */
 export function CompactInventoryItem({ image, title, meta, tags, stockSelect, actions }) {
   return (
-    <div className="px-3 py-3 sm:px-4 sm:py-3.5">
+    <div className="px-3 py-3 transition-colors hover:bg-[#fbfaf8] sm:px-4 sm:py-3.5">
       <div className="flex items-start gap-3">
         <div className="shrink-0">{image}</div>
 

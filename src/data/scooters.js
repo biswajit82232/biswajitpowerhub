@@ -69,7 +69,7 @@ export const SCOOTERS = [
     id: 'single-light',
     name: 'Single Light',
     tagline: 'Compact, budget-friendly city runabout',
-    price: 38999,
+    price: 25999,
     hue: 'blue',
     images: [],
     weight: '58 kg',
@@ -77,7 +77,7 @@ export const SCOOTERS = [
     featured: true,
     description:
       'The Single Light is our most accessible electric scooter in Berhampore — perfect for short daily hops, school drops, and market runs across Murshidabad. Lightweight and easy to handle in narrow lanes, with no licence or RTO registration required for this low-speed model. Choose Standard or Lithium Pro battery at Biswajit Power Hub, Chunakhali.',
-    variants: buildVariants(38999, 49999, 50, 65),
+    variants: buildVariants(25999, 49999, 50, 65),
     ...SHARED,
     isBudget: true,
   },
