@@ -1,9 +1,12 @@
+import { getPublishedCustomerHandovers } from './customerHandovers.js';
+
 export const DEFAULT_SITE_PHOTOS = {
   hero: {
     url: null,
     alt: 'Biswajit Power Hub electric scooter showroom at Chunakhali Bus Stand Berhampore Murshidabad',
   },
   gallery: [],
+  customerHandovers: [],
   models: {
     activa: { url: null, alt: 'Activa electric scooter at Biswajit Power Hub Berhampore' },
     zoom: { url: null, alt: 'Zoom electric scooter at Biswajit Power Hub Berhampore' },
@@ -28,6 +31,9 @@ export function normalizeSitePhotos(raw) {
         alt: photo.alt || `Biswajit Power Hub showroom photo ${i + 1}, Berhampore`,
       };
     });
+  }
+  if (Array.isArray(raw.customerHandovers)) {
+    base.customerHandovers = getPublishedCustomerHandovers(raw.customerHandovers);
   }
   if (raw.models) {
     for (const id of Object.keys(raw.models)) {

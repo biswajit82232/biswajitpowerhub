@@ -6,6 +6,7 @@ import { AsyncError } from '@/components/admin/AsyncError';
 import { InventoryRowActions } from '@/components/admin/InventoryRowActions';
 import { Field, Input, Textarea, Select } from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
+import { ImageUploadGuidance } from '@/components/admin/ImageUploadGuidance';
 import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -546,7 +547,7 @@ export default function Offers() {
                     />
                   </Field>
                 ) : (
-                  <Field label="Photo of free gift" htmlFor="offer-photo" hint="Shown on the sticky red hero badge">
+                  <Field label="Photo of free gift" htmlFor="offer-photo" hint="Owner-uploaded image for this offer">
                     <div className="flex items-center gap-3">
                       {form.imageUrl ? (
                         <img src={form.imageUrl} alt="" className="h-14 w-14 rounded-xl object-cover ring-1 ring-line" />
@@ -585,6 +586,7 @@ export default function Offers() {
                         onChange={onUpload}
                       />
                     </div>
+                    <ImageUploadGuidance dimensions="800 × 800 px max" ratio="any ratio; display keeps source proportions" formats="Image formats decoded by this browser" size="under 10 MB; under 300 KB is practical" destination="Homepage spotlight while active, /offers card, and offer details" saveAction="After upload, click Save Offer" />
                   </Field>
                 )}
                 <Field label="Sort order" htmlFor="offer-sort" className="sm:col-span-2 sm:max-w-xs">
