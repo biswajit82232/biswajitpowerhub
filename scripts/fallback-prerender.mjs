@@ -16,6 +16,9 @@ import { SERVICE_LOCATIONS } from '../src/data/locations.js';
 import { BLOG_POSTS } from '../src/data/blogPosts.js';
 import { ACCESSORIES } from '../src/data/accessories.js';
 import { loadEnv } from './load-env.mjs';
+import { getComponentTotals, normalizeComponentPricing } from '../src/lib/componentPricing.js';
+import { filterCurrentOffers } from '../src/lib/offerValidity.js';
+import { quotePrice, saleForScooter, SCOOTER_SALE_KIND } from '../src/lib/salePrice.js';
 
 const loadedEnv = loadEnv();
 for (const [k, v] of Object.entries(loadedEnv)) {
@@ -69,6 +72,11 @@ function formatINR(value) {
 
 function startingPriceOf(scooter) {
   const variants = Array.isArray(scooter?.variants) ? scooter.variants : [];
+  if (scooter?.componentPricingMode) {
+    if (!variants.length || variants.some((v) => !(Number(v.price) > 0))) return null;
+    const componentPrices = variants.map((v) => Number(v.price));
+    return Math.min(...componentPrices);
+  }
   const prices = variants.map((v) => Number(v.price)).filter((n) => Number.isFinite(n) && n > 0);
   if (prices.length) return Math.min(...prices);
   const p = Number(scooter?.price);
@@ -76,18 +84,37 @@ function startingPriceOf(scooter) {
 }
 
 /** Merge seed scooters with live Supabase enrichment (admin inventory). */
-function mergeCatalog(enrichment = {}) {
+function mergeCatalog(enrichment = {}, siteContent = {}, activeOffers = []) {
   return SCOOTERS.map((seed) => {
     const live = enrichment[seed.id] || {};
-    const variants =
-      Array.isArray(live.variants) && live.variants.length ? live.variants : [];
+    const componentPricing = normalizeComponentPricing(siteContent.componentPricing);
+    const componentTotals = getComponentTotals({
+      modelId: seed.id,
+      packs: Array.isArray(siteContent.batteryPacks) ? siteContent.batteryPacks : [],
+      scooterConfig: siteContent.scooterBatteryConfig || {},
+      pricing: componentPricing,
+    });
+    const componentPricingMode = Boolean(componentTotals?.enabled);
+    const listVariants = componentPricingMode
+      ? (componentTotals?.variants || [])
+      : (Array.isArray(live.variants) && live.variants.length ? live.variants : []);
+    const complete = listVariants.length > 0 && listVariants.every((variant) => Number(variant.price) > 0);
+    const anchor = complete ? Math.min(...listVariants.map((variant) => Number(variant.price))) : null;
+    const variants = complete
+      ? listVariants.map((variant) => {
+        const sale = saleForScooter(seed.id, activeOffers, Number(variant.price), anchor);
+        const quote = quotePrice(Number(variant.price), sale, { anchorList: anchor, scooterId: seed.id });
+        return { ...variant, price: quote.sale };
+      })
+      : listVariants;
     return {
       ...seed,
       ...live,
       id: seed.id,
       name: live.name || seed.name,
       // Never publish a seeded/demo price in prerendered production HTML.
-      price: live.price ?? null,
+      price: componentPricingMode ? null : (live.price ?? null),
+      componentPricingMode,
       variants,
       description: live.description || seed.description,
     };
@@ -496,6 +523,56 @@ async function fetchScooterEnrichment() {
   return map;
 }
 
+/** Public pack and model pricing config shares the existing anonymous site settings read. */
+async function fetchComponentPricingSettings() {
+  const url = process.env.VITE_SUPABASE_URL;
+  const key = process.env.VITE_SUPABASE_ANON_KEY;
+  if (!url || !key) return {};
+  try {
+    const res = await fetch(`${url}/rest/v1/site_settings?select=content&id=eq.1`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const rows = await res.json();
+    return rows?.[0]?.content && typeof rows[0].content === 'object' ? rows[0].content : {};
+  } catch (error) {
+    // Do not treat a failed settings read as proof that component pricing is
+    // disabled: that could expose an opted-in model's preserved legacy total.
+    // Fail this build so the last known-good deployment remains in place.
+    throw new Error(`[fallback-prerender] component pricing settings unavailable; refusing to publish potentially stale totals: ${error.message}`);
+  }
+}
+
+async function fetchActivePriceOffers() {
+  const url = process.env.VITE_SUPABASE_URL;
+  const key = process.env.VITE_SUPABASE_ANON_KEY;
+  if (!url || !key) return [];
+  try {
+    const query = 'select=kind,active,scooter_ids,discount_mode,discount_percent,discount_amount,sale_prices,price_technique,start_date,end_date,sort_order';
+    const res = await fetch(`${url}/rest/v1/promotional_offers?${query}&active=eq.true&order=sort_order.asc`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const rows = await res.json();
+    return filterCurrentOffers((Array.isArray(rows) ? rows : []).map((row) => ({
+      kind: row.kind,
+      active: Boolean(row.active),
+      scooterIds: row.scooter_ids || [],
+      discountMode: row.discount_mode || 'percent',
+      discountPercent: row.discount_percent,
+      discountAmount: row.discount_amount,
+      salePrices: row.sale_prices || {},
+      priceTechnique: row.price_technique,
+      startsOn: row.start_date || '',
+      endsOn: row.end_date || '',
+      sortOrder: row.sort_order || 0,
+    })).filter((offer) => offer.kind === SCOOTER_SALE_KIND));
+  } catch (error) {
+    console.warn('[fallback-prerender] active price offers unavailable; prerendering list totals without offers:', error.message);
+    return [];
+  }
+}
+
 /** Live approved reviews (Supabase) — same source of truth as getApprovedReviews()
  *  on the client. Falls back to the local seed file only when Supabase env vars
  *  are missing or the request fails, so the build never crashes. */
@@ -890,9 +967,14 @@ function productSchema(route, enrichment = {}, reviews = []) {
   const name = route.productName || live.name || seed.name || 'Electric Scooter';
   const shortName = (seed.name || live.name || name).replace(/\s*Electric Scooter$/i, '');
   // Prefer live Supabase catalog when available so admin price updates match schema.
-  const variants = Array.isArray(live.variants) && live.variants.length ? live.variants : [];
+  const projected = route._catalog?.find((item) => item.id === id);
+  const variants = Array.isArray(projected?.variants) && projected.variants.length
+    ? projected.variants
+    : (Array.isArray(live.variants) && live.variants.length ? live.variants : []);
   const prices = variants.map((v) => Number(v.price)).filter((n) => Number.isFinite(n) && n > 0);
-  const low = prices.length
+  const low = projected?.componentPricingMode
+    ? (startingPriceOf(projected) || 0)
+    : prices.length
     ? Math.min(...prices)
     : Number(live.price || 0);
   const high = prices.length ? Math.max(...prices) : low;
@@ -1505,8 +1587,12 @@ if (!existsSync(shellPath)) {
 }
 
 const shell = readFileSync(shellPath, 'utf8');
-const enrichment = await fetchScooterEnrichment();
-const liveCatalog = mergeCatalog(enrichment);
+const [enrichment, componentPricingSettings, activePriceOffers] = await Promise.all([
+  fetchScooterEnrichment(),
+  fetchComponentPricingSettings(),
+  fetchActivePriceOffers(),
+]);
+const liveCatalog = mergeCatalog(enrichment, componentPricingSettings, activePriceOffers);
 const liveReviews = await fetchApprovedReviewsForBuild();
 const heroUrl = await fetchHeroImageUrlForBuild();
 console.log(`[fallback-prerender] using ${liveReviews.length} approved review(s) for rating schema`);

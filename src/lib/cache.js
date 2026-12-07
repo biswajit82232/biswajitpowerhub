@@ -11,15 +11,15 @@ const MEM = new Map(); // key → { data, expiresAt }
 const IN_FLIGHT = new Map(); // key → Promise (dedupe concurrent fetches)
 const LS_PREFIX = 'bph_cache_';
 
-function readStale(key) {
+function readStale(key, ttlSeconds) {
   const mem = MEM.get(key);
-  if (mem?.data != null) return mem.data;
+  if (mem?.data != null) return { data: mem.data, createdAt: mem.createdAt ?? mem.expiresAt - ttlSeconds * 1000 };
 
   try {
     const raw = localStorage.getItem(LS_PREFIX + key);
     if (raw) {
-      const { data } = JSON.parse(raw);
-      if (data != null) return data;
+      const { data, createdAt, expiresAt } = JSON.parse(raw);
+      if (data != null) return { data, createdAt: createdAt ?? expiresAt - ttlSeconds * 1000 };
     }
   } catch (_) { /* storage unavailable */ }
 
@@ -27,7 +27,7 @@ function readStale(key) {
 }
 
 /** @param {string} key @param {() => Promise<any>} fetcher @param {number} ttlSeconds */
-export async function fetchWithCache(key, fetcher, ttlSeconds = 300) {
+export async function fetchWithCache(key, fetcher, ttlSeconds = 300, { maxStaleSeconds = Infinity } = {}) {
   const now = Date.now();
 
   // 1. In-memory hit
@@ -53,17 +53,18 @@ export async function fetchWithCache(key, fetcher, ttlSeconds = 300) {
   const fetchPromise = (async () => {
     try {
       const data = await fetcher();
-      const expiresAt = Date.now() + ttlSeconds * 1000;
+      const createdAt = Date.now();
+      const expiresAt = createdAt + ttlSeconds * 1000;
 
-      MEM.set(key, { data, expiresAt });
+      MEM.set(key, { data, expiresAt, createdAt });
       try {
-        localStorage.setItem(LS_PREFIX + key, JSON.stringify({ data, expiresAt }));
+        localStorage.setItem(LS_PREFIX + key, JSON.stringify({ data, expiresAt, createdAt }));
       } catch (_) { /* storage full — mem-only */ }
 
       return data;
     } catch (err) {
-      const stale = readStale(key);
-      if (stale != null) return stale;
+      const stale = readStale(key, ttlSeconds);
+      if (stale && Date.now() - stale.createdAt <= maxStaleSeconds * 1000) return stale.data;
       throw err;
     } finally {
       IN_FLIGHT.delete(key);

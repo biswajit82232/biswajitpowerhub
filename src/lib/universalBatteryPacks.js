@@ -11,18 +11,27 @@ import {
   validatePack,
 } from './batteryPack.js';
 import { slugify } from './utils.js';
+import { getComponentTotals, isComponentPricingEnabled } from './componentPricing.js';
 
 /** Module registry so getScooterVariants() can resolve without prop drilling. */
 let catalogRef = [];
 let scooterConfigRef = {};
+let componentPricingRef = { version: 1, models: {}, packPrices: {} };
+let batteryStateHydrated = true;
 let registryRevision = 0;
 const registryListeners = new Set();
 
-export function setUniversalBatteryState({ packs = [], scooterConfig = {} } = {}) {
+export function setUniversalBatteryState({ packs = [], scooterConfig = {}, componentPricing = {}, hydrated = true } = {}) {
   catalogRef = Array.isArray(packs) ? packs : [];
   scooterConfigRef = scooterConfig && typeof scooterConfig === 'object' ? scooterConfig : {};
+  componentPricingRef = componentPricing && typeof componentPricing === 'object' ? componentPricing : {};
+  batteryStateHydrated = Boolean(hydrated);
   registryRevision += 1;
   registryListeners.forEach((listener) => listener());
+}
+
+export function isUniversalBatteryStateHydrated() {
+  return batteryStateHydrated;
 }
 
 export function getUniversalBatteryRevision() {
@@ -40,6 +49,14 @@ export function getUniversalBatteryPacks() {
 
 export function getScooterBatteryConfig() {
   return scooterConfigRef;
+}
+
+export function getComponentPricingState() {
+  return componentPricingRef;
+}
+
+export function isComponentPricingForScooter(scooterId) {
+  return isComponentPricingEnabled(componentPricingRef, scooterId);
 }
 
 export function createUniversalPack(seed = {}) {
@@ -134,6 +151,15 @@ export function resolveVariantsFromCatalog(
   packs = catalogRef,
   scooterConfig = scooterConfigRef,
 ) {
+  if (isComponentPricingEnabled(componentPricingRef, scooter?.id)) {
+    const componentTotals = getComponentTotals({
+      modelId: scooter.id,
+      packs,
+      scooterConfig,
+      pricing: componentPricingRef,
+    });
+    return componentTotals?.variants || [];
+  }
   if (!scooter || !Array.isArray(packs) || !packs.length) return null;
 
   const packById = new Map(packs.map((pack) => [String(pack.id), pack]));

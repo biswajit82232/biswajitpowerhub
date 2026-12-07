@@ -76,12 +76,14 @@ function formFromSite(data) {
     faqs: (data.faqs || []).map((f) => ({ ...f })),
     rangeTabs: (data.rangeTabs?.length ? data.rangeTabs : DEFAULT_RANGE_TABS).map((t) => ({ ...t })),
     batteryUpgradeTagline: data.batteryUpgradeTagline || '',
+    componentPricing: data.componentPricing || { version: 1, models: {}, packPrices: {} },
+    _updatedAt: data._updatedAt || null,
   };
 }
 
 export default function Settings() {
   const { toast } = useToast();
-  const { site, saveSiteSettings } = useSite();
+  const { site, saveSiteSettings, settingsVerified, refresh: refreshSiteSettings } = useSite();
   const { data, loading, error, refetch } = useAsync(() => getSiteSettings(), []);
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -110,6 +112,13 @@ export default function Settings() {
     phones: f.phones.filter((_, idx) => idx !== i),
   }));
 
+  const retrySettingsLoad = async () => {
+    const refreshed = await refreshSiteSettings();
+    if (!isSupabaseConfigured || (refreshed?._source === 'supabase' && refreshed?._updatedAt)) {
+      setForm(formFromSite(refreshed));
+    }
+  };
+
   const setDayHours = (day, key, value) => setForm((f) => ({
     ...f,
     hours: {
@@ -120,6 +129,11 @@ export default function Settings() {
 
   const onSave = async (e) => {
     e.preventDefault();
+    if (isSupabaseConfigured && (!settingsVerified || !form?._updatedAt)) {
+      toast('Latest cloud settings are not verified yet. Refresh settings before saving.', 'error');
+      refreshSiteSettings();
+      return;
+    }
     const phones = form.phones.map((p) => p.replace(/\D/g, '')).filter(Boolean);
     if (!phones.length) {
       toast('Add at least one phone number.', 'error');
@@ -142,7 +156,7 @@ export default function Settings() {
     }
     setSaving(true);
     try {
-      await saveSiteSettings({
+      const saved = await saveSiteSettings({
         phones,
         whatsapp: form.whatsapp.replace(/\D/g, '') || `91${phones[0]}`,
         address: form.address,
@@ -169,7 +183,10 @@ export default function Settings() {
         batteryUpgradeTagline: form.batteryUpgradeTagline,
         batteryPacks: site.batteryPacks || [],
         scooterBatteryConfig: site.scooterBatteryConfig || {},
+        componentPricing: form.componentPricing,
+        _updatedAt: form._updatedAt,
       });
+      setForm((current) => ({ ...current, _updatedAt: saved?._updatedAt || current?._updatedAt }));
       toast('Site settings saved.', 'success');
     } catch (err) {
       toast(err.message || 'Save failed.', 'error');
@@ -211,6 +228,13 @@ export default function Settings() {
       {!isSupabaseConfigured && (
         <div className="mb-5 max-w-3xl rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-700">
           Demo mode — settings save to this browser only. Connect Supabase to sync everywhere.
+        </div>
+      )}
+
+      {isSupabaseConfigured && (!settingsVerified || !form?._updatedAt) && (
+        <div role="status" className="mb-5 max-w-3xl rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          Cloud settings are not verified yet. Saving is disabled until the latest settings and revision load.
+          <button type="button" className="ml-2 font-semibold underline" onClick={retrySettingsLoad}>Retry</button>
         </div>
       )}
 
@@ -623,7 +647,7 @@ export default function Settings() {
 
         <div className="fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-40 border-t border-line bg-white px-4 py-3 lg:bottom-0 lg:left-64">
           <div className="mx-auto flex max-w-3xl justify-end">
-            <Button type="submit" variant="primary" size="lg" icon={Save} loading={saving} className="w-full sm:w-auto">
+            <Button type="submit" variant="primary" size="lg" icon={Save} loading={saving} disabled={isSupabaseConfigured && (!settingsVerified || !form?._updatedAt)} className="w-full sm:w-auto">
               Save Settings
             </Button>
           </div>
