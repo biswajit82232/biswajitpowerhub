@@ -43,6 +43,26 @@ export function getCheapestVariant(variants = []) {
   ), null);
 }
 
+/** Validate the active quote independently from the stored legacy rollback value. */
+export function resolveInventorySubmissionPrice({
+  componentEnabled, componentTotals, preserveLegacyPrice, legacyPrice, enteredPrice, legacyVariants = [],
+}) {
+  const positivePrice = (value) => Number.isFinite(Number(value)) && Number(value) > 0;
+  if (componentEnabled) {
+    const variants = componentTotals?.variants || [];
+    if (!componentTotals?.complete || !variants.length || !variants.every((variant) => positivePrice(variant.price))) {
+      return null;
+    }
+    if (!preserveLegacyPrice) return Number(getCheapestVariant(variants).price);
+  }
+  if (preserveLegacyPrice) {
+    const stored = Number(legacyPrice);
+    return legacyPrice != null && Number.isFinite(stored) && stored >= 0 ? stored : null;
+  }
+  const selected = legacyVariants.length ? getCheapestVariant(legacyVariants)?.price : enteredPrice;
+  return positivePrice(selected) ? Number(selected) : null;
+}
+
 export function validateComponentPackPrices(pricing) {
   for (const [id, value] of Object.entries(pricing?.packPrices || {})) {
     if (value == null || value === '') continue;

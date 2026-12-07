@@ -21,9 +21,10 @@ export default function LowBudgetElectricScooters() {
   const { data: scooters } = useAsync(() => getScooters(), []);
   const { offers: saleOffers } = useSaleOffers();
   const list = scooters?.length ? scooters : SCOOTERS;
-  const rows = useMemo(() => buildComparisonRows(list, saleOffers), [list, saleOffers]);
+  // Prices can change when shared battery settings hydrate without new inventory rows.
+  const rows = buildComparisonRows(list, saleOffers);
   const fromPrice = formatCatalogFromPrice(list, saleOffers);
-  const faqs = useMemo(() => buildSiteFaqs(SITE_FAQS, list, saleOffers), [list, saleOffers]);
+  const faqs = buildSiteFaqs(SITE_FAQS, list, saleOffers);
   const entry = rows.find((row) => row.priceValue != null);
   const pricedRows = rows.filter((row) => row.priceValue != null);
   const under50k = pricedRows.filter((row) => row.priceValue < 50000);

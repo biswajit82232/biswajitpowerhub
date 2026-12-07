@@ -29,7 +29,8 @@ export default function NoLicenceElectricScooters() {
   const { offers: saleOffers } = useSaleOffers();
   const models = noLicence.length ? noLicence : list;
   const fromPrice = formatCatalogFromPrice(models, saleOffers);
-  const faqs = useMemo(() => buildSiteFaqs(SITE_FAQS, list, saleOffers), [list, saleOffers]);
+  // Rebuild priced FAQ answers when shared battery settings hydrate.
+  const faqs = buildSiteFaqs(SITE_FAQS, list, saleOffers);
 
   const jsonLd = useMemo(
     () => [

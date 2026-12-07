@@ -7,7 +7,7 @@ import { AdminToggle } from '@/components/admin/AdminToggle';
 import { formatINR, slugify } from '@/lib/utils';
 import { DEFAULT_REAL_RANGE_FACTOR } from '@/lib/rangeDefaults';
 import { normalizeVariantFields, validatePack } from '@/lib/batteryPack';
-import { getCheapestVariant, getComponentTotals, normalizeComponentPricing } from '@/lib/componentPricing';
+import { getCheapestVariant, getComponentTotals, normalizeComponentPricing, resolveInventorySubmissionPrice } from '@/lib/componentPricing';
 import {
   getUniversalBatteryPacks,
   resolveVariantsFromCatalog,
@@ -179,29 +179,18 @@ export function ScooterForm({ initial, onSubmit, onCancel, onRequestDelete, savi
       }
     }
 
-    const variantPrices = componentEnabled
-      ? (componentTotals?.variants || []).map((variant) => variant.price)
-      : variants.map((v) => v.price);
-    let price = Number(form.price);
-    if (componentEnabled) {
-      if (!componentTotals?.complete || !componentTotals.variants.length) {
-        setFormError('Enter a base price and a battery-only price for every compatible enabled pack before opting this model in.');
-        return;
-      }
-      price = initial?.id ? Number(initial.legacyPrice ?? initial.price) : Math.min(...variantPrices);
-    } else if (rollingBackComponents) {
-      price = Number(initial.legacyPrice ?? initial.price);
-    } else if (variants.length) {
-      price = Math.min(...variantPrices);
-    } else if (!Number.isFinite(price) || price <= 0) {
-      price = NaN;
-    }
-    if (!Number.isFinite(price) || price <= 0) {
-      setFormError(
-        hasBatteryPacks
+    const preserveLegacyPrice = Boolean((componentEnabled || rollingBackComponents) && initial?.id);
+    const legacyPrice = initial?.legacyPrice ?? initial?.price ?? null;
+    const price = resolveInventorySubmissionPrice({
+      componentEnabled, componentTotals, preserveLegacyPrice, legacyPrice,
+      enteredPrice: form.price, legacyVariants: variants,
+    });
+    if (price == null) {
+      setFormError(componentEnabled
+        ? 'Enter a base price and a battery-only price for every compatible enabled pack before opting this model in.'
+        : hasBatteryPacks
           ? 'Each battery pack needs a valid price.'
-          : 'Enter a valid price, or add battery packs with prices.',
-      );
+          : 'Enter a valid price, or add battery packs with prices.');
       return;
     }
     const cheapest = componentEnabled
@@ -223,8 +212,8 @@ export function ScooterForm({ initial, onSubmit, onCancel, onRequestDelete, savi
       ...form,
       id: form.id || slugify(form.name),
       price,
-      preserveLegacyPrice: Boolean((componentEnabled || rollingBackComponents) && initial?.id),
-      legacyPrice: initial?.legacyPrice ?? initial?.price ?? null,
+      preserveLegacyPrice,
+      legacyPrice,
       range: cheapest ? Number(cheapest.range) : Number(form.range),
       batteryType: cheapest?.batteryType || form.batteryType,
       batteryCapacity: cheapest?.batteryCapacity || form.batteryCapacity,
