@@ -6,9 +6,10 @@
 
 import { bestDealScooterId, quoteStartingPrice } from './salePrice.js';
 import { getCheapestVariant } from './scooterVariants.js';
+import { getVerifiedStartingPrice } from './verifiedPricing.js';
 
 function buyable(scooters) {
-  return (scooters || []).filter((scooter) => scooter && scooter.stock !== 'out_of_stock');
+  return (scooters || []).filter((scooter) => scooter && scooter.stock !== 'out_of_stock' && getVerifiedStartingPrice(scooter) != null);
 }
 
 function startingRangeKm(scooter) {
@@ -18,8 +19,11 @@ function startingRangeKm(scooter) {
 }
 
 function byPayablePrice(offers) {
+  const payable = (scooter) => getVerifiedStartingPrice(scooter) == null
+    ? Number.POSITIVE_INFINITY
+    : quoteStartingPrice(scooter, offers).sale;
   return (a, b) => {
-    const diff = quoteStartingPrice(a, offers).sale - quoteStartingPrice(b, offers).sale;
+    const diff = payable(a) - payable(b);
     if (diff) return diff;
     return String(a.name || a.id).localeCompare(String(b.name || b.id));
   };

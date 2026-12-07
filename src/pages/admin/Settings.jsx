@@ -76,6 +76,8 @@ function formFromSite(data) {
     faqs: (data.faqs || []).map((f) => ({ ...f })),
     rangeTabs: (data.rangeTabs?.length ? data.rangeTabs : DEFAULT_RANGE_TABS).map((t) => ({ ...t })),
     batteryUpgradeTagline: data.batteryUpgradeTagline || '',
+    componentPricing: data.componentPricing || { version: 1, models: {}, packPrices: {} },
+    _updatedAt: data._updatedAt || null,
   };
 }
 
@@ -169,6 +171,8 @@ export default function Settings() {
         batteryUpgradeTagline: form.batteryUpgradeTagline,
         batteryPacks: site.batteryPacks || [],
         scooterBatteryConfig: site.scooterBatteryConfig || {},
+        componentPricing: form.componentPricing,
+        _updatedAt: form._updatedAt,
       });
       toast('Site settings saved.', 'success');
     } catch (err) {

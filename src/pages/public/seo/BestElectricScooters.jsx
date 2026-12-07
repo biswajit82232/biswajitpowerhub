@@ -23,7 +23,7 @@ export default function BestElectricScooters() {
   const rows = useMemo(() => buildComparisonRows(list, saleOffers), [list, saleOffers]);
   const fromPrice = formatCatalogFromPrice(list, saleOffers);
   const faqs = useMemo(() => buildSiteFaqs(SITE_FAQS, list, saleOffers), [list, saleOffers]);
-  const cheapestName = rows[0]?.model;
+  const cheapestName = rows.find((row) => row.priceValue != null)?.model;
 
   const jsonLd = useMemo(
     () => [
@@ -91,7 +91,7 @@ export default function BestElectricScooters() {
                       {r.model}
                     </h3>
                     <p className={`shrink-0 text-right font-display text-base font-normal ${r.onSale ? 'text-red-600' : 'text-ink'}`}>
-                      {r.price}
+                      {r.price || 'Ask for current price'}
                       {r.onSale ? <span className="block text-xs font-medium text-muted line-through">{r.listPrice}</span> : null}
                     </p>
                   </div>
@@ -136,7 +136,7 @@ export default function BestElectricScooters() {
                     <tr key={r.slug} className="border-t border-line">
                       <td className="px-3 py-3 font-medium text-ink">{r.model}</td>
                       <td className={`px-3 py-3 whitespace-nowrap ${r.onSale ? 'font-bold text-red-600' : ''}`}>
-                        {r.price}
+                        {r.price || 'Ask for current price'}
                         {r.onSale ? <span className="block text-xs font-medium text-muted line-through">{r.listPrice}</span> : null}
                       </td>
                       <td className="px-3 py-3 whitespace-nowrap">{r.range}</td>

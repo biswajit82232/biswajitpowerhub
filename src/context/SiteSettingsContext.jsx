@@ -9,10 +9,12 @@ import {
 
 const SiteSettingsContext = createContext(null);
 
-function syncBatteryRegistry(data) {
+function syncBatteryRegistry(data, hydrated = false) {
   setUniversalBatteryState({
     packs: normalizeUniversalPacks(data?.batteryPacks),
     scooterConfig: normalizeScooterBatteryConfig(data?.scooterBatteryConfig),
+    componentPricing: data?.componentPricing || {},
+    hydrated,
   });
 }
 
@@ -23,15 +25,19 @@ export function SiteSettingsProvider({ children }) {
     return initial;
   });
   const [loading, setLoading] = useState(true);
+  const [settingsVerified, setSettingsVerified] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
       const data = await getSiteSettings({ bypassCache: true });
-      syncBatteryRegistry(data);
+      const isVerified = data?._source === 'supabase';
+      syncBatteryRegistry(data, isVerified);
+      setSettingsVerified(isVerified);
       setSite(data);
     } catch {
       const fallback = mergeSiteSettings({});
       syncBatteryRegistry(fallback);
+      setSettingsVerified(false);
       setSite(fallback);
     } finally {
       setLoading(false);
@@ -44,14 +50,16 @@ export function SiteSettingsProvider({ children }) {
 
   const saveSiteSettings = useCallback(async (settings) => {
     const saved = await persistSiteSettings(settings);
-    syncBatteryRegistry(saved);
+    const isVerified = saved?._source === 'supabase';
+    syncBatteryRegistry(saved, isVerified);
+    setSettingsVerified(isVerified);
     setSite(saved);
     return saved;
   }, []);
 
   const value = useMemo(
-    () => ({ site, loading, refresh, saveSiteSettings }),
-    [site, loading, refresh, saveSiteSettings],
+    () => ({ site, loading, settingsVerified, refresh, saveSiteSettings }),
+    [site, loading, settingsVerified, refresh, saveSiteSettings],
   );
 
   return (
@@ -64,7 +72,7 @@ export function SiteSettingsProvider({ children }) {
 export function useSite() {
   const ctx = useContext(SiteSettingsContext);
   if (!ctx) {
-    return { site: SITE, loading: false, refresh: async () => {}, saveSiteSettings: async () => SITE };
+    return { site: SITE, loading: false, settingsVerified: false, refresh: async () => {}, saveSiteSettings: async () => SITE };
   }
   return ctx;
 }

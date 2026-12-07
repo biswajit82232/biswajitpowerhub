@@ -1,7 +1,7 @@
 /** Helpers for scooter model variants (Standard / Lithium Pro). */
 
 import { parseCapacityParts } from './battery.js';
-import { resolveVariantsFromCatalog } from './universalBatteryPacks.js';
+import { isComponentPricingForScooter, resolveVariantsFromCatalog } from './universalBatteryPacks.js';
 
 export function getScooterVariants(scooter) {
   const fromCatalog = resolveVariantsFromCatalog(scooter);
@@ -26,7 +26,12 @@ function positivePrices(variants) {
 }
 
 export function getStartingPrice(scooter) {
-  const priced = positivePrices(getScooterVariants(scooter));
+  const variants = getScooterVariants(scooter);
+  if (isComponentPricingForScooter(scooter?.id)) {
+    if (!variants.length || variants.some((variant) => !(Number(variant?.price) > 0))) return 0;
+    return Math.min(...variants.map((variant) => Number(variant.price)));
+  }
+  const priced = positivePrices(variants);
   if (priced.length) return Math.min(...priced);
   const base = Number(scooter?.price);
   return Number.isFinite(base) && base > 0 ? base : 0;

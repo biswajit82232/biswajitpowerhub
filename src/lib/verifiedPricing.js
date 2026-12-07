@@ -1,9 +1,11 @@
 import { getScooterVariants, getStartingPrice } from './scooterVariants.js';
+import { isComponentPricingForScooter, isUniversalBatteryStateHydrated } from './universalBatteryPacks.js';
 
 /** Return only prices whose source is the current inventory/pack catalog. */
 export function getVerifiedStartingPrice(scooter) {
-  if (!scooter) return null;
+  if (!scooter || !isUniversalBatteryStateHydrated()) return null;
   const variants = getScooterVariants(scooter);
+  if (isComponentPricingForScooter(scooter.id) && !variants.length) return null;
 
   // A database inventory row remains a trusted source after SiteSettingsProvider
   // hydrates the universal catalog. Do not trust the verification snapshot made
@@ -29,6 +31,8 @@ export function getVerifiedStartingPrice(scooter) {
 }
 
 export function hasVerifiedPackPrices(scooter) {
+  if (!isUniversalBatteryStateHydrated()) return false;
+  if (isComponentPricingForScooter(scooter?.id) && !getScooterVariants(scooter).length) return false;
   if (scooter?.pricingOrigin === 'inventory') {
     const variants = getScooterVariants(scooter);
     return variants.length > 0 && variants.every((variant) => Number(variant?.price) > 0);

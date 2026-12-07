@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Trash2 } from 'lucide-react';
 import { Field, Input, Textarea, Select, Label } from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import { AdminToggle } from '@/components/admin/AdminToggle';
-import { slugify } from '@/lib/utils';
+import { formatINR, slugify } from '@/lib/utils';
 import { DEFAULT_REAL_RANGE_FACTOR } from '@/lib/rangeDefaults';
 import { normalizeVariantFields, validatePack } from '@/lib/batteryPack';
+import { getComponentTotals, normalizeComponentPricing } from '@/lib/componentPricing';
 import {
   getUniversalBatteryPacks,
   resolveVariantsFromCatalog,
@@ -52,7 +54,7 @@ function FormSection({ title, hint, children, action }) {
   );
 }
 
-export function ScooterForm({ initial, onSubmit, onCancel, saving, packConfig, onPackConfigChange }) {
+export function ScooterForm({ initial, onSubmit, onCancel, onRequestDelete, saving, packConfig, onPackConfigChange, componentPricing = {} }) {
   const catalog = getUniversalBatteryPacks();
   const useCatalog = catalog.length > 0;
   const [form, setForm] = useState(() => {
@@ -65,8 +67,21 @@ export function ScooterForm({ initial, onSubmit, onCancel, saving, packConfig, o
   const [localPackConfig, setLocalPackConfig] = useState(
     () => packConfig || { mode: 'inherit', packIds: [], overrides: {} },
   );
+  const [componentEnabled, setComponentEnabled] = useState(() => Boolean(initial?.id && componentPricing?.models?.[initial.id]?.mode === 'components'));
+  const [componentBasePrice, setComponentBasePrice] = useState(() => componentPricing?.models?.[initial?.id]?.basePrice ?? '');
+  const [componentModeDirty, setComponentModeDirty] = useState(false);
+  const [componentBaseDirty, setComponentBaseDirty] = useState(false);
+  const [dirty, setDirty] = useState(false);
   const [formError, setFormError] = useState('');
-  const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+  const set = (k, v) => { setDirty(true); setForm((f) => ({ ...f, [k]: v })); };
+
+  useEffect(() => {
+    if (!componentModeDirty) {
+      const optedIn = Boolean(initial?.id && componentPricing?.models?.[initial.id]?.mode === 'components');
+      setComponentEnabled(optedIn);
+    }
+    if (!componentBaseDirty) setComponentBasePrice(componentPricing?.models?.[initial?.id]?.basePrice ?? '');
+  }, [componentPricing, initial?.id, componentModeDirty, componentBaseDirty]);
 
   const scooterId = form.id || slugify(form.name) || initial?.id || 'new';
   const resolvedCatalogVariants = useCatalog
@@ -80,8 +95,30 @@ export function ScooterForm({ initial, onSubmit, onCancel, saving, packConfig, o
     ? (resolvedCatalogVariants || [])
     : (form.variants || []);
   const hasBatteryPacks = activeVariants.length > 0;
+  const componentPricingDraft = normalizeComponentPricing({
+    ...componentPricing,
+    models: {
+      ...(componentPricing?.models || {}),
+      [scooterId]: componentEnabled
+        ? { mode: 'components', basePrice: componentBasePrice }
+        : undefined,
+    },
+  });
+  if (!componentEnabled) delete componentPricingDraft.models[scooterId];
+  const componentWasEnabled = Boolean(initial?.id && componentPricing?.models?.[initial.id]?.mode === 'components');
+  const rollingBackComponents = componentWasEnabled && !componentEnabled;
+  const componentTotals = componentEnabled
+    ? getComponentTotals({
+      modelId: scooterId,
+      packs: catalog,
+      scooterConfig: { [scooterId]: localPackConfig },
+      pricing: componentPricingDraft,
+    })
+    : null;
+  const previewVariants = componentEnabled ? componentTotals?.variants || [] : activeVariants;
 
   const updatePackConfig = (next) => {
+    setDirty(true);
     setLocalPackConfig(next);
     onPackConfigChange?.(next);
   };
@@ -91,7 +128,7 @@ export function ScooterForm({ initial, onSubmit, onCancel, saving, packConfig, o
     setFormError('');
 
     let variants = [];
-    if (useCatalog) {
+    if (useCatalog && !componentEnabled && !rollingBackComponents) {
       variants = resolveVariantsFromCatalog(
         { ...form, id: scooterId },
         catalog,
@@ -105,7 +142,7 @@ export function ScooterForm({ initial, onSubmit, onCancel, saving, packConfig, o
         setFormError('Each selected pack needs a price above 0 (set default on Battery packs, or override here).');
         return;
       }
-    } else {
+    } else if (!useCatalog && !componentEnabled && !rollingBackComponents) {
       if (hasBatteryPacks) {
         const invalid = (form.variants || []).findIndex((v) => !validatePack(v).ok);
         if (invalid >= 0) {
@@ -142,9 +179,19 @@ export function ScooterForm({ initial, onSubmit, onCancel, saving, packConfig, o
       }
     }
 
-    const variantPrices = variants.map((v) => v.price);
+    const variantPrices = componentEnabled
+      ? (componentTotals?.variants || []).map((variant) => variant.price)
+      : variants.map((v) => v.price);
     let price = Number(form.price);
-    if (variants.length) {
+    if (componentEnabled) {
+      if (!componentTotals?.complete || !componentTotals.variants.length) {
+        setFormError('Enter a base price and a battery-only price for every compatible enabled pack before opting this model in.');
+        return;
+      }
+      price = initial?.id ? Number(initial.legacyPrice ?? initial.price) : Math.min(...variantPrices);
+    } else if (rollingBackComponents) {
+      price = Number(initial.legacyPrice ?? initial.price);
+    } else if (variants.length) {
       price = Math.min(...variantPrices);
     } else if (!Number.isFinite(price) || price <= 0) {
       price = NaN;
@@ -157,26 +204,42 @@ export function ScooterForm({ initial, onSubmit, onCancel, saving, packConfig, o
       );
       return;
     }
-    const cheapest = variants.length
-      ? variants.reduce((a, b) => (a.price <= b.price ? a : b))
-      : null;
+    const cheapest = componentEnabled
+      ? (componentTotals?.variants || []).reduce((a, b) => (a.price <= b.price ? a : b), null)
+      : (variants.length
+        ? variants.reduce((a, b) => (a.price <= b.price ? a : b))
+        : null);
+    const nextComponentPricing = normalizeComponentPricing({
+      ...componentPricing,
+      models: {
+        ...(componentPricing?.models || {}),
+        [form.id || slugify(form.name)]: componentEnabled
+          ? { mode: 'components', basePrice: Number(componentBasePrice) }
+          : undefined,
+      },
+    });
+    if (!componentEnabled) delete nextComponentPricing.models[form.id || slugify(form.name)];
     const payload = {
       ...form,
       id: form.id || slugify(form.name),
       price,
+      preserveLegacyPrice: Boolean((componentEnabled || rollingBackComponents) && initial?.id),
+      legacyPrice: initial?.legacyPrice ?? initial?.price ?? null,
       range: cheapest ? Number(cheapest.range) : Number(form.range),
       batteryType: cheapest?.batteryType || form.batteryType,
       batteryCapacity: cheapest?.batteryCapacity || form.batteryCapacity,
       batteryWarranty: cheapest?.batteryWarranty || form.batteryWarranty,
       topSpeed: Number(form.topSpeed),
       realRangeFactor: Number(form.realRangeFactor),
-      variants,
+      variants: componentEnabled || rollingBackComponents ? (initial?.variants || []) : variants,
       packConfig: useCatalog ? localPackConfig : undefined,
+      componentPricing: nextComponentPricing,
     };
     onSubmit(payload);
   };
 
   const setVariants = (next) => {
+    setDirty(true);
     setForm((f) => {
       const packs = typeof next === 'function' ? next(f.variants || []) : next;
       if ((packs || []).length === 0 && (f.variants || []).length > 0) {
@@ -197,11 +260,59 @@ export function ScooterForm({ initial, onSubmit, onCancel, saving, packConfig, o
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
+      <FormSection title="Inventory essentials" hint="Model, stock, primary photo, compatible packs, and the customer bundle price.">
+        <Field label="Model name" required>
+          <Input value={form.name} onChange={(e) => set('name', e.target.value)} required autoComplete="off" />
+        </Field>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="Stock status">
+            <Select value={form.stock} onChange={(e) => set('stock', e.target.value)}>
+              {STOCKS.map((stock) => <option key={stock.v} value={stock.v}>{stock.l}</option>)}
+            </Select>
+          </Field>
+          <div>
+            <Label>Primary photos</Label>
+            <p className="mb-1.5 text-[11px] text-muted">First image is used as the primary listing photo.</p>
+            <ScooterImageUpload images={form.images} onChange={(urls) => set('images', urls)} scooterId={form.id} />
+          </div>
+        </div>
+        <div className="rounded-xl border border-line bg-white p-3">
+          {useCatalog ? <AdminToggle
+            checked={componentEnabled}
+            onChange={(checked) => { setDirty(true); setComponentModeDirty(true); setComponentEnabled(checked); }}
+            label="Use separate scooter base + shared battery prices"
+            hint="Opt-in per model. Existing all-in prices are unchanged until all compatible battery-only prices are verified."
+          /> : <p className="text-sm text-muted">Add shared packs in <Link to="/admin/batteries" className="font-semibold underline">Battery packs</Link> before enabling component prices.</p>}
+          {componentEnabled ? (
+            <div className="mt-3">
+              <Field label="Scooter base price without battery (₹)" required hint="Set for this model. Battery-only prices are entered once in Battery packs.">
+                <Input type="number" min="1" step="1" value={componentBasePrice} onChange={(e) => { setDirty(true); setComponentBaseDirty(true); setComponentBasePrice(e.target.value); }} required />
+              </Field>
+            </div>
+          ) : <p className="mt-2 text-xs text-muted">Legacy all-in price stays in use. Never enter it as a battery-only price.</p>}
+          <div className="mt-3 rounded-xl bg-[#f5f7f1] p-3">
+            <p className="text-xs font-bold uppercase tracking-wide text-heading">{componentEnabled ? 'Bundled price preview' : 'Current bundled totals'}</p>
+            {previewVariants.length ? <ul className="mt-2 space-y-1.5">
+              {previewVariants.map((variant) => {
+                const validPrices = previewVariants.map((item) => Number(item.price)).filter((price) => price > 0);
+                const isFrom = Number(variant.price) > 0 && Number(variant.price) === Math.min(...validPrices);
+                return <li key={variant.id} className="flex flex-wrap items-center justify-between gap-2 text-sm"><span>{variant.name}</span><span className="font-semibold">{Number(variant.price) > 0 ? formatINR(variant.price) : 'Unavailable'}{isFrom && <span className="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] uppercase tracking-wide text-emerald-800">From</span>}</span></li>;
+              })}
+            </ul> : <p className="mt-2 text-sm text-muted">Choose compatible battery packs to see totals.</p>}
+            {componentEnabled && !componentTotals?.complete && <p className="mt-2 text-xs font-medium text-amber-800">Set a valid battery-only price for every compatible enabled pack. No partial bundle price will publish.</p>}
+          </div>
+        </div>
+        <div>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Compatible battery packs</p>
+          {useCatalog ? <ScooterPackSupport scooterId={scooterId} scooterName={form.name} config={localPackConfig} onChange={updatePackConfig} componentPricingEnabled={componentEnabled} /> : <p className="rounded-xl bg-amber-50 px-3 py-3 text-sm text-amber-800">No shared battery catalog yet. Create compatible packs in Battery packs. Legacy model-only options are under Advanced.</p>}
+        </div>
+      </FormSection>
+
+      <details className="rounded-2xl border border-line bg-white px-3 py-2 sm:px-4">
+        <summary className="cursor-pointer list-none py-1 text-sm font-bold text-heading">Advanced · specifications, overrides, tags, and content</summary>
+        <div className="mt-3 space-y-4">
       <FormSection title="Basics" hint="Name and how this model appears in the list.">
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Name" required>
-            <Input value={form.name} onChange={(e) => set('name', e.target.value)} required />
-          </Field>
           <Field label="Brand">
             <Input value={form.brand} onChange={(e) => set('brand', e.target.value)} />
           </Field>
@@ -214,13 +325,6 @@ export function ScooterForm({ initial, onSubmit, onCancel, saving, packConfig, o
             <Select value={form.hue} onChange={(e) => set('hue', e.target.value)}>
               {HUES.map((h) => (
                 <option key={h} value={h}>{h}</option>
-              ))}
-            </Select>
-          </Field>
-          <Field label="Stock status">
-            <Select value={form.stock} onChange={(e) => set('stock', e.target.value)}>
-              {STOCKS.map((s) => (
-                <option key={s.v} value={s.v}>{s.l}</option>
               ))}
             </Select>
           </Field>
@@ -291,43 +395,9 @@ export function ScooterForm({ initial, onSubmit, onCancel, saving, packConfig, o
         </div>
       </FormSection>
 
-      <FormSection
-        title="Battery options"
-        hint={
-          useCatalog
-            ? 'Universal packs from Battery packs. Toggle support and override price/range for this model.'
-            : 'Each pack is a buyable choice on the product page. Prefer universal packs for shared batteries.'
-        }
-        action={
-          <Link to="/admin/batteries" className="text-xs font-semibold text-ink underline-offset-2 hover:underline">
-            Manage packs
-          </Link>
-        }
-      >
-        {useCatalog ? (
-          <ScooterPackSupport
-            scooterId={scooterId}
-            scooterName={form.name}
-            config={localPackConfig}
-            onChange={updatePackConfig}
-          />
-        ) : (
-          <>
-            <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">
-              No universal packs yet —{' '}
-              <Link to="/admin/batteries" className="font-semibold underline-offset-2 hover:underline">
-                create them once
-              </Link>
-              {' '}to auto-add across models. Until then you can still add packs only on this scooter.
-            </p>
-            <BatteryPackEditor
-              packs={form.variants || []}
-              basePrice={form.price}
-              onChange={setVariants}
-            />
-          </>
-        )}
-      </FormSection>
+      {!useCatalog && <FormSection title="Legacy model-only battery options" hint="These preserve the existing bundled-price format. Shared pricing is available in Battery packs.">
+        <BatteryPackEditor packs={form.variants || []} basePrice={form.price} onChange={setVariants} />
+      </FormSection>}
 
       <FormSection
         title="Website tags"
@@ -369,16 +439,6 @@ export function ScooterForm({ initial, onSubmit, onCancel, saving, packConfig, o
           <Field label="Colours" hint="One per line">
             <Textarea rows={3} value={listToText(form.colors)} onChange={(e) => set('colors', textToList(e.target.value))} />
           </Field>
-          <div>
-            <Label>Photos</Label>
-            <div className="mt-1.5">
-              <ScooterImageUpload
-                images={form.images}
-                onChange={(urls) => set('images', urls)}
-                scooterId={form.id}
-              />
-            </div>
-          </div>
           <Field label="Features" hint="One per line">
             <Textarea rows={4} value={listToText(form.features)} onChange={(e) => set('features', textToList(e.target.value))} />
           </Field>
@@ -387,6 +447,13 @@ export function ScooterForm({ initial, onSubmit, onCancel, saving, packConfig, o
           </Field>
         </div>
       </FormSection>
+      {initial?.id && <section className="rounded-xl border border-red-200 bg-red-50/60 p-3">
+        <h3 className="text-sm font-bold text-red-800">Destructive action</h3>
+        <p className="mt-1 text-xs text-red-800">Deleting this model cannot be undone.</p>
+        <Button type="button" variant="danger" size="sm" icon={Trash2} onClick={onRequestDelete} className="mt-3">Delete model</Button>
+      </section>}
+        </div>
+      </details>
 
       {formError && (
         <p className="text-sm text-red-600" role="alert">{formError}</p>
@@ -397,7 +464,7 @@ export function ScooterForm({ initial, onSubmit, onCancel, saving, packConfig, o
           Cancel
         </Button>
         <Button type="submit" variant="primary" loading={saving} fullWidth>
-          Save Scooter
+          {saving ? 'Saving…' : dirty ? 'Save changes' : initial?.id ? 'Save model' : 'Add model'}
         </Button>
       </div>
     </form>

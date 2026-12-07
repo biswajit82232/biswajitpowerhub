@@ -16,6 +16,7 @@ import {
 import { formatINR } from '@/lib/utils';
 import { useSaleOffers } from '@/context/SaleOffersContext';
 import { quoteStartingPrice } from '@/lib/salePrice';
+import { getVerifiedStartingPrice } from '@/lib/verifiedPricing';
 
 export default function NoLicenceElectricScooters() {
   const path = '/no-licence-electric-scooters-west-bengal';
@@ -89,8 +90,8 @@ export default function NoLicenceElectricScooters() {
             {BEST_FOR_BY_ID[s.id] || s.tagline || 'Daily rides'}
             {' · from '}
             {(() => {
-              const quote = quoteStartingPrice(s, saleOffers);
-              return formatINR(quote.sale);
+              const price = getVerifiedStartingPrice(s);
+              return price == null ? 'Ask for current price' : formatINR(quoteStartingPrice(s, saleOffers).sale);
             })()}
           </li>
         ))}

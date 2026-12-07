@@ -15,6 +15,8 @@ import {
   SITE,
 } from '@/config/site';
 import { SITE_FAQS } from '@/data/seoContent';
+import { normalizeComponentPricing } from '@/lib/componentPricing';
+import { saveAtRevision } from '@/lib/revisionedSave';
 
 const CACHE_KEY = 'site_settings_v5';
 const LEGACY_CACHE_KEY = 'site_settings';
@@ -66,6 +68,7 @@ function defaultContent() {
     batteryUpgradeTagline: BATTERY_UPGRADE_TAGLINE,
     batteryPacks: [],
     scooterBatteryConfig: {},
+    componentPricing: normalizeComponentPricing(null),
   };
 }
 
@@ -86,10 +89,11 @@ function normalizeContent(raw) {
       raw.scooterBatteryConfig && typeof raw.scooterBatteryConfig === 'object'
         ? raw.scooterBatteryConfig
         : base.scooterBatteryConfig,
+    componentPricing: normalizeComponentPricing(raw.componentPricing),
   };
 }
 
-function mapRow(data) {
+function mapRow(data, source = 'supabase') {
   const address = {
     line: data.address_line || CONTACT_DEFAULTS.address.line,
     city: data.address_city || CONTACT_DEFAULTS.address.city,
@@ -104,7 +108,8 @@ function mapRow(data) {
   const whatsapp = (data.whatsapp || CONTACT_DEFAULTS.whatsapp).replace(/\D/g, '');
   const content = normalizeContent(data.content);
 
-  return mergeSiteSettings({
+  return {
+    ...mergeSiteSettings({
     phones: phones.length ? phones : CONTACT_DEFAULTS.phones,
     whatsapp: whatsapp || CONTACT_DEFAULTS.whatsapp,
     address,
@@ -115,13 +120,16 @@ function mapRow(data) {
     },
     hours: normalizeHours(data.hours),
     content,
-  });
+      _updatedAt: data.updated_at || null,
+    }),
+    _source: source,
+  };
 }
 
 function readLocal() {
   try {
     const raw = localStorage.getItem(LOCAL_KEY);
-    return raw ? mapRow(JSON.parse(raw)) : null;
+    return raw ? mapRow(JSON.parse(raw), 'local') : null;
   } catch {
     return null;
   }
@@ -148,6 +156,7 @@ function contentPayload(settings) {
     batteryUpgradeTagline: settings.batteryUpgradeTagline || BATTERY_UPGRADE_TAGLINE,
     batteryPacks: settings.batteryPacks || [],
     scooterBatteryConfig: settings.scooterBatteryConfig || {},
+    componentPricing: normalizeComponentPricing(settings.componentPricing),
   };
 }
 
@@ -177,11 +186,14 @@ function bustSiteCache() {
 }
 
 export function getDefaultSiteSettings() {
-  return mergeSiteSettings({
+  return {
+    ...mergeSiteSettings({
     ...CONTACT_DEFAULTS,
     hours: { ...INITIAL_HOURS },
     content: defaultContent(),
-  });
+    }),
+    _source: 'default',
+  };
 }
 
 export async function getSiteSettings({ bypassCache = false } = {}) {
@@ -208,7 +220,7 @@ export async function getSiteSettings({ bypassCache = false } = {}) {
       console.warn('[Site settings] Supabase fetch failed:', err.message);
       throw err;
     }
-  }, CACHE_TTL).catch(() => readLocal() || getDefaultSiteSettings());
+  }, CACHE_TTL, { maxStaleSeconds: 30 }).catch(() => readLocal() || getDefaultSiteSettings());
 }
 
 export async function saveSiteSettings(settings) {
@@ -249,20 +261,36 @@ export async function saveSiteSettings(settings) {
       maps_embed: merged.maps.embed,
       hours: merged.hoursPerDay || hours,
       content,
-      updated_at: new Date().toISOString(),
+      updated_at: new Date(Math.max(Date.now(), (Date.parse(settings._updatedAt) || 0) + 1)).toISOString(),
     };
-    const { error } = await withTimeout(
-      supabase.from('site_settings').upsert(row),
+    const savedRow = await withTimeout(saveAtRevision({
+      expectedRevision: settings._updatedAt,
+      readRevision: async () => {
+        const { data: current, error: readError } = await supabase
+          .from('site_settings').select('updated_at').eq('id', ROW_ID).maybeSingle();
+        if (readError) throw readError;
+        return current?.updated_at || null;
+      },
+      conditionalWrite: async (expectedRevision) => {
+        let update = supabase.from('site_settings').update(row).eq('id', ROW_ID);
+        update = expectedRevision ? update.eq('updated_at', expectedRevision) : update.is('updated_at', null);
+        const { data, error: updateError } = await update.select('*').maybeSingle();
+        if (updateError) throw updateError;
+        return data;
+      },
+    }),
       MUTATION_TIMEOUT_MS,
       'Site settings save timed out',
     );
-    if (error) throw error;
+    const saved = mapRow(savedRow, 'supabase');
+    writeLocal(saved);
+    bustSiteCache();
+    return saved;
   } else {
     writeLocal(merged);
     bustSiteCache();
+    return { ...merged, _source: 'local' };
   }
-
-  return merged;
 }
 
 export function applyDefaultHoursToAll(hours) {

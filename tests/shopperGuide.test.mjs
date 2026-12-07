@@ -8,6 +8,7 @@ function scooter(id, price, range, stock = 'in_stock') {
     name: id,
     stock,
     price,
+    pricingOrigin: 'inventory',
     range,
     variants: [{ id: 'std', name: 'Standard', price, range }],
   };
