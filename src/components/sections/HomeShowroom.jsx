@@ -1,12 +1,10 @@
 import { motion } from 'framer-motion';
-import { MapPin, Phone, MessageCircle } from 'lucide-react';
+import { Images, MapPin, Phone, MessageCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { riseProps } from '@/lib/motion';
-import { SiteImage } from '@/components/common/SiteImage';
 import Button from '@/components/ui/Button';
 import { useLocale } from '@/context/LocaleContext';
 import { useSite } from '@/context/SiteSettingsContext';
-import { useSitePhotos } from '@/context/SitePhotosContext';
 import { telUrl, whatsappUrl, formatPhoneDisplay } from '@/config/site';
 import { getPriorityLocations } from '@/data/locations';
 import { trackEvent, EVENT } from '@/lib/tracking';
@@ -17,17 +15,7 @@ import { trackEvent, EVENT } from '@/lib/tracking';
 export function HomeShowroom() {
   const { t } = useLocale();
   const { site } = useSite();
-  const { photos } = useSitePhotos();
   const towns = getPriorityLocations().slice(0, 6);
-
-  const shots = [
-    photos?.hero,
-    ...(photos?.gallery || []),
-    photos?.about,
-  ]
-    .filter((shot) => shot?.url)
-    .filter((shot, index, list) => list.findIndex((item) => item.url === shot.url) === index)
-    .slice(0, 4);
 
   return (
     <section className="bg-[#F6F7F4] py-14 sm:py-20" aria-labelledby="showroom-heading">
@@ -42,28 +30,13 @@ export function HomeShowroom() {
           {t('home.showroomSub', { place: site.address?.line || 'Chunakhali Bus Stand' })}
         </motion.p>
 
-        {shots.length ? (
-          <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {shots.map((shot, index) => (
-              <motion.li
-                key={shot.url}
-                className={`overflow-hidden rounded-[22px] bg-white ${index === 0 ? 'sm:col-span-2 sm:row-span-2' : ''}`}
-                {...riseProps(0.05 * index)}
-              >
-                <SiteImage
-                  src={shot.url}
-                  alt={shot.alt || `${site.name} showroom`}
-                  width={index === 0 ? 960 : 640}
-                  height={index === 0 ? 720 : 480}
-                  loading="lazy"
-                  optimize
-                  className={index === 0 ? 'aspect-[4/3] h-full w-full sm:aspect-auto sm:min-h-full' : 'aspect-[4/3] w-full'}
-                  imgClassName="h-full w-full object-cover"
-                />
-              </motion.li>
-            ))}
-          </ul>
-        ) : null}
+        <Link
+          to="/gallery"
+          className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-[#d9dfd0] bg-white px-5 text-sm font-semibold text-[#273323] transition hover:border-[#89a96d] hover:bg-[#f4f7f0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#527a3a] focus-visible:ring-offset-2"
+        >
+          <Images className="h-4 w-4" aria-hidden />
+          {t('gallery.view')}
+        </Link>
 
         <div className="mt-8 grid gap-5 rounded-[24px] bg-white p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-6">
           <div className="grid gap-4 sm:grid-cols-3">

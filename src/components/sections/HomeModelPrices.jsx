@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
+import { ArrowUpRight, BatteryCharging, Gauge } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { motion, useReducedMotion } from 'framer-motion';
-import { riseProps } from '@/lib/motion';
+import { motion } from 'framer-motion';
 import { ScooterImage } from '@/components/common/ScooterImage';
 import { SalePriceStack } from '@/components/common/SaleMark';
 import { useFinance } from '@/context/FinanceSettingsContext';
@@ -10,222 +10,143 @@ import { useSaleOffers } from '@/context/SaleOffersContext';
 import { useSitePhotos } from '@/context/SitePhotosContext';
 import { emiFrom } from '@/lib/finance';
 import { buildShowroomGuides, sortByShowroomPrice } from '@/lib/shopperGuide';
-import { getStartingPrice } from '@/lib/scooterVariants';
+import { getScooterVariants, withVariant } from '@/lib/scooterVariants';
+import { getVerifiedStartingPrice, hasVerifiedPackPrices } from '@/lib/verifiedPricing';
 import { formatINR } from '@/lib/utils';
 
-const ROLE_CLASS = {
-  lowest: 'bg-ink text-white',
-  bestDeal: 'bg-red-600 text-white',
-  value: 'bg-emerald-700 text-white',
-  next: 'bg-white text-ink ring-1 ring-black/10',
-};
+const PREFERRED_PACKS = ['standard', 'lithium-pro'];
 
-const DRIFT_PX_PER_SEC = 36;
-
-function ModelCard({ scooter, role, priceQuote, emi, range, imgSrc, t }) {
-  const colours = (scooter.colors || []).filter(Boolean).slice(0, 3);
-  return (
-    <li className="w-[min(18.5rem,78vw)] shrink-0 snap-start">
-      <Link
-        to={`/scooters/${scooter.id}`}
-        className="flex h-full min-h-[24rem] flex-col overflow-hidden bg-[#F6F7F4] transition duration-300 hover:-translate-y-0.5"
-      >
-        <ScooterImage
-          src={imgSrc}
-          alt=""
-          hue={scooter.hue}
-          name=""
-          width={480}
-          height={360}
-          loading="lazy"
-          className="aspect-[4/3] w-full bg-white"
-          fit="cover"
-        />
-        <span className="flex flex-1 flex-col p-4">
-          {role === 'bestDeal' || role === 'lowest' ? (
-            <span className={`mb-2 inline-flex w-fit px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${ROLE_CLASS[role]}`}>
-              {t(`guide.${role}`)}
-            </span>
-          ) : null}
-          <span className="font-display text-2xl font-normal tracking-tight text-ink">
-            {scooter.name}
-          </span>
-          {colours.length ? (
-            <span className="mt-2 text-xs text-muted" aria-label={t('home.modelTheme')}>
-              {colours.join(' · ')}
-            </span>
-          ) : null}
-          <span className="mt-3 text-[11px] font-medium uppercase tracking-[0.16em] text-muted">
-            {t('home.yoursFrom')}
-          </span>
-          <SalePriceStack quote={priceQuote} size="sm" align="start" className="mt-1.5" caption={false} />
-          <span className="mt-auto pt-3 text-xs font-semibold text-brand-700">
-            {range ? `${range} km · ` : ''}
-            {t('card.emiFrom', { amount: formatINR(emi) })}
-          </span>
-        </span>
-      </Link>
-    </li>
-  );
-}
-
-/**
- * Horizontal price board. Cheapest payable price first, with up to three
- * honest labels (lowest price, best rupee save, most km per rupee).
- * The row drifts on its own and pauses while someone is reading or swiping.
- */
+/** A single, spacious model stage with model tabs and pack-aware pricing. */
 export function HomeModelPrices({ scooters = [] }) {
   const { t } = useLocale();
   const { quote, offers } = useSaleOffers();
   const { settings } = useFinance();
   const { photos } = useSitePhotos();
-  const reduce = useReducedMotion();
-  const [pack, setPack] = useState('standard');
-  const scroller = useRef(null);
-  const holds = useRef(new Set());
+  const board = useMemo(() => sortByShowroomPrice(scooters, offers), [scooters, offers]);
+  const [modelId, setModelId] = useState('');
+  const selected = board.find((scooter) => String(scooter.id) === String(modelId)) || board[0];
+  const variants = selected ? getScooterVariants(selected) : [];
+  const [variantId, setVariantId] = useState('');
+  if (!selected) return null;
 
-  if (!scooters.length) return null;
-
-  const guides = buildShowroomGuides(scooters, offers);
-  const roleById = new Map(guides.map((guide) => [guide.id, guide.role]));
-  const board = sortByShowroomPrice(scooters, offers);
-
-  const cards = board.map((scooter) => {
-    const variant = (scooter.variants || []).find((item) => item.id === pack) || { price: getStartingPrice(scooter), range: null };
-    const priceQuote = quote(variant.price, scooter.id);
-    return (
-      <ModelCard
-        key={scooter.id}
-        scooter={scooter}
-        role={roleById.get(String(scooter.id))}
-        priceQuote={priceQuote}
-        emi={emiFrom({ price: priceQuote.sale, settings })}
-        range={variant.range}
-        imgSrc={photos?.models?.[scooter.id]?.url || scooter.images?.[0]}
-        t={t}
-      />
-    );
-  });
+  const activeVariant = variants.find((variant) => variant.id === variantId) || variants[0];
+  const display = withVariant(selected, activeVariant?.id ?? null);
+  const pricingVerified = activeVariant
+    ? hasVerifiedPackPrices(selected) && Number(activeVariant.price) > 0
+    : getVerifiedStartingPrice(selected) != null;
+  const verifiedPrice = activeVariant && pricingVerified
+    ? Number(activeVariant.price)
+    : getVerifiedStartingPrice(selected);
+  const priceQuote = quote(verifiedPrice || 0, selected.id);
+  const emi = emiFrom({ price: priceQuote.sale, settings });
+  const guide = buildShowroomGuides(board, offers).find((item) => String(item.id) === String(selected.id));
+  const role = guide && ['lowest', 'bestDeal'].includes(guide.role) ? t(`guide.${guide.role}`) : '';
+  const modelImage = photos?.models?.[selected.id]?.url || selected.images?.[0] || null;
+  const packChoices = variants.length > 1
+    ? [...variants].sort((a, b) => PREFERRED_PACKS.indexOf(a.id) - PREFERRED_PACKS.indexOf(b.id))
+    : [];
+  const modelHref = `/scooters/${selected.id}${activeVariant?.id ? `?variant=${encodeURIComponent(activeVariant.id)}` : ''}`;
 
   return (
-    <ModelRow
-      title={t('home.family')}
-      pack={pack}
-      onPack={setPack}
-      standardLabel={t('home.batteryStandard')}
-      lithiumLabel={t('home.batteryLithium')}
-      reduce={!!reduce}
-      scroller={scroller}
-      holds={holds}
-      cards={cards}
-    />
-  );
-}
-
-function ModelRow({ title, pack, onPack, standardLabel, lithiumLabel, reduce, scroller, holds, cards }) {
-  const touchTimer = useRef(0);
-  useEffect(() => {
-    if (reduce) return undefined;
-    const el = scroller.current;
-    if (!el) return undefined;
-    let frame = 0;
-    let last = performance.now();
-    const tick = (now) => {
-      const dt = Math.min(32, now - last);
-      last = now;
-      const track = el.firstElementChild;
-      const first = track?.firstElementChild;
-      if (first && holds.current.size === 0 && !document.hidden) {
-        const gap = Number.parseFloat(getComputedStyle(track).columnGap) || 0;
-        const loopAt = first.offsetWidth + gap;
-        if (el.scrollWidth > el.clientWidth + 8) {
-          el.scrollLeft += (DRIFT_PX_PER_SEC * dt) / 1000;
-          if (el.scrollLeft >= loopAt) el.scrollLeft -= loopAt;
-        }
-      }
-      frame = window.requestAnimationFrame(tick);
-    };
-    frame = window.requestAnimationFrame(tick);
-    const onHide = () => {
-      if (document.hidden) holds.current.add('hidden');
-      else holds.current.delete('hidden');
-    };
-    document.addEventListener('visibilitychange', onHide);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.clearTimeout(touchTimer.current);
-      document.removeEventListener('visibilitychange', onHide);
-    };
-  }, [reduce, scroller, holds]);
-
-  const hold = (name) => () => {
-    holds.current.add(name);
-  };
-  const release = (name) => () => {
-    holds.current.delete(name);
-  };
-  const pauseTouch = () => {
-    window.clearTimeout(touchTimer.current);
-    holds.current.add('touch');
-  };
-  const resumeTouch = () => {
-    window.clearTimeout(touchTimer.current);
-    touchTimer.current = window.setTimeout(() => holds.current.delete('touch'), 1400);
-  };
-
-  return (
-    <section className="overflow-hidden bg-white py-8 sm:py-14" aria-labelledby="prices-heading">
+    <section className="model-showcase" aria-labelledby="models-heading">
       <div className="container-px">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <motion.h2 id="prices-heading" className="dealer-section-title" {...riseProps()}>
-            {title}
-          </motion.h2>
-          <div className="inline-flex w-fit rounded-full bg-[#F3F4F1] p-1" role="group" aria-label={standardLabel}>
-            {[
-              ['standard', standardLabel],
-              ['lithium-pro', lithiumLabel],
-            ].map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => onPack(id)}
-                className={`rounded-full px-4 py-2 text-sm font-medium ${pack === id ? 'bg-ink text-white' : 'text-ink'}`}
-                aria-pressed={pack === id}
-              >
-                {label}
-              </button>
-            ))}
+        <div className="model-showcase-heading">
+          <div>
+            <p className="eyebrow">{t('home.modelTheme')}</p>
+            <h2 id="models-heading" className="dealer-section-title mt-2">{t('home.family')}</h2>
           </div>
+          <Link to="/scooters" className="model-showcase-all">
+            {t('home.ourModels')} <ArrowUpRight size={16} aria-hidden="true" />
+          </Link>
         </div>
-      </div>
-      <div className="relative mt-8">
-      <div
-        ref={scroller}
-        className="no-scrollbar flex overflow-x-auto"
-        aria-label={title}
-        onPointerEnter={(event) => {
-          if (event.pointerType === 'mouse') hold('hover')();
-        }}
-        onPointerLeave={(event) => {
-          if (event.pointerType === 'mouse') release('hover')();
-        }}
-        onPointerDown={pauseTouch}
-        onPointerUp={resumeTouch}
-        onPointerCancel={resumeTouch}
-        onFocusCapture={hold('focus')}
-        onBlurCapture={release('focus')}
-      >
-        <div className={`flex w-max gap-4 py-1 ${reduce ? 'pl-4 pr-4 sm:pl-6 sm:pr-6 lg:pl-8 lg:pr-8' : 'pl-4 sm:pl-6 lg:pl-8'}`}>
-          <ul className="flex gap-4">{cards}</ul>
-          {reduce ? null : (
-            <ul className="flex gap-4" aria-hidden="true">
-              {cards}
-            </ul>
-          )}
+
+        <div className="model-tabs" role="tablist" aria-label={t('home.family')}>
+          {board.map((scooter) => (
+            <button
+              key={scooter.id}
+              type="button"
+              role="tab"
+              aria-selected={String(selected.id) === String(scooter.id)}
+              onClick={() => {
+                setModelId(String(scooter.id));
+                setVariantId('');
+              }}
+              className={`model-tab${String(selected.id) === String(scooter.id) ? ' is-active' : ''}`}
+            >
+              {scooter.name}
+            </button>
+          ))}
         </div>
-      </div>
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-white to-transparent sm:w-14" aria-hidden />
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-white to-transparent sm:w-14" aria-hidden />
+
+        <motion.div
+          key={selected.id}
+          className="model-stage"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.28 }}
+          role="tabpanel"
+        >
+          <div className="model-stage-media">
+            <ScooterImage
+              src={modelImage}
+              alt={`${selected.name} electric scooter`}
+              hue={selected.hue}
+              name={selected.name}
+              width={1000}
+              height={750}
+              loading="lazy"
+              className="h-full w-full"
+              fit="contain"
+            />
+            <span className="model-stage-index">{String(board.indexOf(selected) + 1).padStart(2, '0')} / {String(board.length).padStart(2, '0')}</span>
+          </div>
+          <div className="model-stage-copy">
+            {role && <span className="model-stage-badge">{role}</span>}
+            <p className="eyebrow">{t('home.yoursFrom')}</p>
+            <h3 className="model-stage-name">{selected.name}</h3>
+            {selected.description && <p className="model-stage-description">{selected.description}</p>}
+
+            {packChoices.length > 0 && (
+              <fieldset className="model-pack-picker">
+                <legend>{t('home.batteryStandard')} / {t('home.batteryLithium')}</legend>
+                <div className="model-pack-options">
+                  {packChoices.map((variant) => (
+                    <button
+                      key={variant.id}
+                      type="button"
+                      onClick={() => setVariantId(variant.id)}
+                      aria-pressed={activeVariant?.id === variant.id}
+                      className={`model-pack-option${activeVariant?.id === variant.id ? ' is-active' : ''}`}
+                    >
+                      <BatteryCharging size={15} aria-hidden="true" />
+                      {variant.name}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            )}
+
+            <div className="model-stage-price">
+              {pricingVerified ? (
+                <>
+                  <SalePriceStack quote={priceQuote} size="md" align="start" caption={false} />
+                  <span className="model-stage-emi">{t('card.emiFrom', { amount: formatINR(emi) })}</span>
+                </>
+              ) : (
+                <span className="model-stage-emi">{t('pdp.priceUnavailable')}</span>
+              )}
+            </div>
+
+            <div className="model-stage-stats">
+              <div><Gauge size={16} aria-hidden="true" /><span>{activeVariant?.range ? `${activeVariant.range} km` : selected.range ? `${selected.range} km` : '—'}</span></div>
+              <div><BatteryCharging size={16} aria-hidden="true" /><span>{display.batteryCapacity || selected.batteryCapacity || '—'}</span></div>
+            </div>
+
+            <Link to={modelHref} className="model-stage-cta">
+              {t('home.ourModels')} <ArrowUpRight size={17} aria-hidden="true" />
+            </Link>
+          </div>
+        </motion.div>
       </div>
     </section>
   );

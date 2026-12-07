@@ -1,6 +1,7 @@
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { fetchWithCache, clearCache } from '@/lib/cache';
 import { getFinanceSettings } from '@/features/finance/financeService';
+import { filterCurrentOffers, isOfferCurrentlyActive } from '@/lib/offerValidity';
 import { compressForUpload } from '@/lib/resizeImage';
 import { withTimeout, FETCH_TIMEOUT_MS, MUTATION_TIMEOUT_MS, UPLOAD_TIMEOUT_MS } from '@/lib/utils';
 import {
@@ -78,6 +79,8 @@ function mapRow(row) {
     sortOrder: row.sort_order ?? row.sortOrder ?? 0,
     createdAt: row.created_at || row.createdAt,
     updatedAt: row.updated_at || row.updatedAt,
+    startsOn: row.start_date || row.startsOn || '',
+    endsOn: row.end_date || row.endsOn || '',
   };
 }
 
@@ -111,6 +114,8 @@ function toRow(offer) {
     price_technique: kind === SCOOTER_SALE_KIND ? normalizePriceTechnique(offer.priceTechnique) : null,
     active: Boolean(offer.active),
     sort_order: Number(offer.sortOrder) || 0,
+    start_date: offer.startsOn || null,
+    end_date: offer.endsOn || null,
     updated_at: new Date().toISOString(),
   };
 }
@@ -193,7 +198,7 @@ export async function getActiveOffers() {
   return fetchWithCache(`${CACHE_KEY}_active`, async () => {
     if (!isSupabaseConfigured || !supabase) {
       const local = readLocal();
-      const active = local.filter((o) => o.active).sort((a, b) => a.sortOrder - b.sortOrder);
+      const active = filterCurrentOffers(local).sort((a, b) => a.sortOrder - b.sortOrder);
       if (active.length) return active;
       return legacyOffersFromFinance();
     }
@@ -213,7 +218,7 @@ export async function getActiveOffers() {
       if (!error) {
         return (data || [])
           .map(mapRow)
-          .filter((o) => o.active)
+          .filter((o) => isOfferCurrentlyActive(o))
           .sort((a, b) => a.sortOrder - b.sortOrder);
       }
 
@@ -226,10 +231,10 @@ export async function getActiveOffers() {
       console.warn('[Offers] Supabase fetch failed:', err.message);
       throw err;
     }
-  }, 60).catch(async () => {
-    const local = readLocal().filter((o) => o.active).sort((a, b) => a.sortOrder - b.sortOrder);
+  }, 60).then((offers) => filterCurrentOffers(offers)).catch(async () => {
+    const local = filterCurrentOffers(readLocal()).sort((a, b) => a.sortOrder - b.sortOrder);
     if (local.length) return local;
-    return legacyOffersFromFinance();
+    return filterCurrentOffers(await legacyOffersFromFinance());
   });
 }
 
@@ -307,6 +312,15 @@ async function writeOfferRow(payload, id) {
     const msg = error?.message || '';
     if (/price_technique/i.test(msg) && Object.prototype.hasOwnProperty.call(row, 'price_technique')) {
       delete row.price_technique;
+      row = { ...row };
+      continue;
+    }
+    if (/start_date|end_date/i.test(msg)) {
+      if (payload.start_date || payload.end_date) {
+        throw new Error('Offer date windows need a database update. Apply add_offer_validity_dates.sql, then save again.');
+      }
+      delete row.start_date;
+      delete row.end_date;
       row = { ...row };
       continue;
     }

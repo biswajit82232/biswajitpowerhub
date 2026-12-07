@@ -16,7 +16,7 @@ export function DealerPageHero({
   className,
 }) {
   return (
-    <section className={cn('border-b border-line bg-white', className)}>
+    <section className={cn('border-b border-[#e7e9e2] bg-[#fffefb]', className)}>
       <div className="container-px pb-10 pt-8 sm:pb-14 sm:pt-12">
         {breadcrumbs?.length ? (
           <Breadcrumbs items={breadcrumbs} />

@@ -47,6 +47,8 @@ const EMPTY = {
   scooterIds: [],
   priceTechnique: SMART_TECHNIQUE,
   active: true,
+  startsOn: '',
+  endsOn: '',
   sortOrder: 0,
 };
 
@@ -94,6 +96,10 @@ export default function Offers() {
     const salePrices = parseSalePrices(form.salePrices);
     if (!form.title.trim() || (!isSaleDraft && !form.discountText.trim())) {
       toast('Title and discount / freebie text are required.', 'error');
+      return;
+    }
+    if (form.startsOn && form.endsOn && form.endsOn < form.startsOn) {
+      toast('End date must be on or after the start date.', 'error');
       return;
     }
     if (isSaleDraft && !form.scooterIds?.length) {
@@ -350,7 +356,7 @@ export default function Offers() {
                     label="Rupees off"
                     htmlFor="offer-amount"
                     required
-                    hint="Taken off every battery pack. ₹2,000 off a ₹38,999 model shows ₹36,999."
+                    hint="The rupees off amount is subtracted from each battery pack price."
                     className="sm:max-w-xs"
                   >
                     <Input
@@ -578,6 +584,23 @@ export default function Offers() {
                     type="number"
                     value={form.sortOrder}
                     onChange={(e) => set('sortOrder', e.target.value)}
+                  />
+                </Field>
+                <Field label="Starts on" htmlFor="offer-start-date" hint="Optional · India local date">
+                  <Input
+                    id="offer-start-date"
+                    type="date"
+                    value={form.startsOn || ''}
+                    onChange={(e) => set('startsOn', e.target.value)}
+                  />
+                </Field>
+                <Field label="Ends on" htmlFor="offer-end-date" hint="Optional · inclusive">
+                  <Input
+                    id="offer-end-date"
+                    type="date"
+                    min={form.startsOn || undefined}
+                    value={form.endsOn || ''}
+                    onChange={(e) => set('endsOn', e.target.value)}
                   />
                 </Field>
                 <Field label="Description" htmlFor="offer-desc" className="sm:col-span-2">

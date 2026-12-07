@@ -12,6 +12,7 @@ import { useFinance } from '@/context/FinanceSettingsContext';
 import { useSaleOffers } from '@/context/SaleOffersContext';
 import { emiFrom } from '@/lib/finance';
 import { formatINR } from '@/lib/utils';
+import { getVerifiedStartingPrice, hasVerifiedPackPrices } from '@/lib/verifiedPricing';
 
 const TIME_SLOTS = ['10:00 AM', '11:30 AM', '1:00 PM', '3:00 PM', '4:30 PM', '6:00 PM'];
 
@@ -36,8 +37,12 @@ export function TestRideForm({ scooter, scooters = [], onSuccess }) {
     return (scooters || []).find((s) => s.id === modelId) || null;
   }, [scooter, scooters, modelId]);
   const selectedQuote = useMemo(() => {
-    if (!selected?.price || !selected?.id) return null;
-    const pricing = quote(selected.price, selected.id);
+    if (!selected?.id) return null;
+    const price = selected.selectedVariant
+      ? hasVerifiedPackPrices(selected) ? Number(selected.price) : null
+      : getVerifiedStartingPrice(selected);
+    if (!price || !Number.isFinite(price)) return null;
+    const pricing = quote(price, selected.id);
     return { ...pricing, emi: emiFrom({ price: pricing.sale, settings }) };
   }, [selected, quote, settings]);
 

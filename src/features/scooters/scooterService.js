@@ -17,12 +17,17 @@ const SEED_BY_ID = Object.fromEntries(SCOOTERS.map((s) => [s.id, s]));
 function fromRow(row) {
   const seed = SEED_BY_ID[row.id];
   const images = Array.isArray(row.images) ? row.images : [];
+  const variants = Array.isArray(row.variants) ? row.variants : [];
+  const verifiedBasePrice = Number(row.price) > 0;
+  const verifiedVariantPrice = variants.length > 0 && variants.every((variant) => Number(variant?.price) > 0);
   return {
     id: row.id,
+    pricingVerified: verifiedBasePrice || verifiedVariantPrice,
+    verifiedVariantPrices: verifiedVariantPrice,
     name: row.name,
     brand: row.brand,
     tagline: row.tagline || seed?.tagline || '',
-    price: Number(row.price),
+    price: row.price == null ? null : Number(row.price),
     hue: row.hue || 'blue',
     images: images.length ? images : seed?.images || [],
     batteryType: row.battery_type,
@@ -46,8 +51,8 @@ function fromRow(row) {
     description: row.description || seed?.description || '',
     features: row.features || [],
     benefits: row.benefits || [],
-    // Empty array from DB is intentional (admin cleared packs) — do not resurrect seed packs.
-    variants: Array.isArray(row.variants) ? row.variants : (Array.isArray(seed?.variants) ? seed.variants : []),
+    // Do not fill missing live pack prices from seed/demo data.
+    variants,
   };
 }
 
@@ -98,7 +103,7 @@ function bustScooterCache() {
 export async function getScooters() {
   return fetchWithCache(CACHE_KEY, async () => {
     if (!isSupabaseConfigured || !supabase) {
-      return normalizeAll(SCOOTERS);
+      return normalizeAll(SCOOTERS).map((scooter) => ({ ...scooter, pricingVerified: false }));
     }
 
     try {
@@ -113,7 +118,7 @@ export async function getScooters() {
       }
 
       if (error?.code === '42P01') {
-        return normalizeAll(SCOOTERS);
+        return normalizeAll(SCOOTERS).map((scooter) => ({ ...scooter, pricingVerified: false }));
       }
 
       throw new Error(error?.message || 'Scooter catalog fetch failed');

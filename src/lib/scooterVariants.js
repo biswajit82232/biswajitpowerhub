@@ -156,6 +156,7 @@ export function formatVariantSpec(scooter, key) {
 
 export function normalizeScooter(scooter) {
   if (!scooter) return scooter;
+  if (scooter.verifiedVariantPrices === false) return scooter;
   const base = getCheapestVariant(scooter);
   if (!base) return scooter;
   const price = Number(base.price);

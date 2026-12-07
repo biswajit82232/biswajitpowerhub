@@ -3,7 +3,7 @@ import { SEO } from '@/components/common/SEO';
 import { HeroCarousel } from '@/components/sections/HeroCarousel';
 import { HomeGrab } from '@/components/sections/HomeGrab';
 import { HomeModelPrices } from '@/components/sections/HomeModelPrices';
-import { PromotionalOffers } from '@/components/sections/PromotionalOffers';
+import { HomeOwnership } from '@/components/sections/HomeOwnership';
 import { HomeShowroom } from '@/components/sections/HomeShowroom';
 import { DealerFaq } from '@/components/sections/DealerFaq';
 import { useAsync } from '@/hooks/useAsync';
@@ -23,6 +23,7 @@ import {
 import { SCOOTERS } from '@/data/scooters';
 import { buildSiteFaqs, formatCatalogFromPrice } from '@/lib/catalogCopy';
 import { SITE_FAQS } from '@/data/seoContent';
+import { getHomepageHeroOffers } from '@/lib/offerValidity';
 
 /**
  * Lean home: hero (admin showroom photo), trust hooks, models + colour themes
@@ -35,14 +36,17 @@ export default function Home() {
   const { settings: financeSettings } = useFinance();
   const { offers: saleOffers } = useSaleOffers();
   const catalog = allScooters?.length ? allScooters : SCOOTERS;
-  const fromPrice = formatCatalogFromPrice(catalog, saleOffers);
+  const fromPrice = allScooters?.some((scooter) => scooter.pricingVerified === true)
+    ? formatCatalogFromPrice(allScooters, saleOffers)
+    : '';
   const faqs = useMemo(
     () => buildSiteFaqs(site.faqs?.length ? site.faqs : SITE_FAQS, catalog, saleOffers),
     [site.faqs, catalog, saleOffers],
   );
 
-  const heroSrc = photos?.hero?.url || financeSettings?.heroImageUrl || null;
+  const heroSrc = photos?.hero?.url || financeSettings?.heroImageUrl || photos?.gallery?.find((photo) => photo?.url)?.url || null;
   const heroPreload = heroSrc ? heroImageSources(heroSrc) : null;
+  const heroOffers = getHomepageHeroOffers(saleOffers);
 
   const homeSchemas = useMemo(() => {
     return [
@@ -112,7 +116,7 @@ export default function Home() {
       <SEO
         title="Best Electric Scooter Dealer Berhampore | Biswajit Power Hub"
         path="/"
-        description={`Biswajit Power Hub — best electric scooters in Berhampore, Murshidabad. No licence.${fromPrice ? ` From ${fromPrice}.` : ''} Call 096355 05436 for test ride at Chunakhali.`}
+        description={`Biswajit Power Hub — electric scooters in Berhampore, Murshidabad. Book a test ride at Chunakhali.${fromPrice ? ` Models from ${fromPrice}.` : ''}`}
         jsonLd={homeSchemas}
         titleTemplate={false}
         preloadImage={heroPreload?.href}
@@ -120,10 +124,13 @@ export default function Home() {
         preloadImageSizes={heroPreload?.sizes}
       />
 
-      <HeroCarousel heroImageUrl={financeSettings?.heroImageUrl} fromPrice={fromPrice} />
+      <HeroCarousel
+        heroImageUrl={heroSrc}
+        offers={heroOffers}
+      />
       <HomeGrab />
       <HomeModelPrices scooters={catalog} />
-      <PromotionalOffers compact />
+      <HomeOwnership />
       <HomeShowroom />
       <DealerFaq faqs={faqs} />
     </>

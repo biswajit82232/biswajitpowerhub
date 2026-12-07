@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ImagePlus, Loader2, Save, Trash2, Copy, Check } from 'lucide-react';
+import { ImagePlus, Loader2, Save, Trash2, Copy, Check, Plus } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import { useSitePhotos } from '@/context/SitePhotosContext';
@@ -165,24 +165,56 @@ export function SitePhotosEditor() {
         onChange={(hero) => setDraft((d) => ({ ...d, hero }))}
       />
 
-      {draft.gallery.map((g, i) => (
-        <SlotEditor
-          key={`gallery-${i}`}
-          title={`Showroom gallery ${i + 1}`}
-          hint="Recommended 800×600"
-          slot={g}
-          folder={`gallery/${i + 1}`}
-          maxW={800}
-          maxH={600}
-          onChange={(next) =>
-            setDraft((d) => {
-              const gallery = [...d.gallery];
-              gallery[i] = next;
-              return { ...d, gallery };
-            })
-          }
-        />
-      ))}
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h4 className="text-sm font-bold text-heading">Showroom gallery photos</h4>
+            <p className="mt-0.5 text-xs text-muted">Add real showroom photos. Published photos appear at /gallery.</p>
+          </div>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            icon={Plus}
+            onClick={() => setDraft((d) => ({
+              ...d,
+              gallery: [...(d.gallery || []), { url: null, alt: `Biswajit Power Hub showroom photo ${(d.gallery || []).length + 1}, Berhampore` }],
+            }))}
+          >
+            Add gallery photo
+          </Button>
+        </div>
+        {!draft.gallery?.length ? (
+          <p className="rounded-xl bg-[#f8f9f5] px-4 py-3 text-sm text-muted ring-1 ring-line">No gallery photos added yet.</p>
+        ) : null}
+        {(draft.gallery || []).map((g, i) => (
+          <div key={`gallery-${i}`} className="space-y-1">
+            <SlotEditor
+              title={`Showroom gallery ${i + 1}`}
+              hint="Recommended 800×600"
+              slot={g}
+              folder={`gallery/${i + 1}`}
+              maxW={800}
+              maxH={600}
+              onChange={(next) =>
+                setDraft((d) => {
+                  const gallery = [...d.gallery];
+                  gallery[i] = next;
+                  return { ...d, gallery };
+                })
+              }
+            />
+            <button
+              type="button"
+              onClick={() => setDraft((d) => ({ ...d, gallery: d.gallery.filter((_, index) => index !== i) }))}
+              className="ml-2 inline-flex min-h-9 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-red-700 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden />
+              Remove gallery slot
+            </button>
+          </div>
+        ))}
+      </div>
 
       {modelEntries.map(([id, slot]) => {
         const name = scooters?.find((s) => s.id === id)?.name || id;

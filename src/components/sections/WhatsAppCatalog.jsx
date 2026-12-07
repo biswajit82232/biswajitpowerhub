@@ -93,14 +93,14 @@ export function WhatsAppCatalog() {
                     <p className="mt-2 font-display text-sm font-normal tracking-tight text-ink">
                       {scooter.name}
                     </p>
-                    {price ? (
+                    {scooter.pricingVerified === true && price ? (
                       <p className={`mt-0.5 text-sm font-semibold ${priceQuote.onSale ? 'text-red-600' : 'text-body'}`}>
                         {priceQuote.onSale ? (
                           <span className="mr-1 text-xs font-medium text-muted line-through">{formatINR(priceQuote.list)}</span>
                         ) : null}
                         {formatINR(price)}
                       </p>
-                    ) : null}
+                    ) : <p className="mt-0.5 text-xs text-muted">{t('pdp.priceUnavailable')}</p>}
                     <span className="mt-2 text-[11px] font-bold tracking-tight text-[#128c7e]">
                       {t('social.catalogCta')}
                     </span>

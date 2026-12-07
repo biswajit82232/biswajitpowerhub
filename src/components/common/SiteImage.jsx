@@ -15,7 +15,7 @@ export function SiteImage({
   fetchPriority,
   className,
   imgClassName,
-  placeholderLabel = 'Upload Photo',
+  placeholderLabel = 'Photo coming soon',
   /** When false, serve the original Storage URL (no CDN resize/compress). */
   optimize = true,
   quality = 75,
@@ -68,12 +68,13 @@ export function SiteImage({
         />
       ) : (
         <div
-          className="flex h-full min-h-[140px] w-full flex-col items-center justify-center gap-2 p-6 text-center"
+          className={cn('flex h-full min-h-[140px] w-full flex-col items-center justify-center gap-2 p-6 text-center', fill ? 'bg-[#263426]' : 'bg-[#edf0e8]')}
           role="img"
           aria-label={alt || placeholderLabel}
         >
-          <ImageIcon className={cn('h-8 w-8', fill ? 'text-white/40' : 'text-brand-300')} strokeWidth={1.5} />
-          <span className={cn('text-sm font-semibold', fill ? 'text-white/70' : 'text-muted')}>{placeholderLabel}</span>
+          <span className="grid h-11 w-11 place-items-center rounded-full bg-[#263426] text-[10px] font-bold tracking-[0.1em] text-[#b7e06a]">BPH</span>
+          <ImageIcon className={cn('h-5 w-5', fill ? 'text-white/55' : 'text-[#527a3a]')} strokeWidth={1.5} />
+          <span className={cn('text-sm font-semibold', fill ? 'text-white/80' : 'text-[#465141]')}>{placeholderLabel}</span>
           {alt ? <span className="sr-only">{alt}</span> : null}
         </div>
       )}

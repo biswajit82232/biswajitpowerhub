@@ -2,9 +2,11 @@ import { Check } from 'lucide-react';
 import { formatINR } from '@/lib/utils';
 import { getCheapestVariant, getScooterVariants } from '@/lib/scooterVariants';
 import { useSaleOffers } from '@/context/SaleOffersContext';
+import { useLocale } from '@/context/LocaleContext';
 
-export function VariantSelector({ scooter, selectedId, onChange }) {
+export function VariantSelector({ scooter, selectedId, onChange, showPrices = scooter?.pricingVerified === true }) {
   const { quote } = useSaleOffers();
+  const { t } = useLocale();
   const variants = getScooterVariants(scooter);
   if (variants.length < 2) return null;
 
@@ -81,23 +83,27 @@ export function VariantSelector({ scooter, selectedId, onChange }) {
 
               <div className="mt-2 flex items-end justify-between gap-3 sm:mt-2.5">
                 <div className="min-w-0">
-                  <p className={`font-display font-normal leading-none tracking-tight ${
-                    many ? 'text-lg sm:text-xl' : 'text-xl sm:text-2xl'
-                  } ${priced.onSale ? 'text-red-600' : 'text-ink'}`}>
-                    {formatINR(priced.sale)}
-                  </p>
-                  {priced.onSale ? (
-                    <p className="mt-1 text-xs font-medium text-muted line-through">
-                      {formatINR(priced.list)}
-                    </p>
-                  ) : null}
-                  {priceDelta != null ? (
-                    <p className="mt-1 text-xs font-semibold text-brand-700">
-                      +{formatINR(priceDelta)} vs {startingName}
-                    </p>
-                  ) : isStarting ? (
-                    <p className="mt-1 text-xs font-medium text-muted">Starting pack</p>
-                  ) : null}
+                  {showPrices ? (
+                    <>
+                      <p className={`font-display font-normal leading-none tracking-tight ${
+                        many ? 'text-lg sm:text-xl' : 'text-xl sm:text-2xl'
+                      } ${priced.onSale ? 'text-red-600' : 'text-ink'}`}>
+                        {formatINR(priced.sale)}
+                      </p>
+                      {priced.onSale ? (
+                        <p className="mt-1 text-xs font-medium text-muted line-through">
+                          {formatINR(priced.list)}
+                        </p>
+                      ) : null}
+                      {priceDelta != null ? (
+                        <p className="mt-1 text-xs font-semibold text-brand-700">
+                          +{formatINR(priceDelta)} vs {startingName}
+                        </p>
+                      ) : isStarting ? (
+                        <p className="mt-1 text-xs font-medium text-muted">Starting pack</p>
+                      ) : null}
+                    </>
+                  ) : <p className="max-w-36 text-xs font-semibold leading-snug text-muted">{t('pdp.priceUnavailable')}</p>}
                 </div>
                 {variant.range != null && (
                   <p className="shrink-0 rounded-lg bg-white/80 px-2 py-1.5 text-right text-sm font-bold text-heading ring-1 ring-brand-100 sm:rounded-xl sm:px-2.5">

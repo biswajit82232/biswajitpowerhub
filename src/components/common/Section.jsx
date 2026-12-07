@@ -25,7 +25,7 @@ export function Section({ children, className, alt = false, id, tight = false })
     <section
       id={id}
       className={cn(
-        tight ? 'py-12 sm:py-16' : 'py-16 sm:py-24',
+        tight ? 'py-8 sm:py-12' : 'py-12 sm:py-16',
         alt && 'bg-section-alt',
         className
       )}

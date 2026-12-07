@@ -1,0 +1,44 @@
+export const DEFAULT_SITE_PHOTOS = {
+  hero: {
+    url: null,
+    alt: 'Biswajit Power Hub electric scooter showroom at Chunakhali Bus Stand Berhampore Murshidabad',
+  },
+  gallery: [],
+  models: {
+    activa: { url: null, alt: 'Activa electric scooter at Biswajit Power Hub Berhampore' },
+    zoom: { url: null, alt: 'Zoom electric scooter at Biswajit Power Hub Berhampore' },
+    'single-light': { url: null, alt: 'Single Light electric scooter at Biswajit Power Hub Berhampore' },
+    'double-light': { url: null, alt: 'Double Light electric scooter at Biswajit Power Hub Berhampore' },
+  },
+  about: {
+    url: null,
+    alt: 'Biswajit Power Hub team at Chunakhali showroom Berhampore Murshidabad',
+  },
+};
+
+export function normalizeSitePhotos(raw) {
+  const base = structuredClone(DEFAULT_SITE_PHOTOS);
+  if (!raw || typeof raw !== 'object') return base;
+  if (raw.hero) base.hero = { ...base.hero, ...raw.hero };
+  if (Array.isArray(raw.gallery)) {
+    base.gallery = raw.gallery.map((item, i) => {
+      const photo = typeof item === 'string' ? { url: item } : (item || {});
+      return {
+        url: photo.url || null,
+        alt: photo.alt || `Biswajit Power Hub showroom photo ${i + 1}, Berhampore`,
+      };
+    });
+  }
+  if (raw.models) {
+    for (const id of Object.keys(raw.models)) {
+      base.models[id] = {
+        url: null,
+        alt: `${id} electric scooter at Biswajit Power Hub Berhampore`,
+        ...base.models[id],
+        ...raw.models[id],
+      };
+    }
+  }
+  if (raw.about) base.about = { ...base.about, ...raw.about };
+  return base;
+}

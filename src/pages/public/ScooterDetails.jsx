@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useParams, Link, Navigate, useSearchParams } from 'react-router-dom';
 import {
-  BatteryCharging, Palette, Check, MessageCircle, CalendarCheck, ChevronLeft, Sparkles, Phone,
+  BatteryCharging, Palette, Check, MessageCircle, CalendarCheck, ChevronLeft, Sparkles, Phone, MapPin,
 } from 'lucide-react';
 import { SEO } from '@/components/common/SEO';
 import { Reveal } from '@/components/common/Reveal';
@@ -41,6 +42,7 @@ import { Breadcrumbs } from '@/components/common/Breadcrumbs';
 import { getApprovedReviews } from '@/features/reviews/reviewService';
 import { useSaleOffers } from '@/context/SaleOffersContext';
 import { SalePriceStack } from '@/components/common/SaleMark';
+import { getVerifiedStartingPrice, hasVerifiedPackPrices } from '@/lib/verifiedPricing';
 
 function Spec({ label, value }) {
   return (
@@ -138,17 +140,20 @@ function ScooterDetailsPage({ id, initialVariantId }) {
   }
 
   const priceQuote = quote(display.price, scooter.id);
+  const pricingVerified = display.selectedVariant
+    ? hasVerifiedPackPrices(scooter) && Number(display.price) > 0
+    : getVerifiedStartingPrice(scooter) != null;
   const stock = STOCK_LABELS[scooter.stock] || STOCK_LABELS.in_stock;
   const valueBadges = getAllValueBadges(scooter.id, insights?.valueBadges);
   const popularityTags = [];
   if (insights?.popularWeekIds?.has?.(scooter.id)) popularityTags.push({ label: 'Trending this week', tone: 'hot' });
   if (insights?.topIntentMonthIds?.has?.(scooter.id)) popularityTags.push({ label: 'Top pick this month', tone: 'warm' });
-  const priceForMessage = priceQuote.onSale
+  const priceForMessage = !pricingVerified ? '' : priceQuote.onSale
     ? `${formatINR(priceQuote.sale)} (was ${formatINR(priceQuote.list)})`
     : formatINR(priceQuote.sale);
-  const waMessage = display.selectedVariant
-    ? `Hi BISWAJIT POWER HUB, I'm interested in the ${scooter.name} — ${display.selectedVariant.name} (${priceForMessage}). Please share more details.`
-    : `Hi BISWAJIT POWER HUB, I'm interested in the ${scooter.name} (${priceForMessage}). Please share more details.`;
+  const packLabel = display.selectedVariant ? ` — ${display.selectedVariant.name}` : '';
+  const quotedPrice = priceForMessage ? ` (${priceForMessage})` : '';
+  const waMessage = `Hi BISWAJIT POWER HUB, I'm interested in the ${scooter.name}${packLabel}${quotedPrice}. Please share more details.`;
   const batteryUpgradeWaMessage = batteryUpgradeWhatsappMessage(scooter.name);
 
   const productSchema = buildScooterProductSchema(scooter, { reviews, site, offers: saleOffers });
@@ -199,6 +204,7 @@ function ScooterDetailsPage({ id, initialVariantId }) {
 
           {/* Summary */}
           <Reveal delay={0.05} className="min-w-0">
+            <div className="product-buy-box">
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <Badge tone={stock.tone}>{t(`stock.${scooter.stock}`)}</Badge>
               {scooter.noLicence && <Badge tone="brand">{t('card.noLicence')}*</Badge>}
@@ -225,18 +231,25 @@ function ScooterDetailsPage({ id, initialVariantId }) {
             <p className="mt-3 max-w-md text-base text-body">{scooter.tagline}</p>
 
             <div className="mt-5">
-              {priceQuote.onSale ? (
+              {pricingVerified ? priceQuote.onSale ? (
                 <SalePriceStack quote={priceQuote} size="xl" />
               ) : (
                 <span className="break-words font-display text-3xl font-normal tracking-tight text-ink sm:text-4xl">{formatINR(display.price)}</span>
-              )}
-              <p className="mt-1 text-sm text-muted">{t('pdp.onRoad')}{display.selectedVariant ? ` · ${display.selectedVariant.name}` : ''}</p>
+              ) : <p className="text-sm font-semibold text-muted">{t('pdp.priceUnavailable')}</p>}
+              {pricingVerified && <p className="mt-1 text-sm text-muted">{t('pdp.onRoad')}{display.selectedVariant ? ` · ${display.selectedVariant.name}` : ''}</p>}
             </div>
 
-            <VariantSelector scooter={scooter} selectedId={variantId} onChange={handleVariantChange} />
+            <VariantSelector
+              scooter={scooter}
+              selectedId={variantId}
+              onChange={handleVariantChange}
+              showPrices={hasVerifiedPackPrices(scooter)}
+            />
 
             <div className="mt-6 min-w-0 sm:mt-7">
-              <EMICalculator price={display.price} settings={settings} scooterId={scooter.id} />
+              {pricingVerified
+                ? <EMICalculator price={display.price} settings={settings} scooterId={scooter.id} />
+                : <p className="rounded-xl bg-[#f4f5ef] p-4 text-sm leading-relaxed text-muted">{t('pdp.priceUnavailable')}</p>}
             </div>
 
             {/* Specs + colours — top of purchase decision area */}
@@ -354,8 +367,10 @@ function ScooterDetailsPage({ id, initialVariantId }) {
                   Price, range &amp; showroom support in Murshidabad
                 </h2>
                 <p className="mt-2 sm:mt-3">
-                  On-road pricing for the {scooter.name} {priceQuote.onSale ? `is ${formatINR(priceQuote.sale)} (was ${formatINR(priceQuote.list)})` : `starts near ${formatINR(display.price)}`} depending on
-                  variant. Typical range is about {display.range} km per charge with a top speed of{' '}
+                  {pricingVerified
+                    ? `On-road pricing for the ${scooter.name} ${priceQuote.onSale ? `is ${formatINR(priceQuote.sale)} (was ${formatINR(priceQuote.list)})` : `is ${formatINR(display.price)}`} for this pack.`
+                    : `Ask our team for today’s ${scooter.name} ${display.selectedVariant?.name || 'battery-pack'} price.`}{' '}
+                  Typical range is about {display.range} km per charge with a top speed of{' '}
                   {display.topSpeed} km/h — ideal for Berhampore town rides and many Murshidabad daily
                   routes. Our team explains battery pack options
                   {packNames ? ` (${packNames})` : ''} where available, fits genuine
@@ -403,6 +418,7 @@ function ScooterDetailsPage({ id, initialVariantId }) {
                 </div>
               </div>
             </div>
+            </div>
           </Reveal>
         </div>
 
@@ -449,38 +465,26 @@ function ScooterDetailsPage({ id, initialVariantId }) {
         <TestRideForm scooter={display} onSuccess={() => setTimeout(() => setTestRideOpen(false), 2500)} />
       </Modal>
 
-      {/* Purchase-intent sticky CTA — above MobileLocalCTA dock (z-40 / bottom-3) */}
-      <div
-        className="fixed inset-x-0 z-[9997] border-t border-line bg-surface px-3 py-2.5 shadow-card lg:hidden bottom-[calc(4.25rem+env(safe-area-inset-bottom))]"
-        role="region"
-        aria-label={`Call about ${scooter.name}`}
+      {/* One compact mobile action dock; no competing floating actions on model pages. */}
+      {createPortal(<div
+        className="mobile-action-dock product-action-dock"
+        role="navigation"
+        aria-label={`Actions for ${scooter.name}`}
       >
-        <div className="mx-auto grid max-w-lg grid-cols-2 gap-2">
-          <Button
-            href={telUrl(undefined, site)}
-            target="_self"
-            variant="dealerPrimary"
-            size="sm"
-            icon={Phone}
-            fullWidth
-            className="min-h-11 !rounded-dealer"
-            onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'scooter-detail-sticky', scooterId: scooter.id })}
-          >
-            {t('cta.call')} {scooter.name}
-          </Button>
-          <Button
-            href={whatsappUrl(waMessage, site)}
-            variant="whatsapp"
-            size="sm"
-            icon={MessageCircle}
-            fullWidth
-            className="min-h-11 !rounded-dealer"
-            onClick={() => trackEvent(EVENT.WHATSAPP_CLICK, { from: 'scooter-detail-sticky', scooterId: scooter.id })}
-          >
-            {t('cta.whatsapp')}
-          </Button>
-        </div>
-      </div>
+        <button type="button" onClick={() => setTestRideOpen(true)} className="mobile-action mobile-action-primary">
+          <CalendarCheck size={17} aria-hidden="true" /> <span>{t('cta.testRide')}</span>
+        </button>
+        <a href={whatsappUrl(waMessage, site)} className="mobile-action">
+          <MessageCircle size={17} aria-hidden="true" /> <span>{t('cta.whatsapp')}</span>
+        </a>
+        <a
+          href={site.maps?.link}
+          onClick={() => trackEvent(EVENT.DIRECTIONS_CLICK, { from: 'scooter-detail-sticky', scooterId: scooter.id })}
+          className="mobile-action"
+        >
+          <MapPin size={17} aria-hidden="true" /> <span>{t('home.getDirection')}</span>
+        </a>
+      </div>, document.body)}
     </>
   );
 }

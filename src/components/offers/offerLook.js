@@ -3,9 +3,9 @@ import { Gift, Star, Tag } from 'lucide-react';
 const KIND_RANK = { scooter_sale: 0, free_with_purchase: 1, promo: 2 };
 
 /** Sales first, then free gifts, then promos. Sort order breaks ties. */
-export function presentOffers(offers) {
+export function presentOffers(offers, { includeSales = false } = {}) {
   return [...(offers || [])]
-    .filter((offer) => offer?.kind !== 'scooter_sale')
+    .filter((offer) => includeSales || offer?.kind !== 'scooter_sale')
     .sort((a, b) => {
     const byKind = (KIND_RANK[a.kind] ?? 9) - (KIND_RANK[b.kind] ?? 9);
     if (byKind) return byKind;

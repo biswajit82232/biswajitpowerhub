@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Facebook, Instagram } from 'lucide-react';
 import { riseProps } from '@/lib/motion';
@@ -20,11 +21,26 @@ const linkClass =
   'inline-flex min-h-8 items-center py-0.5 text-[13px] leading-snug text-white/70 transition hover:text-white sm:min-h-9 sm:text-sm';
 
 function FooterLinkColumn({ title, links, extra, t }) {
+  const detailsRef = useRef(null);
+  const [desktop, setDesktop] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 1024px)');
+    const sync = () => setDesktop(media.matches);
+    sync();
+    media.addEventListener?.('change', sync);
+    return () => media.removeEventListener?.('change', sync);
+  }, []);
+
+  useEffect(() => {
+    if (detailsRef.current) detailsRef.current.open = desktop;
+  }, [desktop]);
+
   return (
-    <div>
-      <h3 className="text-sm font-medium text-go">
+    <details ref={detailsRef} className="footer-link-group">
+      <summary className="text-sm font-medium text-go">
         {title}
-      </h3>
+      </summary>
       <ul className="mt-2 space-y-0.5 sm:mt-3 sm:space-y-1">
         {links.map((l) => (
           <li key={l.to}>
@@ -35,7 +51,7 @@ function FooterLinkColumn({ title, links, extra, t }) {
         ))}
         {extra}
       </ul>
-    </div>
+    </details>
   );
 }
 
@@ -47,14 +63,14 @@ export function Footer() {
   const addressLine = formatShowroomAddress(site.address);
 
   return (
-    <footer className="relative mt-auto overflow-x-hidden border-t border-white/10 bg-[#0c0e11] pb-[calc(6rem+env(safe-area-inset-bottom))] text-white">
-      <div className="container-px border-b border-white/10 py-10 sm:py-14">
-        <p className="font-display text-3xl font-normal tracking-tight sm:text-5xl">
+    <footer className="relative mt-auto overflow-x-hidden border-t border-white/10 bg-[#0c0e11] pb-[calc(5rem+env(safe-area-inset-bottom))] text-white">
+      <div className="container-px border-b border-white/10 py-7 sm:py-10">
+        <p className="font-display text-2xl font-normal tracking-tight sm:text-4xl">
           Biswajit <span className="text-[#B7E06A]">Power Hub</span>
         </p>
         <p className="mt-3 max-w-md text-sm text-white/70">{site.tagline}</p>
       </div>
-      <div className="container-px py-8 sm:py-12">
+      <div className="container-px py-5 sm:py-8">
         <div className="mb-5 sm:mb-8 lg:mb-0 lg:hidden">
           <Logo compact light className="origin-left scale-90 sm:scale-100" />
           <address className="mt-2 not-italic text-xs leading-relaxed text-white/60 sm:mt-3 sm:text-sm">
@@ -95,7 +111,7 @@ export function Footer() {
           </div>
         </div>
 
-        <motion.div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:gap-x-6 sm:gap-y-8 lg:grid-cols-3 xl:grid-cols-6 xl:gap-8" {...riseProps()}>
+        <motion.div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:gap-x-6 sm:gap-y-3 lg:grid-cols-3 xl:grid-cols-6 xl:gap-8" {...riseProps()}>
           <div className="hidden lg:block">
             <Logo compact light className="origin-left" />
             <address className="mt-4 not-italic text-sm leading-relaxed text-white/60">
@@ -196,6 +212,12 @@ export function Footer() {
           <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 text-[11px] sm:gap-x-3 sm:text-sm">
             <Link to="/terms" className="text-white/50 hover:text-white">
               {t('footer.terms')}
+            </Link>
+            <Link to="/sales-terms" className="text-white/50 hover:text-white">
+              {t('salesTerms.footer')}
+            </Link>
+            <Link to="/gallery" className="text-white/50 hover:text-white">
+              {t('footer.gallery')}
             </Link>
             <Link to="/privacy" className="text-white/50 hover:text-white">
               {t('footer.privacyShort')}

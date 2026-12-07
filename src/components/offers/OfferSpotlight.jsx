@@ -4,9 +4,9 @@ import { offerHeadline, offerLook, offerSupport, presentOffers } from '@/compone
 import { cn } from '@/lib/utils';
 
 /** Every active offer, side by side. Nothing is hidden behind a rotator. */
-export function OfferSpotlight({ offers, layout = 'row' }) {
+export function OfferSpotlight({ offers, layout = 'row', includeSales = false }) {
   const { t } = useLocale();
-  const list = presentOffers(offers);
+  const list = presentOffers(offers, { includeSales });
   if (!list.length) return null;
 
   return (

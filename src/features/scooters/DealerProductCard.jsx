@@ -4,7 +4,6 @@ import { Badge } from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
 import {
   formatRangeRange,
-  getStartingPrice,
 } from '@/lib/scooterVariants';
 import { STOCK_LABELS } from '@/data/scooters';
 import { cn, formatINR } from '@/lib/utils';
@@ -13,6 +12,7 @@ import { useSaleOffers } from '@/context/SaleOffersContext';
 import { SalePriceStack } from '@/components/common/SaleMark';
 import { emiFrom } from '@/lib/finance';
 import { useFinance } from '@/context/FinanceSettingsContext';
+import { getVerifiedStartingPrice } from '@/lib/verifiedPricing';
 
 /**
  * Dealer-style product card with smart discovery badges (trending / value).
@@ -22,7 +22,9 @@ export function DealerProductCard({ scooter, imageOverride, tags = [], className
   const { settings } = useFinance();
   const { quote, isBestDeal } = useSaleOffers();
   if (!scooter) return null;
-  const priceQuote = quote(getStartingPrice(scooter), scooter.id);
+  const verifiedPrice = getVerifiedStartingPrice(scooter);
+  const pricingVerified = verifiedPrice != null;
+  const priceQuote = quote(verifiedPrice || 0, scooter.id);
   const emi = emiFrom({ price: priceQuote.sale, settings });
   const range = formatRangeRange(scooter);
   const topSpeed = scooter.topSpeed ?? '—';
@@ -34,7 +36,7 @@ export function DealerProductCard({ scooter, imageOverride, tags = [], className
     scooter.noLicence ||
     scooter.stock === 'out_of_stock' ||
     scooter.stock === 'low_stock' ||
-    (priceQuote.onSale && isBestDeal(scooter.id)) ||
+    (pricingVerified && priceQuote.onSale && isBestDeal(scooter.id)) ||
     tags.length > 0;
 
   return (
@@ -59,7 +61,7 @@ export function DealerProductCard({ scooter, imageOverride, tags = [], className
               <Badge tone={stock.tone}>{t(`stock.${scooter.stock}`)}</Badge>
             )}
             {scooter.noLicence && <Badge tone="success">{t('card.noLicence')}</Badge>}
-            {priceQuote.onSale && isBestDeal(scooter.id) ? (
+            {pricingVerified && priceQuote.onSale && isBestDeal(scooter.id) ? (
               <Badge tone="hot" className="hidden sm:inline-flex">{t('card.bestDeal')}</Badge>
             ) : null}
             {mobileTags.map((tag) => (
@@ -80,12 +82,16 @@ export function DealerProductCard({ scooter, imageOverride, tags = [], className
         <h3 className="font-display text-2xl font-normal tracking-tight text-ink">
           {scooter.name}
         </h3>
-        <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">{t('card.starting')}</p>
-        <SalePriceStack quote={priceQuote} size="md" align="start" />
+        {pricingVerified ? (
+          <>
+            <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">{t('card.starting')}</p>
+            <SalePriceStack quote={priceQuote} size="md" align="start" />
+          </>
+        ) : <p className="mt-3 text-sm font-semibold text-muted">{t('pdp.priceUnavailable')}</p>}
         <p className="mt-2 text-sm text-body">
           {range} · {topSpeed} km/h
         </p>
-        <p className="mt-1 text-xs font-semibold text-[#3F6B12]">{t('card.emiFrom', { amount: formatINR(emi) })}</p>
+        {pricingVerified && <p className="mt-1 text-xs font-semibold text-[#3F6B12]">{t('card.emiFrom', { amount: formatINR(emi) })}</p>}
         <div className="mt-5">
           <Button to={`/scooters/${scooter.id}`} variant="dealerPrimary" size="sm">
             {t('card.viewMore')}

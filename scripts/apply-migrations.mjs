@@ -50,6 +50,7 @@ const ORDER = [
   'add_scooter_sale_offer.sql',
   'add_sale_price_technique.sql',
   'add_showroom_price_offer.sql',
+  'add_offer_validity_dates.sql',
 ];
 
 function getDatabaseUrl(env) {
