@@ -2,7 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { classifyChannel, mergeFirstTouch, buildAttribution, CHANNEL } from '../src/lib/attribution.js';
 import { aggregateChannelCloseRates } from '../src/lib/channelReport.js';
-import { buildQuoteMessage, listQuoteTemplates } from '../src/lib/whatsappTemplates.js';
+import { buildQuoteMessage, findCatalogScooter, findCatalogVariant, listQuoteTemplates } from '../src/lib/whatsappTemplates.js';
+import { createUniversalPack, normalizeUniversalPacks, setUniversalBatteryState } from '../src/lib/universalBatteryPacks.js';
+import { getInventoryPricingStatus } from '../src/lib/inventoryPricing.js';
+import { getScooterVariants } from '../src/lib/scooterVariants.js';
 import { translate, missingBengaliKeys } from '../src/i18n/messages.js';
 
 test('gclid is classified as ads', () => {
@@ -83,7 +86,7 @@ test('page and scooter views split by first-touch channel', () => {
 });
 
 test('price quote includes INR and EMI', () => {
-  const scooter = { name: 'Activa', price: 59000, stock: 'in_stock', variants: [] };
+  const scooter = { name: 'Activa', price: 59000, stock: 'in_stock', variants: [], pricingVerified: true };
   const msg = buildQuoteMessage({
     id: 'price',
     lang: 'en',
@@ -94,6 +97,91 @@ test('price quote includes INR and EMI', () => {
   assert.match(msg, /Rahul/);
   assert.match(msg, /Activa/);
   assert.match(msg, /₹/);
+});
+
+test('admin quote preserves the booked battery pack and quotes its price and EMI', () => {
+  const scooter = {
+    id: 'zoom',
+    name: 'Zoom',
+    price: 45999,
+    stock: 'in_stock',
+    pricingVerified: true,
+    verifiedVariantPrices: true,
+    variants: [
+      { id: 'standard', name: 'Standard', price: 45999 },
+      { id: 'lithium-pro', name: 'Lithium Pro', price: 54999 },
+    ],
+  };
+  const offers = [{
+    kind: 'scooter_sale',
+    active: true,
+    discountPercent: 10,
+    scooterIds: ['zoom'],
+  }];
+  assert.equal(findCatalogScooter([scooter], 'Zoom — Lithium Pro'), scooter);
+  const variant = findCatalogVariant(scooter, 'Zoom — Lithium Pro');
+  assert.equal(variant.id, 'lithium-pro');
+  const msg = buildQuoteMessage({
+    id: 'price',
+    scooter,
+    scooterName: 'Zoom — Lithium Pro',
+    variant,
+    offers,
+    settings: { interestRate: 10, defaultTenure: 12, downPaymentPct: 20, fileCharges: 2500 },
+  });
+  assert.match(msg, /Zoom — Lithium Pro/);
+  assert.match(msg, /₹49,499/);
+  assert.match(msg, /EMI from ₹/);
+  assert.doesNotMatch(msg, /₹45,999/);
+});
+
+test('admin price / EMI quote refuses to guess a pack when the model has variants', () => {
+  const scooter = {
+    id: 'zoom',
+    name: 'Zoom',
+    price: 45999,
+    pricingVerified: true,
+    verifiedVariantPrices: true,
+    variants: [
+      { id: 'standard', name: 'Standard', price: 45999 },
+      { id: 'lithium-pro', name: 'Lithium Pro', price: 54999 },
+    ],
+  };
+  const msg = buildQuoteMessage({ id: 'price', scooter });
+  assert.match(msg, /select a specific battery pack/i);
+  assert.doesNotMatch(msg, /₹45,999/);
+});
+
+test('admin WhatsApp quote uses hydrated pack variants and refuses seed prices', () => {
+  setUniversalBatteryState({ packs: [], scooterConfig: {} });
+  const row = { id: 'zoom', name: 'Zoom', price: null, stock: 'in_stock', variants: [] };
+  const scooter = { ...row, ...getInventoryPricingStatus(row) };
+  assert.deepEqual(getScooterVariants(scooter), []);
+  const unavailable = buildQuoteMessage({ id: 'price', scooter });
+  assert.match(unavailable, /verified live price.*unavailable/i);
+  assert.doesNotMatch(unavailable, /₹/);
+
+  const packs = normalizeUniversalPacks([
+    createUniversalPack({ id: 'standard', name: 'Standard', chemistryId: 'lead-acid', voltage: 48, ah: 24, defaultPrice: 45999, defaultRange: 60 }),
+    createUniversalPack({ id: 'lithium-pro', name: 'Lithium Pro', chemistryId: 'lithium-pro', voltage: 48, ah: 40, defaultPrice: 54999, defaultRange: 100 }),
+  ]);
+  setUniversalBatteryState({
+    packs,
+    scooterConfig: {
+      zoom: {
+        mode: 'custom',
+        packIds: ['standard', 'lithium-pro'],
+        overrides: { 'lithium-pro': { price: 59999 } },
+      },
+    },
+  });
+  const variant = findCatalogVariant(scooter, 'Zoom — Lithium Pro');
+  assert.equal(variant.price, 59999);
+  const quoted = buildQuoteMessage({ id: 'price', scooter, scooterName: 'Zoom — Lithium Pro', variant });
+  assert.match(quoted, /Zoom — Lithium Pro/);
+  assert.match(quoted, /₹59,999/);
+  assert.doesNotMatch(quoted, /₹45,999/);
+  setUniversalBatteryState({ packs: [], scooterConfig: {} });
 });
 
 test('Bengali follow-up template is Bangla', () => {

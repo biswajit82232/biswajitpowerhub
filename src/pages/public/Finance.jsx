@@ -69,14 +69,23 @@ export default function FinancePage() {
           </div>
       </DealerPageHero>
 
-      <section className="bg-white py-10 sm:py-14">
+      <section className="finance-stage-wrap">
         <div className="container-px">
-          <h2 className="dealer-section-title">{t('fin.emi')}</h2>
-          <p className="mt-2 max-w-xl text-sm text-muted">
-            {t('fin.emiHint')}
-          </p>
-          <div className="mt-6 max-w-xl">
-            <EMICalculator scooters={list} settings={settings} />
+          <div className="finance-stage">
+            <div className="finance-stage-story">
+              <p className="eyebrow">{t('fin.eyebrow')}</p>
+              <h2 className="mt-3 font-display text-3xl font-medium leading-tight tracking-tight sm:text-4xl">{t('fin.emi')}</h2>
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-white/70">{t('fin.emiHint')}</p>
+              <ul className="mt-6 space-y-3 text-sm text-white/85">
+                <li>{t('fin.sub')}</li>
+                <li>{t('home.factEmi')}</li>
+              </ul>
+            </div>
+            <div className="finance-calculator-panel">
+              <p className="eyebrow">{t('fin.emiHint')}</p>
+              <EMICalculator scooters={list} settings={settings} />
+              <p className="mt-3 text-xs leading-relaxed text-muted">{t('fin.disclaimer')}</p>
+            </div>
           </div>
         </div>
       </section>

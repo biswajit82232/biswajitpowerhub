@@ -11,19 +11,21 @@ import { STOCK_LABELS } from '@/data/scooters';
 import {
   formatRangeRange,
   formatVariantNames,
-  getStartingPrice,
   hasVariants,
 } from '@/lib/scooterVariants';
 import { useLocale } from '@/context/LocaleContext';
 import { useSaleOffers } from '@/context/SaleOffersContext';
 import { SalePriceStack } from '@/components/common/SaleMark';
+import { getVerifiedStartingPrice } from '@/lib/verifiedPricing';
 
 export function ScooterCard({ scooter, index = 0, valueBadges = [], popularityTags = [], imageOverride }) {
   const { t } = useLocale();
   const { settings } = useFinance();
   const { quote, isBestDeal } = useSaleOffers();
   const stock = STOCK_LABELS[scooter.stock] || STOCK_LABELS.in_stock;
-  const priceQuote = quote(getStartingPrice(scooter), scooter.id);
+  const verifiedPrice = getVerifiedStartingPrice(scooter);
+  const pricingVerified = verifiedPrice != null;
+  const priceQuote = quote(verifiedPrice || 0, scooter.id);
   const emi = emiFrom({ price: priceQuote.sale, settings });
   const packNames = hasVariants(scooter) ? formatVariantNames(scooter, ' & ') : null;
   const extraBadges = [
@@ -57,7 +59,7 @@ export function ScooterCard({ scooter, index = 0, valueBadges = [], popularityTa
         <div className="absolute left-3 top-3 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-1">
           <Badge tone={stock.tone}>{t(`stock.${scooter.stock}`)}</Badge>
           {scooter.noLicence && <Badge tone="success">{t('card.noLicence')}*</Badge>}
-          {priceQuote.onSale && isBestDeal(scooter.id) ? (
+          {pricingVerified && priceQuote.onSale && isBestDeal(scooter.id) ? (
             <Badge tone="hot" className="hidden sm:inline-flex">{t('card.bestDeal')}</Badge>
           ) : null}
           {extraBadges.slice(0, 1).map((b) => (
@@ -85,12 +87,16 @@ export function ScooterCard({ scooter, index = 0, valueBadges = [], popularityTa
 
         <div className="mt-auto flex items-end justify-between gap-2.5 pt-4 sm:gap-3 sm:pt-5">
           <div className="min-w-0">
-            <p className="text-xs font-medium text-muted">{priceQuote.onSale ? t('card.salePrice') : t('card.starting')}</p>
-            <SalePriceStack quote={priceQuote} size="md" caption={false} />
+            {pricingVerified ? (
+              <>
+                <p className="text-xs font-medium text-muted">{priceQuote.onSale ? t('card.salePrice') : t('card.starting')}</p>
+                <SalePriceStack quote={priceQuote} size="md" caption={false} />
+              </>
+            ) : <p className="text-xs font-semibold text-muted">{t('pdp.priceUnavailable')}</p>}
             {packNames && (
               <p className="mt-0.5 truncate text-xs text-muted">{packNames}</p>
             )}
-            <p className="mt-0.5 text-xs font-semibold text-brand-700">{t('card.emiFrom', { amount: formatINR(emi) })}</p>
+            {pricingVerified && <p className="mt-0.5 text-xs font-semibold text-brand-700">{t('card.emiFrom', { amount: formatINR(emi) })}</p>}
           </div>
           <Button
             to={`/scooters/${scooter.id}`}

@@ -35,6 +35,8 @@ const routes = [
   '/service',
   '/finance',
   '/offers',
+  '/gallery',
+  '/sales-terms',
   '/compare',
   '/accessories',
   '/terms',
@@ -124,6 +126,12 @@ if (locs.length < 30) {
 if (!locs.some((u) => u.includes('/guides'))) {
   log('FAIL sitemap missing guides');
   fail += 1;
+}
+for (const route of ['/gallery', '/sales-terms']) {
+  if (!locs.some((url) => new URL(url).pathname === route)) {
+    log(`FAIL sitemap missing ${route}`);
+    fail += 1;
+  }
 }
 if (!locs.some((u) => u.includes('electric-scooters-kandi'))) {
   log('FAIL sitemap missing location pages');

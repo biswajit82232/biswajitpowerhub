@@ -109,6 +109,49 @@ test('best deal is the in-stock model that saves the most rupees', () => {
   assert.equal(bestDealScooterId(scooters.slice(0, 1), offers), null);
 });
 
+test('rupees off replace the price the customer sees', () => {
+  const offer = sale({
+    discountMode: 'amount',
+    discountAmount: 2000,
+    discountPercent: null,
+  });
+  const quote = quotePrice(38999, offer);
+  assert.equal(quote.onSale, true);
+  assert.equal(quote.sale, 36999);
+  assert.equal(quote.saved, 2000);
+
+  const offers = [offer];
+  const start = quoteStartingPrice(activa, offers);
+  assert.equal(start.sale, 43000);
+  const range = describePriceRange(activa, offers);
+  assert.equal(range.sale.min, 43000);
+  assert.equal(range.sale.max, 50000);
+});
+
+test('a typed showroom price is the starting pack, and other packs drop by the same rupees', () => {
+  const offer = sale({
+    discountMode: 'sticker',
+    discountPercent: null,
+    salePrices: { activa: 39999 },
+  });
+  const start = quoteStartingPrice(activa, [offer]);
+  assert.equal(start.list, 45000);
+  assert.equal(start.sale, 39999);
+  const range = describePriceRange(activa, [offer]);
+  assert.equal(range.sale.min, 39999);
+  assert.equal(range.sale.max, 46999);
+});
+
+test('the lower customer price wins when two offers cover one scooter', () => {
+  const offers = [
+    sale({ id: 'percent', discountPercent: 10, priceTechnique: 'exact' }),
+    sale({ id: 'cash', discountMode: 'amount', discountAmount: 8000, discountPercent: null, sortOrder: 2 }),
+  ];
+  const quote = quoteStartingPrice(activa, offers);
+  assert.equal(quote.offer.id, 'cash');
+  assert.equal(quote.sale, 37000);
+});
+
 test('ignores a sale with no scooters or a bad percent', () => {
   assert.equal(isScooterSale(sale({ scooterIds: [] })), false);
   assert.equal(isScooterSale(sale({ discountPercent: 0 })), false);

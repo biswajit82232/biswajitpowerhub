@@ -65,7 +65,7 @@ export default function TestRide() {
         </li>
       </ul>
 
-      <div className="my-10 max-w-xl border border-line bg-white p-5 shadow-soft sm:p-6">
+      <div className="test-ride-booking-card">
         <h2 className="!mt-0 font-display text-2xl font-normal tracking-tight text-ink">
           {t('ride.bookOnline')}
         </h2>

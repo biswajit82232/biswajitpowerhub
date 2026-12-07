@@ -14,9 +14,9 @@ import {
 import { whatsappUrl } from '@/config/site';
 import { useSite } from '@/context/SiteSettingsContext';
 import { formatINR } from '@/lib/utils';
-import { getStartingPrice } from '@/lib/scooterVariants';
 import { trackEvent, EVENT } from '@/lib/tracking';
 import { EASE_OUT } from '@/lib/motion';
+import { getVerifiedStartingPrice } from '@/lib/verifiedPricing';
 
 const QUIZ_STEPS = [
   {
@@ -140,8 +140,9 @@ function NudgeCard({
             <p className="mt-2 text-xs font-semibold text-ink">
               <Bike className="mr-1 inline h-3.5 w-3.5" />
               {scooter.name}
-              {' · from '}
-              {formatINR(getStartingPrice(scooter))}
+              {getVerifiedStartingPrice(scooter) != null ? (
+                <>{' · from '}{formatINR(getVerifiedStartingPrice(scooter))}</>
+              ) : null}
             </p>
           ) : null}
         </div>
@@ -180,9 +181,17 @@ export function SmartAssist() {
   const [open, setOpen] = useState(false);
   const [quizAnswers, setQuizAnswers] = useState(null);
   const [delayReady, setDelayReady] = useState(false);
+  const [footerVisible, setFooterVisible] = useState(false);
 
   const onPdp = /^\/scooters\/[^/]+/.test(pathname);
+  const onFormRoute = /^\/(?:service|test-ride-berhampore)(?:\/|$)/.test(pathname);
   const action = decision?.action || ACTION.NONE;
+  const assistVisible = delayReady
+    && open
+    && action !== ACTION.NONE
+    && !footerVisible
+    && !onFormRoute
+    && (!onPdp || action === ACTION.QUIZ || action === ACTION.SUGGEST_MODEL);
 
   useEffect(() => {
     setOpen(false);
@@ -197,7 +206,21 @@ export function SmartAssist() {
     return () => window.clearTimeout(id);
   }, [action, decision?.reason, pathname]);
 
-  if (!delayReady || !open || action === ACTION.NONE) return null;
+  useEffect(() => {
+    const footer = document.querySelector('footer');
+    if (!footer || !('IntersectionObserver' in window)) return undefined;
+    const observer = new IntersectionObserver(([entry]) => setFooterVisible(entry.isIntersecting));
+    observer.observe(footer);
+    return () => observer.disconnect();
+  }, [pathname]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('has-smart-assist', assistVisible);
+    return () => document.documentElement.classList.remove('has-smart-assist');
+  }, [assistVisible]);
+
+  if (onFormRoute) return null;
+  if (!assistVisible) return null;
   if (onPdp && (action === ACTION.NUDGE_WHATSAPP || action === ACTION.NUDGE_VISIT)) {
     // PDP already has sticky Call / WhatsApp — keep quiz / model suggest only.
     if (action !== ACTION.QUIZ && action !== ACTION.SUGGEST_MODEL) return null;

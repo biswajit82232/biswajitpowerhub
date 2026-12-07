@@ -73,9 +73,9 @@ export default function Service() {
 
           <div
             id="book"
-            className="mt-12 scroll-mt-24 grid gap-8 rounded-[28px] bg-[#F6F7F4] p-5 sm:p-8 lg:grid-cols-5 lg:gap-10"
+            className="service-booking-layout mt-12 scroll-mt-24 grid gap-8 lg:grid-cols-5 lg:gap-10"
           >
-            <div className="lg:col-span-2">
+            <div className="service-booking-copy lg:col-span-2">
               <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#3F6B12]">{t('svc.bookOnline')}</p>
               <h2 className="mt-2 font-display text-2xl font-normal tracking-tight text-ink">
                 {t('svc.bookH2')}

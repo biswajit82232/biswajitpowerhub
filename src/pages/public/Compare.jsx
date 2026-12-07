@@ -17,13 +17,13 @@ import { breadcrumbList } from '@/lib/schemaHelpers';
 import {
   formatRangeRange,
   formatVariantSpec,
-  getStartingPrice,
 } from '@/lib/scooterVariants';
 import { ShowroomCtaRow } from '@/components/seo/SeoLandingLayout';
 import { DealerPageHero } from '@/components/common/DealerPageHero';
 import { useLocale } from '@/context/LocaleContext';
 import { useSaleOffers } from '@/context/SaleOffersContext';
-import { describePriceRange, quoteScooterPrice } from '@/lib/salePrice';
+import { quoteScooterPrice } from '@/lib/salePrice';
+import { getVerifiedStartingPrice } from '@/lib/verifiedPricing';
 
 const MAX_SLOTS = 3;
 const LABEL_W = '8.75rem';
@@ -34,13 +34,20 @@ function compareRows(settings, t, offers) {
       id: 'price',
       label: t('cmp.price'),
       get: (s) => <ComparePrice scooter={s} offers={offers} />,
-      compareKey: (s) => describePriceRange(s, offers).sale.text,
+      compareKey: (s) => {
+        const price = getVerifiedStartingPrice(s);
+        return price == null ? null : quoteScooterPrice(price, s.id, offers).sale;
+      },
     },
     {
       id: 'emi',
       label: t('cmp.emi'),
-      get: (s) => `${formatINR(emiFrom({ price: quoteScooterPrice(getStartingPrice(s), s.id, offers).sale, settings }))}/mo*`,
-      compareKey: (s) => emiFrom({ price: quoteScooterPrice(getStartingPrice(s), s.id, offers).sale, settings }),
+      get: (s) => getVerifiedStartingPrice(s) != null
+        ? `${formatINR(emiFrom({ price: quoteScooterPrice(getVerifiedStartingPrice(s), s.id, offers).sale, settings }))}/mo*`
+        : t('pdp.priceUnavailable'),
+      compareKey: (s) => getVerifiedStartingPrice(s) != null
+        ? emiFrom({ price: quoteScooterPrice(getVerifiedStartingPrice(s), s.id, offers).sale, settings })
+        : null,
     },
     {
       id: 'range',
@@ -68,12 +75,15 @@ function stickyLabelClass(even) {
 }
 
 function ComparePrice({ scooter, offers }) {
-  const range = describePriceRange(scooter, offers);
-  if (!range.onSale) return range.sale.text;
+  const { t } = useLocale();
+  const price = getVerifiedStartingPrice(scooter);
+  if (price == null) return t('pdp.priceUnavailable');
+  const range = quoteScooterPrice(price, scooter.id, offers);
+  if (!range.onSale) return formatINR(range.sale);
   return (
     <span>
-      <span className="block font-extrabold text-red-600">{range.sale.text}</span>
-      <span className="block text-[11px] text-muted line-through">{range.list.text}</span>
+      <span className="block font-extrabold text-red-600">{formatINR(range.sale)}</span>
+      <span className="block text-[11px] text-muted line-through">{formatINR(range.list)}</span>
     </span>
   );
 }
@@ -251,7 +261,7 @@ export default function Compare() {
   const { settings } = useFinance();
   const { t } = useLocale();
   const { offers } = useSaleOffers();
-  const rows = useMemo(() => compareRows(settings, t, offers), [settings, t, offers]);
+  const rows = compareRows(settings, t, offers);
   const [selected, setSelected] = useState([]);
   const tracked = useRef(false);
 

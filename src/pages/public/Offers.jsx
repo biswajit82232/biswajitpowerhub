@@ -1,6 +1,7 @@
 import { SEO } from '@/components/common/SEO';
 import { DealerPageHero } from '@/components/common/DealerPageHero';
 import { PromotionalOffers } from '@/components/sections/PromotionalOffers';
+import { ShowroomPriceBoard } from '@/components/offers/ShowroomPriceBoard';
 import { LocateUs } from '@/components/sections/LocateUs';
 import Button from '@/components/ui/Button';
 import { telUrl } from '@/config/site';
@@ -44,6 +45,7 @@ export default function Offers() {
         </Button>
       </DealerPageHero>
 
+      <ShowroomPriceBoard />
       <PromotionalOffers showEmpty />
       <LocateUs />
     </>

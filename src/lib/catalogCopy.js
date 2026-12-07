@@ -1,11 +1,12 @@
 /** Live catalog copy — prices/ranges from inventory, not hardcoded marketing tables. */
 
-import { formatINR } from '@/lib/utils';
+import { formatINR } from './utils.js';
 import {
   formatRangeRange,
   getScooterVariants,
-} from '@/lib/scooterVariants';
-import { quoteStartingPrice } from '@/lib/salePrice';
+} from './scooterVariants.js';
+import { quoteScooterPrice, quoteStartingPrice } from './salePrice.js';
+import { getVerifiedStartingPrice } from './verifiedPricing.js';
 
 /** Editorial “best for” lines — not inventory fields. */
 export const BEST_FOR_BY_ID = {
@@ -18,11 +19,15 @@ export const BEST_FOR_BY_ID = {
 const FALLBACK_ORDER = ['activa', 'zoom', 'double-light', 'single-light'];
 
 function startingQuote(scooter, offers) {
-  return quoteStartingPrice(scooter, offers);
+  const price = getVerifiedStartingPrice(scooter);
+  return price == null
+    ? { sale: 0, list: 0, percent: 0, onSale: false }
+    : quoteScooterPrice(price, scooter.id, offers);
 }
 
 export function catalogMinPrice(scooters = [], offers) {
   const prices = (scooters || [])
+    .filter((s) => getVerifiedStartingPrice(s) != null)
     .map((s) => startingQuote(s, offers).sale)
     .filter((p) => Number.isFinite(p) && p > 0);
   if (!prices.length) return null;
@@ -34,6 +39,14 @@ export function formatCatalogFromPrice(scooters = [], offers) {
   return min != null ? formatINR(min) : null;
 }
 
+/** Sale rows must only advertise prices backed by a verified inventory source. */
+export function buildVerifiedOfferRows(scooters = [], offers) {
+  return (scooters || [])
+    .filter((scooter) => getVerifiedStartingPrice(scooter) != null)
+    .map((scooter) => ({ scooter, quote: quoteStartingPrice(scooter, offers) }))
+    .filter((row) => row.quote.onSale);
+}
+
 /**
  * Comparison rows for SEO / marketing tables from live scooters.
  * Sorted by starting price ascending.
@@ -41,8 +54,8 @@ export function formatCatalogFromPrice(scooters = [], offers) {
 export function buildComparisonRows(scooters = [], offers) {
   const list = [...(scooters || [])];
   list.sort((a, b) => {
-    const pa = startingQuote(a, offers).sale;
-    const pb = startingQuote(b, offers).sale;
+    const pa = getVerifiedStartingPrice(a) != null ? startingQuote(a, offers).sale : Number.POSITIVE_INFINITY;
+    const pb = getVerifiedStartingPrice(b) != null ? startingQuote(b, offers).sale : Number.POSITIVE_INFINITY;
     if (pa !== pb) return pa - pb;
     const ia = FALLBACK_ORDER.indexOf(a.id);
     const ib = FALLBACK_ORDER.indexOf(b.id);
@@ -51,15 +64,16 @@ export function buildComparisonRows(scooters = [], offers) {
 
   return list.map((s) => {
     const quote = startingQuote(s, offers);
+    const verified = getVerifiedStartingPrice(s) != null;
     return {
       id: s.id,
       slug: s.id,
       model: s.name,
-      price: formatINR(quote.sale),
-      priceValue: quote.sale,
-      listPrice: quote.onSale ? formatINR(quote.list) : '',
-      onSale: quote.onSale,
-      salePercent: quote.onSale ? quote.percent : 0,
+      price: verified ? formatINR(quote.sale) : null,
+      priceValue: verified ? quote.sale : null,
+      listPrice: verified && quote.onSale ? formatINR(quote.list) : '',
+      onSale: verified && quote.onSale,
+      salePercent: verified && quote.onSale ? quote.percent : 0,
       range: formatRangeRange(s),
       topSpeed: s.topSpeed != null ? `${s.topSpeed} km/h` : '—',
       bestFor: BEST_FOR_BY_ID[s.id] || s.tagline || 'Daily rides',
@@ -70,7 +84,7 @@ export function buildComparisonRows(scooters = [], offers) {
 
 /** Soft price FAQ answer from live catalog. */
 export function buildPriceFaqAnswer(scooters = [], offers) {
-  const rows = buildComparisonRows(scooters, offers);
+  const rows = buildComparisonRows((scooters || []).filter((s) => getVerifiedStartingPrice(s) != null), offers);
   if (!rows.length) {
     return 'At Biswajit Power Hub, electric scooter prices depend on model and battery pack. Ask for today’s starting price and EMI at our Berhampore showroom.';
   }
@@ -102,8 +116,9 @@ export function buildSiteFaqs(baseFaqs = [], scooters = [], offers) {
 export function buildModelSeo(scooter, baseMeta = {}, offers) {
   if (!scooter) return baseMeta;
   const quote = startingQuote(scooter, offers);
-  const price = formatINR(quote.sale);
-  const saleNote = quote.onSale ? ` (was ${formatINR(quote.list)})` : '';
+  const verified = getVerifiedStartingPrice(scooter) != null;
+  const price = verified ? formatINR(quote.sale) : '';
+  const saleNote = verified && quote.onSale ? ` (was ${formatINR(quote.list)})` : '';
   const range = formatRangeRange(scooter);
   const packs = getScooterVariants(scooter);
   const packNote = packs.length > 1 ? ' Battery pack options available.' : '';
@@ -111,7 +126,7 @@ export function buildModelSeo(scooter, baseMeta = {}, offers) {
     title:
       baseMeta.title ||
       `${scooter.name} Electric Scooter Berhampore — Price & Test Ride`,
-    description: `Buy ${scooter.name} at Biswajit Power Hub, Chunakhali, Berhampore.${scooter.noLicence ? ' No licence required.' : ''} From ${price}${saleNote}${range && range !== '—' ? ` · ${range}` : ''}.${packNote} Book test ride. Call 096355 05436.`,
+    description: `Buy ${scooter.name} at Biswajit Power Hub, Chunakhali, Berhampore.${scooter.noLicence ? ' No licence required.' : ''}${verified ? ` From ${price}${saleNote}.` : ' Ask us for the current model and battery-pack price.'}${range && range !== '—' ? ` ${range} per charge.` : ''}${packNote} Book test ride. Call 096355 05436.`,
     h1:
       baseMeta.h1 ||
       `${scooter.name} Electric Scooter in Berhampore — Price, Features & Test Ride`,

@@ -3,6 +3,7 @@ import { getScooterVariants, getStartingPrice } from '@/lib/scooterVariants';
 import { quoteScooterPrice } from '@/lib/salePrice';
 import { SITE_FAQS, MODEL_SEO_META } from '@/data/seoContent';
 import { SEO_READY_SCOOTER_IDS } from '@/data/seoReady';
+import { getVerifiedStartingPrice, hasVerifiedPackPrices } from '@/lib/verifiedPricing';
 
 const SCHEMA_DAYS = {
   mon: 'Monday',
@@ -195,9 +196,9 @@ export function productReviewsSchema(reviews, scooterName, limit = 5) {
 function payableVariantPrices(scooter, saleOffers) {
   const variants = getScooterVariants(scooter);
   if (!variants.length) {
-    return [quoteScooterPrice(getStartingPrice(scooter), scooter?.id, saleOffers).sale];
+    return [quoteScooterPrice(getStartingPrice(scooter), scooter?.id, saleOffers, scooter).sale];
   }
-  return variants.map((variant) => quoteScooterPrice(variant.price, scooter.id, saleOffers).sale);
+  return variants.map((variant) => quoteScooterPrice(variant.price, scooter.id, saleOffers, scooter).sale);
 }
 
 export function buildScooterProductSchema(scooter, { reviews, site, offers: saleOffers } = {}) {
@@ -210,11 +211,11 @@ export function buildScooterProductSchema(scooter, { reviews, site, offers: sale
   const review = reviews ? productReviewsSchema(reviews, scooter.name) : undefined;
 
   let offers;
-  if (variants.length) {
+  if (hasVerifiedPackPrices(scooter) && variants.length) {
     const prices = payableVariantPrices(scooter, saleOffers)
       .map((p) => Number(p))
       .filter((p) => Number.isFinite(p) && p > 0);
-    const fallback = Number(quoteScooterPrice(getStartingPrice(scooter), scooter.id, saleOffers).sale);
+    const fallback = Number(quoteScooterPrice(getStartingPrice(scooter), scooter.id, saleOffers, scooter).sale);
     const safe = prices.length ? prices : [Number.isFinite(fallback) && fallback > 0 ? fallback : 0];
     offers = buildAggregateProductOffer({
       url,
@@ -224,10 +225,10 @@ export function buildScooterProductSchema(scooter, { reviews, site, offers: sale
       stock: scooter.stock,
       seller,
     });
-  } else {
+  } else if (getVerifiedStartingPrice(scooter) != null) {
     offers = buildProductOffer({
       url,
-      price: quoteScooterPrice(scooter.price, scooter.id, saleOffers).sale,
+      price: quoteScooterPrice(getVerifiedStartingPrice(scooter), scooter.id, saleOffers, scooter).sale,
       stock: scooter.stock,
       seller,
     });
@@ -243,7 +244,7 @@ export function buildScooterProductSchema(scooter, { reviews, site, offers: sale
     image: productImages.length ? productImages : [`${SITE_URL}/og-image.png`],
     brand: { '@type': 'Brand', name: scooter.brand || 'PowerHub' },
     description: scooter.description,
-    offers,
+    ...(offers ? { offers } : {}),
     ...(aggregateRating ? { aggregateRating } : {}),
     ...(review ? { review } : {}),
   };
@@ -254,12 +255,12 @@ export function buildScooterOfferCatalogItems(scooters, site) {
   if (!Array.isArray(scooters)) return [];
   const seller = localBusinessRef(site);
   const ready = new Set(SEO_READY_SCOOTER_IDS);
-  return scooters.filter((scooter) => ready.has(scooter.id)).map((scooter) => {
+  return scooters.filter((scooter) => ready.has(scooter.id) && getVerifiedStartingPrice(scooter) != null).map((scooter) => {
     const url = `${SITE_URL}/scooters/${scooter.id}`;
     const variants = getScooterVariants(scooter);
-    const startingPrice = getStartingPrice(scooter);
+    const startingPrice = getVerifiedStartingPrice(scooter);
     const offer =
-      variants.length > 1
+      hasVerifiedPackPrices(scooter) && variants.length > 1
         ? buildAggregateProductOffer({
             url,
             lowPrice: (() => {
@@ -319,16 +320,18 @@ export function buildAccessoryProductSchema(accessory, { site } = {}) {
 export function buildReviewedProductRef(scooter) {
   if (!scooter) return null;
   const url = `${SITE_URL}/scooters/${scooter.id}`;
-  const startingPrice = getStartingPrice(scooter);
+  const startingPrice = getVerifiedStartingPrice(scooter);
   return {
     '@type': 'Product',
     name: `${scooter.name} Electric Scooter`,
     url,
-    offers: buildProductOffer({
-      url,
-      price: startingPrice,
-      stock: scooter.stock,
-    }),
+    ...(startingPrice != null ? {
+      offers: buildProductOffer({
+        url,
+        price: startingPrice,
+        stock: scooter.stock,
+      }),
+    } : {}),
   };
 }
 

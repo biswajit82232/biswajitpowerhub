@@ -8,67 +8,25 @@ import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { saveHeroImage } from '@/features/finance/financeService';
 import { resizeImageFile } from '@/lib/resizeImage';
 import { withTimeout, FETCH_TIMEOUT_MS, MUTATION_TIMEOUT_MS, UPLOAD_TIMEOUT_MS } from '@/lib/utils';
+import { DEFAULT_SITE_PHOTOS, normalizeSitePhotos } from '@/lib/sitePhotos';
 
 // Re-export for existing importers.
-export { resizeImageFile } from '@/lib/resizeImage';
+export { DEFAULT_SITE_PHOTOS, resizeImageFile };
 
 const LOCAL_KEY = 'bph_site_photos_v1';
 const SETTINGS_ROW_ID = 1;
 
-export const DEFAULT_SITE_PHOTOS = {
-  hero: {
-    url: null,
-    alt: 'Biswajit Power Hub electric scooter showroom at Chunakhali Bus Stand Berhampore Murshidabad',
-  },
-  gallery: [
-    { url: null, alt: 'Biswajit Power Hub showroom floor in Berhampore' },
-    { url: null, alt: 'Electric scooters on display at Chunakhali Bus Stand Murshidabad' },
-    { url: null, alt: 'Customers test riding at Biswajit Power Hub Berhampore' },
-  ],
-  models: {
-    activa: { url: null, alt: 'Activa electric scooter at Biswajit Power Hub Berhampore' },
-    zoom: { url: null, alt: 'Zoom electric scooter at Biswajit Power Hub Berhampore' },
-    'single-light': { url: null, alt: 'Single Light electric scooter at Biswajit Power Hub Berhampore' },
-    'double-light': { url: null, alt: 'Double Light electric scooter at Biswajit Power Hub Berhampore' },
-  },
-  about: {
-    url: null,
-    alt: 'Biswajit Power Hub team at Chunakhali showroom Berhampore Murshidabad',
-  },
-};
-
-function deepMergePhotos(raw) {
-  const base = structuredClone(DEFAULT_SITE_PHOTOS);
-  if (!raw || typeof raw !== 'object') return base;
-  if (raw.hero) base.hero = { ...base.hero, ...raw.hero };
-  if (Array.isArray(raw.gallery)) {
-    base.gallery = base.gallery.map((g, i) => ({ ...g, ...(raw.gallery[i] || {}) }));
-  }
-  if (raw.models) {
-    for (const id of Object.keys(raw.models)) {
-      base.models[id] = {
-        url: null,
-        alt: `${id} electric scooter at Biswajit Power Hub Berhampore`,
-        ...base.models[id],
-        ...raw.models[id],
-      };
-    }
-  }
-  if (raw.about) base.about = { ...base.about, ...raw.about };
-  return base;
-}
-
 export function readSitePhotos() {
   try {
     const raw = localStorage.getItem(LOCAL_KEY);
-    return deepMergePhotos(raw ? JSON.parse(raw) : null);
+    return normalizeSitePhotos(raw ? JSON.parse(raw) : null);
   } catch {
     return structuredClone(DEFAULT_SITE_PHOTOS);
   }
 }
 
 export function writeSitePhotos(photos) {
-  const next = deepMergePhotos(photos);
+  const next = normalizeSitePhotos(photos);
   try {
     localStorage.setItem(LOCAL_KEY, JSON.stringify(next));
   } catch (_) {
@@ -96,7 +54,7 @@ export async function loadSitePhotos() {
     }
 
     if (data?.photos && typeof data.photos === 'object' && Object.keys(data.photos).length) {
-      const merged = deepMergePhotos(data.photos);
+      const merged = normalizeSitePhotos(data.photos);
       writeSitePhotos(merged);
       return merged;
     }

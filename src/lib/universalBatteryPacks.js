@@ -15,10 +15,23 @@ import { slugify } from './utils.js';
 /** Module registry so getScooterVariants() can resolve without prop drilling. */
 let catalogRef = [];
 let scooterConfigRef = {};
+let registryRevision = 0;
+const registryListeners = new Set();
 
 export function setUniversalBatteryState({ packs = [], scooterConfig = {} } = {}) {
   catalogRef = Array.isArray(packs) ? packs : [];
   scooterConfigRef = scooterConfig && typeof scooterConfig === 'object' ? scooterConfig : {};
+  registryRevision += 1;
+  registryListeners.forEach((listener) => listener());
+}
+
+export function getUniversalBatteryRevision() {
+  return registryRevision;
+}
+
+export function subscribeUniversalBatteryState(listener) {
+  registryListeners.add(listener);
+  return () => registryListeners.delete(listener);
 }
 
 export function getUniversalBatteryPacks() {

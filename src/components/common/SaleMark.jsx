@@ -42,6 +42,11 @@ export function SalePriceStack({ quote, size = 'lg', align = 'start', className,
       <p className="mt-1 text-xs font-medium text-[#3F6B12]">
         {t('card.save', { amount: formatINR(quote.saved) })}
       </p>
+      {quote.offer?.title ? (
+        <p className="mt-1 text-[11px] font-medium uppercase tracking-[0.14em] text-muted">
+          {quote.offer.title}
+        </p>
+      ) : null}
     </div>
   );
 }

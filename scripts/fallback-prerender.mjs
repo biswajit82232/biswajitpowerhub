@@ -80,13 +80,14 @@ function mergeCatalog(enrichment = {}) {
   return SCOOTERS.map((seed) => {
     const live = enrichment[seed.id] || {};
     const variants =
-      Array.isArray(live.variants) && live.variants.length ? live.variants : seed.variants;
+      Array.isArray(live.variants) && live.variants.length ? live.variants : [];
     return {
       ...seed,
       ...live,
       id: seed.id,
       name: live.name || seed.name,
-      price: live.price ?? seed.price,
+      // Never publish a seeded/demo price in prerendered production HTML.
+      price: live.price ?? null,
       variants,
       description: live.description || seed.description,
     };
@@ -103,8 +104,9 @@ function priceListPhrase(catalog) {
   return catalog
     .map((s) => {
       const p = formatINR(startingPriceOf(s));
-      return p ? `${s.name} from ${p}` : s.name;
+      return p ? `${s.name} from ${p}` : '';
     })
+    .filter(Boolean)
     .join(', ');
 }
 
@@ -236,7 +238,7 @@ function buildRoutes(catalog) {
     h1: 'Best Electric Scooters in Berhampore (2026) — Top Models Compared',
     schema: 'crumbs',
     crawlText:
-      `Compare Activa, Zoom, Double Light, and Single Light at Biswajit Power Hub in Berhampore and Murshidabad. Every model is a low-speed electric scooter with no licence and no RTO registration required.${fromBit} Current starting prices: ${pricesPhrase}. Visit Chunakhali Bus Stand for a free test ride, EMI options, and custom battery upgrades.`,
+      `Compare Activa, Zoom, Double Light, and Single Light at Biswajit Power Hub in Berhampore and Murshidabad. Every model is a low-speed electric scooter with no licence and no RTO registration required.${fromBit} ${pricesPhrase ? `Current starting prices: ${pricesPhrase}.` : 'Ask our team for today’s model and battery-pack prices.'} Visit Chunakhali Bus Stand for a free test ride, EMI options, and custom battery upgrades.`,
   },
   {
     path: '/low-budget-electric-scooters-berhampore',
@@ -246,7 +248,7 @@ function buildRoutes(catalog) {
     h1: `Low Budget Electric Scooters in Berhampore & Murshidabad${fromPrice ? ` — Starting ${fromPrice}` : ''}`,
     schema: 'crumbs',
     crawlText:
-      `Looking for a cheap electric scooter in Berhampore? Current starting prices: ${pricesPhrase}. Save on petrol with home charging around ₹0.30 to ₹0.50 per km. Ask about EMI options at our Murshidabad showroom near Chunakhali Bus Stand.`,
+      `Looking for a value-focused electric scooter in Berhampore? ${pricesPhrase ? `Current starting prices: ${pricesPhrase}.` : 'Ask our team for today’s model and battery-pack prices.'} Ask about EMI options at our Murshidabad showroom near Chunakhali Bus Stand.`,
   },
   {
     path: '/no-licence-electric-scooters-west-bengal',
@@ -363,6 +365,20 @@ function buildRoutes(catalog) {
     description:
       'Current offers and deals on electric scooters at Biswajit Power Hub, Chunakhali, Berhampore.',
     h1: 'Offers & Promotions',
+    schema: 'crumbs',
+  },
+  {
+    path: '/gallery',
+    title: 'Showroom Photos | Biswajit Power Hub Berhampore',
+    description: 'Real showroom photos from Biswajit Power Hub at Chunakhali Bus Stand, Berhampore.',
+    h1: 'Showroom Gallery',
+    schema: 'crumbs',
+  },
+  {
+    path: '/sales-terms',
+    title: 'Sales Terms & Warranty | Biswajit Power Hub',
+    description: 'Bilingual sale-specific terms for electric scooters and batteries purchased from Biswajit Power Hub, Berhampore.',
+    h1: 'Sales Terms & Conditions',
     schema: 'crumbs',
   },
   {
@@ -866,22 +882,19 @@ function productSchema(route, enrichment = {}, reviews = []) {
   const name = route.productName || live.name || seed.name || 'Electric Scooter';
   const shortName = (seed.name || live.name || name).replace(/\s*Electric Scooter$/i, '');
   // Prefer live Supabase catalog when available so admin price updates match schema.
-  const variants =
-    Array.isArray(live.variants) && live.variants.length
-      ? live.variants
-      : seed.variants || [];
+  const variants = Array.isArray(live.variants) && live.variants.length ? live.variants : [];
   const prices = variants.map((v) => Number(v.price)).filter((n) => Number.isFinite(n) && n > 0);
   const low = prices.length
     ? Math.min(...prices)
-    : Number(live.price || seed.price || 0);
+    : Number(live.price || 0);
   const high = prices.length ? Math.max(...prices) : low;
   const images = (Array.isArray(live.images) ? live.images : seed.images || []).filter(Boolean);
   const rating = ratingForScooter(reviews, shortName);
   const review = reviewsForScooter(reviews, shortName);
   const seller = sellerRef();
 
-  const offers =
-    prices.length > 1
+  const offers = low > 0
+    ? prices.length > 1
       ? {
           '@type': 'AggregateOffer',
           url: canonicalFor(route.path),
@@ -900,7 +913,8 @@ function productSchema(route, enrichment = {}, reviews = []) {
           price: String(low || high || 0),
           availability: 'https://schema.org/InStock',
           seller,
-        };
+        }
+    : null;
 
   return {
     '@context': 'https://schema.org',
@@ -915,7 +929,7 @@ function productSchema(route, enrichment = {}, reviews = []) {
     brand: { '@type': 'Brand', name: seed.brand || 'PowerHub' },
     ...(rating ? { aggregateRating: rating } : {}),
     ...(review ? { review } : {}),
-    offers,
+    ...(offers ? { offers } : {}),
   };
 }
 
@@ -1130,7 +1144,7 @@ function pageH2s(catalog = SCOOTERS) {
   '/': [
     {
       h2: 'Best Electric Scooters in Berhampore',
-      p: `If you are searching for the best electric scooters in Berhampore, Biswajit Power Hub is the local showroom built for Murshidabad families who want clean mobility without licence paperwork. Every model we sell is a low-speed electric scooter (≤25 km/h) — no driving licence and no RTO registration for eligible units — so your on-road cost stays close to the showroom price. From school runs in Berhampore town to weekly markets across Murshidabad, riders choose us for honest pricing, free test rides at Chunakhali Bus Stand, and after-sales support you can walk into. Current starting prices: ${pricesPhrase}. Typical home charging lands around ₹0.30–₹0.50 per km, with 3 free servicing and 1 year motor and controller warranty included.`,
+      p: `If you are searching for the best electric scooters in Berhampore, Biswajit Power Hub is the local showroom built for Murshidabad families who want clean mobility without licence paperwork. Every model we sell is a low-speed electric scooter (≤25 km/h) — no driving licence and no RTO registration for eligible units — so your on-road cost stays close to the showroom price. From school runs in Berhampore town to weekly markets across Murshidabad, riders choose us for clear pricing, free test rides at Chunakhali Bus Stand, and after-sales support you can walk into. ${pricesPhrase ? `Current starting prices: ${pricesPhrase}.` : 'Ask our team for today’s model and battery-pack prices.'} Typical home charging depends on usage and the local tariff, with servicing and warranty terms confirmed for each model.`,
     },
     {
       h2: 'Popular Models: Activa, Zoom, Single Light & Double Light',
@@ -1156,7 +1170,7 @@ function pageH2s(catalog = SCOOTERS) {
   '/best-electric-scooters-berhampore': [
     {
       h2: 'Top Electric Scooters Compared',
-      p: `Shoppers searching for the best electric scooters in Berhampore usually want three things: a fair on-road price, zero licence paperwork, and a showroom they can trust in Murshidabad. Biswajit Power Hub specialises in low-speed electric scooters that meet those needs — with home charging, 3 free servicing, and 1 year motor and controller warranty on every purchase. Current starting prices: ${pricesPhrase}. Every eligible model is built for no-licence use across West Bengal. Typical home charging lands around ₹0.30–₹0.50 per km.`,
+      p: `Shoppers searching for the best electric scooters in Berhampore usually want three things: a fair on-road price, zero licence paperwork, and a showroom they can trust in Murshidabad. Biswajit Power Hub specialises in low-speed electric scooters that meet those needs. ${pricesPhrase ? `Current starting prices: ${pricesPhrase}.` : 'Ask our team for current model and battery-pack pricing.'} Every eligible model is built for no-licence use across West Bengal.`,
     },
     {
       h2: 'Which Model is Best for You?',
@@ -1170,7 +1184,7 @@ function pageH2s(catalog = SCOOTERS) {
   '/low-budget-electric-scooters-berhampore': [
     {
       h2: 'Most Affordable Electric Scooters in Murshidabad',
-      p: `The most affordable electric scooters in Murshidabad start at Biswajit Power Hub with ${entryLine}. It is ideal for school drops, market runs, and short Berhampore town hops. Like all our low-speed EVs, eligible units need no driving licence and no RTO registration. Current lineup starting prices: ${pricesPhrase}. True low-budget electric scooters for Berhampore families who still want warranty, servicing, and a real showroom at Chunakhali Bus Stand.`,
+      p: `Explore the showroom lineup at Biswajit Power Hub, including ${entryLine}. These models suit school drops, market runs, and short Berhampore town trips. Eligible low-speed units need no driving licence and no RTO registration. ${pricesPhrase ? `Current lineup starting prices: ${pricesPhrase}.` : 'Ask our team for current model and battery-pack pricing.'} Visit Chunakhali Bus Stand for warranty and servicing guidance.`,
     },
     {
       h2: 'Save Money With Low Running Costs',
@@ -1188,7 +1202,7 @@ function pageH2s(catalog = SCOOTERS) {
     },
     {
       h2: 'Which Models Require No Registration?',
-      p: `Every showroom model we sell is a low-speed (≤25 km/h) electric scooter designed for no-licence use: Activa, Zoom, Double Light, and Single Light.${fromPrice ? ` Prices start from ${fromPrice}.` : ''} You charge at home, pay a fraction of petrol cost per kilometre, and skip registration queues across Murshidabad. Current starting prices: ${pricesPhrase}.`,
+      p: `Every showroom model we sell is a low-speed (≤25 km/h) electric scooter designed for no-licence use: Activa, Zoom, Double Light, and Single Light.${fromPrice ? ` Prices start from ${fromPrice}.` : ''} You charge at home and can ask our team for current model and battery-pack prices.`,
     },
     {
       h2: 'Legal Low-Speed EVs in West Bengal',
@@ -1252,7 +1266,7 @@ function pageH2s(catalog = SCOOTERS) {
     },
     {
       h2: `Compare Prices${fromPrice ? ` Starting ${fromPrice}` : ''}`,
-      p: `${pricesPhrase}. Visit our showroom Open all days 9 AM–8:30 PM or call 096355 05436 for today’s stock and colours across Murshidabad.`,
+      p: `${pricesPhrase ? `Current model prices: ${pricesPhrase}.` : 'Ask our team for current model and battery-pack pricing.'} Visit our showroom Open all days 9 AM–8:30 PM or call 096355 05436 for today’s stock and colours across Murshidabad.`,
     },
   ],
   };
@@ -1375,7 +1389,7 @@ ${homeLcp}
   </div>
   <p style="text-align:center;margin:2rem 0 0;color:rgba(255,255,255,0.55);font-size:0.875rem;">© 2026 Biswajit Power Hub. Electric Scooter Dealer in Berhampore, Murshidabad.</p>
   <p style="text-align:center;margin:0.5rem 0 0;color:rgba(255,255,255,0.55);font-size:0.875rem;">Best Electric Scooters in Berhampore | No Licence Required | Low Running Cost</p>
-  <p style="text-align:center;margin:0.75rem 0 0;font-size:0.875rem;"><a href="${BASE}/terms" style="color:#fff;">Terms of Service</a> · <a href="${BASE}/privacy" style="color:#fff;">Privacy Policy</a> · <a href="${BASE}/about" style="color:#fff;">About</a> · <a href="${BASE}/social" style="color:#fff;">Social</a></p>
+  <p style="text-align:center;margin:0.75rem 0 0;font-size:0.875rem;"><a href="${BASE}/terms" style="color:#fff;">Terms of Service</a> · <a href="${BASE}/sales-terms" style="color:#fff;">Sales Terms &amp; Warranty</a> · <a href="${BASE}/gallery" style="color:#fff;">Showroom Gallery</a> · <a href="${BASE}/privacy" style="color:#fff;">Privacy Policy</a> · <a href="${BASE}/about" style="color:#fff;">About</a> · <a href="${BASE}/social" style="color:#fff;">Social</a></p>
 </footer>
 <div role="navigation" aria-label="Call or WhatsApp the showroom" style="position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:0.5rem;padding:0.5rem;padding-bottom:calc(0.5rem + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E5E7EE;">
   <a href="tel:+919635505436" style="flex:1;display:flex;min-height:48px;align-items:center;justify-content:center;background:#DE0039;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;">Call</a>

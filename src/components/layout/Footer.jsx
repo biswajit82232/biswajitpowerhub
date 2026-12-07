@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Facebook, Instagram } from 'lucide-react';
 import { riseProps } from '@/lib/motion';
@@ -19,22 +20,37 @@ const linkClass =
   'inline-flex min-h-7 items-center py-0.5 text-xs leading-snug text-white/65 transition hover:text-white sm:min-h-8 sm:text-[13px]';
 
 function FooterLinkColumn({ title, links, extra, t }) {
+  const detailsRef = useRef(null);
+  const [desktop, setDesktop] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 1024px)');
+    const sync = () => setDesktop(media.matches);
+    sync();
+    media.addEventListener?.('change', sync);
+    return () => media.removeEventListener?.('change', sync);
+  }, []);
+
+  useEffect(() => {
+    if (detailsRef.current) detailsRef.current.open = desktop;
+  }, [desktop]);
+
   return (
-    <div>
-      <h3 className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#c8ec82] sm:text-xs">
+    <details ref={detailsRef} className="footer-link-group">
+      <summary className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#c8ec82] sm:text-xs">
         {title}
-      </h3>
+      </summary>
       <ul className="mt-1.5 space-y-0 sm:mt-2">
-        {links.map((l) => (
-          <li key={l.to}>
-            <Link to={l.to} className={linkClass}>
-              {FOOTER_PATH_KEYS[l.to] ? t(FOOTER_PATH_KEYS[l.to]) : l.label}
+        {links.map((link) => (
+          <li key={link.to}>
+            <Link to={link.to} className={linkClass}>
+              {FOOTER_PATH_KEYS[link.to] ? t(FOOTER_PATH_KEYS[link.to]) : link.label}
             </Link>
           </li>
         ))}
         {extra}
       </ul>
-    </div>
+    </details>
   );
 }
 
@@ -48,8 +64,8 @@ export function Footer() {
   return (
     <footer className="relative mt-auto overflow-x-hidden border-t border-white/10 bg-[#0c0e11] pb-[calc(5rem+env(safe-area-inset-bottom))] text-white">
       <div className="container-px py-5 sm:py-7">
-        <motion.div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:gap-x-7 sm:gap-y-7 lg:grid-cols-3 xl:grid-cols-6" {...riseProps()}>
-          <div className="col-span-2 border-b border-white/10 pb-4 sm:col-span-1 sm:border-0 sm:pb-0">
+        <motion.div className="grid grid-cols-2 gap-x-4 gap-y-4 sm:gap-x-7 sm:gap-y-6 lg:grid-cols-3 xl:grid-cols-6" {...riseProps()}>
+          <div className="col-span-2 border-b border-white/10 pb-3 sm:col-span-1 sm:border-0 sm:pb-0">
             <p className="font-display text-lg font-semibold tracking-tight sm:text-xl">Biswajit <span className="text-[#c8ec82]">Power Hub</span></p>
             <address className="mt-1.5 max-w-xs not-italic text-[11px] leading-relaxed text-white/55 sm:text-xs">
               {addressLine}
@@ -90,15 +106,14 @@ export function Footer() {
             title={t('footer.scooters')}
             t={t}
             links={FOOTER_MODEL_LINKS}
-            extra={
+            extra={(
               <li>
                 <Link to="/scooters" className={`${linkClass} font-semibold text-white`}>
                   {t('footer.viewAll')}
                 </Link>
               </li>
-            }
+            )}
           />
-
           <FooterLinkColumn
             title={t('footer.buy')}
             t={t}
@@ -109,7 +124,6 @@ export function Footer() {
               { label: 'Offers', to: '/offers' },
             ]}
           />
-
           <FooterLinkColumn
             title={t('footer.own')}
             t={t}
@@ -121,7 +135,6 @@ export function Footer() {
               { label: 'Guides', to: '/guides' },
             ]}
           />
-
           <FooterLinkColumn
             title={t('footer.company')}
             t={t}
@@ -131,7 +144,6 @@ export function Footer() {
               { label: 'Social', to: '/social' },
             ]}
           />
-
           <FooterLinkColumn title={t('footer.support')} t={t} links={FOOTER_QUICK_LINKS} />
         </motion.div>
       </div>
@@ -147,6 +159,12 @@ export function Footer() {
           <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 text-[11px] sm:gap-x-3 sm:text-sm">
             <Link to="/terms" className="text-white/50 hover:text-white">
               {t('footer.terms')}
+            </Link>
+            <Link to="/sales-terms" className="text-white/50 hover:text-white">
+              {t('salesTerms.footer')}
+            </Link>
+            <Link to="/gallery" className="text-white/50 hover:text-white">
+              {t('footer.gallery')}
             </Link>
             <Link to="/privacy" className="text-white/50 hover:text-white">
               {t('footer.privacyShort')}

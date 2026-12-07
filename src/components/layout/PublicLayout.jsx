@@ -17,12 +17,6 @@ const FirstVisitNoLicencePrompt = lazy(() =>
   })),
 );
 
-const SmartAssist = lazy(() =>
-  import('@/components/engagement/SmartAssist').then((m) => ({
-    default: m.SmartAssist,
-  })),
-);
-
 const SmartAssistDesktopHint = lazy(() =>
   import('@/components/engagement/SmartAssist').then((m) => ({
     default: m.SmartAssistDesktopHint,
@@ -82,9 +76,10 @@ function DeferredFirstVisitPrompt() {
 export function PublicLayout() {
   usePageTracking();
   const { pathname } = useLocation();
+  const isSalesTerms = pathname === '/sales-terms';
 
   return (
-    <div className="flex min-h-screen min-w-0 w-full flex-col overflow-x-clip">
+    <div className={`flex min-h-screen min-w-0 w-full flex-col overflow-x-clip bg-[#f8f9f5] ${isSalesTerms ? 'sales-terms-layout' : ''}`}>
       <GoogleAnalytics />
       <ScrollToTop />
       <a
@@ -98,7 +93,7 @@ export function PublicLayout() {
       <main
         id="main-content"
         tabIndex={-1}
-        className="min-w-0 flex-1 overflow-x-clip pt-[var(--header-offset)] pb-[calc(4.5rem+env(safe-area-inset-bottom))] outline-none lg:pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+        className="min-w-0 flex-1 overflow-x-clip bg-[#f8f9f5] pt-[var(--header-offset)] pb-[calc(4.5rem+env(safe-area-inset-bottom))] outline-none lg:pb-[max(1.5rem,env(safe-area-inset-bottom))]"
       >
         <ErrorBoundary key={pathname}>
           <Suspense fallback={<RouteLoader label="Loading page" />}>
@@ -114,11 +109,6 @@ export function PublicLayout() {
           <MobileLocalCTA />
         </SoftBoundary>
       )}
-      <SoftBoundary>
-        <Suspense fallback={null}>
-          <SmartAssist />
-        </Suspense>
-      </SoftBoundary>
       <SoftBoundary>
         <Suspense fallback={null}>
           <SmartAssistDesktopHint />

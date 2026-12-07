@@ -1,8 +1,9 @@
 import { formatINR } from './utils.js';
 import { emiFrom } from './finance.js';
-import { getStartingPrice } from './scooterVariants.js';
+import { getScooterVariants } from './scooterVariants.js';
 import { quoteScooterPrice } from './salePrice.js';
 import { STOCK_LABELS } from '../data/scooters.js';
+import { getVerifiedStartingPrice } from './verifiedPricing.js';
 
 export const WA_TPL_LANG_KEY = 'bph_wa_tpl_lang';
 
@@ -14,17 +15,31 @@ function firstName(name) {
 
 export function findCatalogScooter(scooters, name) {
   if (!name || !scooters?.length) return null;
-  const raw = String(name).split('—')[0].split('-')[0].trim().toLowerCase();
+  const raw = String(name).split('—')[0].trim().toLowerCase();
   return (
     scooters.find((s) => s.name.toLowerCase() === raw) ||
-    scooters.find((s) => raw.includes(s.name.toLowerCase()) || s.name.toLowerCase().includes(raw)) ||
+    scooters.find((s) => raw.startsWith(`${s.name.toLowerCase()} `) || s.name.toLowerCase().startsWith(raw)) ||
     null
   );
 }
 
-function priceLine(scooter, settings, offers) {
+export function findCatalogVariant(scooter, scooterName) {
+  if (!scooter || !scooterName) return null;
+  const suffix = String(scooterName).split('—').slice(1).join('—').trim().toLowerCase();
+  if (!suffix) return null;
+  return getScooterVariants(scooter).find((variant) => variant.name?.trim().toLowerCase() === suffix) || null;
+}
+
+function priceLine(scooter, settings, offers, variant) {
   if (!scooter) return null;
-  const quoted = quoteScooterPrice(getStartingPrice(scooter), scooter.id, offers);
+  const verifiedStartingPrice = getVerifiedStartingPrice(scooter);
+  if (verifiedStartingPrice == null) return null;
+  const variants = getScooterVariants(scooter);
+  if (variants.length > 1 && !variant) return null;
+  const selected = variant || variants[0] || null;
+  const listPrice = selected?.price ?? verifiedStartingPrice;
+  if (!Number.isFinite(Number(listPrice)) || Number(listPrice) <= 0) return null;
+  const quoted = quoteScooterPrice(listPrice, scooter.id, offers, scooter);
   const price = quoted.sale;
   const emi = emiFrom({ price, settings });
   const stock = STOCK_LABELS[scooter.stock]?.label || 'in stock';
@@ -35,7 +50,7 @@ function priceLine(scooter, settings, offers) {
     percent: quoted.percent,
     emi,
     stock,
-    name: scooter.name,
+    name: selected ? `${scooter.name} — ${selected.name}` : scooter.name,
   };
 }
 
@@ -110,6 +125,7 @@ export function buildQuoteMessage({
   name,
   scooter,
   scooterName,
+  variant,
   settings,
   offers,
   date,
@@ -117,8 +133,18 @@ export function buildQuoteMessage({
   serviceKind,
 }) {
   const pack = TPL[lang] || TPL.en;
+  if ((id === 'price' || id === 'emi') && getVerifiedStartingPrice(scooter) == null) {
+    return lang === 'bn'
+      ? 'এই মডেলের যাচাই করা বর্তমান দাম এখন উপলভ্য নয়।'
+      : 'A verified live price for this model is unavailable right now.';
+  }
+  if ((id === 'price' || id === 'emi') && getScooterVariants(scooter).length > 1 && !variant) {
+    return lang === 'bn'
+      ? 'দাম বা EMI জানানোর আগে অনুগ্রহ করে নির্দিষ্ট ব্যাটারি প্যাকটি বেছে নিন।'
+      : 'Please select a specific battery pack before quoting its price or EMI.';
+  }
   const greet = pack.greet(firstName(name));
-  const priced = priceLine(scooter, settings, offers);
+  const priced = priceLine(scooter, settings, offers, variant);
   const model = priced?.name || scooterName || 'our electric scooters';
   const ctx = {
     greet,

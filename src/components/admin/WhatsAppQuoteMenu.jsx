@@ -5,10 +5,13 @@ import { getScooters } from '@/features/scooters/scooterService';
 import { useFinance } from '@/context/FinanceSettingsContext';
 import { useSaleOffers } from '@/context/SaleOffersContext';
 import { cn } from '@/lib/utils';
+import { getScooterVariants } from '@/lib/scooterVariants';
+import { getVerifiedStartingPrice, hasVerifiedPackPrices } from '@/lib/verifiedPricing';
 import {
   WA_TPL_LANG_KEY,
   buildQuoteMessage,
   findCatalogScooter,
+  findCatalogVariant,
   listQuoteTemplates,
 } from '@/lib/whatsappTemplates';
 import { whatsappCustomerUrl } from '@/config/site';
@@ -37,12 +40,17 @@ export function WhatsAppQuoteMenu({
   onOpen,
 }) {
   const { settings } = useFinance();
-  const { offers } = useSaleOffers();
+  const { offers, batteryRevision } = useSaleOffers();
   const { data: scooters } = useAsync(() => getScooters(), []);
   const [open, setOpen] = useState(false);
   const [lang, setLang] = useState(readTplLang);
   const [modelId, setModelId] = useState('');
+  const [variantId, setVariantId] = useState('');
   const rootRef = useRef(null);
+
+  useEffect(() => {
+    setVariantId('');
+  }, [scooterName]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -57,6 +65,18 @@ export function WhatsAppQuoteMenu({
     () => findCatalogScooter(scooters || [], scooterName) || (scooters || []).find((s) => s.id === modelId) || null,
     [scooters, scooterName, modelId],
   );
+  const resolvedVariantState = useMemo(() => ({
+    revision: batteryRevision,
+    variants: getScooterVariants(matched),
+  }), [matched, batteryRevision]);
+  const variants = resolvedVariantState.variants;
+  const selectedVariant = useMemo(() => {
+    if (!matched) return null;
+    if (variantId) return variants.find((variant) => variant.id === variantId) || null;
+    if (!scooterName) return variants.length === 1 ? variants[0] : null;
+    return findCatalogVariant(matched, scooterName) || (variants.length === 1 ? variants[0] : null);
+  }, [matched, scooterName, variantId, variants]);
+  const needsVariant = Boolean(matched && variants.length > 1 && !selectedVariant);
 
   const templates = useMemo(
     () => listQuoteTemplates({ kind, scooterName, date, time, serviceKind }),
@@ -73,7 +93,8 @@ export function WhatsAppQuoteMenu({
         lang,
         name,
         scooter: matched,
-        scooterName: matched?.name || scooterName,
+        scooterName: matched && selectedVariant ? `${matched.name} — ${selectedVariant.name}` : matched?.name || scooterName,
+        variant: selectedVariant,
         settings,
         offers,
         date,
@@ -138,7 +159,10 @@ export function WhatsAppQuoteMenu({
                 Model for price / EMI
                 <select
                   value={modelId}
-                  onChange={(e) => setModelId(e.target.value)}
+                  onChange={(e) => {
+                    setModelId(e.target.value);
+                    setVariantId('');
+                  }}
                   className="mt-1 w-full rounded-lg border border-line bg-white px-2 py-1 text-xs text-heading"
                 >
                   <option value="">Select…</option>
@@ -151,8 +175,32 @@ export function WhatsAppQuoteMenu({
               </label>
             </div>
           )}
+          {matched && variants.length > 1 && (
+            <div className="border-b border-line px-3 py-2">
+              <label className="block text-[10px] font-semibold text-muted">
+                Battery pack for price / EMI
+                <select
+                  value={selectedVariant?.id || ''}
+                  onChange={(e) => setVariantId(e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-line bg-white px-2 py-1 text-xs text-heading"
+                >
+                  <option value="">Select battery pack…</option>
+                  {variants.map((variant) => (
+                    <option key={variant.id} value={variant.id}>
+                      {variant.name}
+                      {hasVerifiedPackPrices(matched)
+                        ? ` · ₹${Number(variant.price).toLocaleString('en-IN')}`
+                        : ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          )}
           {templates.map((tpl) => {
-            const disabled = tpl.needsModel && !matched;
+            const needsVerifiedPrice = (tpl.id === 'price' || tpl.id === 'emi')
+              && getVerifiedStartingPrice(matched) == null;
+            const disabled = tpl.needsModel && (!matched || needsVariant || needsVerifiedPrice);
             return (
               <a
                 key={tpl.id}
@@ -174,7 +222,13 @@ export function WhatsAppQuoteMenu({
               >
                 {tpl.label}
                 {disabled && (
-                  <span className="mt-0.5 block text-[10px] font-normal text-muted">Pick a model first</span>
+                  <span className="mt-0.5 block text-[10px] font-normal text-muted">
+                    {!matched
+                      ? 'Pick a model first'
+                      : needsVariant
+                        ? 'Pick a battery pack first'
+                        : 'Verified live price unavailable'}
+                  </span>
                 )}
               </a>
             );
@@ -187,7 +241,9 @@ export function WhatsAppQuoteMenu({
               name,
               scooter: matched,
               scooterName,
+              variant: selectedVariant,
               settings,
+              offers,
             }).slice(0, 72)}
             …
           </p>

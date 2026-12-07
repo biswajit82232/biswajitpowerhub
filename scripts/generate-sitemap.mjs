@@ -33,6 +33,8 @@ const STATIC_PAGES = [
   { path: '/service', priority: '0.7', changefreq: 'monthly' },
   { path: '/finance', priority: '0.75', changefreq: 'monthly' },
   { path: '/offers', priority: '0.7', changefreq: 'weekly' },
+  { path: '/gallery', priority: '0.55', changefreq: 'monthly' },
+  { path: '/sales-terms', priority: '0.3', changefreq: 'yearly' },
   { path: '/contact', priority: '0.85', changefreq: 'monthly' },
   { path: '/social', priority: '0.55', changefreq: 'monthly' },
   { path: '/terms', priority: '0.3', changefreq: 'yearly' },

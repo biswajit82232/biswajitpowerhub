@@ -8,6 +8,11 @@ import { submitTestRide } from './leadService';
 import { isValidPhone, isValidName, isHoneypotFilled, normalizeIndianMobile, clearFieldError, focusFirstError } from './validation';
 import { HoneypotField } from './HoneypotField';
 import { useLocale } from '@/context/LocaleContext';
+import { useFinance } from '@/context/FinanceSettingsContext';
+import { useSaleOffers } from '@/context/SaleOffersContext';
+import { emiFrom } from '@/lib/finance';
+import { formatINR } from '@/lib/utils';
+import { getVerifiedStartingPrice, hasVerifiedPackPrices } from '@/lib/verifiedPricing';
 
 const TIME_SLOTS = ['10:00 AM', '11:30 AM', '1:00 PM', '3:00 PM', '4:30 PM', '6:00 PM'];
 
@@ -18,6 +23,8 @@ const TIME_SLOTS = ['10:00 AM', '11:30 AM', '1:00 PM', '3:00 PM', '4:30 PM', '6:
 export function TestRideForm({ scooter, scooters = [], onSuccess }) {
   const { toast } = useToast();
   const { t } = useLocale();
+  const { settings } = useFinance();
+  const { quote } = useSaleOffers();
   const today = new Date().toISOString().split('T')[0];
   const [modelId, setModelId] = useState(scooter?.id || '');
   const [form, setForm] = useState({ name: '', phone: '', date: today, time: TIME_SLOTS[0], website: '' });
@@ -29,6 +36,15 @@ export function TestRideForm({ scooter, scooters = [], onSuccess }) {
     if (scooter) return scooter;
     return (scooters || []).find((s) => s.id === modelId) || null;
   }, [scooter, scooters, modelId]);
+  const selectedQuote = useMemo(() => {
+    if (!selected?.id) return null;
+    const price = selected.selectedVariant
+      ? hasVerifiedPackPrices(selected) ? Number(selected.price) : null
+      : getVerifiedStartingPrice(selected);
+    if (!price || !Number.isFinite(price)) return null;
+    const pricing = quote(price, selected.id);
+    return { ...pricing, emi: emiFrom({ price: pricing.sale, settings }) };
+  }, [selected, quote, settings]);
 
   const onSubmit = async (ev) => {
     ev.preventDefault();
@@ -78,8 +94,9 @@ export function TestRideForm({ scooter, scooters = [], onSuccess }) {
         <CheckCircle2 className="h-12 w-12 text-brand-500" />
         <h3 className="text-lg font-bold text-heading">{t('done.rideTitle')}</h3>
         <p className="max-w-xs text-sm text-body">
-          {t('done.rideBody', { model: selected?.name || 'scooter', date: form.date, time: form.time })}
+          {t('done.rideBody', { model: selected?.selectedVariant ? `${selected.name} — ${selected.selectedVariant.name}` : selected?.name || 'scooter', date: form.date, time: form.time })}
         </p>
+        {selectedQuote && <p className="text-sm font-semibold text-heading">Quoted {formatINR(selectedQuote.sale)} · EMI from {formatINR(selectedQuote.emi)}/mo*</p>}
       </motion.div>
     );
   }
@@ -162,6 +179,12 @@ export function TestRideForm({ scooter, scooters = [], onSuccess }) {
           </Select>
         </Field>
       </div>
+      {selected?.selectedVariant && selectedQuote && (
+        <p className="rounded-xl bg-brand-50 px-3 py-2 text-sm font-semibold text-brand-700">
+          {selected.selectedVariant.name} · {selectedQuote.onSale && <span className="mr-1 line-through opacity-70">{formatINR(selectedQuote.list)}</span>}
+          {formatINR(selectedQuote.sale)} · EMI from {formatINR(selectedQuote.emi)}/mo*
+        </p>
+      )}
       <Button type="submit" variant="primary" fullWidth size="lg" loading={loading} icon={CalendarCheck}>
         {t('form.bookRide')}
       </Button>

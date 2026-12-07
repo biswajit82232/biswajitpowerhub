@@ -16,7 +16,20 @@ import { deleteOffer, getAllOffers, saveOffer, uploadOfferImage } from '@/featur
 import { getScooters } from '@/features/scooters/scooterService';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { useSaleOffers } from '@/context/SaleOffersContext';
-import { normalizePriceTechnique, normalizeSalePercent, quotePrice, SCOOTER_SALE_KIND, SMART_TECHNIQUE, EXACT_TECHNIQUE } from '@/lib/salePrice';
+import {
+  AMOUNT_MODE,
+  EXACT_TECHNIQUE,
+  normalizeDiscountMode,
+  normalizePriceTechnique,
+  normalizeSaleAmount,
+  normalizeSalePercent,
+  parseSalePrices,
+  PERCENT_MODE,
+  quotePrice,
+  SCOOTER_SALE_KIND,
+  SMART_TECHNIQUE,
+  STICKER_MODE,
+} from '@/lib/salePrice';
 import { getStartingPrice } from '@/lib/scooterVariants';
 import { formatINR } from '@/lib/utils';
 
@@ -29,9 +42,14 @@ const EMPTY = {
   imageUrl: '',
   showOnHero: true,
   discountPercent: 10,
+  discountMode: PERCENT_MODE,
+  discountAmount: 2000,
+  salePrices: {},
   scooterIds: [],
   priceTechnique: SMART_TECHNIQUE,
   active: true,
+  startsOn: '',
+  endsOn: '',
   sortOrder: 0,
 };
 
@@ -74,24 +92,48 @@ export default function Offers() {
   const onSave = async (e) => {
     e.preventDefault();
     const isSaleDraft = form.kind === SCOOTER_SALE_KIND;
+    const discountMode = normalizeDiscountMode(form.discountMode);
     const salePercent = normalizeSalePercent(form.discountPercent);
+    const saleAmount = normalizeSaleAmount(form.discountAmount);
+    const salePrices = parseSalePrices(form.salePrices);
     if (!form.title.trim() || (!isSaleDraft && !form.discountText.trim())) {
       toast('Title and discount / freebie text are required.', 'error');
       return;
     }
-    if (isSaleDraft && !salePercent) {
-      toast('Enter a sale percent from 1 to 90.', 'error');
+    if (form.startsOn && form.endsOn && form.endsOn < form.startsOn) {
+      toast('End date must be on or after the start date.', 'error');
       return;
     }
     if (isSaleDraft && !form.scooterIds?.length) {
-      toast('Select at least one scooty for this sale.', 'error');
+      toast('Select at least one scooty for this offer.', 'error');
       return;
+    }
+    if (isSaleDraft && discountMode === PERCENT_MODE && !salePercent) {
+      toast('Enter a sale percent from 1 to 90.', 'error');
+      return;
+    }
+    if (isSaleDraft && discountMode === AMOUNT_MODE && !saleAmount) {
+      toast('Enter the rupees to take off, from ₹1 up.', 'error');
+      return;
+    }
+    if (isSaleDraft && discountMode === STICKER_MODE) {
+      const missing = (form.scooterIds || []).filter((id) => {
+        const scooter = (scooters || []).find((item) => item.id === id);
+        const list = scooter ? getStartingPrice(scooter) : 0;
+        return !salePrices[id] || salePrices[id] >= list;
+      });
+      if (missing.length) {
+        toast('Each selected model needs a customer price below its list price.', 'error');
+        return;
+      }
     }
     const payload = isSaleDraft
       ? {
           ...form,
+          discountMode,
           discountPercent: salePercent,
-          discountText: `${salePercent}% OFF`,
+          discountAmount: saleAmount,
+          salePrices,
           promoCode: '',
           priceTechnique: normalizePriceTechnique(form.priceTechnique),
         }
@@ -130,7 +172,9 @@ export default function Offers() {
 
   const isFree = form.kind === 'free_with_purchase';
   const isSale = form.kind === SCOOTER_SALE_KIND;
+  const discountMode = normalizeDiscountMode(form.discountMode);
   const salePercent = normalizeSalePercent(form.discountPercent) || 0;
+  const saleAmount = normalizeSaleAmount(form.discountAmount) || 0;
   const catalog = scooters || [];
   const otherSales = (data || []).filter(
     (offer) => offer.kind === SCOOTER_SALE_KIND && offer.active && offer.id !== editing?.id,
@@ -141,7 +185,7 @@ export default function Offers() {
       <AdminSEO title="Promotional Offers" />
       <AdminHeader
         title="Offers & Freebies"
-        subtitle="Promos, free gifts, and a percent-off sale on the scooters you pick."
+        subtitle="Promos, free gifts, and showroom prices that change what the customer sees."
         action={
           <Button variant="primary" icon={Plus} onClick={() => setEditing('new')} className="w-full sm:w-auto">
             New Offer
@@ -202,7 +246,13 @@ export default function Offers() {
                           </Badge>
                           {offer.kind === 'scooter_sale' ? (
                             <Badge tone="hot">
-                              Sale {offer.discountPercent}% · {offer.scooterIds?.length || 0} scooters
+                              {offer.discountMode === 'amount'
+                                ? `₹${Number(offer.discountAmount || 0).toLocaleString('en-IN')} off`
+                                : offer.discountMode === 'sticker'
+                                  ? 'Set price'
+                                  : `${offer.discountPercent}% off`}
+                              {' · '}
+                              {offer.scooterIds?.length || 0} scooters
                             </Badge>
                           ) : offer.kind === 'free_with_purchase' ? (
                             <Badge tone="hot">Free w/ scooty</Badge>
@@ -264,7 +314,7 @@ export default function Offers() {
                   >
                     <option value="promo">Discount / promo strip</option>
                     <option value="free_with_purchase">Free with scooty purchase (hero sticky)</option>
-                    <option value={SCOOTER_SALE_KIND}>Sale — % off selected scooters</option>
+                    <option value={SCOOTER_SALE_KIND}>Showroom price — changes the price on the website</option>
                   </Select>
                 </Field>
                 <Field label="Offer title" htmlFor="offer-title" required className="sm:col-span-2">
@@ -277,11 +327,24 @@ export default function Offers() {
                   />
                 </Field>
                 {isSale ? (
+                  <Field label="How the price changes" htmlFor="offer-mode" className="sm:col-span-2">
+                    <Select
+                      id="offer-mode"
+                      value={normalizeDiscountMode(form.discountMode)}
+                      onChange={(e) => set('discountMode', e.target.value)}
+                    >
+                      <option value={PERCENT_MODE}>Percent off every pack</option>
+                      <option value={AMOUNT_MODE}>Rupees off every pack</option>
+                      <option value={STICKER_MODE}>Type the price customers see</option>
+                    </Select>
+                  </Field>
+                ) : null}
+                {isSale && normalizeDiscountMode(form.discountMode) === PERCENT_MODE ? (
                   <Field
                     label="Percent off"
                     htmlFor="offer-percent"
                     required
-                    hint="Minimum off every battery pack. The website, EMI, compare, and WhatsApp update on their own."
+                    hint="Taken off every battery pack. The website, EMI, compare, and WhatsApp use this price."
                     className="sm:max-w-xs"
                   >
                     <Input
@@ -292,19 +355,32 @@ export default function Offers() {
                       step={1}
                       inputMode="numeric"
                       value={form.discountPercent}
-                      onChange={(e) => {
-                        const next = e.target.value;
-                        const percent = normalizeSalePercent(next);
-                        setForm((f) => ({
-                          ...f,
-                          discountPercent: next,
-                          discountText: percent ? `${percent}% OFF` : f.discountText,
-                        }));
-                      }}
+                      onChange={(e) => set('discountPercent', e.target.value)}
                       required
                     />
                   </Field>
-                ) : (
+                ) : null}
+                {isSale && normalizeDiscountMode(form.discountMode) === AMOUNT_MODE ? (
+                  <Field
+                    label="Rupees off"
+                    htmlFor="offer-amount"
+                    required
+                    hint="The rupees off amount is subtracted from each battery pack price."
+                    className="sm:max-w-xs"
+                  >
+                    <Input
+                      id="offer-amount"
+                      type="number"
+                      min={1}
+                      step={1}
+                      inputMode="numeric"
+                      value={form.discountAmount}
+                      onChange={(e) => set('discountAmount', e.target.value)}
+                      required
+                    />
+                  </Field>
+                ) : null}
+                {isSale ? null : (
                 <Field
                   label={isFree ? 'Freebie label (big display)' : 'Discount text (big display)'}
                   htmlFor="offer-discount"
@@ -320,7 +396,7 @@ export default function Offers() {
                   />
                 </Field>
                 )}
-                {isSale ? (
+                {isSale && normalizeDiscountMode(form.discountMode) === PERCENT_MODE ? (
                   <Field label="Price technique" htmlFor="offer-technique" className="sm:col-span-2">
                     <Select
                       id="offer-technique"
@@ -339,7 +415,7 @@ export default function Offers() {
                   <div className="sm:col-span-2">
                     <p className="text-sm font-semibold text-heading">Scooters on this sale</p>
                     <p className="mt-1 text-xs text-muted">
-                      Tick models, or apply a group. Unticked models stay at list price. The model that saves the most rupees is marked Best deal automatically.
+                      Tick models, or apply a group. Unticked models stay at list price. Cards, the model page, EMI, compare, and WhatsApp show this price. A typed price is the starting battery; dearer packs drop by the same rupees.
                     </p>
                     <div className="mt-3 flex flex-wrap gap-2">
                       {[
@@ -379,15 +455,17 @@ export default function Offers() {
                       {catalog.map((scooter) => {
                         const checked = (form.scooterIds || []).includes(scooter.id);
                         const list = getStartingPrice(scooter);
-                        const preview = salePercent
-                          ? quotePrice(list, {
-                              kind: SCOOTER_SALE_KIND,
-                              active: true,
-                              discountPercent: salePercent,
-                              priceTechnique: form.priceTechnique,
-                              scooterIds: [scooter.id],
-                            })
-                          : null;
+                        const sticker = parseSalePrices(form.salePrices)[scooter.id];
+                        const preview = quotePrice(list, {
+                          kind: SCOOTER_SALE_KIND,
+                          active: true,
+                          discountMode,
+                          discountPercent: salePercent,
+                          discountAmount: saleAmount,
+                          priceTechnique: form.priceTechnique,
+                          scooterIds: [scooter.id],
+                          salePrices: sticker ? { [scooter.id]: sticker } : {},
+                        }, { scooterId: scooter.id, anchorList: list });
                         const salePrice = preview?.onSale ? preview.sale : list;
                         const clash = otherSales.some((offer) => (offer.scooterIds || []).includes(scooter.id));
                         return (
@@ -411,13 +489,13 @@ export default function Offers() {
                               />
                               <span className="min-w-0">
                                 <span className="block font-semibold text-heading">{scooter.name}</span>
-                                {salePercent ? (
+                                {preview?.onSale ? (
                                   <span className="mt-0.5 block text-xs text-muted line-through">{formatINR(list)}</span>
                                 ) : (
                                   <span className="mt-0.5 block text-xs text-muted">{formatINR(list)}</span>
                                 )}
                                 <span className="block font-display text-lg font-extrabold text-red-600">
-                                  {salePercent ? formatINR(salePrice) : 'Enter a percent'}
+                                  {preview?.onSale ? formatINR(salePrice) : formatINR(list)}
                                 </span>
                                 {preview?.onSale && preview.extraSaved > 0 ? (
                                   <span className="mt-0.5 block text-[11px] font-medium text-emerald-700">
@@ -426,11 +504,29 @@ export default function Offers() {
                                 ) : null}
                                 {clash && checked ? (
                                   <span className="mt-1 block text-[11px] font-medium text-amber-700">
-                                    Also on another active sale — the bigger discount is shown.
+                                    Also on another active offer — the lower price is shown.
                                   </span>
                                 ) : null}
                               </span>
                             </label>
+                            {discountMode === STICKER_MODE && checked ? (
+                              <input
+                                type="number"
+                                min={1}
+                                inputMode="numeric"
+                                aria-label={`${scooter.name} customer price`}
+                                className="mt-2 w-full rounded-lg border border-line bg-white px-2 py-1.5 text-sm"
+                                placeholder="Price customers see"
+                                value={form.salePrices?.[scooter.id] ?? ''}
+                                onChange={(event) => {
+                                  const next = event.target.value;
+                                  setForm((current) => ({
+                                    ...current,
+                                    salePrices: { ...(current.salePrices || {}), [scooter.id]: next },
+                                  }));
+                                }}
+                              />
+                            ) : null}
                           </li>
                         );
                       })}
@@ -499,6 +595,23 @@ export default function Offers() {
                     onChange={(e) => set('sortOrder', e.target.value)}
                   />
                 </Field>
+                <Field label="Starts on" htmlFor="offer-start-date" hint="Optional · India local date">
+                  <Input
+                    id="offer-start-date"
+                    type="date"
+                    value={form.startsOn || ''}
+                    onChange={(e) => set('startsOn', e.target.value)}
+                  />
+                </Field>
+                <Field label="Ends on" htmlFor="offer-end-date" hint="Optional · inclusive">
+                  <Input
+                    id="offer-end-date"
+                    type="date"
+                    min={form.startsOn || undefined}
+                    value={form.endsOn || ''}
+                    onChange={(e) => set('endsOn', e.target.value)}
+                  />
+                </Field>
                 <Field label="Description" htmlFor="offer-desc" className="sm:col-span-2">
                   <Textarea
                     id="offer-desc"
@@ -541,7 +654,7 @@ export default function Offers() {
             </form>
           ) : (
             <div className="hidden min-h-[12rem] items-center justify-center rounded-xl border border-dashed border-line bg-surface-alt/50 p-6 text-center text-sm text-muted lg:flex">
-              Select an offer to edit, or create a new one. Use “Sale — % off selected scooters” to mark models and show their sale price.
+              Select an offer to edit, or create a new one. Use “Showroom price” to change the price customers see.
             </div>
           )}
         </div>
