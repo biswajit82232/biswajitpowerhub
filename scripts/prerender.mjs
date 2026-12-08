@@ -33,6 +33,7 @@ const ROUTES = [
   '/contact',
   '/community',
   '/about',
+  '/wholesale',
   '/compare',
   '/terms',
   '/privacy',
