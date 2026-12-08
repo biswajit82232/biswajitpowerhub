@@ -95,7 +95,7 @@ export default function PowerHubDesk() {
   const selected = collection.find((item) => item.id === catalog.id);
   const updateCatalog = (patch) => setCatalog((curr) => ({ ...curr, ...patch }));
   const updatePost = (patch) => setPost((curr) => ({ ...curr, ...patch }));
-  const canUndo = desk?.changes?.some((change) => change.catalog_revision === desk.draft.revision);
+  const canUndo = desk?.canUndoCatalog === true;
 
   return (
     <div className="mx-auto max-w-6xl space-y-5 pb-8">

@@ -30,21 +30,21 @@ function fixture({ isAdmin = true, validUser = true, dbError = null, conflict = 
       },
       from(table) {
         calls.push(['from', table]);
-        let filter, range, duplicate;
+        let filter, range, duplicate, catalogRevision, maximum;
         const sel = {
-          select() { return this; }, eq(key, value) { if (key === 'archived') filter = value; return this; },
+          select() { return this; }, eq(key, value) { if (key === 'archived') filter = value; if (key === 'catalog_revision') catalogRevision = value; return this; },
           range(start, end) { range = [start, end]; return this; }, gte() { return this; }, lt() { return this; },
-          order() { return this; }, limit() { return this; },
+          order() { return this; }, limit(n) { maximum = n; return this; },
           single() {
             if (table === 'catalog_admin_drafts') return Promise.resolve(ok(state.draft));
             return Promise.resolve(duplicate ? { error: { code: '23505' } } : ok(state.posts[0]));
           },
-          maybeSingle() { return Promise.resolve(ok(state.posts[0])); },
+          maybeSingle() { return Promise.resolve(ok(table === 'power_hub_desk_history' ? state.changes.find((x) => x.catalog_revision === catalogRevision) || null : state.posts[0])); },
           insert(x) { calls.push(['insert', table, x]); duplicate = state.posts.some((p) => p.id === x.id); if (!duplicate) state.posts.unshift(x); return this; },
           update(x) { calls.push(['update', table, x]); state.posts[0] = { ...state.posts[0], ...x }; return this; },
           then(resolve) {
             const result = table === 'power_hub_desk_history' && dbError
-              ? { error: { code: dbError } } : { ...ok(table === 'power_hub_post_drafts' ? state.posts.filter((post) => filter === undefined || Boolean(post.archived) === filter).slice(range?.[0] || 0, range ? range[1] + 1 : undefined) : []), count: 4 };
+              ? { error: { code: dbError } } : { ...ok(table === 'power_hub_post_drafts' ? state.posts.filter((post) => filter === undefined || Boolean(post.archived) === filter).slice(range?.[0] || 0, range ? range[1] + 1 : undefined) : table === 'power_hub_desk_history' ? state.changes.slice(0, maximum) : []), count: 4 };
             resolve(result);
           },
         };
@@ -178,4 +178,15 @@ test('a lost create reply can be recovered by its UUID without duplicating or ch
   const lookup = await f.send({ ...basic, body: { operation: 'post.get', id: postId } });
   assert.equal(lookup.body.post.title, 'Saturday offer');
   assert.equal(f.state.posts.length, 1);
+});
+
+test('catalogue undo remains available past the latest 25 unrelated post edits', async () => {
+  const f = fixture();
+  f.state.changes = [...Array.from({ length: 30 }, () => ({ catalog_revision: null })), { id: 1, catalog_revision: 6 }];
+  const res = await f.send({ ...basic, method: 'GET' });
+  assert.equal(res.body.changes.length, 25);
+  assert.equal(res.body.changes.some((x) => x.catalog_revision === 6), false);
+  assert.equal(res.body.canUndoCatalog, true);
+  f.state.draft.revision = 7;
+  assert.equal((await f.send({ ...basic, method: 'GET' })).body.canUndoCatalog, false);
 });

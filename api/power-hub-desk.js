@@ -54,7 +54,11 @@ async function loadDesk(client) {
     pagePosts(client, 0, false),
     client.from('power_hub_desk_history').select('id,changed_at,operation,target,catalog_revision').order('id', { ascending: false }).limit(25),
   ]);
-  return { draft: pick(d), ...posts, changes: pick(changes) };
+  const draft = pick(d);
+  const recent = pick(changes);
+  const undo = pick(await client.from('power_hub_desk_history').select('id')
+    .eq('catalog_revision', draft.revision).maybeSingle());
+  return { draft, ...posts, changes: recent, canUndoCatalog: Boolean(undo) };
 }
 
 async function report(client, days) {
