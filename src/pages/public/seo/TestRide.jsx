@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { SeoLandingLayout } from '@/components/seo/SeoLandingLayout';
 import { TestRideForm } from '@/features/leads/TestRideForm';
 import { SITE_FAQS } from '@/data/seoContent';
@@ -15,6 +15,14 @@ export default function TestRide() {
   const path = '/test-ride-berhampore';
   const { t } = useLocale();
   const { data: scooters } = useAsync(() => getScooters(), []);
+  const bookingHeading = useRef(null);
+  useEffect(() => {
+    // A copied deep link can arrive before the lazy route has rendered its target.
+    if (window.location.hash === '#book-test-ride') {
+      bookingHeading.current?.focus({ preventScroll: true });
+      bookingHeading.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+  }, []);
   const jsonLd = useMemo(
     () => [
       breadcrumbList([
@@ -43,9 +51,10 @@ export default function TestRide() {
       intro="Feel the ride before you buy. Free test rides are available at Biswajit Power Hub, Chunakhali Bus Stand, Berhampore — no appointment needed for low-speed, no-licence models."
       breadcrumbs={[{ name: t('crumb.home'), to: '/' }, { name: t('page.testRide') }]}
       jsonLd={jsonLd}
+      testRideAnchor="#book-test-ride"
     >
       <div className="test-ride-booking-card !mt-0 !mb-7">
-        <h2 className="!mt-0 font-display text-2xl font-normal tracking-tight text-ink">
+        <h2 id="book-test-ride" ref={bookingHeading} tabIndex={-1} className="scroll-mt-[calc(var(--header-offset)+1rem)] !mt-0 font-display text-2xl font-normal tracking-tight text-ink">
           {t('ride.bookOnline')}
         </h2>
         <p className="mt-1 text-sm text-body">

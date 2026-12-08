@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { bestBundleEstimate, formatPackEstimate, lowestAvailableBundle, packEstimatedRange, packWarrantyText } from '../src/lib/bundlePresentation.js';
-import { buildModelSeo, catalogMinPrice } from '../src/lib/catalogCopy.js';
+import { buildComparisonRows, buildModelSeo, catalogMinPrice } from '../src/lib/catalogCopy.js';
 
 const acid = { id:'acid',name:'Acid',price:56999,range:50,stockStatus:'in_stock',batteryWarranty:'1-year battery warranty. Estimated range: 50–60 km per charge.' };
 const lithium = { id:'lithium',name:'Lithium',price:66999,range:50,stockStatus:'low_stock',batteryWarranty:'2-year battery warranty and 1-year service warranty. Estimated range: 50–60 km per charge.' };
@@ -38,4 +38,20 @@ test('never invent an upper estimate from mismatched, malformed or absent notes'
   }
   assert.equal(packEstimatedRange({range:0,batteryWarranty:'Estimated range: 50–60 km per charge.'}),null);
   assert.deepEqual(packEstimatedRange({range:50}),{min:50,max:50});
+});
+
+
+test('SEO comparison ordering uses the same lowest payable quote as displayed', () => {
+  const discounted = { ...activa, id: 'promo', variants: [{ ...acid, price: 50000 }, { ...long, price: 60000 }] };
+  const regular = { ...activa, id: 'standard', variants: [{ ...acid, price: 10000 }] };
+  const unavailable = { ...regular, id: 'unavailable-model', stock: 'out_of_stock' };
+  const offers = [{ kind: 'scooter_sale', active: true, scooterIds: ['promo'], discountMode: 'amount', discountAmount: 55000, priceTechnique: 'exact' }];
+
+  const rows = buildComparisonRows([regular, unavailable, discounted], offers);
+  assert.deepEqual(rows.map(({ id, priceValue }) => ({ id, priceValue })), [
+    { id: 'promo', priceValue: 5000 },
+    { id: 'standard', priceValue: 10000 },
+    { id: 'unavailable-model', priceValue: null },
+  ]);
+  assert.equal(rows[0].priceValue, catalogMinPrice([regular, unavailable, discounted], offers));
 });

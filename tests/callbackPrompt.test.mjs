@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   CALLBACK_PROMPT_DELAY_MS,
+  CALLBACK_PROMPT_MAX_WAIT_MS,
+  CALLBACK_PROMPT_RETRY_MS,
+  intersectsViewport,
   CALLBACK_PROMPT_STORAGE_KEY,
   callbackAnalyticsMetadata,
   isCallbackPromptRouteEligible,
@@ -24,6 +27,8 @@ function memoryStorage() {
 test('callback prompt opens once after the delay, and the seen flag stores no personal details', () => {
   const storage = memoryStorage();
   assert.equal(CALLBACK_PROMPT_DELAY_MS, 8000);
+  assert.equal(CALLBACK_PROMPT_RETRY_MS, 1000);
+  assert.equal(CALLBACK_PROMPT_MAX_WAIT_MS, 24000);
   const first = readCallbackPromptSeen(storage);
   assert.equal(shouldShowCallbackPrompt({ pathname: '/', seen: first.seen }), true);
   assert.equal(markCallbackPromptSeen(storage), true);
@@ -41,6 +46,16 @@ test('callback prompt skips private, legal, form-driven, focused, or already-mod
   assert.equal(shouldShowCallbackPrompt({ pathname: '/', seen: false, hasDialog: true }), false);
   assert.equal(shouldShowCallbackPrompt({ pathname: '/', seen: false, hasVisibleForm: true }), false);
   assert.equal(shouldShowCallbackPrompt({ pathname: '/', seen: false, inputFocused: true }), false);
+  assert.equal(shouldShowCallbackPrompt({ pathname: '/', seen: false, pageHidden: true }), false);
+});
+
+test('a form below or beside the viewport does not hide the first-visit prompt', () => {
+  const view = { width: 390, height: 844 };
+  const size = { width: 200, height: 100 };
+  assert.equal(intersectsViewport({ ...size, top: 1010, bottom: 1110, left: 0, right: 200 }, view), false);
+  assert.equal(intersectsViewport({ ...size, top: 20, bottom: 120, left: 410, right: 610 }, view), false);
+  assert.equal(intersectsViewport({ ...size, top: 820, bottom: 920, left: 0, right: 200 }, view), true);
+  assert.equal(intersectsViewport({ ...size, width: 0, top: 20, bottom: 120, left: 0, right: 0 }, view), false);
 });
 
 test('blocked storage suppresses the popup to avoid a repeat on later visits', () => {

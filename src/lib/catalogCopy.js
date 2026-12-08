@@ -1,8 +1,7 @@
 /** Live catalog copy — prices/ranges from inventory, not hardcoded marketing tables. */
 
 import { formatINR } from './utils.js';
-import { quoteScooterPrice, quoteStartingPrice } from './salePrice.js';
-import { getVerifiedStartingPrice } from './verifiedPricing.js';
+import { quoteScooterPrice } from './salePrice.js';
 import { bestBundleEstimate, formatPackEstimate, lowestAvailableBundle, selectableBundlePacks } from './bundlePresentation.js';
 
 /** Editorial “best for” lines — not inventory fields. */
@@ -45,18 +44,17 @@ export function buildVerifiedOfferRows(scooters = [], offers) {
  * Sorted by starting price ascending.
  */
 export function buildComparisonRows(scooters = [], offers) {
-  const list = [...(scooters || [])];
+  const list = (scooters || []).map((scooter) => ({ scooter, quote: startingQuote(scooter, offers) }));
   list.sort((a, b) => {
-    const pa = getVerifiedStartingPrice(a) != null ? quoteStartingPrice(a, offers).sale : Number.POSITIVE_INFINITY;
-    const pb = getVerifiedStartingPrice(b) != null ? quoteStartingPrice(b, offers).sale : Number.POSITIVE_INFINITY;
+    const pa = a.quote.sale > 0 ? a.quote.sale : Number.POSITIVE_INFINITY;
+    const pb = b.quote.sale > 0 ? b.quote.sale : Number.POSITIVE_INFINITY;
     if (pa !== pb) return pa - pb;
-    const ia = FALLBACK_ORDER.indexOf(a.id);
-    const ib = FALLBACK_ORDER.indexOf(b.id);
+    const ia = FALLBACK_ORDER.indexOf(a.scooter.id);
+    const ib = FALLBACK_ORDER.indexOf(b.scooter.id);
     return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
   });
 
-  return list.map((s) => {
-    const quote = startingQuote(s, offers);
+  return list.map(({ scooter: s, quote }) => {
     const verified = quote.sale > 0;
     return {
       id: s.id,

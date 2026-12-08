@@ -7,6 +7,10 @@ import { useSite } from '@/context/SiteSettingsContext';
 import { useLocale } from '@/context/LocaleContext';
 import {
   CALLBACK_PROMPT_DELAY_MS,
+  CALLBACK_PROMPT_MAX_WAIT_MS,
+  CALLBACK_PROMPT_RETRY_MS,
+  intersectsViewport,
+  isCallbackPromptRouteEligible,
   markCallbackPromptSeen,
   readCallbackPromptSeen,
   shouldShowCallbackPrompt,
@@ -16,7 +20,10 @@ const LOGO_SRC = '/logo.png';
 const LOGO_FALLBACK = '/logo-192.png';
 
 function isVisible(element) {
-  return Boolean(element?.getClientRects?.().length);
+  return intersectsViewport(element.getBoundingClientRect(), {
+    width: window.innerWidth,
+    height: window.innerHeight,
+  }) && getComputedStyle(element).visibility === 'visible';
 }
 
 function getBrowserStorage() {
@@ -28,9 +35,13 @@ function getBrowserStorage() {
 }
 
 function hasBlockingUi() {
-  const hasDialog = [...document.querySelectorAll('[role="dialog"], dialog[open], [data-shopper-assist]')].some(isVisible);
+  const hasDialog = [...document.querySelectorAll(
+    '[role="dialog"], dialog[open], [data-shopper-assist], #showroom-mobile-menu:not([hidden])',
+  )].some(isVisible);
   const hasVisibleForm = [...document.querySelectorAll('form')].some(isVisible);
-  const inputFocused = document.activeElement?.matches?.('input, textarea, select, [contenteditable="true"]');
+  const inputFocused = document.activeElement?.matches?.(
+    'input, textarea, select, [contenteditable="true"], :is(a[href], button, summary, [tabindex]:not([tabindex="-1"])):focus-visible',
+  );
   return { hasDialog, hasVisibleForm, inputFocused };
 }
 
@@ -45,14 +56,25 @@ export function FirstVisitCallbackPrompt() {
     setOpen(false);
     const storage = getBrowserStorage();
     const initial = readCallbackPromptSeen(storage);
-    if (!initial.available || initial.seen) return undefined;
+    if (!initial.available || initial.seen || !isCallbackPromptRouteEligible(pathname)) return undefined;
 
-    const timer = window.setTimeout(() => {
+    const deadline = Date.now() + CALLBACK_PROMPT_MAX_WAIT_MS;
+    let timer;
+    const tryOpen = () => {
       const current = readCallbackPromptSeen(storage);
-      const blocking = hasBlockingUi();
-      if (!current.available || !shouldShowCallbackPrompt({ pathname, seen: current.seen, ...blocking })) return;
+      if (!current.available || current.seen || Date.now() > deadline) return;
+      if (!shouldShowCallbackPrompt({
+        pathname,
+        seen: current.seen,
+        pageHidden: document.hidden,
+        ...hasBlockingUi(),
+      })) {
+        timer = window.setTimeout(tryOpen, CALLBACK_PROMPT_RETRY_MS);
+        return;
+      }
       if (markCallbackPromptSeen(storage)) setOpen(true);
-    }, CALLBACK_PROMPT_DELAY_MS);
+    };
+    timer = window.setTimeout(tryOpen, CALLBACK_PROMPT_DELAY_MS);
 
     return () => window.clearTimeout(timer);
   }, [pathname]);
