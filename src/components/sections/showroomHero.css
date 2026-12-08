@@ -191,20 +191,34 @@
   .clean-showroom-hero .showroom-hero-actions a { min-height: 46px; padding-inline: 0.85rem; }
 }
 
-/* Two voices, no extra font download. Keep Bengali lettering system-shaped. */
-:lang(en) .powerhub-home .showroom-hero-title {
-  font-family: Georgia, Cambria, 'Times New Roman', serif;
-  font-weight: 500;
-  letter-spacing: -0.045em;
+/* Local Latin font for homepage display text only. Use the existing Bengali type. */
+@font-face {
+  font-family: 'Caveat';
+  src: url('/fonts/caveat-latin-700.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+.powerhub-home :is(.showroom-hero-title, h2):lang(en) {
+  font-family: 'Caveat', Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+.powerhub-home .showroom-hero-title:lang(en) {
+  max-width: 100%;
+  font-size: clamp(2.65rem, 8.8vw, 5.5rem);
+  line-height: 1.03;
+}
+.powerhub-home .dealer-section-title:lang(en) {
+  font-size: clamp(2.3rem, 5.4vw, 3.95rem);
+  line-height: 1.06;
 }
 .powerhub-home .clean-hero-cash > strong,
 .powerhub-home .showroom-hero-actions,
 .powerhub-home .showroom-hero-tagline {
   font-family: Inter, system-ui, sans-serif;
 }
-:lang(en) .powerhub-home h2 {
-  font-family: Inter, system-ui, sans-serif;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-}
+
 :lang(bn) .powerhub-home :is(h1,h2) { letter-spacing: 0; }
