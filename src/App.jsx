@@ -46,6 +46,7 @@ const AdminLogin = lazy(() => import('@/pages/admin/AdminLogin'));
 const AdminLayout = lazy(() => import('@/pages/admin/AdminLayout'));
 const Dashboard = lazy(() => import('@/pages/admin/Dashboard'));
 const Inventory = lazy(() => import('@/pages/admin/Inventory'));
+const PowerHubDesk = lazy(() => import('@/pages/admin/PowerHubDesk'));
 const AccessoryInventory = lazy(() => import('@/pages/admin/AccessoryInventory'));
 const VyaparSync = lazy(() => import('@/pages/admin/VyaparSync'));
 const Leads = lazy(() => import('@/pages/admin/Leads'));
@@ -130,6 +131,7 @@ export default function App() {
       >
         <Route index element={<Dashboard />} />
         <Route path="inventory" element={<Inventory />} />
+        <Route path="desk" element={<PowerHubDesk />} />
         <Route path="batteries" element={<Navigate to="/admin/inventory?tab=batteries" replace />} />
         <Route path="accessories" element={<AccessoryInventory />} />
         <Route path="vyapar" element={<VyaparSync />} />

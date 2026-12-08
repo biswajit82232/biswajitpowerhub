@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   Inbox, Bike, Package, Users, PhoneCall, CalendarCheck, Star,
   Banknote, BarChart3, LogOut, Menu, X, Tag, Settings, Home, Mail,
-  RefreshCw, Wrench, MoreHorizontal,
+  RefreshCw, Wrench, MoreHorizontal, ClipboardList,
 } from 'lucide-react';
 import { PageLoader } from '@/components/ui/Loading';
 import { ErrorBoundary } from '@/components/common/ErrorBoundary';
@@ -52,6 +52,7 @@ const NAV_GROUPS = [
     label: 'Catalog',
     links: [
       { to: '/admin/inventory', label: 'Inventory', icon: Bike },
+      { to: '/admin/desk', label: 'Admin Desk', icon: ClipboardList },
       { to: '/admin/accessories', label: 'Spare & Parts', icon: Package },
       { to: '/admin/vyapar', label: 'Vyapar Sync', icon: RefreshCw },
     ],
