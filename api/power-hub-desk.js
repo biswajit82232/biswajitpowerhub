@@ -34,13 +34,27 @@ function readBody(req) {
   return b;
 }
 
+const PAGE_SIZE = 20;
+async function pagePosts(client, offset, archived) {
+  whole(offset, 0);
+  if (offset > Number.MAX_SAFE_INTEGER - PAGE_SIZE || typeof archived !== 'boolean') {
+    throw new DeskError(400, 'Choose a valid post page.');
+  }
+  const result = await client.from('power_hub_post_drafts').select(postFields)
+    .eq('archived', archived).order('updated_at', { ascending: false }).order('id', { ascending: false })
+    .range(offset, offset + PAGE_SIZE);
+  const rows = pick(result);
+  if (!Array.isArray(rows)) throw new DeskError(502, 'The post drafts could not be loaded.');
+  return { posts: rows.slice(0, PAGE_SIZE), postPage: { archived, offset, pageSize: PAGE_SIZE, hasMore: rows.length > PAGE_SIZE } };
+}
+
 async function loadDesk(client) {
   const [d, posts, changes] = await Promise.all([
     client.from('catalog_admin_drafts').select('revision,payload,updated_at').eq('id', 1).single(),
-    client.from('power_hub_post_drafts').select(postFields).order('updated_at', { ascending: false }).limit(60),
+    pagePosts(client, 0, false),
     client.from('power_hub_desk_history').select('id,changed_at,operation,target,catalog_revision').order('id', { ascending: false }).limit(25),
   ]);
-  return { draft: pick(d), posts: pick(posts), changes: pick(changes) };
+  return { draft: pick(d), ...posts, changes: pick(changes) };
 }
 
 async function report(client, days) {
@@ -154,6 +168,7 @@ export function createPowerHubDeskHandler({
       if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) throw new DeskError(415, 'Send application/json.');
       const b = readBody(req);
       if (b.operation === 'report.enquiries') return res.status(200).json(await report(client, b.days));
+      if (b.operation === 'post.list') return res.status(200).json(await pagePosts(client, b.offset, b.archived));
       if (DESK_CATALOG_OPS.includes(b.operation)) return res.status(200).json(await catalogue(client, b, encodePhoto));
       if (['post.create', 'post.edit', 'post.archive', 'post.restore'].includes(b.operation)) return res.status(200).json(await editPost(client, b));
       throw new DeskError(400, 'This action is not available. Publish, live prices, and permanent deletion are not exposed.');

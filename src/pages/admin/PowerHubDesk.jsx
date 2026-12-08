@@ -40,7 +40,6 @@ export default function PowerHubDesk() {
   const [file, setFile] = useState(null);
   const [photoKey, setPhotoKey] = useState(0);
   const [post, setPost] = useState(initialPost);
-  const [includeArchived, setIncludeArchived] = useState(false);
   const [days, setDays] = useState('7');
   const [report, setReport] = useState(null);
 
@@ -81,6 +80,10 @@ export default function PowerHubDesk() {
     finally { operationLock.current = false; setBusy(false); }
   };
   const refresh = async () => setDesk(await request());
+  const changePostPage = (offset, archived) => run(async () => {
+    const result = await request({ operation: 'post.list', offset, archived });
+    setDesk((current) => ({ ...current, ...result }));
+  });
   const refreshAfterWrite = async () => {
     try { await refresh(); }
     catch { setProblem('Saved, but the display did not refresh. Refresh before making another change.'); }
@@ -168,9 +171,13 @@ export default function PowerHubDesk() {
               <label>Post text<textarea className={field} required maxLength="1600" rows="4" value={post.body} onChange={(e) => updatePost({ body: e.target.value })} /></label>
               <div className="flex flex-wrap gap-2"><button className={solid} disabled={busy}>{post.id ? 'Update post draft' : 'Save post draft'}</button>{post.id && <button type="button" className={ghost} onClick={() => setPost(initialPost)}>Cancel editing</button>}</div>
             </form>
-            <label className="mt-4 flex gap-2"><input type="checkbox" checked={includeArchived} onChange={(e) => setIncludeArchived(e.target.checked)} /> Show archived drafts</label>
+            <div className="mt-4 flex flex-wrap gap-2" aria-label="Post draft view">
+              <button className={ghost} disabled={busy} aria-pressed={!desk.postPage.archived} onClick={() => changePostPage(0, false)}>Active drafts</button>
+              <button className={ghost} disabled={busy} aria-pressed={desk.postPage.archived} onClick={() => changePostPage(0, true)}>Archived drafts</button>
+            </div>
+            {desk.posts.length === 0 && <p className="mt-3 text-sm text-slate-600">No {desk.postPage.archived ? 'archived' : 'active'} drafts on this page.</p>}
             <ul className="mt-2 divide-y divide-slate-200">
-              {desk.posts.filter((x) => includeArchived || !x.archived).map((x) => <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 py-3"><div className="min-w-0"><p className="break-words font-semibold">{x.title}</p><p className="text-xs text-slate-600">{x.channel}{x.archived ? ' · Archived' : ''}</p></div><div className="flex flex-wrap gap-2">
+              {desk.posts.map((x) => <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 py-3"><div className="min-w-0"><p className="break-words font-semibold">{x.title}</p><p className="text-xs text-slate-600">{x.channel}{x.archived ? ' · Archived' : ''}</p></div><div className="flex flex-wrap gap-2">
                 {!x.archived && <button className={ghost} disabled={busy} onClick={() => setPost(x)}>Edit</button>}
                 <button className={ghost} disabled={busy} onClick={() => run(async () => {
                   await request({ operation: x.archived ? 'post.restore' : 'post.archive', id: x.id, revision: x.revision });
@@ -180,6 +187,11 @@ export default function PowerHubDesk() {
                 })}>{x.archived ? 'Restore' : 'Archive'}</button>
               </div></li>)}
             </ul>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <button className={ghost} disabled={busy || desk.postPage.offset === 0} onClick={() => changePostPage(Math.max(0, desk.postPage.offset - desk.postPage.pageSize), desk.postPage.archived)}>Previous page</button>
+              <span className="text-sm text-slate-600">Page {Math.floor(desk.postPage.offset / desk.postPage.pageSize) + 1}</span>
+              <button className={ghost} disabled={busy || !desk.postPage.hasMore} onClick={() => changePostPage(desk.postPage.offset + desk.postPage.pageSize, desk.postPage.archived)}>Next page</button>
+            </div>
           </section>
           <section className={panel}>
             <h2 className="text-xl font-bold">Enquiry counts</h2>

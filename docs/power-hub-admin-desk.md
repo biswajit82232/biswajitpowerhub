@@ -27,7 +27,7 @@ delete stored media. Existing Analytics and Inventory continue to work without i
 ## HTTPS API
 
 `GET /api/power-hub-desk` returns the saved catalogue draft and revision, up to
-60 recent post drafts and 25 recent activity entries. `POST` accepts JSON.
+20 active post drafts and 25 recent activity entries. Other post pages are available with the filtered listing action. `POST` accepts JSON.
 Use a valid Supabase **user access token** as the Bearer token; each call verifies
 the user and checks the existing admin allowlist. Database RLS independently
 checks access. There is no cross-origin browser access or public tool endpoint.
@@ -40,6 +40,7 @@ checks access. There is no cross-origin browser access or public tool endpoint.
 | photo.add | revision, id (model slug), base64 (no data-URL prefix; JPEG/PNG/WebP, ≤2 MiB/20 megapixels, not animated) |
 | photo.detach | revision, id (model slug), position (one-based; confirm which photo to detach) |
 | catalog.undo | revision; restores the snapshot before the last Desk edit if no other draft edit intervened |
+| post.list | offset (number of rows to skip), archived (boolean); returns up to 20 rows and paging metadata |
 | post.create | id (caller-generated UUID, stable across retries), title, body, channel (website/google-business/social) |
 | post.edit | same fields plus revision from the latest private post |
 | post.archive / post.restore | id, revision |

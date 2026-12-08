@@ -30,8 +30,10 @@ function fixture({ isAdmin = true, validUser = true, dbError = null, conflict = 
       },
       from(table) {
         calls.push(['from', table]);
+        let filter, range;
         const sel = {
-          select() { return this; }, eq() { return this; }, gte() { return this; }, lt() { return this; },
+          select() { return this; }, eq(key, value) { if (key === 'archived') filter = value; return this; },
+          range(start, end) { range = [start, end]; return this; }, gte() { return this; }, lt() { return this; },
           order() { return this; }, limit() { return this; },
           single() {
             if (table === 'catalog_admin_drafts') return Promise.resolve(ok(state.draft));
@@ -42,7 +44,7 @@ function fixture({ isAdmin = true, validUser = true, dbError = null, conflict = 
           update(x) { calls.push(['update', table, x]); state.posts[0] = { ...state.posts[0], ...x }; return this; },
           then(resolve) {
             const result = table === 'power_hub_desk_history' && dbError
-              ? { error: { code: dbError } } : { ...ok(table === 'power_hub_post_drafts' ? state.posts : []), count: 4 };
+              ? { error: { code: dbError } } : { ...ok(table === 'power_hub_post_drafts' ? state.posts.filter((post) => filter === undefined || Boolean(post.archived) === filter).slice(range?.[0] || 0, range ? range[1] + 1 : undefined) : []), count: 4 };
             resolve(result);
           },
         };
@@ -151,4 +153,17 @@ test('reports return only category totals and timestamps, never customer records
   assert.deepEqual(Object.keys(r.body).sort(), ['counts', 'since', 'until']);
   assert.deepEqual(r.body.counts, { leads: 4, callbacks: 4, testRides: 4, services: 4, messages: 4 });
   assert.equal(f.calls.some((x) => x.includes('private-table')), false);
+});
+
+test('active and archived posts are paged separately and older drafts stay accessible', async () => {
+  const f = fixture();
+  f.state.posts = Array.from({ length: 90 }, (_, i) => ({ title: 'Draft ' + i, archived: i < 62 }));
+  const first = await f.send({ ...basic, method: 'GET' });
+  assert.equal(first.body.posts[0].title, 'Draft 62');
+  assert.equal(first.body.posts.length, 20);
+  assert.deepEqual(first.body.postPage, { archived: false, offset: 0, pageSize: 20, hasMore: true });
+  const archived = await f.send({ ...basic, body: { operation: 'post.list', archived: true, offset: 60 } });
+  assert.deepEqual(archived.body.posts.map((item) => item.title), ['Draft 60', 'Draft 61']);
+  assert.equal(archived.body.postPage.hasMore, false);
+  assert.equal((await f.send({ ...basic, body: { operation: 'post.list', archived: 'false', offset: 0 } })).statusCode, 400);
 });
