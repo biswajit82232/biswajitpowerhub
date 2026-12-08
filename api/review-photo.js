@@ -22,9 +22,23 @@ function readEnv(map, name, ...aliases) {
   return '';
 }
 
-function clientIp(req) {
-  const forwarded = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
-  return forwarded || req.socket?.remoteAddress || 'unknown';
+/**
+ * Prefer platform-set headers. Leftmost X-Forwarded-For is client-spoofable on
+ * Vercel (the edge appends the real hop), so never key quotas on that alone.
+ */
+export function clientIp(req) {
+  const headers = req?.headers || {};
+  const vercel = String(headers['x-vercel-forwarded-for'] || '').split(',')[0].trim();
+  if (vercel) return vercel;
+  const real = String(headers['x-real-ip'] || '').trim();
+  if (real) return real;
+  const hops = String(headers['x-forwarded-for'] || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  // Rightmost hop is the one added by the trusted edge / last proxy.
+  if (hops.length) return hops[hops.length - 1];
+  return req.socket?.remoteAddress || 'unknown';
 }
 
 export function hashUploadIp(ip) {

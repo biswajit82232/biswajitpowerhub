@@ -1,7 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
-import { createReviewPhotoHandler, normalizeReviewPhoto, ReviewPhotoError } from '../api/review-photo.js';
+import {
+  clientIp,
+  createReviewPhotoHandler,
+  normalizeReviewPhoto,
+  ReviewPhotoError,
+} from '../api/review-photo.js';
 
 const env = {
   SUPABASE_URL: 'https://test.invalid',
@@ -18,6 +23,22 @@ function mockRes() {
     end() { return this; },
   };
 }
+
+test('clientIp prefers Vercel platform headers over spoofable leftmost XFF', () => {
+  assert.equal(
+    clientIp({
+      headers: {
+        'x-forwarded-for': '1.2.3.4, 10.0.0.1',
+        'x-vercel-forwarded-for': '203.0.113.50',
+      },
+    }),
+    '203.0.113.50',
+  );
+  assert.equal(
+    clientIp({ headers: { 'x-forwarded-for': '1.2.3.4, 10.0.0.1' } }),
+    '10.0.0.1',
+  );
+});
 
 test('normalizeReviewPhoto accepts a tiny PNG and returns webp bytes', async () => {
   const png = await sharp({
