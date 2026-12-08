@@ -122,4 +122,37 @@ export function HeroCarousel({ heroImageUrl, fromPrice, pricePending = false, em
               preserveRatio
               className="showroom-hero-image"
             />
-     
+          ) : (
+            <div className="showroom-hero-fallback" role="img" aria-label={site.name}>
+              <span className="showroom-hero-fallback-mark">BPH</span>
+              <span>{site.name}</span>
+            </div>
+          )}
+        </div>
+
+        {current.length > 0 && (
+          <div className="showroom-hero-offers" aria-label={t('offers.title')} data-offer-motion={pauseMotion ? 'paused' : undefined}>
+            {highlights.length > 0 && <OfferSpotlight offers={highlights} layout="row" includeSales />}
+            {((current.length > highlights.length) || highlights.some(hasOfferDiscount)) && (
+              <div className="clean-hero-offer-actions">
+                {highlights.some(hasOfferDiscount) && (
+                  <button
+                    type="button"
+                    aria-pressed={pauseMotion}
+                    onClick={() => setPauseMotion((paused) => !paused)}
+                    className="motion-reduce:hidden forced-colors:hidden"
+                  >
+                    {offerMotionLabel(locale)}
+                  </button>
+                )}
+                {current.length > highlights.length && (
+                  <Link to="/offers#offers">{t('off.onEveryPage')} ({current.length})</Link>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

@@ -148,4 +148,16 @@ export async function saveSitePhotos(photos) {
           : updateError.message || 'Could not save photos to cloud.');
       }
       if (!updated?.length) {
-        con
+        const { error: insertError } = await withTimeout(
+          supabase.from('site_settings').insert({ id: SETTINGS_ROW_ID, photos: value }),
+          MUTATION_TIMEOUT_MS,
+          'Site photos insert timed out',
+        );
+        if (insertError) throw new Error(insertError.message || 'Could not save photos to cloud.');
+      }
+      invalidateSiteSettingsRead();
+    } : null,
+    syncHero: isSupabaseConfigured ? (url) => saveHeroImage(url) : null,
+    writeLocal: writeSitePhotos,
+  });
+}

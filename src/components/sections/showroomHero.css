@@ -212,4 +212,75 @@
 }
 .powerhub-home .showroom-hero-title:lang(en) {
   max-width: 100%;
-  font-si
+  font-size: clamp(2.65rem, 8.8vw, 5.5rem);
+  line-height: 1.03;
+}
+.powerhub-home .dealer-section-title:lang(en) {
+  font-size: clamp(2.3rem, 5.4vw, 3.95rem);
+  line-height: 1.06;
+}
+.powerhub-home .clean-hero-cash > strong,
+.powerhub-home .showroom-hero-actions,
+.powerhub-home .showroom-hero-tagline {
+  font-family: Inter, system-ui, sans-serif;
+}
+
+:lang(bn) .powerhub-home :is(h1,h2) { letter-spacing: 0; }
+
+
+/* Hand-drawn accents support the links; they are never the only indication. */
+.powerhub-home .home-sketch-emphasis {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+}
+.powerhub-home .home-sketch-line {
+  display: block;
+  width: clamp(5.75rem, 12vw, 8rem);
+  height: 0.63rem;
+  margin-top: 0.23rem;
+  color: #289c94;
+  pointer-events: none;
+}
+.powerhub-home .home-sketch-line-hero {
+  position: absolute;
+  inset-inline: 0;
+  bottom: -0.1em;
+  width: 100%;
+  height: 0.21em;
+  margin: 0;
+}
+.powerhub-home .showroom-hero-title:has(.home-sketch-line-hero) {
+  padding-bottom: 0.1em;
+}
+.powerhub-home .home-sketch-arrow {
+  flex: 0 0 auto;
+  width: clamp(1.72rem, 4vw, 2.25rem);
+  height: clamp(1.55rem, 3.6vw, 2rem);
+  color: #176b65;
+  pointer-events: none;
+}
+.powerhub-home .home-sketch-line-centered {
+  margin-inline: auto;
+  margin-bottom: 1rem;
+}
+.powerhub-home .home-sketch-gallery-action {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(0.28rem, 1.5vw, 0.85rem);
+  max-width: 100%;
+  margin-top: 1rem;
+}
+.powerhub-home .home-sketch-pointer {
+  display: block;
+  flex: none;
+  width: clamp(3.35rem, 12vw, 5.55rem);
+  height: auto;
+  color: #176b65;
+  pointer-events: none;
+}
+@media (forced-colors: active) {
+  .powerhub-home .home-sketch-line,
+  .powerhub-home .home-sketch-arrow,
+  .powerhub-home .home-sketch-pointer { color: currentColor; }
+}

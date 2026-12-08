@@ -172,4 +172,127 @@ function writeLocal(settings) {
       address_state: settings.address.state,
       address_pincode: settings.address.pincode,
       address_country: settings.address.country,
-      maps_link: settings.maps.l
+      maps_link: settings.maps.link,
+      maps_embed: settings.maps.embed,
+      hours: settings.hoursPerDay || settings.hours,
+      content: contentPayload(settings),
+    }));
+  } catch (_) { /* ignore */ }
+}
+
+function bustSiteCache() {
+  clearCache(CACHE_KEY);
+  clearCache(LEGACY_CACHE_KEY);
+  clearCache('site_settings_v3');
+}
+
+export function getDefaultSiteSettings() {
+  return {
+    ...mergeSiteSettings({
+    ...CONTACT_DEFAULTS,
+    hours: { ...INITIAL_HOURS },
+    content: defaultContent(),
+    }),
+    _source: 'default',
+  };
+}
+
+export async function getSiteSettings({ bypassCache = false } = {}) {
+  if (bypassCache) bustSiteCache();
+
+  return fetchWithCache(CACHE_KEY, async () => {
+    if (!isSupabaseConfigured || !supabase) {
+      return readLocal() || getDefaultSiteSettings();
+    }
+
+    try {
+      const { data, error } = await readSiteSettingsRow();
+
+      if (!error && data) return mapRow(data);
+      if (!error) return getDefaultSiteSettings();
+      if (error?.code === '42P01') return getDefaultSiteSettings();
+
+      throw new Error(error.message || 'Site settings fetch failed');
+    } catch (err) {
+      console.warn('[Site settings] Supabase fetch failed:', err.message);
+      throw err;
+    }
+  }, CACHE_TTL, { maxStaleSeconds: 30 }).catch(() => readLocal() || getDefaultSiteSettings());
+}
+
+export async function saveSiteSettings(settings) {
+  const phones = normalizePhones(settings.phones);
+  if (!phones.length) throw new Error('At least one phone number is required.');
+
+  const address = settings.address || {};
+  const hours = normalizeHours(settings.hours);
+  const content = contentPayload(settings);
+  const merged = mergeSiteSettings({
+    phones,
+    whatsapp: (settings.whatsapp || phones[0]).replace(/\D/g, '').replace(/^(\d{10})$/, '91$1'),
+    address: {
+      ...address,
+      full: buildAddressFull(address),
+    },
+    maps: {
+      ...(settings.maps || CONTACT_DEFAULTS.maps),
+      placeId: content.geo.placeId || settings.maps?.placeId,
+    },
+    hours,
+    content,
+  });
+
+  if (isSupabaseConfigured && supabase) {
+    bustSiteCache();
+    const row = {
+      id: ROW_ID,
+      phones: merged.phones,
+      whatsapp: merged.whatsapp,
+      address_line: merged.address.line,
+      address_city: merged.address.city,
+      address_district: merged.address.district,
+      address_state: merged.address.state,
+      address_pincode: merged.address.pincode,
+      address_country: merged.address.country,
+      maps_link: merged.maps.link,
+      maps_embed: merged.maps.embed,
+      hours: merged.hoursPerDay || hours,
+      content,
+      updated_at: new Date(Math.max(Date.now(), (Date.parse(settings._updatedAt) || 0) + 1)).toISOString(),
+    };
+    const savedRow = await withTimeout(saveAtRevision({
+      expectedRevision: settings._updatedAt,
+      conditionalWrite: async (expectedRevision) => {
+        let update = supabase.from('site_settings').update(row).eq('id', ROW_ID);
+        update = expectedRevision ? update.eq('updated_at', expectedRevision) : update.is('updated_at', null);
+        const { data, error: updateError } = await update.select('*').maybeSingle();
+        if (updateError) throw updateError;
+        return data;
+      },
+    }),
+      MUTATION_TIMEOUT_MS,
+      'Site settings save timed out',
+    );
+    invalidateSiteSettingsRead();
+    const saved = mapRow(savedRow, 'supabase');
+    writeLocal(saved);
+    bustSiteCache();
+    return saved;
+  } else {
+    writeLocal(merged);
+    bustSiteCache();
+    return { ...merged, _source: 'local' };
+  }
+}
+
+export function applyDefaultHoursToAll(hours) {
+  const next = { ...hours };
+  for (const day of DAY_KEYS) {
+    next[day] = { ...DEFAULT_DAY_HOURS };
+  }
+  return next;
+}
+
+export function resetHoursToInitial() {
+  return { ...INITIAL_HOURS };
+}

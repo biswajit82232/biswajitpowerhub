@@ -172,4 +172,112 @@ if (!/<div id="root"><\/div>/.test(appShell)
   || !/<meta name="robots" content="noindex,nofollow"/.test(appShell)
   || !/<script type="module"[^>]+src="[^"]+\.js"/.test(appShell)
   || !/<noscript>/.test(appShell)) {
-  log('FAIL isolated app shell must stay empt
+  log('FAIL isolated app shell must stay empty, noindex and bootable');
+  fail += 1;
+}
+const { rewrites } = JSON.parse(readFileSync('vercel.json', 'utf8'));
+for (const source of ['/admin', '/admin/(.*)', '/scooters/:id', '/accessories/:id']) {
+  if (!rewrites.some((rule) => rule.source === source && rule.destination === '/app-shell.html')) {
+    log(`FAIL ${source} should use the empty app shell when no static page exists`);
+    fail += 1;
+  }
+}
+for (const route of ['/', '/accessories', '/scooters', '/contact']) {
+  const html = readFileSync(htmlPath(route), 'utf8');
+  if (!html.includes('<div id="seo-static">')
+    || !/@media\s*\(\s*scripting\s*:\s*enabled\s*\)/.test(html)
+    || /<div id="seo-static"[^>]*(?:clip-path|width:1px)/.test(html)
+    || /aria-label="Call or WhatsApp the showroom"/.test(html)) {
+    log(`FAIL ${route} lacks readable, dock-free public fallback`);
+    fail += 1;
+  }
+}
+
+const robots = readFileSync('public/robots.txt', 'utf8');
+for (const needle of ['Disallow: /admin', 'Disallow: /ad-landing', 'Sitemap:']) {
+  if (!robots.includes(needle)) {
+    log(`FAIL robots missing ${needle}`);
+    fail += 1;
+  }
+}
+
+for (const [route, chunk] of [['/', 'Home'], ['/contact', 'Contact'], ['/finance', 'Finance'], ['/scooters', 'Scooters']]) {
+  const html = readFileSync(htmlPath(route), 'utf8');
+  const tags = [...html.matchAll(/<link rel="modulepreload" crossorigin href="([^"]+)" data-bph-route-preload>/g)];
+  if (tags.length !== 1 || !tags[0][1].startsWith(`/assets/${chunk}-`) || !existsSync(join(DIST, tags[0][1]))) {
+    log(`FAIL ${route} does not preload exactly its own public route asset`);
+    fail += 1;
+  }
+}
+if (appShell.includes('data-bph-route-preload')) {
+  log('FAIL admin/shared shell should not preload a public page');
+  fail += 1;
+}
+
+const homeHtml = readFileSync(join(DIST, 'index.html'), 'utf8');
+const guideHtml = readFileSync(htmlPath(PRICE_COMPARISON.path), 'utf8');
+const guideSitemap = readFileSync(join(DIST, 'sitemap.xml'), 'utf8');
+const guidePath = PRICE_COMPARISON.path;
+if (!guideHtml.includes('data-seo-prerender="true"')
+  || !guideHtml.includes(PRICE_COMPARISON.dateISO)
+  || !PRICE_EXAMPLES.every((example) => guideHtml.includes(example.source))
+  || !guideHtml.includes('Not a West Bengal dealer quote')
+  || !guideSitemap.includes(`<loc>https://biswajitpowerhub.in${guidePath}</loc>`)
+  || !homeHtml.match(/<footer[\s\S]*?electric-scooter-price-comparison-berhampore[\s\S]*?<\/footer>/)) {
+  log('FAIL price comparison must be readable without JavaScript, sourced, in the sitemap, and linked in the footer');
+  fail += 1;
+}
+const verificationTags = [...homeHtml.matchAll(/<meta\s+name="google-site-verification"\s+content="[^"]+"\s*\/?\s*>/gi)];
+if (verificationTags.length !== 1) {
+  log(`FAIL homepage must contain exactly one Google verification tag; found ${verificationTags.length}`);
+  fail += 1;
+}
+if (/742149/.test(homeHtml)) {
+  log('FAIL homepage HTML contains the superseded showroom PIN');
+  fail += 1;
+}
+if (/AggregateRating/.test(homeHtml)) {
+  log('FAIL homepage must not publish self-serving business review rating schema');
+  fail += 1;
+}
+const communityHtmlPath = join(DIST, 'community', 'index.html');
+if (existsSync(communityHtmlPath) && /Subhankar D\.|Riya S\., Berhampore|AggregateRating/.test(readFileSync(communityHtmlPath, 'utf8'))) {
+  log('FAIL community prerender contains old seed testimonials or business review rating schema');
+  fail += 1;
+}
+
+const siteSrc = readFileSync('src/config/site.js', 'utf8');
+if (!siteSrc.includes('encodeURIComponent(message)') || siteSrc.includes('encodeURICommand')) {
+  log('FAIL whatsappCustomerUrl encode helper broken');
+  fail += 1;
+} else {
+  log('OK whatsappCustomerUrl');
+}
+if (!siteSrc.includes('BISWAJIT%20POWER%20HUB') && !siteSrc.includes('!2sBISWAJIT')) {
+  log('FAIL maps embed missing shop name');
+  fail += 1;
+} else {
+  log('OK maps named embed');
+}
+if (!siteSrc.includes("latitude: '24.116865'")) {
+  log('FAIL geo coords in site.js');
+  fail += 1;
+} else {
+  log('OK geo coords');
+}
+
+for (const route of ['/', '/scooters', '/no-licence-electric-scooters-west-bengal']) {
+  const raw = readFileSync(htmlPath(route), 'utf8');
+  if (raw.includes('✓ No Licence Required') || raw.includes('You can ride them legally without any paperwork.')
+    || (route === '/no-licence-electric-scooters-west-bengal' && (!raw.includes(LICENCE_GUIDE_DESCRIPTION) || !raw.includes(LICENCE_ANSWER_EN)))
+    || (route === '/' && !raw.includes(LICENCE_ANSWER_EN))) {
+    console.error(`FAIL: unsupported exemption claim or missing cautious FAQ copy in ${route}`);
+    fail += 1;
+  }
+}
+
+if (fail) {
+  console.error(`\nQA failed: ${fail} issue(s)`);
+  process.exit(1);
+}
+console.log('\nALL_CHECKS_PASSED');
