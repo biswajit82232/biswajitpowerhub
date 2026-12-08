@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { getChargingHabit, projectSavings, simulate, wallEnergyWhPerKm } from '../src/lib/simulator.js';
+import { getChargingHabit, hasSimulatorInputs, projectSavings, simulate, wallEnergyWhPerKm } from '../src/lib/simulator.js';
 import { parseBatteryKwhOrNull } from '../src/lib/battery.js';
 
 test('daily km above range asks for more than one charge', () => {
@@ -18,6 +18,13 @@ test('unknown battery capacity does not invent 1.5 kWh', () => {
   });
   assert.equal(r.capacityUnknown, true);
   assert.equal(r.monthlyCost, 0);
+});
+
+test('savings eligibility requires a real pack capacity and a positive range', () => {
+  assert.equal(hasSimulatorInputs({ batteryCapacity: '48V / 24Ah', range: 58 }), true);
+  assert.equal(hasSimulatorInputs({ batteryCapacity: '', range: 58 }), false);
+  assert.equal(hasSimulatorInputs({ batteryCapacity: '48V / 24Ah', range: 0 }), false);
+  assert.equal(hasSimulatorInputs(null), false);
 });
 
 test('48V / 24Ah parses to kWh', () => {

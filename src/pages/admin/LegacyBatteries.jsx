@@ -16,7 +16,7 @@ import {
 } from '@/lib/universalBatteryPacks';
 import { buildBatteryPriceImpact, normalizeComponentPricing, validateComponentPackPrices } from '@/lib/componentPricing';
 
-export default function Batteries() {
+export default function LegacyBatteries() {
   const { site, loading: siteLoading, settingsVerified, saveSiteSettings, refresh: refreshSite } = useSite();
   const { data: scooters, error: scooterError, refetch: refetchScooters } = useAsync(() => getScooters(), []);
   const [packs, setPacks] = useState(() => normalizeUniversalPacks(site.batteryPacks));
