@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { BatteryCharging, Bike, CircleAlert, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { AdminHeader } from '@/components/admin/AdminHeader';
+import { LegacyLiveModelPhotos } from '@/components/admin/SitePhotosEditor';
 import { AdminSEO } from '@/components/admin/AdminSEO';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Field, Input, Select, Textarea } from '@/components/ui/Input';
@@ -15,7 +16,6 @@ import {
   calculateBundlePrice,
   isMissingCatalogPublicationTableError,
   isBatteryAvailable,
-  isSafeCatalogImageUrl,
   normalizeCatalogWorkspace,
   publishedCatalogToScooters,
   slugifyCatalogName,
@@ -23,6 +23,8 @@ import {
   validateCatalogDraft,
 } from '@/lib/catalogWorkspace';
 import { catalogWorkspaceService } from '@/features/scooters/catalogWorkspaceService';
+import { CatalogModelPhotoPicker } from '@/features/scooters/CatalogModelPhotoPicker';
+import { catalogModelPhotoUrls, hasValidCatalogModelPhotos, isModelPhotoSlug } from '@/lib/catalogModelPhotos';
 import LegacyCatalogFallback from '@/pages/admin/LegacyCatalogFallback';
 
 const STOCK_OPTIONS = [
@@ -72,21 +74,24 @@ function formError(kind, value, workspace, editingId) {
   if (optionalFields.some((field) => field !== '' && field != null && (!Number.isSafeInteger(Number(field)) || Number(field) < 0 || Number(field) > 100000))) {
     return 'Optional speed, range, voltage, and Ah values must be whole numbers from 0 to 100,000.';
   }
-  if (kind === 'model' && !isSafeCatalogImageUrl(value.imageUrl)) return 'Use a valid HTTP(S) or same-site image URL.';
+  if (kind === 'model' && !hasValidCatalogModelPhotos(value)) return 'Use up to six photos uploaded for this model.';
   return '';
 }
 
-function CatalogEntryForm({ kind, initial, workspace, onSave, onCancel, onDelete }) {
+function CatalogEntryForm({ kind, initial, workspace, onSave, onCancel, onDelete, photoBusy, onPhotoBusy }) {
   const editing = Boolean(initial?.id);
   const [value, setValue] = useState(() => structuredClone(initial || (kind === 'model' ? emptyModel() : emptyBattery())));
   const [slugEdited, setSlugEdited] = useState(editing);
   const [error, setError] = useState('');
   const isModel = kind === 'model';
+  const slugLocked = editing || (isModel && value.imageUrls?.length > 0);
+  const photosAllowed = isModelPhotoSlug(value.id) && !workspace.models.some((item) => item.id === value.id && item.id !== initial?.id);
   const update = (key, next) => setValue((current) => ({ ...current, [key]: next }));
   const updateSpec = (key, next) => setValue((current) => ({ ...current, specs: { ...current.specs, [key]: next } }));
 
   const submit = (event) => {
     event.preventDefault();
+    if (photoBusy) return;
     const nextId = editing ? value.id : (value.id || slugifyCatalogName(value.name));
     const next = { ...value, id: nextId };
     const validationError = formError(kind, next, workspace, initial?.id);
@@ -99,16 +104,16 @@ function CatalogEntryForm({ kind, initial, workspace, onSave, onCancel, onDelete
   };
 
   return (
-    <form className="space-y-4" onSubmit={submit}>
+    <form className="space-y-4" onSubmit={submit} aria-busy={photoBusy}>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label={isModel ? 'Model name' : 'Battery name'} required>
           <Input autoComplete="off" value={value.name} onChange={(e) => {
             const name = e.target.value;
-            setValue((current) => ({ ...current, name, ...(!editing && !slugEdited ? { id: slugifyCatalogName(name) } : {}) }));
+            setValue((current) => ({ ...current, name, ...(!slugLocked && !slugEdited && !photoBusy ? { id: slugifyCatalogName(name) } : {}) }));
           }} placeholder={isModel ? 'City Runner' : '48V 24Ah Lead Acid'} />
         </Field>
-        <Field label="Stable URL slug" required hint={editing ? 'Locked after creation so public links stay stable.' : 'Generated from the name; adjust it now if it should preserve an existing public URL.'}>
-          <Input value={value.id || ''} disabled={editing} onChange={(e) => {
+        <Field label="Stable URL slug" required hint={editing ? 'Locked after creation so public links stay stable.' : slugLocked ? 'Remove the uploaded photos before changing this slug.' : 'Generated from the name; adjust it now if it should preserve an existing public URL.'}>
+          <Input value={value.id || ''} disabled={slugLocked || photoBusy} onChange={(e) => {
             setSlugEdited(true);
             update('id', slugifyCatalogName(e.target.value));
           }} placeholder="city-runner" />
@@ -125,6 +130,7 @@ function CatalogEntryForm({ kind, initial, workspace, onSave, onCancel, onDelete
 
       {isModel ? (
         <>
+          <CatalogModelPhotoPicker model={value} slugReady={photosAllowed} onChange={(urls) => update('imageUrls', urls)} onUploadingChange={onPhotoBusy} />
           <Field label="Compatible batteries" hint="Selected In stock and Low stock batteries are offered to buyers. Out of stock batteries stay unavailable. Nothing is auto-added.">
             {workspace.batteries.length ? (
               <div className="grid gap-2 sm:grid-cols-2">
@@ -160,9 +166,6 @@ function CatalogEntryForm({ kind, initial, workspace, onSave, onCancel, onDelete
           <details className="rounded-xl border border-line px-3 py-2">
             <summary className="cursor-pointer text-sm font-semibold text-heading">Optional details</summary>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <Field label="Photo URL" hint="Optional. Use an existing Admin-managed scooter image URL.">
-                <Input type="url" value={value.imageUrl} onChange={(e) => update('imageUrl', e.target.value)} placeholder="https://…" />
-              </Field>
               <Field label="Top speed (km/h)"><Input type="number" min="0" value={value.specs.topSpeed} onChange={(e) => updateSpec('topSpeed', e.target.value)} /></Field>
               <Field label="Battery capacity note"><Input value={value.specs.batteryCapacity} onChange={(e) => updateSpec('batteryCapacity', e.target.value)} placeholder="Shown when useful" /></Field>
               <Field label="Shopper categories" hint="Choose the public model group(s) and existing bulk-offer targets for this model.">
@@ -198,10 +201,10 @@ function CatalogEntryForm({ kind, initial, workspace, onSave, onCancel, onDelete
 
       {error ? <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p> : null}
       <div className="flex flex-col-reverse gap-2 border-t border-line pt-4 sm:flex-row sm:justify-between">
-        <div>{editing && onDelete ? <Button type="button" variant="danger" icon={Trash2} onClick={() => onDelete(value)}>Remove from draft</Button> : null}</div>
+        <div>{editing && onDelete ? <Button type="button" variant="danger" icon={Trash2} disabled={photoBusy} onClick={() => onDelete(value)}>Remove from draft</Button> : null}</div>
         <div className="flex flex-col-reverse gap-2 sm:flex-row">
-          <Button type="button" variant="secondary" onClick={onCancel}>Cancel</Button>
-          <Button type="submit" variant="primary">{editing ? 'Update draft item' : `Add ${isModel ? 'model' : 'battery'} to draft`}</Button>
+          <Button type="button" variant="secondary" onClick={onCancel} disabled={photoBusy}>Cancel</Button>
+          <Button type="submit" variant="primary" disabled={photoBusy}>{editing ? 'Update draft item' : `Add ${isModel ? 'model' : 'battery'} to draft`}</Button>
         </div>
       </div>
     </form>
@@ -232,6 +235,15 @@ export default function Inventory() {
   const [legacyFallback, setLegacyFallback] = useState(false);
   const [success, setSuccess] = useState('');
   const [entry, setEntry] = useState(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const photoBusyRef = useRef(false);
+  const setUploadBusy = useCallback((busy) => {
+    photoBusyRef.current = busy;
+    setPhotoBusy(busy);
+  }, []);
+  const closeEntry = useCallback(() => {
+    if (!photoBusyRef.current) setEntry(null);
+  }, []);
   const [removeEntry, setRemoveEntry] = useState(null);
   const [showPublish, setShowPublish] = useState(false);
   const [publishAck, setPublishAck] = useState(false);
@@ -278,7 +290,7 @@ export default function Inventory() {
   useEffect(() => { load(); }, [load]);
 
   const saveDraft = async () => {
-    if (saving || revision == null) return;
+    if (saving || entry || photoBusyRef.current || revision == null) return;
     const checked = validateCatalogDraft(workspace);
     if (!checked.ok) { setError(checked.message); return; }
     setSaving(true);
@@ -301,6 +313,7 @@ export default function Inventory() {
 
   const saveEntry = (kind, value) => {
     if (saving) return;
+    if (photoBusyRef.current) return;
     const key = kind === 'model' ? 'models' : 'batteries';
     const normalized = normalizeCatalogWorkspace({ ...workspace, [key]: [...workspace[key].filter((item) => item.id !== entry.initial?.id), value] });
     setWorkspace(normalized);
@@ -330,7 +343,7 @@ export default function Inventory() {
   };
 
   const publish = async () => {
-    if (publishing || dirty || revision == null || !publishAck || !publishValidation.ok) return;
+    if (publishing || entry || photoBusyRef.current || dirty || revision == null || !publishAck || !publishValidation.ok) return;
     setPublishing(true);
     setError('');
     setSuccess('');
@@ -397,8 +410,8 @@ export default function Inventory() {
         title="Inventory"
         subtitle="A private, empty-by-default catalog draft. Existing public inventory stays live until an Admin explicitly publishes a reviewed catalog."
         action={<div className="flex flex-col gap-2 sm:flex-row">
-          <Button type="button" variant="secondary" icon={RefreshCw} onClick={() => { if (!dirty || window.confirm('Discard the unsaved catalog edits on this screen and reload the latest private draft?')) load(); }} disabled={loading || saving || publishing}>Reload</Button>
-          <Button type="button" variant="primary" onClick={saveDraft} disabled={loading || saving || !dirty || revision == null}>{saving ? 'Saving…' : dirty ? 'Save draft' : 'Draft saved'}</Button>
+          <Button type="button" variant="secondary" icon={RefreshCw} onClick={() => { if (!dirty || window.confirm('Discard the unsaved catalog edits on this screen and reload the latest private draft?')) load(); }} disabled={loading || saving || publishing || Boolean(entry)}>Reload</Button>
+          <Button type="button" variant="primary" onClick={saveDraft} disabled={loading || saving || Boolean(entry) || !dirty || revision == null}>{saving ? 'Saving…' : dirty ? 'Save draft' : 'Draft saved'}</Button>
         </div>}
       />
 
@@ -415,11 +428,15 @@ export default function Inventory() {
         </div>
         <div className="mt-3 flex flex-col gap-2 border-t border-[#dfe6d6] pt-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs leading-relaxed text-muted">Private draft revision {revision ?? '—'} · {dirty ? 'Unsaved edits' : 'Saved'} · Publish is a separate owner action.</p>
-          <Button type="button" variant="secondary" size="sm" onClick={() => { setError(''); setShowPublish(true); }} disabled={loading || dirty || !publishValidation.ok || revision == null}>
+          <Button type="button" variant="secondary" size="sm" onClick={() => { setError(''); setShowPublish(true); }} disabled={loading || Boolean(entry) || dirty || !publishValidation.ok || revision == null}>
             Review & publish catalog
           </Button>
         </div>
       </div>
+
+      {activeTab === 'models' && !loading && revision != null && !activePublication && (
+        <LegacyLiveModelPhotos checkStillLive={async () => !await catalogWorkspaceService.loadActivePublication()} />
+      )}
 
       <div role="tablist" aria-label="Inventory sections" className="mb-4 grid grid-cols-2 gap-2 rounded-2xl bg-surface-alt p-1.5 sm:mb-5 sm:max-w-md">
         {[
@@ -448,7 +465,7 @@ export default function Inventory() {
             {visibleModels.map((model) => {
               const price = pricePreview(model, workspace);
               return <article key={model.id} className="grid gap-3 rounded-2xl border border-line bg-white p-3 shadow-sm sm:grid-cols-[5rem_minmax(0,1fr)_auto] sm:items-center sm:p-4">
-                <ScooterImage src={model.imageUrl} alt={model.name} name={model.name} className="h-16 w-20 rounded-xl bg-surface-alt object-contain sm:h-16 sm:w-20" />
+                <ScooterImage src={catalogModelPhotoUrls(model)[0]} alt={model.name} name={model.name} fit="contain" className="h-16 w-20 rounded-xl bg-surface-alt object-contain sm:h-16 sm:w-20" />
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2"><h2 className="font-bold text-heading">{model.name}</h2><Badge tone={STOCK_BADGE[model.stockStatus]?.[1]}>{STOCK_BADGE[model.stockStatus]?.[0]}</Badge></div>
                   <p className="mt-1 break-words text-xs text-muted">{model.id} · Scooter {formatINR(Number(model.basePrice))} · {model.compatibleBatteryIds.length} selected batteries</p>
@@ -480,8 +497,8 @@ export default function Inventory() {
       {revision != null && !loading && (workspace.models.length === 0 || workspace.batteries.length === 0) ? <p className="mt-5 rounded-xl bg-amber-50 px-3 py-3 text-xs leading-relaxed text-amber-900">Publishing stays disabled until the draft has at least one complete model and battery. Nothing from the legacy catalog is imported automatically.</p> : null}
       {latestPublished?.id ? <p className="mt-4 text-xs text-muted">Latest publication: version {latestPublished.version} · {new Date(latestPublished.created_at).toLocaleString()}</p> : null}
 
-      <Modal open={Boolean(entry)} onClose={() => setEntry(null)} title={entry?.kind === 'model' ? (entry.initial?.id ? `Edit ${entry.initial.name}` : 'Add model') : (entry?.initial?.id ? `Edit ${entry.initial.name}` : 'Add battery')} size="xl">
-        {entry ? <CatalogEntryForm key={`${entry.kind}-${entry.initial?.id || 'new'}`} kind={entry.kind} initial={entry.initial} workspace={workspace} onSave={(value) => saveEntry(entry.kind, value)} onCancel={() => setEntry(null)} onDelete={(item) => { setEntry(null); setRemoveEntry({ kind: entry.kind, item }); }} /> : null}
+      <Modal open={Boolean(entry)} onClose={photoBusy ? undefined : closeEntry} title={entry?.kind === 'model' ? (entry.initial?.id ? `Edit ${entry.initial.name}` : 'Add model') : (entry?.initial?.id ? `Edit ${entry.initial.name}` : 'Add battery')} size="xl">
+        {entry ? <CatalogEntryForm key={`${entry.kind}-${entry.initial?.id || 'new'}`} kind={entry.kind} initial={entry.initial} workspace={workspace} onSave={(value) => saveEntry(entry.kind, value)} onCancel={closeEntry} photoBusy={photoBusy} onPhotoBusy={setUploadBusy} onDelete={(item) => { setEntry(null); setRemoveEntry({ kind: entry.kind, item }); }} /> : null}
       </Modal>
 
       <Modal open={Boolean(removeEntry)} onClose={() => setRemoveEntry(null)} title="Remove from private draft?" size="sm">

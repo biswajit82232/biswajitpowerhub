@@ -1,3 +1,4 @@
+import { scooterPrimaryPhoto } from '@/lib/catalogModelPhotos';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, BatteryCharging, Gauge } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -29,7 +30,7 @@ function ModelCard({ selected, guide, t, quote, settings, photos }) {
   const priceQuote = quote(verifiedPrice || 0, selected.id);
   const emi = emiFrom({ price: priceQuote.sale, settings });
   const role = guide && ['lowest', 'bestDeal'].includes(guide.role) ? t(`guide.${guide.role}`) : '';
-  const modelImage = photos?.models?.[selected.id]?.url || selected.images?.[0] || null;
+  const modelImage = scooterPrimaryPhoto(selected, photos?.models?.[selected.id]?.url);
   const packChoices = variants.length > 1
     ? [...variants].sort((a, b) => PREFERRED_PACKS.indexOf(a.id) - PREFERRED_PACKS.indexOf(b.id))
     : [];

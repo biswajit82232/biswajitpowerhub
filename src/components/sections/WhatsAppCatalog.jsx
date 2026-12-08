@@ -1,3 +1,4 @@
+import { scooterPrimaryPhoto } from '@/lib/catalogModelPhotos';
 import { Link } from 'react-router-dom';
 import Button from '@/components/ui/Button';
 import { ScooterImage } from '@/components/common/ScooterImage';
@@ -62,7 +63,7 @@ export function WhatsAppCatalog() {
         {scooters.length ? (
           <ul className="-mx-4 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden">
             {scooters.map((scooter) => {
-              const img = photos?.models?.[scooter.id]?.url || scooter.images?.[0];
+              const img = scooterPrimaryPhoto(scooter, photos?.models?.[scooter.id]?.url);
               const verifiedPrice = getVerifiedStartingPrice(scooter);
               const priceQuote = quote(verifiedPrice || 0, scooter.id);
               const price = priceQuote.sale;
