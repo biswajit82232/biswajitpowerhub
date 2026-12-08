@@ -1,3 +1,4 @@
+import { PRICE_COMPARISON } from '@/data/priceComparison';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Facebook, Instagram } from 'lucide-react';
@@ -110,6 +111,7 @@ export function Footer() {
               { label: 'Compare', to: '/compare' },
               { label: 'Test ride', to: '/test-ride-berhampore' },
               { label: 'Offers', to: '/offers' },
+              { label: PRICE_COMPARISON.linkLabel, to: PRICE_COMPARISON.path },
               { label: 'Wholesale', to: '/wholesale' },
             ]}
           />
