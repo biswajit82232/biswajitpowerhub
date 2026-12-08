@@ -108,6 +108,7 @@ export function TestRideForm({ scooter, scooters = [], onSuccess }) {
         <Input
           id="tr-name"
           name="name"
+          autoComplete="name"
           placeholder={t('form.fullName')}
           value={form.name}
           error={errors.name}
@@ -121,6 +122,7 @@ export function TestRideForm({ scooter, scooters = [], onSuccess }) {
         <Input
           id="tr-phone"
           name="phone"
+          autoComplete="tel"
           type="tel"
           inputMode="tel"
           maxLength={16}
