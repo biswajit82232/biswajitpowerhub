@@ -35,7 +35,7 @@ export default function Home() {
   const { site } = useSite();
   const { photos } = useSitePhotos();
   const { data: allScooters, loading: catalogLoading } = useAsync(() => getScooters(), []);
-  const { settings: financeSettings } = useFinance();
+  const { settings: financeSettings, loading: financeLoading } = useFinance();
   const { offers: saleOffers } = useSaleOffers();
   const catalog = allScooters || [];
   const startingPrice = catalogMinPrice(allScooters || [], saleOffers);
@@ -127,6 +127,8 @@ export default function Home() {
         <HeroCarousel
           heroImageUrl={heroSrc}
           fromPrice={fromPrice}
+          pricePending={catalogLoading}
+          emiPending={financeLoading}
           startingEmi={startingEmi}
           offers={heroOffers}
         />

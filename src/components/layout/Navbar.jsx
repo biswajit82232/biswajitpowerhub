@@ -111,8 +111,8 @@ export function Navbar() {
             <image href="/header-owner-mark.webp" width="1254" height="1254" />
           </svg>
           <span className="min-w-0 max-w-full leading-tight">
-            <span className="block break-normal font-display text-[clamp(0.75rem,4.1vw,0.95rem)] font-normal tracking-tight sm:text-lg">
-              Biswajit <span className="text-[#3F6B12]">Power Hub</span>
+            <span data-brand-wordmark className="block whitespace-nowrap font-display text-[clamp(0.8rem,3.6vw,0.92rem)] font-bold tracking-[0.045em] sm:text-base">
+              BISWAJIT <span className="text-[#3F6B12]">POWER HUB</span>
             </span>
             <span className="mt-1 hidden text-[10px] font-semibold uppercase tracking-[0.16em] text-muted sm:block">
               Berhampore

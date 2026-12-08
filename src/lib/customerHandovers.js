@@ -44,6 +44,11 @@ export function getPublishedCustomerHandovers(items) {
   return splitCustomerHandovers(items).published;
 }
 
+/** Publishing appends to storage order; show the newest published post first. */
+export function getLatestCustomerHandovers(items) {
+  return getPublishedCustomerHandovers(items).reverse();
+}
+
 export function applyPhotoResultToMatchingDraft(current, originatingId, photo) {
   if (!current || current.id !== originatingId) return current;
   return { ...current, imageUrl: '', ...photo };

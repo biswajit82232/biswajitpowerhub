@@ -1,6 +1,7 @@
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { fetchWithCache, clearCache } from '@/lib/cache';
-import { withTimeout, FETCH_TIMEOUT_MS, MUTATION_TIMEOUT_MS } from '@/lib/utils';
+import { withTimeout, MUTATION_TIMEOUT_MS } from '@/lib/utils';
+import { readSiteSettingsRow, invalidateSiteSettingsRead } from './siteSettingsRead';
 import {
   CONTACT_DEFAULTS,
   buildAddressFull,
@@ -205,11 +206,7 @@ export async function getSiteSettings({ bypassCache = false } = {}) {
     }
 
     try {
-      const { data, error } = await withTimeout(
-        supabase.from('site_settings').select('*').eq('id', ROW_ID).maybeSingle(),
-        FETCH_TIMEOUT_MS,
-        'Site settings fetch timed out',
-      );
+      const { data, error } = await readSiteSettingsRow();
 
       if (!error && data) return mapRow(data);
       if (!error) return getDefaultSiteSettings();
@@ -276,6 +273,7 @@ export async function saveSiteSettings(settings) {
       MUTATION_TIMEOUT_MS,
       'Site settings save timed out',
     );
+    invalidateSiteSettingsRead();
     const saved = mapRow(savedRow, 'supabase');
     writeLocal(saved);
     bustSiteCache();

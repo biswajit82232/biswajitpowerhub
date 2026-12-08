@@ -1,3 +1,4 @@
+import { CUSTOMER_HANDOVER_PAGE } from '@/data/customerHandoverPage';
 import { PRICE_COMPARISON } from '@/data/priceComparison';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -153,6 +154,7 @@ export function Footer() {
             t={t}
             links={[
               { label: 'Gallery', to: '/gallery' },
+              { label: t('handover.link'), to: CUSTOMER_HANDOVER_PAGE.path },
               { label: 'Sales Terms & Warranty', to: '/sales-terms' },
               { label: 'Terms & Conditions', to: '/terms' },
               { label: 'Privacy Policy', to: '/privacy' },

@@ -7,7 +7,7 @@ import { useAsync } from '@/hooks/useAsync';
 import { getScooters } from '@/features/scooters/scooterService';
 import { uploadCustomerHandoverPhoto } from '@/features/site/sitePhotosService';
 import { compressHandoverImage, readFileAsDataUrl } from '@/lib/compressHandoverImage';
-import { applyPhotoResultToMatchingDraft, customerHandoverSettingsUpdate, getPublishedCustomerHandovers, prepareCustomerHandoverForPublish, readCustomerHandoverDrafts, writeCustomerHandoverDrafts } from '@/lib/customerHandovers';
+import { applyPhotoResultToMatchingDraft, customerHandoverSettingsUpdate, getLatestCustomerHandovers, prepareCustomerHandoverForPublish, readCustomerHandoverDrafts, writeCustomerHandoverDrafts } from '@/lib/customerHandovers';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import Button from '@/components/ui/Button';
 
@@ -28,7 +28,7 @@ export function CustomerHandoversEditor() {
   const [processing, setProcessing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [filter, setFilter] = useState('published');
-  const published = getPublishedCustomerHandovers(photos?.customerHandovers);
+  const published = getLatestCustomerHandovers(photos?.customerHandovers);
   const rows = useMemo(() => filter === 'drafts' ? drafts : published, [filter, drafts, published]);
   const modelName = (id) => scooters?.find((scooter) => scooter.id === id)?.name || id;
 

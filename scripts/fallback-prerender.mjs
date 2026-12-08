@@ -10,6 +10,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { isAccessoryIndexable, isScooterIndexable } from '../src/data/seoReady.js';
+import { CUSTOMER_HANDOVER_PAGE } from '../src/data/customerHandoverPage.js';
 import { PRICE_COMPARISON, PRICE_EXAMPLES, PRICE_CHECKLIST, priceGap } from '../src/data/priceComparison.js';
 import { SCOOTERS } from '../src/data/scooters.js';
 import { SERVICE_LOCATIONS } from '../src/data/locations.js';
@@ -22,6 +23,7 @@ import { quotePrice, saleForScooter } from '../src/lib/salePrice.js';
 import { filterCurrentOffers } from '../src/lib/offerValidity.js';
 import { resolveVerifiedListPrices } from '../src/lib/verifiedPricing.js';
 import { loadEnv } from './load-env.mjs';
+import { addPublicRoutePreload, stripPublicRoutePreloads } from './public-route-preloads.mjs';
 import { getComponentTotals, normalizeComponentPricing } from '../src/lib/componentPricing.js';
 import { publishedCatalogToScooters } from '../src/lib/catalogWorkspace.js';
 import { LICENCE_ANSWER_EN, LICENCE_GUIDE_DESCRIPTION } from '../src/lib/catalogLicence.js';
@@ -405,6 +407,14 @@ function buildRoutes(catalog, offers = []) {
     description:
       'Current offers and deals on electric scooters at Biswajit Power Hub, Chunakhali, Berhampore.',
     h1: 'Offers & Promotions',
+    schema: 'crumbs',
+  },
+  {
+    path: CUSTOMER_HANDOVER_PAGE.path,
+    title: CUSTOMER_HANDOVER_PAGE.title,
+    description: CUSTOMER_HANDOVER_PAGE.description,
+    h1: 'Customer Handovers',
+    crawlText: 'Customer scooter delivery photos from Biswajit Power Hub, Chunakhali, Berhampore. Only published handovers are shown, with the most recent posts first.',
     schema: 'crumbs',
   },
   {
@@ -1429,7 +1439,7 @@ ${homeLcp}
     </div>
     <div>
       <p style="font-weight:700;font-size:0.875rem;color:#81C032;">Quick Links</p>
-      <p style="margin:0.5rem 0;"><a href="${BASE}/" style="color:#fff;">Home</a> · <a href="${BASE}/scooters" style="color:#fff;">Scooters</a> · <a href="${BASE}/best-electric-scooters-berhampore" style="color:#fff;">Best in Berhampore</a> · <a href="${BASE}/low-budget-electric-scooters-berhampore" style="color:#fff;">Low Budget</a> · <a href="${BASE}/no-licence-electric-scooters-west-bengal" style="color:#fff;">No Licence</a> · <a href="${BASE}/battery-upgrade-berhampore" style="color:#fff;">Battery Upgrade</a> · <a href="${BASE}/test-ride-berhampore" style="color:#fff;">Test Ride</a> · <a href="${BASE}/accessories" style="color:#fff;">Accessories</a> · <a href="${BASE}/compare" style="color:#fff;">Compare</a> · <a href="${BASE}/community" style="color:#fff;">Our Community</a> · <a href="${BASE}/offers" style="color:#fff;">Offers</a> · <a href="${BASE}${PRICE_COMPARISON.path}" style="color:#fff;">${PRICE_COMPARISON.linkLabel}</a> · <a href="${BASE}/wholesale" style="color:#fff;">Wholesale</a> · <a href="${BASE}/finance" style="color:#fff;">Finance</a> · <a href="${BASE}/service" style="color:#fff;">Service</a> · <a href="${BASE}/about" style="color:#fff;">About</a> · <a href="${BASE}/contact" style="color:#fff;">Contact</a></p>
+      <p style="margin:0.5rem 0;"><a href="${BASE}/" style="color:#fff;">Home</a> · <a href="${BASE}/scooters" style="color:#fff;">Scooters</a> · <a href="${BASE}/best-electric-scooters-berhampore" style="color:#fff;">Best in Berhampore</a> · <a href="${BASE}/low-budget-electric-scooters-berhampore" style="color:#fff;">Low Budget</a> · <a href="${BASE}/no-licence-electric-scooters-west-bengal" style="color:#fff;">No Licence</a> · <a href="${BASE}/battery-upgrade-berhampore" style="color:#fff;">Battery Upgrade</a> · <a href="${BASE}/test-ride-berhampore" style="color:#fff;">Test Ride</a> · <a href="${BASE}/accessories" style="color:#fff;">Accessories</a> · <a href="${BASE}/compare" style="color:#fff;">Compare</a> · <a href="${BASE}/community" style="color:#fff;">Our Community</a> · <a href="${BASE}/offers" style="color:#fff;">Offers</a> · <a href="${BASE}${PRICE_COMPARISON.path}" style="color:#fff;">${PRICE_COMPARISON.linkLabel}</a> · <a href="${BASE}${CUSTOMER_HANDOVER_PAGE.path}" style="color:#fff;">Customer Handovers</a> · <a href="${BASE}/wholesale" style="color:#fff;">Wholesale</a> · <a href="${BASE}/finance" style="color:#fff;">Finance</a> · <a href="${BASE}/service" style="color:#fff;">Service</a> · <a href="${BASE}/about" style="color:#fff;">About</a> · <a href="${BASE}/contact" style="color:#fff;">Contact</a></p>
     </div>
     <div>
       <p style="font-weight:700;font-size:0.875rem;color:#81C032;">Contact</p>
@@ -1548,7 +1558,9 @@ if (!existsSync(shellPath)) {
   process.exit(1);
 }
 
-const shell = readFileSync(shellPath, 'utf8');
+const shell = stripPublicRoutePreloads(readFileSync(shellPath, 'utf8'));
+const manifestPath = join(DIST, '.vite', 'manifest.json');
+const routeManifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : {};
 const appShell = shell
   .replace(/<div id="root">[\s\S]*?(?=<\/body>)/i, `<div id="root"></div>
     <noscript><p>JavaScript is required for this page. <a href="/">Visit the public website</a>.</p></noscript>
@@ -1587,7 +1599,7 @@ const allRoutes = [
 let count = 0;
 let noindexCount = 0;
 for (const route of allRoutes) {
-  const html = injectMeta(shell, route, { heroUrl });
+  const html = addPublicRoutePreload(injectMeta(shell, route, { heroUrl }), route.path, routeManifest);
   const out = outPathFor(route.path);
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, html, 'utf8');

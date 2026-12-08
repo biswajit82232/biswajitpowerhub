@@ -1,3 +1,4 @@
+import { CUSTOMER_HANDOVER_PAGE } from '../src/data/customerHandoverPage.js';
 import { PRICE_COMPARISON, PRICE_EXAMPLES } from '../src/data/priceComparison.js';
 /**
  * Lightweight post-build SEO sanity check (no test runner in package.json).
@@ -41,6 +42,7 @@ const routes = [
   '/finance',
   '/offers',
   '/gallery',
+  CUSTOMER_HANDOVER_PAGE.path,
   '/sales-terms',
   '/compare',
   '/accessories',
@@ -201,6 +203,19 @@ for (const needle of ['Disallow: /admin', 'Disallow: /ad-landing', 'Sitemap:']) 
   }
 }
 
+for (const [route, chunk] of [['/', 'Home'], ['/contact', 'Contact'], ['/finance', 'Finance'], ['/scooters', 'Scooters']]) {
+  const html = readFileSync(htmlPath(route), 'utf8');
+  const tags = [...html.matchAll(/<link rel="modulepreload" crossorigin href="([^"]+)" data-bph-route-preload>/g)];
+  if (tags.length !== 1 || !tags[0][1].startsWith(`/assets/${chunk}-`) || !existsSync(join(DIST, tags[0][1]))) {
+    log(`FAIL ${route} does not preload exactly its own public route asset`);
+    fail += 1;
+  }
+}
+if (appShell.includes('data-bph-route-preload')) {
+  log('FAIL admin/shared shell should not preload a public page');
+  fail += 1;
+}
+
 const homeHtml = readFileSync(join(DIST, 'index.html'), 'utf8');
 const guideHtml = readFileSync(htmlPath(PRICE_COMPARISON.path), 'utf8');
 const guideSitemap = readFileSync(join(DIST, 'sitemap.xml'), 'utf8');
@@ -212,6 +227,14 @@ if (!guideHtml.includes('data-seo-prerender="true"')
   || !guideSitemap.includes(`<loc>https://biswajitpowerhub.in${guidePath}</loc>`)
   || !homeHtml.match(/<footer[\s\S]*?electric-scooter-price-comparison-berhampore[\s\S]*?<\/footer>/)) {
   log('FAIL price comparison must be readable without JavaScript, sourced, in the sitemap, and linked in the footer');
+  fail += 1;
+}
+const handoverPage = readFileSync(htmlPath(CUSTOMER_HANDOVER_PAGE.path), 'utf8');
+if (!handoverPage.includes('data-seo-prerender="true"')
+  || !handoverPage.includes(CUSTOMER_HANDOVER_PAGE.title)
+  || !homeHtml.match(/<footer[\s\S]*?customer-handovers[\s\S]*?<\/footer>/)
+  || !guideSitemap.includes(`<loc>https://biswajitpowerhub.in${CUSTOMER_HANDOVER_PAGE.path}</loc>`)) {
+  log('FAIL customer handovers page must have a crawlable page, footer link, and sitemap entry');
   fail += 1;
 }
 const verificationTags = [...homeHtml.matchAll(/<meta\s+name="google-site-verification"\s+content="[^"]+"\s*\/?\s*>/gi)];

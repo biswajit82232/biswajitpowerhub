@@ -5,6 +5,7 @@ import { PublicLayout } from '@/components/layout/PublicLayout';
 import { BareAdsLayout } from '@/components/layout/BareAdsLayout';
 import { ProtectedRoute } from '@/routes/ProtectedRoute';
 import { RouteLoader } from '@/components/ui/Loading';
+import { CUSTOMER_HANDOVER_PAGE } from '@/data/customerHandoverPage';
 import { PRICE_COMPARISON } from '@/data/priceComparison';
 import { SERVICE_LOCATIONS } from '@/data/locations';
 
@@ -38,6 +39,7 @@ const BatteryScootyBerhampore = lazy(() => import('@/pages/public/seo/BatterySco
 const AreasWeServe = lazy(() => import('@/pages/public/AreasWeServe'));
 const Social = lazy(() => import('@/pages/public/Social'));
 const Gallery = lazy(() => import('@/pages/public/Gallery'));
+const CustomerHandovers = lazy(() => import('@/pages/public/CustomerHandovers'));
 const SalesTerms = lazy(() => import('@/pages/public/SalesTerms'));
 const PriceComparison = lazy(() => import('@/pages/public/PriceComparison'));
 const Wholesale = lazy(() => import('@/pages/public/Wholesale'));
@@ -85,6 +87,7 @@ export default function App() {
         <Route path="finance" element={<FinancePage />} />
         <Route path="offers" element={<OffersPage />} />
         <Route path="gallery" element={<Gallery />} />
+        <Route path={CUSTOMER_HANDOVER_PAGE.path} element={<CustomerHandovers />} />
         <Route path="sales-terms" element={<SalesTerms />} />
         <Route path="warranty-service-help" element={<WarrantyServiceHelp />} />
         <Route path="contact" element={<Contact />} />

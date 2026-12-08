@@ -56,7 +56,7 @@ function RouteShape({ path }) {
             {[0, 1, 2].map((i) => <Skeleton key={i} className="h-11 rounded-full" />)}
           </div>
         </div>
-        <Skeleton className="aspect-[2/1] rounded-3xl" />
+        <Skeleton className="aspect-square rounded-3xl sm:aspect-[4/3]" />
       </div>
     );
   }
