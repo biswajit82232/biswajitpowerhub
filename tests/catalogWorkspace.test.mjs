@@ -171,7 +171,10 @@ test('admin uses a private two-tab catalog draft and the migration restricts dra
     readFile(new URL('../src/features/scooters/catalogWorkspaceService.js', import.meta.url), 'utf8'),
     readFile(new URL('../src/features/scooters/scooterService.js', import.meta.url), 'utf8'),
   ]);
-  const vyapar = await readFile(new URL('../src/features/vyapar/vyaparService.js', import.meta.url), 'utf8');
+  const [vyapar, vyaparPage] = await Promise.all([
+    readFile(new URL('../src/features/vyapar/vyaparService.js', import.meta.url), 'utf8'),
+    readFile(new URL('../src/pages/admin/VyaparSync.jsx', import.meta.url), 'utf8'),
+  ]);
   assert.match(admin, /label: 'Models'/);
   assert.match(admin, /label: 'Batteries'/);
   assert.match(admin, /Add Model/);
@@ -202,6 +205,12 @@ test('admin uses a private two-tab catalog draft and the migration restricts dra
   assert.match(scooterService, /export async function getLegacyScooters\(\)/);
   assert.match(vyapar, /import \{ getLegacyScooters, upsertScooter \}/);
   assert.doesNotMatch(vyapar, /getScooters\(/, 'legacy-table writes must not start from the public publication projection');
+  assert.match(vyaparPage, /getLegacyScooters/);
+  assert.doesNotMatch(vyaparPage, /getScooters/);
+  assert.match(admin, /const saveEntry = \(kind, value\) => \{\s*if \(saving\) return;/);
+  assert.match(admin, /const confirmRemove = \(\) => \{\s*if \(saving \|\| !removeEntry\) return;/);
+  assert.match(admin, /disabled=\{saving\}>Add Model/);
+  assert.match(admin, /disabled=\{saving\}>Add Battery/);
   const rollbackUi = admin.slice(admin.indexOf('const rollback = async () =>'), admin.indexOf('const sortedModels = useMemo'));
   assert.match(rollbackUi, /await loadPublicationState\(\)/);
   assert.doesNotMatch(rollbackUi, /await load\(\)/, 'publication rollback must not reload over local draft edits');

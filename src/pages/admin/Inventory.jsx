@@ -281,6 +281,7 @@ export default function Inventory() {
   };
 
   const saveEntry = (kind, value) => {
+    if (saving) return;
     const key = kind === 'model' ? 'models' : 'batteries';
     const normalized = normalizeCatalogWorkspace({ ...workspace, [key]: [...workspace[key].filter((item) => item.id !== entry.initial?.id), value] });
     setWorkspace(normalized);
@@ -290,7 +291,7 @@ export default function Inventory() {
   };
 
   const confirmRemove = () => {
-    if (!removeEntry) return;
+    if (saving || !removeEntry) return;
     const { kind, item } = removeEntry;
     if (kind === 'model') {
       setWorkspace((current) => ({ ...current, models: current.models.filter((model) => model.id !== item.id) }));
@@ -420,7 +421,7 @@ export default function Inventory() {
         <>
           <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center">
             <Input value={search} onChange={(e) => setSearchParams({ ...(activeTab === 'batteries' ? { tab: activeTab } : {}), ...(e.target.value ? { q: e.target.value } : {}) })} placeholder="Search models…" aria-label="Search models" className="sm:max-w-sm" />
-            <Button type="button" variant="primary" icon={Plus} onClick={() => setEntry({ kind: 'model', initial: emptyModel() })} className="w-full sm:w-auto">Add Model</Button>
+            <Button type="button" variant="primary" icon={Plus} onClick={() => setEntry({ kind: 'model', initial: emptyModel() })} className="w-full sm:w-auto" disabled={saving}>Add Model</Button>
           </div>
           {visibleModels.length ? <div className="space-y-3">
             {visibleModels.map((model) => {
@@ -432,26 +433,26 @@ export default function Inventory() {
                   <p className="mt-1 break-words text-xs text-muted">{model.id} · Scooter {formatINR(Number(model.basePrice))} · {model.compatibleBatteryIds.length} selected batteries</p>
                   <p className="mt-1 text-sm font-semibold text-brand-800">{price == null ? 'Ask price · no selected battery currently available' : `From ${formatINR(price)}`}</p>
                 </div>
-                <Button type="button" variant="secondary" icon={Pencil} onClick={() => setEntry({ kind: 'model', initial: model })} className="w-full sm:w-auto">Edit</Button>
+                <Button type="button" variant="secondary" icon={Pencil} onClick={() => setEntry({ kind: 'model', initial: model })} className="w-full sm:w-auto" disabled={saving}>Edit</Button>
               </article>;
             })}
-          </div> : <EmptyState icon={Bike} title={search ? 'No models match' : 'No models yet'} description={search ? 'Try another name or slug.' : 'This new workspace is intentionally empty. Add only the models and scooter-only prices the owner approves.'} action={search ? <Button type="button" variant="secondary" onClick={() => setSearchParams({})}>Clear search</Button> : <Button type="button" variant="primary" icon={Plus} onClick={() => setEntry({ kind: 'model', initial: emptyModel() })}>Add Model</Button>} />}
+          </div> : <EmptyState icon={Bike} title={search ? 'No models match' : 'No models yet'} description={search ? 'Try another name or slug.' : 'This new workspace is intentionally empty. Add only the models and scooter-only prices the owner approves.'} action={search ? <Button type="button" variant="secondary" onClick={() => setSearchParams({})}>Clear search</Button> : <Button type="button" variant="primary" icon={Plus} onClick={() => setEntry({ kind: 'model', initial: emptyModel() })} disabled={saving}>Add Model</Button>} />}
         </>
       ) : (
         <>
           <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center">
             <Input value={search} onChange={(e) => setSearchParams({ tab: 'batteries', ...(e.target.value ? { q: e.target.value } : {}) })} placeholder="Search batteries…" aria-label="Search batteries" className="sm:max-w-sm" />
-            <Button type="button" variant="primary" icon={Plus} onClick={() => setEntry({ kind: 'battery', initial: emptyBattery() })} className="w-full sm:w-auto">Add Battery</Button>
+            <Button type="button" variant="primary" icon={Plus} onClick={() => setEntry({ kind: 'battery', initial: emptyBattery() })} className="w-full sm:w-auto" disabled={saving}>Add Battery</Button>
           </div>
           {visibleBatteries.length ? <div className="space-y-3">
             {visibleBatteries.map((battery) => {
               const affected = workspace.models.filter((model) => model.compatibleBatteryIds.includes(battery.id));
               return <article key={battery.id} className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-3 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-4">
                 <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><BatteryCharging className="h-4 w-4 text-brand-700" /><h2 className="font-bold text-heading">{battery.name}</h2><Badge tone={STOCK_BADGE[battery.stockStatus]?.[1]}>{STOCK_BADGE[battery.stockStatus]?.[0]}</Badge></div><p className="mt-1 break-words text-xs text-muted">{battery.id} · {(battery.specs.capacity || battery.specs.chemistry) ? `${battery.specs.capacity || battery.specs.chemistry} · ` : ''}{affected.length} compatible models selected</p><p className="mt-1 text-sm font-bold text-brand-800">Battery-only {formatINR(Number(battery.price))}</p></div>
-                <Button type="button" variant="secondary" icon={Pencil} onClick={() => setEntry({ kind: 'battery', initial: battery })} className="w-full sm:w-auto">Edit</Button>
+                <Button type="button" variant="secondary" icon={Pencil} onClick={() => setEntry({ kind: 'battery', initial: battery })} className="w-full sm:w-auto" disabled={saving}>Edit</Button>
               </article>;
             })}
-          </div> : <EmptyState icon={BatteryCharging} title={search ? 'No batteries match' : 'No batteries yet'} description={search ? 'Try another name or slug.' : 'Batteries are entered once at their battery-only price. They apply only to models where you select compatibility.'} action={search ? <Button type="button" variant="secondary" onClick={() => setSearchParams({ tab: 'batteries' })}>Clear search</Button> : <Button type="button" variant="primary" icon={Plus} onClick={() => setEntry({ kind: 'battery', initial: emptyBattery() })}>Add Battery</Button>} />}
+          </div> : <EmptyState icon={BatteryCharging} title={search ? 'No batteries match' : 'No batteries yet'} description={search ? 'Try another name or slug.' : 'Batteries are entered once at their battery-only price. They apply only to models where you select compatibility.'} action={search ? <Button type="button" variant="secondary" onClick={() => setSearchParams({ tab: 'batteries' })}>Clear search</Button> : <Button type="button" variant="primary" icon={Plus} onClick={() => setEntry({ kind: 'battery', initial: emptyBattery() })} disabled={saving}>Add Battery</Button>} />}
         </>
       )}
 
