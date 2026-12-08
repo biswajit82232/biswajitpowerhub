@@ -1,3 +1,5 @@
+import { catalogModelPhotoUrls, hasValidCatalogModelPhotos } from './catalogModelPhotos.js';
+
 export const EMPTY_CATALOG_WORKSPACE = Object.freeze({ models: [], batteries: [] });
 const STOCK_VALUES = new Set(['in_stock', 'low_stock', 'out_of_stock']);
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -18,6 +20,7 @@ export function normalizeCatalogWorkspace(value) {
         ? [...new Set(model.compatibleBatteryIds.map(String))]
         : [],
       imageUrl: String(model?.imageUrl || ''),
+      ...(model?.imageUrls !== undefined ? { imageUrls: Array.isArray(model.imageUrls) ? [...model.imageUrls] : model.imageUrls } : {}),
       specs: model?.specs && typeof model.specs === 'object' && !Array.isArray(model.specs)
         ? { ...model.specs }
         : {},
@@ -86,6 +89,7 @@ export function validateCatalogDraft(workspace, { forPublish = false } = {}) {
     if (!validRupees(model.basePrice)) return { ok: false, message: `${model.name}: enter a whole-number scooter-only price above ₹0.` };
     if (!STOCK_VALUES.has(model.stockStatus)) return { ok: false, message: `${model.name}: choose a valid stock status.` };
     if (!Array.isArray(model.compatibleBatteryIds)) return { ok: false, message: `${model.name}: battery selections are invalid.` };
+    if (!hasValidCatalogModelPhotos(model)) return { ok: false, message: `${model.name}: use up to six photos uploaded for this model.` };
     if (!isSafeCatalogImageUrl(model.imageUrl)) return { ok: false, message: `${model.name}: use a valid HTTPS, HTTP, or same-site photo URL.` };
     if (!validOptionalWhole(model.specs.topSpeed) || !validOptionalWhole(model.specs.rangeKm)) return { ok: false, message: `${model.name}: optional speed and range must be whole numbers above or equal to zero.` };
   }
@@ -123,7 +127,13 @@ export function calculateBundlePrice(model, battery) {
 
 /** Convert only an explicit published snapshot to the existing public scooter shape. */
 export function publishedCatalogToScooters(payload) {
-  const checked = validateCatalogDraft(payload, { forPublish: true });
+  // The DB stores extra JSON fields as-is. Corrupt optional photo data must
+  // not turn an otherwise valid published catalog into legacy inventory.
+  const modelsWithSafePhotos = Array.isArray(payload?.models)
+    ? payload.models.map((model) => model?.imageUrls === undefined
+      ? model : { ...model, imageUrls: catalogModelPhotoUrls(model) })
+    : payload?.models;
+  const checked = validateCatalogDraft({ ...payload, models: modelsWithSafePhotos }, { forPublish: true });
   if (!checked.ok) return [];
   const { models, batteries } = checked.catalog;
   const batteryById = new Map(batteries.map((battery) => [battery.id, battery]));
@@ -152,14 +162,15 @@ export function publishedCatalogToScooters(payload) {
         })
         .filter((variant) => Number.isSafeInteger(variant.price) && variant.price > 0)
         .sort((a, b) => a.price - b.price || a.id.localeCompare(b.id));
+      const images = catalogModelPhotoUrls(model);
       const startingPrice = variants.length ? Math.min(...variants.map((variant) => variant.price)) : null;
       return {
         id: model.id,
         name: model.name,
         brand: 'PowerHub',
         tagline: model.specs.tagline || '',
-        images: model.imageUrl ? [model.imageUrl] : [],
-        image: model.imageUrl || '',
+        images,
+        image: images[0] || '',
         hue: model.specs.hue || 'blue',
         price: startingPrice,
         basePrice: Number(model.basePrice),

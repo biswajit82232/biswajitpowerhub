@@ -1,3 +1,4 @@
+import { scooterPrimaryPhoto } from '@/lib/catalogModelPhotos';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -39,7 +40,7 @@ function Slider({ id, label, value, display, min, max, step, onChange }) {
 
 function photoSrc(photos, scooter) {
   if (!scooter) return null;
-  return photos?.models?.[scooter.id]?.url || scooter.images?.[0] || null;
+  return scooterPrimaryPhoto(scooter, photos?.models?.[scooter.id]?.url);
 }
 
 function PhotoCard({ src, hue, to, className, children }) {

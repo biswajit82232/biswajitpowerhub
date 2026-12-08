@@ -1,3 +1,4 @@
+import { scooterPrimaryPhoto } from '@/lib/catalogModelPhotos';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Gauge, BatteryCharging, ArrowRight } from 'lucide-react';
@@ -35,7 +36,7 @@ export function ScooterCard({ scooter, index = 0, valueBadges = [], popularityTa
       tone: b.tone,
     })),
   ];
-  const imgSrc = imageOverride || scooter.images?.[0];
+  const imgSrc = scooterPrimaryPhoto(scooter, imageOverride);
 
   return (
     <motion.article
