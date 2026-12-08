@@ -35,8 +35,8 @@ export default function Offers() {
         </div>
       </DealerPageHero>
 
-      <ShowroomPriceBoard />
       <PromotionalOffers showEmpty />
+      <ShowroomPriceBoard />
       <LocateUs />
     </>
   );

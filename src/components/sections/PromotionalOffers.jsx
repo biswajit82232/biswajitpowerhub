@@ -1,6 +1,6 @@
 import { Gift, Tag, Copy, Check, MessageCircle, Phone, Star } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Section } from '@/components/common/Section';
 import { Reveal } from '@/components/common/Reveal';
 import Button from '@/components/ui/Button';
@@ -8,7 +8,6 @@ import { Modal } from '@/components/ui/Modal';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useAsync } from '@/hooks/useAsync';
-import { getActiveOffers } from '@/features/offers/offerService';
 import { getScooters } from '@/features/scooters/scooterService';
 import { buildVerifiedOfferRows } from '@/lib/catalogCopy';
 import { telUrl, whatsappUrl } from '@/config/site';
@@ -20,6 +19,9 @@ import { useSaleOffers } from '@/context/SaleOffersContext';
 import { offerHeadline, offerLook, offerSupport, presentOffers } from '@/components/offers/offerLook';
 import { askPriceMessage } from '@/lib/whatsappLinks';
 import { OfferPhoto } from '@/components/offers/OfferPhoto';
+import { OfferRibbon } from '@/components/offers/OfferRibbon';
+import { hasOfferDiscount, offerMotionLabel } from '@/lib/offerPresentation';
+import { usePublicOffers } from '@/hooks/usePublicOffers';
 
 function offerWhatsappMessage(offer, site, locale) {
   const isFree = offer.kind === 'free_with_purchase';
@@ -58,19 +60,20 @@ function OfferDetailsModal({ offer, site, open, onClose }) {
   return (
     <Modal open={open} onClose={onClose} title={t('off.details')} size="md" centered>
       <div className="space-y-4">
+        <OfferRibbon offer={offer} className="public-discount-static rounded-lg" />
         {(offer.imageUrl || isFree || isSale) ? (
           <OfferPhoto
             url={offer.imageUrl}
             Icon={isSale ? Star : isFree ? Gift : Tag}
             label={isFree ? 'Free gift photo' : 'Offer image'}
-            className="mx-auto h-36 w-36 rounded-2xl ring-1 ring-line sm:h-44 sm:w-44"
+            className="mx-auto h-32 w-full rounded-2xl ring-1 ring-line sm:h-44"
             iconClassName="h-9 w-9"
           />
         ) : null}
 
         <div className="text-center">
           {isSale ? null : isFree ? (
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-red-700">
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-amber-800">
               {t('off.freeGift')}
             </p>
           ) : (
@@ -246,33 +249,34 @@ function OfferStrip({ offer, site, onOpen }) {
   const Icon = look.Icon;
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-lg bg-white ring-1 ring-line">
+    <article className="flex h-full flex-col overflow-hidden rounded-xl bg-white ring-1 ring-inset ring-line">
+      <OfferRibbon offer={offer} />
       <button
         type="button"
         onClick={() => onOpen(offer)}
-        className={cn('flex w-full flex-1 flex-col p-4 text-left', look.card)}
+        className="flex w-full flex-1 flex-col gap-2 px-3 pb-3 pt-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] sm:px-4"
       >
         <span className="sr-only">View details: </span>
-        <span className="flex items-start justify-between gap-2">
+        <span className="flex flex-wrap items-start justify-between gap-2">
           <span className="text-[10px] font-semibold tracking-wide text-muted">
             {look.eyebrow}
           </span>
           {look.chip ? (
-            <span className={cn('shrink-0 rounded-full px-2 py-0.5 text-[10px] font-black uppercase', look.chipClass)}>
+            <span className={cn('max-w-full break-all rounded-full px-2 py-0.5 text-[10px] font-black uppercase', look.chipClass)}>
               {look.chip}
             </span>
           ) : null}
         </span>
-        <span className="mt-3 flex items-start gap-3">
+        <span className="flex w-full items-start gap-3">
           <OfferPhoto
             url={offer.imageUrl}
             Icon={Icon}
             label={look.isFree ? 'Free gift photo' : 'Offer image'}
-            className="h-14 w-14 rounded-xl ring-2 ring-white/40"
+            className="h-16 w-16 rounded-lg sm:h-20 sm:w-20"
             iconClassName="h-6 w-6"
           />
           <span className="min-w-0">
-            <span className="block font-display text-xl font-black leading-tight">{headline}</span>
+            <span className="block font-display text-lg font-bold leading-tight [overflow-wrap:anywhere] sm:text-xl">{headline}</span>
             {support ? (
               <span className="mt-1 block text-sm font-semibold text-body">{support}</span>
             ) : null}
@@ -286,7 +290,7 @@ function OfferStrip({ offer, site, onOpen }) {
       <div
         className={cn(
           'flex flex-wrap items-center gap-2 border-t px-3 py-2.5 sm:gap-2.5 sm:px-4',
-          isSale || isFree ? 'border-red-100 bg-red-50/80' : 'border-line bg-surface-alt/60',
+          hasOfferDiscount(offer) ? 'border-red-100 bg-red-50/80' : 'border-line bg-surface-alt/60',
         )}
       >
         {offer.promoCode ? (
@@ -329,7 +333,7 @@ function OfferStrip({ offer, site, onOpen }) {
           {isSale ? t('off.askPrice') : isFree ? t('off.ask') : t('off.claim')}
         </Button>
       </div>
-    </div>
+    </article>
   );
 }
 
@@ -340,37 +344,34 @@ function OfferStrip({ offer, site, onOpen }) {
  */
 export function PromotionalOffers({ compact = false, showEmpty = false }) {
   const { site } = useSite();
-  const { t } = useLocale();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const { data: offers, loading } = useAsync(() => getActiveOffers(), []);
-  const [selected, setSelected] = useState(null);
-
-  const visibleOffers = presentOffers(offers);
+  const { t, locale } = useLocale();
+  const { pathname, search, hash } = useLocation();
+  const navigate = useNavigate();
+  const searchParams = new URLSearchParams(search);
+  const { offers, loading, refresh } = useSaleOffers();
+  useEffect(() => {
+    // Visitors can reach this route long after the storefront provider loaded.
+    void refresh();
+  }, [refresh]);
+  const activeOffers = usePublicOffers(offers);
+  const [pauseMotion, setPauseMotion] = useState(false);
+  const visibleOffers = presentOffers(activeOffers, { includeSales: true });
+  const selected = visibleOffers.find((offer) => String(offer.id) === searchParams.get('offer'));
 
   const openOffer = (offer) => {
     if (!offer) return;
-    setSelected(offer);
     const next = new URLSearchParams(searchParams);
     next.set('offer', String(offer.id));
-    setSearchParams(next, { replace: true });
+    navigate({ pathname, search: next.toString(), hash }, { replace: true, preventScrollReset: true });
   };
 
   const closeOffer = () => {
-    setSelected(null);
     if (searchParams.get('offer')) {
       const next = new URLSearchParams(searchParams);
       next.delete('offer');
-      setSearchParams(next, { replace: true });
+      navigate({ pathname, search: next.toString(), hash }, { replace: true, preventScrollReset: true });
     }
   };
-
-  // Deep-link: /offers?offer=<id> or /?offer=<id>
-  useEffect(() => {
-    const id = searchParams.get('offer');
-    if (!id || !offers?.length) return;
-    const match = offers.find((o) => String(o.id) === String(id));
-    if (match) setSelected(match);
-  }, [searchParams, offers]);
 
   if (loading) {
     if (compact) {
@@ -390,7 +391,7 @@ export function PromotionalOffers({ compact = false, showEmpty = false }) {
     );
   }
 
-  if (!offers?.length || (compact && !visibleOffers.length)) {
+  if (!visibleOffers.length) {
     if (!showEmpty || compact) return null;
     return (
       <Section id="offers">
@@ -428,10 +429,20 @@ export function PromotionalOffers({ compact = false, showEmpty = false }) {
 
   return (
     <Section id="offers" className="scroll-mt-[var(--header-offset)] py-5 sm:py-10">
-      <h2 className="dealer-section-title mb-3 !text-left text-lg sm:mb-8 sm:text-inherit">
-        {t('off.active')}
-      </h2>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-5">
+        <h2 className="dealer-section-title !text-left text-lg sm:text-inherit">{t('off.active')}</h2>
+        {visibleOffers.some(hasOfferDiscount) && (
+          <button
+            type="button"
+            onClick={() => setPauseMotion((paused) => !paused)}
+            aria-pressed={pauseMotion}
+            className="min-h-11 rounded-lg px-2 text-xs font-semibold text-body hover:bg-surface-alt motion-reduce:hidden forced-colors:hidden"
+          >
+            {offerMotionLabel(locale)}
+          </button>
+        )}
+      </div>
+      <div data-offer-motion={pauseMotion ? 'paused' : undefined} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {visibleOffers.map((offer, i) => (
           <Reveal key={offer.id} delay={i * 0.04}>
             <OfferStrip offer={offer} site={site} onOpen={openOffer} />
