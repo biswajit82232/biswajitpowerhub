@@ -1,3 +1,5 @@
+import { LoadingRegion } from '@/components/ui/Loading';
+import { ScooterCardSkeleton } from '@/components/ui/Skeleton';
 import { scooterPrimaryPhoto } from '@/lib/catalogModelPhotos';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, BatteryCharging } from 'lucide-react';
@@ -111,7 +113,7 @@ function ModelCard({ selected, guide, t, locale, quote, settings, photos }) {
   );
 }
 
-export function HomeModelPrices({ scooters = [] }) {
+export function HomeModelPrices({ scooters = [], loading = false }) {
   const { t, locale } = useLocale();
   const { quote, offers } = useSaleOffers();
   const { settings } = useFinance();
@@ -157,7 +159,7 @@ export function HomeModelPrices({ scooters = [] }) {
     element.scrollTo({ left, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }
 
-  if (!hasModels) return null;
+  if (!hasModels && !loading) return null;
   return (
     <section className="model-showcase" aria-labelledby="models-heading">
       <div className="container-px">
@@ -170,6 +172,15 @@ export function HomeModelPrices({ scooters = [] }) {
             {t('home.ourModels')} <ArrowUpRight size={16} aria-hidden="true" />
           </Link>
         </div>
+        {!hasModels && loading && (
+          <LoadingRegion label={locale === 'bn' ? 'স্কুটার মডেল লোড হচ্ছে…' : 'Loading scooter models'} className="mt-4">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <ScooterCardSkeleton />
+              <div className="hidden sm:block"><ScooterCardSkeleton /></div>
+              <div className="hidden lg:block"><ScooterCardSkeleton /></div>
+            </div>
+          </LoadingRegion>
+        )}
         {board.length > 1 && (
           <div className="mt-3 flex justify-end gap-2">
             {[[-1, 'familyPrev', ArrowLeft, edges.back], [1, 'familyNext', ArrowRight, edges.forward]].map(([direction, label, Icon, enabled]) => (
@@ -187,7 +198,7 @@ export function HomeModelPrices({ scooters = [] }) {
             ))}
           </div>
         )}
-        <div
+        {hasModels && <div
           id="showroom-models-track"
           ref={track}
           className="relative mt-3 grid snap-x snap-mandatory auto-cols-[88%] grid-flow-col gap-3 overflow-x-auto overscroll-x-contain pb-3 [scrollbar-width:thin] sm:auto-cols-[calc((100%_-_0.75rem)/2)] lg:auto-cols-[calc((100%_-_1.5rem)/3)]"
@@ -204,7 +215,7 @@ export function HomeModelPrices({ scooters = [] }) {
               photos={photos}
             />
           ))}
-        </div>
+        </div>}
       </div>
     </section>
   );

@@ -34,7 +34,7 @@ import { getHomepageHeroOffers } from '@/lib/offerValidity';
 export default function Home() {
   const { site } = useSite();
   const { photos } = useSitePhotos();
-  const { data: allScooters } = useAsync(() => getScooters(), []);
+  const { data: allScooters, loading: catalogLoading } = useAsync(() => getScooters(), []);
   const { settings: financeSettings } = useFinance();
   const { offers: saleOffers } = useSaleOffers();
   const catalog = allScooters || [];
@@ -131,7 +131,7 @@ export default function Home() {
           offers={heroOffers}
         />
         <HomeGrab />
-        <HomeModelPrices scooters={catalog} />
+        <HomeModelPrices scooters={catalog} loading={catalogLoading} />
         <HomeOwnership />
         <GoogleReviewsWidget />
         <HomeShowroom />

@@ -1,3 +1,5 @@
+import { LoadingRegion } from '@/components/ui/Loading';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
@@ -111,7 +113,14 @@ export default function PowerHubDesk() {
       </header>
       {problem && <p className="rounded-xl border border-red-300 bg-red-50 p-3 text-red-950" role="alert">{problem}</p>}
       {notice && <p className="rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-emerald-950" role="status">{notice}</p>}
-      {!desk && !problem && <p role="status">Loading Admin Desk…</p>}
+      {!desk && !problem && (
+        <LoadingRegion label="Loading Admin Desk">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Skeleton className="h-32" />
+            <Skeleton className="h-32" />
+          </div>
+        </LoadingRegion>
+      )}
       {desk && (
         <div className="grid items-start gap-5 lg:grid-cols-2">
           <section className={panel}>
