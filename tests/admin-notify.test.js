@@ -152,6 +152,54 @@ test('duplicates stay inside the 15-minute window and do not spend the burst cap
   });
 });
 
+test('failed lookups and failed pushes do not spend the burst cap', async () => {
+  await withEnv(async () => {
+    let lookups = 0;
+    let sends = 0;
+    const handler = createAdminNotifyHandler({
+      push: {
+        setVapidDetails() {},
+        async sendNotification() {
+          sends += 1;
+          if (sends <= 20) throw new Error('gateway down');
+        },
+      },
+      fetchImpl: async () => {
+        lookups += 1;
+        if (lookups <= 20) throw new Error('upstream down');
+        return {
+          ok: true,
+          json: async () => [{ id: 'sub-1', endpoint: 'https://push.example/1', p256dh: 'p', auth: 'a' }],
+        };
+      },
+    });
+    for (let i = 0; i < 20; i += 1) {
+      const failedLookup = mockRes();
+      await handler({
+        ...insert,
+        body: { ...insert.body, record: { ...insert.body.record, id: `lookup-${i}` } },
+      }, failedLookup.res);
+      assert.equal(failedLookup.out.statusCode, 500);
+    }
+    for (let i = 0; i < 20; i += 1) {
+      const failedPush = mockRes();
+      await handler({
+        ...insert,
+        body: { ...insert.body, record: { ...insert.body.record, id: `push-${i}` } },
+      }, failedPush.res);
+      assert.equal(failedPush.out.statusCode, 503);
+    }
+    const delivered = mockRes();
+    await handler({
+      ...insert,
+      body: { ...insert.body, record: { ...insert.body.record, id: 'after-retries' } },
+    }, delivered.res);
+    assert.equal(delivered.out.statusCode, 200);
+    assert.equal(delivered.out.body.sent, 1);
+    assert.equal(sends, 21);
+  });
+});
+
 test('a burst-capped lead is not stuck in the dedupe map', async () => {
   await withEnv(async () => {
     let at = 0;

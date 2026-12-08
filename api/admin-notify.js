@@ -157,13 +157,16 @@ export function createAdminNotifyHandler({
     recentNotifies.delete(`${table}:${id}`);
   }
 
-  /** Caps webhook→push amplification when public forms are flooded. */
-  function pushBurstAllowed() {
+  /** True when this isolate has already finished 20 pushes in the last 5 minutes. */
+  function burstAtCap() {
     const at = now();
     recentPushBursts = recentPushBursts.filter((t) => at - t < PUSH_WINDOW_MS);
-    if (recentPushBursts.length >= MAX_PUSH_BURSTS) return false;
-    recentPushBursts.push(at);
-    return true;
+    return recentPushBursts.length >= MAX_PUSH_BURSTS;
+  }
+
+  /** Count a push only after it finishes. Retries of a 500/503 must not fill the cap. */
+  function recordBurst() {
+    recentPushBursts.push(now());
   }
 
   return async function handler(req, res) {
@@ -214,7 +217,7 @@ export function createAdminNotifyHandler({
       return res.status(200).json({ ok: true, skipped: true, reason: 'duplicate' });
     }
 
-    if (!pushBurstAllowed()) {
+    if (burstAtCap()) {
       releaseNotify(table, record.id);
       return res.status(200).json({ ok: true, skipped: true, reason: 'rate_limited' });
     }
@@ -281,6 +284,7 @@ export function createAdminNotifyHandler({
       return res.status(503).json({ error: 'Push delivery failed', transient, pruned });
     }
 
+    if (sent > 0 || pruned > 0) recordBurst();
     return res.status(200).json({ ok: true, sent, pruned, table });
   };
 }
