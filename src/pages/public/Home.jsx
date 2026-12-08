@@ -135,7 +135,7 @@ export default function Home() {
         <HomeOwnership />
         <GoogleReviewsWidget />
         <HomeShowroom />
-        <DealerFaq faqs={faqs} />
+        <DealerFaq faqs={faqs} showSketch />
       </div>
     </>
   );

@@ -232,8 +232,8 @@
 }
 .powerhub-home .home-sketch-line {
   display: block;
-  width: 5rem;
-  height: 0.5rem;
+  width: clamp(5.75rem, 12vw, 8rem);
+  height: 0.63rem;
   margin-top: 0.23rem;
   color: #289c94;
   pointer-events: none;
@@ -251,12 +251,32 @@
 }
 .powerhub-home .home-sketch-arrow {
   flex: 0 0 auto;
-  width: 1.3rem;
-  height: 1.22rem;
+  width: clamp(1.72rem, 4vw, 2.25rem);
+  height: clamp(1.55rem, 3.6vw, 2rem);
+  color: #176b65;
+  pointer-events: none;
+}
+.powerhub-home .home-sketch-line-centered {
+  margin-inline: auto;
+  margin-bottom: 1rem;
+}
+.powerhub-home .home-sketch-gallery-action {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(0.28rem, 1.5vw, 0.85rem);
+  max-width: 100%;
+  margin-top: 1rem;
+}
+.powerhub-home .home-sketch-pointer {
+  display: block;
+  flex: none;
+  width: clamp(3.35rem, 12vw, 5.55rem);
+  height: auto;
   color: #176b65;
   pointer-events: none;
 }
 @media (forced-colors: active) {
   .powerhub-home .home-sketch-line,
-  .powerhub-home .home-sketch-arrow { color: currentColor; }
+  .powerhub-home .home-sketch-arrow,
+  .powerhub-home .home-sketch-pointer { color: currentColor; }
 }

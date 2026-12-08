@@ -1,3 +1,4 @@
+import { HomeSketchLine } from './HomeSketch';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, ExternalLink, Star } from 'lucide-react';
 import { SITE } from '@/config/site';
@@ -76,9 +77,10 @@ export function GoogleReviewsWidget() {
   return (
     <section ref={sectionRef} className="home-google-reviews" aria-label={bn ? 'Google পর্যালোচনা' : 'Google reviews'}>
       <div className="container-px mx-auto max-w-6xl">
-        <h2 className="mb-4 text-center font-display text-2xl font-semibold tracking-tight text-heading sm:mb-6 sm:text-3xl">
+        <h2 className="text-center font-display text-2xl font-semibold tracking-tight text-heading sm:text-3xl">
           {bn ? 'Google রিভিউ' : 'Google reviews'}
         </h2>
+        <HomeSketchLine className="home-sketch-line-centered" />
         {loadWidget && widgetState !== 'failed' ? (
           <iframe
             key={iframeSrcDoc}
