@@ -1227,7 +1227,7 @@ function pageH2s(catalog = SCOOTERS, offers = []) {
   '/about': [
     {
       h2: 'Our Story',
-      p: 'Our story begins in Berhampore, Murshidabad — where rising petrol costs and complicated paperwork kept everyday families from switching to electric. Biswajit Power Hub opened at Chunakhali Bus Stand to make clean, low-cost mobility practical: low-speed electric scooters that need no driving licence and no RTO registration on eligible models. From day one we focused on showroom honesty — sit on the scooter, take a free test ride, and leave with clear EMI numbers.',
+      p: 'Established November 2025. GSTIN: 19AKFPH1283D1ZE. Our story begins in Berhampore, Murshidabad — where rising petrol costs and complicated paperwork kept everyday families from switching to electric. Biswajit Power Hub opened at Chunakhali Bus Stand to make clean, low-cost mobility practical: low-speed electric scooters that need no driving licence and no RTO registration on eligible models. From day one we focused on showroom honesty — sit on the scooter, take a free test ride, and leave with clear EMI numbers.',
     },
     {
       h2: 'Why We Started Biswajit Power Hub',
