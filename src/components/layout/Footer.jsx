@@ -154,6 +154,7 @@ export function Footer() {
           <p className="text-[11px] text-white/45 sm:text-right sm:text-xs">Berhampore · Murshidabad</p>
         </div>
       </div>
+      <p className="container-px pb-3 text-center text-xs font-medium text-white/75">Biswajit Enterprises</p>
     </footer>
   );
 }

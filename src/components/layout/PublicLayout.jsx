@@ -5,7 +5,6 @@ import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { ScrollToTop } from '@/components/common/ScrollToTop';
 import { MobileLocalCTA } from '@/components/common/MobileLocalCTA';
-import { BootIntro } from '@/components/common/BootIntro';
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics';
 import { ErrorBoundary, SoftBoundary } from '@/components/common/ErrorBoundary';
 import { RouteLoader } from '@/components/ui/Loading';
@@ -53,7 +52,7 @@ export function PublicLayout() {
   const isSalesTerms = pathname === '/sales-terms';
 
   return (
-    <div className={`flex min-h-screen min-w-0 w-full flex-col overflow-x-clip bg-[#f8f9f5] ${isSalesTerms ? 'sales-terms-layout' : ''}`}>
+    <div className={`public-site flex min-h-screen min-w-0 w-full flex-col overflow-x-clip ${isSalesTerms ? 'sales-terms-layout' : ''}`}>
       <GoogleAnalytics />
       <ScrollToTop />
       <a
@@ -62,12 +61,11 @@ export function PublicLayout() {
       >
         Skip to content
       </a>
-      <BootIntro />
       <Navbar />
       <main
         id="main-content"
         tabIndex={-1}
-        className="min-w-0 flex-1 overflow-x-clip bg-[#f8f9f5] pt-[var(--header-offset)] pb-[calc(4.5rem+env(safe-area-inset-bottom))] outline-none lg:pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+        className="min-w-0 flex-1 overflow-x-clip pt-[var(--header-offset)] pb-[calc(4.5rem+env(safe-area-inset-bottom))] outline-none lg:pb-[max(1.5rem,env(safe-area-inset-bottom))]"
       >
         <ErrorBoundary key={pathname}>
           <Suspense fallback={<RouteLoader label="Loading page" />}>
