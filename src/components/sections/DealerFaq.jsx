@@ -3,8 +3,9 @@ import { SITE_FAQS } from '@/data/seoContent';
 import { riseProps } from '@/lib/motion';
 import { useSite } from '@/context/SiteSettingsContext';
 import { useLocale } from '@/context/LocaleContext';
+import { HomeSketchLine } from './HomeSketch';
 
-export function DealerFaq({ faqs, title }) {
+export function DealerFaq({ faqs, title, showSketch = false }) {
   const { site } = useSite();
   const { locale, t } = useLocale();
   const list = faqs?.length ? faqs : (site.faqs?.length ? site.faqs : SITE_FAQS);
@@ -17,6 +18,7 @@ export function DealerFaq({ faqs, title }) {
         <motion.h2 id="dealer-faq-heading" className="dealer-section-title" {...riseProps()}>
           {heading}
         </motion.h2>
+        {showSketch && <HomeSketchLine />}
         <div className="mx-auto mt-8 max-w-3xl space-y-2">
           {list.map((f, index) => (
             <motion.div key={f.question} {...riseProps(Math.min(index, 6) * 0.05)}>

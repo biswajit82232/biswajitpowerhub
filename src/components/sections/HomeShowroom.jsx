@@ -8,6 +8,7 @@ import { useSite } from '@/context/SiteSettingsContext';
 import { telUrl, whatsappUrl, formatPhoneDisplay } from '@/config/site';
 import { getPriorityLocations } from '@/data/locations';
 import { trackEvent, EVENT } from '@/lib/tracking';
+import { HomeSketchLine, HomeSketchPointer } from './HomeSketch';
 
 /**
  * Admin showroom photos + visit CTAs. Gallery slots come from Site Photos.
@@ -26,17 +27,21 @@ export function HomeShowroom() {
         <motion.h2 id="showroom-heading" className="dealer-section-title mt-3 max-w-xl" {...riseProps(0.04)}>
           {t('home.showroomTitle')}
         </motion.h2>
+        <HomeSketchLine />
         <motion.p className="mt-3 max-w-2xl text-sm text-body" {...riseProps(0.06)}>
           {t('home.showroomSub', { place: site.address?.line || 'Chunakhali Bus Stand' })}
         </motion.p>
 
-        <Link
-          to="/gallery"
-          className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-[#d9dfd0] bg-white px-5 text-sm font-semibold text-[#273323] transition hover:border-[#89a96d] hover:bg-[#f4f7f0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#527a3a] focus-visible:ring-offset-2"
-        >
-          <Images className="h-4 w-4" aria-hidden />
-          {t('gallery.view')}
-        </Link>
+        <div className="home-sketch-gallery-action">
+          <Link
+            to="/gallery"
+            className="inline-flex min-w-0 min-h-11 items-center gap-2 rounded-full border border-[#d9dfd0] bg-white px-5 text-sm font-semibold text-[#273323] transition hover:border-[#89a96d] hover:bg-[#f4f7f0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#527a3a] focus-visible:ring-offset-2"
+          >
+            <Images className="h-4 w-4 shrink-0" aria-hidden />
+            {t('gallery.view')}
+          </Link>
+          <HomeSketchPointer />
+        </div>
 
         <div className="mt-8 grid gap-5 rounded-[24px] bg-white p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-6">
           <div className="grid gap-4 sm:grid-cols-3">
