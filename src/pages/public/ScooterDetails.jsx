@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { useParams, Link, Navigate, useSearchParams } from 'react-router-dom';
 import {
-  BatteryCharging, Palette, Check, MessageCircle, CalendarCheck, ChevronLeft, Sparkles, Phone, MapPin,
+  BatteryCharging, Palette, Check, MessageCircle, CalendarCheck, ChevronLeft, Sparkles, Phone,
 } from 'lucide-react';
 import { SEO } from '@/components/common/SEO';
 import { Reveal } from '@/components/common/Reveal';
@@ -462,26 +461,6 @@ function ScooterDetailsPage({ id, initialVariantId }) {
         <TestRideForm scooter={display} onSuccess={() => setTimeout(() => setTestRideOpen(false), 2500)} />
       </Modal>
 
-      {/* One compact mobile action dock; no competing floating actions on model pages. */}
-      {createPortal(<div
-        className="mobile-action-dock product-action-dock"
-        role="navigation"
-        aria-label={`Actions for ${scooter.name}`}
-      >
-        <button type="button" onClick={() => setTestRideOpen(true)} className="mobile-action mobile-action-primary">
-          <CalendarCheck size={17} aria-hidden="true" /> <span>{t('cta.testRide')}</span>
-        </button>
-        <a href={whatsappUrl(waMessage, site)} className="mobile-action">
-          <MessageCircle size={17} aria-hidden="true" /> <span>{t('cta.whatsapp')}</span>
-        </a>
-        <a
-          href={site.maps?.link}
-          onClick={() => trackEvent(EVENT.DIRECTIONS_CLICK, { from: 'scooter-detail-sticky', scooterId: scooter.id })}
-          className="mobile-action"
-        >
-          <MapPin size={17} aria-hidden="true" /> <span>{t('home.getDirection')}</span>
-        </a>
-      </div>, document.body)}
     </>
   );
 }
