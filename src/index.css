@@ -591,6 +591,13 @@
     color: CanvasText;
     background: none;
   }
+
+  /* Keep the uploaded black wordmark visible against dark system palettes. */
+  .public-site .header-wide-mark {
+    forced-color-adjust: none;
+    mix-blend-mode: normal;
+    background-color: #fff;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
