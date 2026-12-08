@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link, Navigate, useSearchParams } from 'react-router-dom';
 import {
-  BatteryCharging, Palette, Check, MessageCircle, CalendarCheck, Sparkles, Phone,
+  BatteryCharging, Gauge, MapPin, MessageCircle, CalendarCheck, Phone,
 } from 'lucide-react';
 import { SEO } from '@/components/common/SEO';
 import { Reveal } from '@/components/common/Reveal';
@@ -12,7 +12,6 @@ import { RouteLoader } from '@/components/ui/Loading';
 import { ScooterDetailsSkeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ScooterGallery } from '@/features/scooters/ScooterGallery';
-import { PremiumPerksStrip } from '@/components/sections/PremiumPerks';
 import { EMICalculator } from '@/features/emi/EMICalculator';
 import { TestRideForm } from '@/features/leads/TestRideForm';
 import { VariantSelector } from '@/features/scooters/VariantSelector';
@@ -22,12 +21,12 @@ import { useFinance } from '@/context/FinanceSettingsContext';
 import { getAllValueBadges } from '@/lib/valueBadges';
 import { useAsync } from '@/hooks/useAsync';
 import { formatINR } from '@/lib/utils';
-import { formatVariantNames, resolveInitialVariantId, withVariant } from '@/lib/scooterVariants';
-import { summarizePack } from '@/lib/batteryPack';
+import { resolveInitialVariantId, withVariant } from '@/lib/scooterVariants';
+import { getModelDetailFacts, knownDetailText } from '@/lib/modelDetailFacts';
 import { resolveLegacyScooterId } from '@/lib/legacyScooters';
 import { STOCK_LABELS } from '@/data/scooters';
 import { isScooterIndexable } from '@/data/seoReady';
-import { whatsappUrl, batteryUpgradeWhatsappMessage, telUrl } from '@/config/site';
+import { whatsappUrl, telUrl } from '@/config/site';
 import { useSite } from '@/context/SiteSettingsContext';
 import { useLocale } from '@/context/LocaleContext';
 import { trackEvent, EVENT } from '@/lib/tracking';
@@ -44,11 +43,14 @@ import { useSaleOffers } from '@/context/SaleOffersContext';
 import { SalePriceStack } from '@/components/common/SaleMark';
 import { getVerifiedStartingPrice, hasVerifiedPackPrices } from '@/lib/verifiedPricing';
 
-function Spec({ label, value }) {
+function Spec({ label, value, icon: Icon }) {
   return (
-    <div className="flex items-baseline justify-between gap-6 border-b border-line py-3">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{label}</p>
-      <p className="text-right text-sm font-medium text-ink">{value || '—'}</p>
+    <div className="flex min-w-0 flex-col gap-2 rounded-xl border border-sky-100 bg-white p-3 sm:p-4">
+      <dt className="flex min-w-0 items-center gap-2 text-xs font-semibold leading-snug text-slate-700">
+        <Icon size={16} aria-hidden="true" className="shrink-0 text-sky-800" />
+        <span>{label}</span>
+      </dt>
+      <dd className="break-words font-display text-lg font-medium leading-tight text-slate-950 sm:text-xl">{value}</dd>
     </div>
   );
 }
@@ -70,7 +72,7 @@ export default function ScooterDetails() {
 
 function ScooterDetailsPage({ id, initialVariantId }) {
   const { site } = useSite();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const [, setSearchParams] = useSearchParams();
   const { data: scooter, loading } = useAsync(() => getScooterById(id), [id]);
   const { data: reviews } = useAsync(() => getApprovedReviews(), []);
@@ -94,11 +96,6 @@ function ScooterDetailsPage({ id, initialVariantId }) {
   }, [scooter, initialVariantId, batteryRevision]);
 
   const display = scooter ? withVariant(scooter, variantId) : null;
-  const packNames = scooter ? formatVariantNames(scooter) : null;
-  const packEnergy = display
-    ? summarizePack(display.selectedVariant || display)
-    : null;
-
   const handleVariantChange = (nextId) => {
     setVariantId(nextId);
     setSearchParams(
@@ -135,6 +132,16 @@ function ScooterDetailsPage({ id, initialVariantId }) {
     );
   }
 
+  const facts = getModelDetailFacts(scooter, display);
+  const bn = locale === 'bn';
+  const number = new Intl.NumberFormat(bn ? 'bn-IN' : 'en-IN', { maximumFractionDigits: 2 });
+  const specs = [
+    { id: 'range', value: facts.range, unit: bn ? 'কিমি' : 'km', label: t('pdp.range'), icon: MapPin },
+    { id: 'speed', value: facts.topSpeed, unit: bn ? 'কিমি/ঘণ্টা' : 'km/h', label: t('pdp.topSpeed'), icon: Gauge },
+    { id: 'capacity', value: facts.capacity, unit: 'Ah', label: t('pdp.batteryCapacity'), icon: BatteryCharging },
+  ].filter(({ value }) => value !== null);
+  const colours = [...new Set((Array.isArray(scooter.colors) ? scooter.colors : []).map(knownDetailText).filter(Boolean))];
+  const description = knownDetailText(scooter.description);
   const priceQuote = quote(display.price, scooter.id);
   const pricingVerified = display.invalidVariantSelection ? false : display.selectedVariant
     ? hasVerifiedPackPrices(scooter) && Number(display.price) > 0
@@ -150,7 +157,6 @@ function ScooterDetailsPage({ id, initialVariantId }) {
   const packLabel = display.selectedVariant ? ` — ${display.selectedVariant.name}` : '';
   const quotedPrice = priceForMessage ? ` (${priceForMessage})` : '';
   const waMessage = `Hi BISWAJIT POWER HUB, I'm interested in the ${scooter.name}${packLabel}${quotedPrice}. Please share more details.`;
-  const batteryUpgradeWaMessage = batteryUpgradeWhatsappMessage(scooter.name);
 
   const productSchema = buildScooterProductSchema(scooter, { reviews, site, offers: saleOffers });
   const detailSeo = buildModelSeo(scooter, SCOOTER_SEO[scooter.id] || {
@@ -240,62 +246,19 @@ function ScooterDetailsPage({ id, initialVariantId }) {
               showPrices={hasVerifiedPackPrices(scooter)}
             />
 
-            <div className="mt-6 min-w-0 sm:mt-7">
-              {pricingVerified
-                ? <EMICalculator price={display.price} settings={settings} scooterId={scooter.id} />
-                : <p className="rounded-xl bg-[#f4f5ef] p-4 text-sm leading-relaxed text-muted">{t('pdp.priceUnavailable')}</p>}
-            </div>
-
-            {/* Specs + colours — top of purchase decision area */}
-            <div className="mt-6 sm:mt-7">
-              <h2 className="break-words font-display text-xl font-normal tracking-tight text-ink sm:text-2xl">{t('pdp.specs')}</h2>
-              <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 sm:gap-x-10">
-                <Spec label={t('pdp.batteryType')} value={display.batteryType} />
-                {display.batteryWarranty && (
-                  <Spec label={t('pdp.batteryWarranty')} value={display.batteryWarranty} />
-                )}
-                <Spec label={t('pdp.batteryCapacity')} value={display.batteryCapacity} />
-                {packEnergy?.kwh != null && (
-                  <Spec
-                    label="Pack energy"
-                    value={[
-                      packEnergy.wh != null ? `${Math.round(packEnergy.wh)} Wh` : null,
-                      `${packEnergy.kwh} kWh`,
-                    ].filter(Boolean).join(' · ')}
-                  />
-                )}
-                <Spec label={t('pdp.range')} value={`${display.range} km`} />
-                <Spec label={t('pdp.topSpeed')} value={`${display.topSpeed} km/h`} />
-                <Spec label={t('pdp.charging')} value={display.chargingTime} />
-                <Spec label={t('pdp.motor')} value={display.motor} />
-                <Spec label={t('pdp.weight')} value={display.weight} />
-                <Spec label={t('pdp.load')} value={display.loadCapacity} />
-                <Spec label={t('pdp.warranty')} value={display.warranty} />
-              </div>
-            </div>
-
-            {scooter.colors?.length > 0 && (
-              <div className="mt-6">
-                <h3 className="flex items-center gap-2 font-display text-2xl font-normal tracking-tight text-ink">
-                  <Palette className="h-5 w-5 text-brand-500" /> {t('pdp.colours')}
-                </h3>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {scooter.colors.map((c) => (
-                    <span key={c} className="break-words rounded-full bg-[#F6F7F4] px-3 py-2 text-sm font-medium text-body sm:px-4">
-                      {c}
-                    </span>
-                  ))}
-                </div>
-              </div>
+            {facts.selectedBatteryWarranty && (
+              <p className="mt-3 break-words rounded-xl bg-sky-50 px-3 py-2 text-xs leading-relaxed text-slate-700">
+                <strong>{t('pdp.batteryWarranty')}:</strong> {facts.selectedBatteryWarranty}
+              </p>
             )}
 
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
               <Button
                 variant="dealerPrimary"
-                size="lg"
+                size="md"
                 icon={CalendarCheck}
                 fullWidth
-                className="sm:flex-1"
+                className="col-span-2 min-h-12 min-w-0 sm:col-span-1"
                 onClick={() => setTestRideOpen(true)}
               >
                 {t('cta.testRide')}
@@ -304,10 +267,10 @@ function ScooterDetailsPage({ id, initialVariantId }) {
                 href={telUrl(undefined, site)}
                 target="_self"
                 variant="dealerSecondary"
-                size="lg"
+                size="md"
                 icon={Phone}
                 fullWidth
-                className="sm:flex-1"
+                className="min-h-12 min-w-0"
                 onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'scooter-detail', scooterId: scooter.id })}
               >
                 {t('cta.callShowroom')}
@@ -315,140 +278,62 @@ function ScooterDetailsPage({ id, initialVariantId }) {
               <Button
                 href={whatsappUrl(waMessage, site)}
                 variant="whatsapp"
-                size="lg"
+                size="md"
                 icon={MessageCircle}
                 fullWidth
-                className="!rounded-dealer sm:flex-1"
+                className="!rounded-dealer min-h-12 min-w-0"
                 onClick={() => trackEvent(EVENT.WHATSAPP_CLICK, { from: 'scooter-detail', scooterId: scooter.id })}
               >
                 {t('cta.whatsapp')}
               </Button>
             </div>
 
-            <p className="mt-7 break-words text-sm leading-relaxed text-muted sm:mt-8 sm:text-base sm:text-body">
-              {scooter.description}
-            </p>
-            <div className="mt-5 space-y-5 text-xs leading-relaxed text-muted sm:mt-6 sm:space-y-6 sm:text-sm sm:text-body md:text-base">
-              <div>
-                <h2 className="font-display text-lg font-normal tracking-tight text-ink/80 sm:text-2xl sm:text-ink">
-                  Why riders in Berhampore choose the {scooter.name}
-                </h2>
-                <p className="mt-2 sm:mt-3">
-                  The {scooter.name} is one of the most requested low-speed electric scooters at Biswajit
-                  Power Hub in Berhampore, Murshidabad. Eligible units need no driving licence and no RTO
-                  registration, charge at home for roughly ₹0.30–₹0.50 per km, and include 3 free servicing
-                  plus 1 year motor &amp; controller warranty. Visit Chunakhali Bus Stand for a free test
-                  ride, EMI guidance, and spare-parts support for your scooter.
-                </p>
-                <p className="mt-2 sm:mt-3">
-                  Compare all options on our{' '}
-                  <Link to="/best-electric-scooters-berhampore" className="font-semibold text-brand-600 hover:underline">
-                    best electric scooters in Berhampore
-                  </Link>{' '}
-                  page, explore{' '}
-                  <Link to="/battery-upgrade-berhampore" className="font-semibold text-brand-600 hover:underline">
-                    battery upgrades
-                  </Link>{' '}
-                  if you need more range, or browse{' '}
-                  <Link to="/scooters" className="font-semibold text-brand-600 hover:underline">
-                    all scooters
-                  </Link>
-                  . Call 096355 05436 before you visit to confirm colour and stock across Murshidabad.
-                </p>
-              </div>
-              <div>
-                <h2 className="font-display text-lg font-normal tracking-tight text-ink/80 sm:text-2xl sm:text-ink">
-                  Price, range &amp; showroom support in Murshidabad
-                </h2>
-                <p className="mt-2 sm:mt-3">
-                  {pricingVerified
-                    ? `On-road pricing for the ${scooter.name} ${priceQuote.onSale ? `is ${formatINR(priceQuote.sale)} (was ${formatINR(priceQuote.list)})` : `is ${formatINR(display.price)}`} for this pack.`
-                    : `Ask our team for today’s ${scooter.name} ${display.selectedVariant?.name || 'battery-pack'} price.`}{' '}
-                  Typical range is about {display.range} km per charge with a top speed of{' '}
-                  {display.topSpeed} km/h — ideal for Berhampore town rides and many Murshidabad daily
-                  routes. Our team explains battery pack options
-                  {packNames ? ` (${packNames})` : ''} where available, fits genuine
-                  spare parts, and never rushes a decision. {site.hours?.summaryShort || 'Open all days 9 AM–8:30 PM'}.
-                </p>
-              </div>
+            <div className="mt-6 min-w-0 sm:mt-7">
+              {pricingVerified
+                ? <EMICalculator price={display.price} settings={settings} scooterId={scooter.id} />
+                : <p className="rounded-xl bg-[#f4f5ef] p-4 text-sm leading-relaxed text-muted">{t('pdp.priceUnavailable')}</p>}
             </div>
 
-            <PremiumPerksStrip />
-
-            {/* Battery upgrade */}
-            <div className="mt-8 border-t border-line pt-6">
-              <div className="flex items-start gap-3 sm:gap-4">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-ink">
-                  <BatteryCharging className="h-5 w-5" strokeWidth={1.8} />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <h3 className="font-display text-lg font-normal tracking-tight text-ink">{t('pdp.moreRange')}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-body">
-                    Increase mileage with a higher AH battery — custom modifications tailored to your daily riding needs.
-                  </p>
-                  <ul className="mt-3 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                    {[
-                      'Higher AH battery options',
-                      'Custom modification available',
-                      'Extended range on the same model',
-                      'Expert fitting at our showroom',
-                    ].map((item) => (
-                      <li key={item} className="flex items-start gap-2 text-xs text-body sm:text-sm">
-                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-500" strokeWidth={2.5} />
-                        {item}
-                      </li>
+            {(specs.length > 0 || colours.length > 0) && (
+              <section className="mt-6 rounded-2xl bg-gradient-to-br from-sky-50 to-teal-50 p-3 sm:mt-7 sm:p-4" aria-labelledby="model-specs-title">
+                <h2 id="model-specs-title" className="font-display text-xl font-normal tracking-tight text-ink sm:text-2xl">
+                  {t('pdp.specs')}
+                </h2>
+                {specs.length > 0 && (
+                  <dl className="mt-3 grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,6.75rem),1fr))] gap-2">
+                    {specs.map(({ id, label, value, unit, icon }) => (
+                      <Spec key={id} label={label} value={`${number.format(value)} ${unit}`} icon={icon} />
                     ))}
-                  </ul>
-                  <Button
-                    href={whatsappUrl(batteryUpgradeWaMessage, site)}
-                    variant="whatsapp"
-                    size="md"
-                    icon={MessageCircle}
-                    className="mt-4 !rounded-dealer"
-                    onClick={() => trackEvent(EVENT.WHATSAPP_CLICK, { from: 'battery-upgrade', scooterId: scooter.id })}
-                  >
-                    {t('pdp.contactMore')}
-                  </Button>
-                </div>
+                  </dl>
+                )}
+                {colours.length > 0 && (
+                  <div className="mt-3">
+                    <h3 className="text-xs font-semibold text-slate-700">{t('pdp.colours')}</h3>
+                    <ul className="mt-2 flex flex-wrap gap-1.5" role="list">
+                      {colours.map((colour) => (
+                        <li key={colour} className="break-words rounded-full border border-sky-100 bg-white px-2.5 py-1 text-xs font-medium text-slate-800">
+                          {colour}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </section>
+            )}
+
+            <div className="mt-6 border-t border-line pt-4 text-sm leading-relaxed text-body">
+              {description && <p className="mb-3 break-words">{description}</p>}
+              <div className="flex flex-wrap gap-x-4 gap-y-1">
+                <Link to="/scooters" className="inline-flex min-h-11 items-center font-semibold text-brand-800 underline underline-offset-4">
+                  {t('nav.scooters')}
+                </Link>
+                <Link to="/battery-upgrade-berhampore" className="inline-flex min-h-11 items-center font-semibold text-brand-800 underline underline-offset-4">
+                  {t('pdp.moreRange')}
+                </Link>
               </div>
             </div>
             </div>
           </Reveal>
-        </div>
-
-        {/* Features */}
-        <div className="mt-14 min-w-0">
-          <div>
-            <h3 className="flex items-center gap-2 font-display text-2xl font-normal tracking-tight text-ink">
-              <Sparkles className="h-5 w-5 text-brand-500" /> {t('pdp.features')}
-            </h3>
-            <ul className="mt-4 grid grid-cols-1 gap-3">
-              {scooter.features?.map((f) => (
-                <li key={f} className="flex items-start gap-2.5 break-words text-sm text-body">
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[#3F6B12]">
-                    <Check className="h-3.5 w-3.5" strokeWidth={3} />
-                  </span>
-                  {f}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {scooter.benefits?.length > 0 && (
-            <div className="mt-8 rounded-[28px] bg-[#F6F7F4] p-6">
-              <h3 className="font-display text-2xl font-normal tracking-tight text-ink">Why Riders Love It</h3>
-              <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {scooter.benefits.map((b) => (
-                  <li key={b} className="flex items-start gap-2.5 break-words text-sm font-medium text-body">
-                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink text-white">
-                      <Check className="h-3.5 w-3.5" strokeWidth={3} />
-                    </span>
-                    {b}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
         </div>
       </div>
 
