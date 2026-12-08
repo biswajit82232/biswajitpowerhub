@@ -109,6 +109,11 @@ export function validateCatalogDraft(workspace, { forPublish = false } = {}) {
 
 export const STOCK_SORT_ORDER = { in_stock: 0, low_stock: 1, out_of_stock: 2 };
 
+/** Low-stock still means sellable; only out-of-stock batteries are unavailable. */
+export function isBatteryAvailable(battery) {
+  return Boolean(battery && battery.stockStatus !== 'out_of_stock');
+}
+
 export function calculateBundlePrice(model, battery) {
   const base = Number(model?.basePrice);
   const pack = Number(battery?.price);
@@ -126,7 +131,7 @@ export function publishedCatalogToScooters(payload) {
     .map((model) => {
       const variants = model.compatibleBatteryIds
         .map((id) => batteryById.get(id))
-        .filter((battery) => battery && battery.stockStatus === 'in_stock')
+        .filter(isBatteryAvailable)
         .map((battery) => {
           const totalPrice = calculateBundlePrice(model, battery);
           return {
@@ -145,7 +150,8 @@ export function publishedCatalogToScooters(payload) {
             catalogId: battery.id,
           };
         })
-        .filter((variant) => Number.isSafeInteger(variant.price) && variant.price > 0);
+        .filter((variant) => Number.isSafeInteger(variant.price) && variant.price > 0)
+        .sort((a, b) => a.price - b.price || a.id.localeCompare(b.id));
       const startingPrice = variants.length ? Math.min(...variants.map((variant) => variant.price)) : null;
       return {
         id: model.id,

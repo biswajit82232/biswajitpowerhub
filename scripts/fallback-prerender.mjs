@@ -23,6 +23,7 @@ import { resolveVerifiedListPrices } from '../src/lib/verifiedPricing.js';
 import { loadEnv } from './load-env.mjs';
 import { getComponentTotals, normalizeComponentPricing } from '../src/lib/componentPricing.js';
 import { publishedCatalogToScooters } from '../src/lib/catalogWorkspace.js';
+import { HERO_IMAGE, heroImageSources } from '../src/lib/imageCdn.js';
 
 const loadedEnv = loadEnv();
 for (const [k, v] of Object.entries(loadedEnv)) {
@@ -657,56 +658,24 @@ async function fetchHeroImageUrlForBuild() {
   return null;
 }
 
-function optimizeStorageUrl(src, width, quality, height) {
-  const OBJECT = '/storage/v1/object/public/';
-  const RENDER = '/storage/v1/render/image/public/';
-  if (!src || !src.includes(OBJECT)) return src;
-  const base = src.replace(OBJECT, RENDER);
-  const params = new URLSearchParams({
-    width: String(width),
-    quality: String(quality),
-    height: String(height),
-    resize: 'cover',
-  });
-  return `${base}${base.includes('?') ? '&' : '?'}${params.toString()}`;
+/** Homepage preload and visible hero share the runtime's uncropped renditions. */
+function heroResponsiveAttrs(sources, preload = false) {
+  if (!sources.srcSet) return '';
+  const prefix = preload ? 'image' : '';
+  return ` ${prefix}srcset="${escapeHtml(sources.srcSet)}" ${prefix}sizes="${escapeHtml(sources.sizes)}"`;
 }
 
-/** Build <link rel=preload> for homepage hero (discoverable before JS). */
 function heroPreloadTags(heroUrl) {
-  if (!heroUrl) return '';
-  const widths = [480, 640, 960, 1280];
-  const baseW = 960;
-  const baseH = 420;
-  const quality = 58;
-  const primary = 480;
-  const href = optimizeStorageUrl(heroUrl, primary, quality, Math.round((baseH / baseW) * primary));
-  const srcSet = widths
-    .map((w) => {
-      const h = Math.round((baseH / baseW) * w);
-      return `${optimizeStorageUrl(heroUrl, w, quality, h)} ${w}w`;
-    })
-    .join(', ');
-  const safeHref = escapeHtml(href);
-  const safeSrcSet = escapeHtml(srcSet);
-  return `    <link rel="preload" as="image" href="${safeHref}" imagesrcset="${safeSrcSet}" imagesizes="100vw" fetchpriority="high" />\n`;
+  const sources = heroImageSources(heroUrl);
+  if (!sources.href) return '';
+  return `    <link rel="preload" as="image" href="${escapeHtml(sources.href)}"${heroResponsiveAttrs(sources, true)} fetchpriority="high" />\n`;
 }
 
 /** Early visible LCP image in static HTML (replaced when React mounts). */
 function heroLcpImg(heroUrl) {
-  if (!heroUrl) return '';
-  const widths = [480, 640, 960];
-  const baseW = 960;
-  const baseH = 420;
-  const quality = 58;
-  const primary = 480;
-  const href = optimizeStorageUrl(heroUrl, primary, quality, Math.round((baseH / baseW) * primary));
-  const srcSet = widths
-    .map((w) => {
-      const h = Math.round((baseH / baseW) * w);
-      return `${optimizeStorageUrl(heroUrl, w, quality, h)} ${w}w`;
-    })
-    .join(', ');
-  return `<img src="${escapeHtml(href)}" srcset="${escapeHtml(srcSet)}" sizes="100vw" width="960" height="420" alt="Biswajit Power Hub electric scooter showroom at Chunakhali Bus Stand Berhampore Murshidabad" fetchpriority="high" decoding="async" style="width:100%;aspect-ratio:16/7;object-fit:cover;object-position:center;display:block;min-height:220px;background:#e8eef5" />`;
+  const sources = heroImageSources(heroUrl);
+  if (!sources.href) return '';
+  return `<img src="${escapeHtml(sources.href)}"${heroResponsiveAttrs(sources)} width="${HERO_IMAGE.baseWidth}" height="${HERO_IMAGE.baseHeight}" alt="Biswajit Power Hub electric scooter showroom at Chunakhali Bus Stand Berhampore Murshidabad" fetchpriority="high" decoding="async" style="display:block;width:100%;height:auto;object-fit:contain;background:#e9f6fb" />`;
 }
 
 async function buildNoindexCatalogRoutes(scooters) {

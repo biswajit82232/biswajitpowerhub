@@ -5,6 +5,7 @@ import {
   EMPTY_CATALOG_WORKSPACE,
   calculateBundlePrice,
   isMissingCatalogPublicationTableError,
+  isBatteryAvailable,
   normalizeCatalogWorkspace,
   publishedCatalogToScooters,
   validateCatalogDraft,
@@ -18,7 +19,7 @@ import { emiFrom } from '../src/lib/finance.js';
 
 const fixture = {
   models: [
-    { id: 'city-runner', name: 'City Runner', basePrice: 32000, stockStatus: 'in_stock', compatibleBatteryIds: ['standard-48v', 'long-range'], specs: {} },
+    { id: 'city-runner', name: 'City Runner', basePrice: 32000, stockStatus: 'in_stock', compatibleBatteryIds: ['standard-48v', 'long-range', 'low-stock-pack', 'sold-out'], specs: {} },
     { id: 'hill-rider', name: 'Hill Rider', basePrice: 41000, stockStatus: 'out_of_stock', compatibleBatteryIds: ['standard-48v'], specs: {} },
   ],
   batteries: [
@@ -59,17 +60,43 @@ test('new private workspace starts empty and does not import the legacy catalog'
   assert.equal(isMissingCatalogPublicationTableError({ code: '42501' }), false);
 });
 
-test('published projection adds one chosen compatible in-stock battery exactly once', () => {
+test('published projection adds selected in-stock and low-stock batteries, excluding out-of-stock packs', () => {
   assert.equal(calculateBundlePrice(fixture.models[0], fixture.batteries[0]), 41000);
   const scooters = publishedCatalogToScooters(fixture);
   assert.deepEqual(scooters.map(({ id }) => id), ['city-runner', 'hill-rider']);
   assert.deepEqual(scooters[0].variants.map(({ id, price }) => [id, price]), [
-    ['standard-48v', 41000], ['long-range', 47000],
+    ['standard-48v', 41000], ['low-stock-pack', 44000], ['long-range', 47000],
   ]);
-  assert.equal(scooters[0].variants.some(({ id }) => id === 'low-stock-pack'), false);
+  assert.equal(isBatteryAvailable(fixture.batteries[2]), true);
+  assert.equal(isBatteryAvailable(fixture.batteries[3]), false);
+  assert.equal(scooters[0].variants.some(({ id }) => id === 'sold-out'), false);
   assert.equal(scooters[1].stock, 'out_of_stock');
   assert.equal(scooters[0].price, 41000);
   assert.equal(scooters[0].basePrice, 32000);
+});
+
+test('a lowest-priced low-stock pack is the default selection, From price, and verified structured-data input', async () => {
+  const lowStockFirst = publishedCatalogToScooters({
+    models: [{ ...fixture.models[0], compatibleBatteryIds: ['low-stock-pack', 'standard-48v'] }],
+    batteries: fixture.batteries.map((battery) => battery.id === 'low-stock-pack' ? { ...battery, price: 8000 } : battery),
+  })[0];
+  assert.equal(lowStockFirst.variants[0].id, 'low-stock-pack');
+  assert.equal(getVariantById(lowStockFirst, null).id, 'low-stock-pack');
+  assert.equal(getStartingPrice(lowStockFirst), 40000);
+  assert.equal(getVerifiedStartingPrice(lowStockFirst), 40000);
+  const { resolveVerifiedListPrices } = await import('../src/lib/verifiedPricing.js');
+  assert.deepEqual(resolveVerifiedListPrices(lowStockFirst), [40000, 41000]);
+
+  const [admin, prerender] = await Promise.all([
+    readFile(new URL('../src/pages/admin/Inventory.jsx', import.meta.url), 'utf8'),
+    readFile(new URL('../scripts/fallback-prerender.mjs', import.meta.url), 'utf8'),
+  ]);
+  assert.match(admin, /isBatteryAvailable\(battery\)/);
+  assert.match(admin, /Selected In stock and Low stock batteries are offered to buyers/);
+  assert.match(admin, /still selectable/);
+  assert.match(admin, /batteries\.filter\(isBatteryAvailable\)/);
+  assert.match(prerender, /const listPrices = resolveVerifiedListPrices\(live\)/);
+  assert.match(prerender, /const availability = stockStatus === 'out_of_stock'/);
 });
 
 test('pack selection, starting price and verified price share the published totals', () => {
@@ -78,7 +105,7 @@ test('pack selection, starting price and verified price share the published tota
   assert.equal(getVerifiedStartingPrice(model), 41000);
   assert.equal(withVariant(model, 'long-range').price, 47000);
   assert.equal(getVariantById(model, 'sold-out'), null);
-  const invalidSelection = withVariant(model, 'low-stock-pack');
+  const invalidSelection = withVariant(model, 'sold-out');
   assert.equal(invalidSelection.price, null, 'unknown/unavailable selection must not quote another pack');
   assert.equal(invalidSelection.askPrice, true);
   assert.equal(getVerifiedStartingPrice(invalidSelection), null);

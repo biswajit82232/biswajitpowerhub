@@ -25,9 +25,8 @@ export const SELECTED_GOOGLE_REVIEWS = [
   },
 ];
 
-export function buildGoogleReviewsWidgetDocument(autoplay = '4') {
-  const safeAutoplay = autoplay === '0' ? '0' : '4';
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;background:transparent;font:16px system-ui,sans-serif;color:#f8faf7}body{min-height:100px}#rotf-root{width:100%;min-height:100px}</style></head><body><div id="rotf-root"></div><script>
+export function buildGoogleReviewsWidgetDocument() {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;background:transparent;font:16px system-ui,sans-serif;color:#173449}body{min-height:100px}#rotf-root{width:100%;min-height:100px}</style></head><body><div id="rotf-root"></div><script>
     const root=document.getElementById('rotf-root');
     let sent=false;
     const signal=(type)=>{if(!sent){sent=true;parent.postMessage({source:'bph-reviews-widget',type},'*')}};
@@ -37,9 +36,9 @@ export function buildGoogleReviewsWidgetDocument(autoplay = '4') {
     const script=document.createElement('script');
     script.src='https://www.replyonthefly.com/widget/reviews.js'; script.async=true;
     script.setAttribute('data-place-id','${GOOGLE_REVIEWS_PLACE_ID}');
-    script.setAttribute('data-layout','slider'); script.setAttribute('data-theme','dark');
+    script.setAttribute('data-layout','slider'); script.setAttribute('data-theme','light');
     script.setAttribute('data-min-rating','4'); script.setAttribute('data-size','3');
-    script.setAttribute('data-autoplay','${safeAutoplay}');
+    script.setAttribute('data-autoplay','0');
     script.onload=()=>setTimeout(()=>{if(hasWidget())signal('ready');else signal('empty')},2500);
     script.onerror=()=>signal('error'); root.appendChild(script);
     setTimeout(()=>signal('timeout'),10000);

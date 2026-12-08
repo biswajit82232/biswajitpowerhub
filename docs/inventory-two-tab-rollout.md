@@ -16,7 +16,7 @@ The migration is additive. It adds one private draft row, immutable publication 
 1. Add each model with its scooter-only whole-rupee price, current availability, and only the compatible battery ids. Prices are required; no legacy prices are inferred. Before creating a model, set its slug to the current canonical product slug when that model's existing public URL must continue to work. Slugs are locked after creation.
 2. Add each battery once with its battery-only whole-rupee price and availability.
 3. Save Draft and reload to confirm the durable server revision. Resolve any revision conflict by reloading and reviewing the other Admin's saved changes.
-4. Compare every model's displayed bundle preview with the intended totals. A public bundle adds a compatible battery marked **In stock** exactly once. Low-stock, out-of-stock, and unselected batteries are not offered. A model without an in-stock selected battery has no numeric customer price.
+4. Compare every model's displayed bundle preview with the intended totals. A public bundle adds a selected compatible battery marked **In stock** or **Low stock** exactly once. **Low stock** remains selectable while any units are available. **Out of stock** and unselected batteries are not offered. A model without an available selected battery has no numeric customer price.
 5. Review optional model details, image URLs, stock, compatibility, and every price before publish.
 
 ## Explicit cutover

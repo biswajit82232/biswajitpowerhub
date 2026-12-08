@@ -41,7 +41,7 @@ export function DealerProductCard({ scooter, imageOverride, tags = [], className
 
   return (
     <article
-      className={cn('flex h-full flex-col bg-white text-left', className)}
+      className={cn('dealer-product-card flex h-full flex-col bg-white text-center', className)}
     >
       <Link to={`/scooters/${scooter.id}`} className="relative block bg-white px-2 pt-2">
         <ScooterImage
@@ -78,21 +78,21 @@ export function DealerProductCard({ scooter, imageOverride, tags = [], className
         )}
       </Link>
 
-      <div className="flex flex-1 flex-col border-t border-line px-1 pb-6 pt-4">
+      <div className="flex flex-1 flex-col items-center border-t border-line px-2 pb-6 pt-4">
         <h3 className="font-display text-2xl font-normal tracking-tight text-ink">
           {scooter.name}
         </h3>
         {pricingVerified ? (
           <>
             <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">{t('card.starting')}</p>
-            <SalePriceStack quote={priceQuote} size="md" align="start" />
+            <SalePriceStack quote={priceQuote} size="md" align="center" />
           </>
         ) : <p className="mt-3 text-sm font-semibold text-muted">{t('pdp.priceUnavailable')}</p>}
         <p className="mt-2 text-sm text-body">
           {range} · {topSpeed} km/h
         </p>
         {pricingVerified && <p className="mt-1 text-xs font-semibold text-[#3F6B12]">{t('card.emiFrom', { amount: formatINR(emi) })}</p>}
-        <div className="mt-5">
+        <div className="mt-auto flex justify-center pt-5">
           <Button to={`/scooters/${scooter.id}`} variant="dealerPrimary" size="sm">
             {t('card.viewMore')}
           </Button>

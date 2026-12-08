@@ -13,6 +13,7 @@ import { ScooterImage } from '@/components/common/ScooterImage';
 import { formatINR } from '@/lib/utils';
 import {
   calculateBundlePrice,
+  isBatteryAvailable,
   isSafeCatalogImageUrl,
   normalizeCatalogWorkspace,
   publishedCatalogToScooters,
@@ -122,7 +123,7 @@ function CatalogEntryForm({ kind, initial, workspace, onSave, onCancel, onDelete
 
       {isModel ? (
         <>
-          <Field label="Compatible batteries" hint="Only selected batteries marked In stock are offered to buyers. Nothing is auto-added.">
+          <Field label="Compatible batteries" hint="Selected In stock and Low stock batteries are offered to buyers. Out of stock batteries stay unavailable. Nothing is auto-added.">
             {workspace.batteries.length ? (
               <div className="grid gap-2 sm:grid-cols-2">
                 {workspace.batteries.map((battery) => (
@@ -134,7 +135,7 @@ function CatalogEntryForm({ kind, initial, workspace, onSave, onCancel, onDelete
                     }} />
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold text-heading">{battery.name}</span>
-                      <span className="block text-xs text-muted">{formatINR(Number(battery.price) || 0)} · {STOCK_BADGE[battery.stockStatus]?.[0]}</span>
+                    <span className="block text-xs text-muted">{formatINR(Number(battery.price) || 0)} · {STOCK_BADGE[battery.stockStatus]?.[0]}{battery.stockStatus === 'low_stock' ? ' · still selectable' : ''}</span>
                     </span>
                   </label>
                 ))}
@@ -148,7 +149,7 @@ function CatalogEntryForm({ kind, initial, workspace, onSave, onCancel, onDelete
                 {workspace.batteries.filter((battery) => value.compatibleBatteryIds.includes(battery.id)).map((battery) => (
                   <li key={battery.id} className="flex flex-wrap items-center justify-between gap-2">
                     <span>{Number(value.basePrice) > 0 ? formatINR(Number(value.basePrice)) : 'Scooter price not entered'} + {formatINR(Number(battery.price) || 0)} · {battery.name}</span>
-                    <strong className="text-brand-800">{battery.stockStatus !== 'in_stock' ? 'Ask price · pack not in stock' : calculateBundlePrice(value, battery) == null ? 'Enter scooter price' : formatINR(calculateBundlePrice(value, battery))}</strong>
+                    <strong className="text-brand-800">{!isBatteryAvailable(battery) ? 'Ask price · pack not in stock' : calculateBundlePrice(value, battery) == null ? 'Enter scooter price' : formatINR(calculateBundlePrice(value, battery))}</strong>
                   </li>
                 ))}
               </ul>
@@ -194,7 +195,7 @@ function CatalogEntryForm({ kind, initial, workspace, onSave, onCancel, onDelete
 
 function pricePreview(model, workspace) {
   const batteries = workspace.batteries.filter((battery) => model.compatibleBatteryIds.includes(battery.id));
-  const available = batteries.filter((battery) => battery.stockStatus === 'in_stock');
+  const available = batteries.filter(isBatteryAvailable);
   if (!available.length) return null;
   const totals = available.map((battery) => calculateBundlePrice(model, battery)).filter(Number.isFinite);
   return totals.length ? Math.min(...totals) : null;

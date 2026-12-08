@@ -33,10 +33,10 @@ export function RouteLoader({ children, className, label = 'Loading page' }) {
       aria-busy="true"
       aria-label={label}
     >
-      <PageLoader />
-      {children ?? (
-        <div className="flex items-center justify-center py-24">
-          <Spinner size={28} />
+      {children ? <><PageLoader />{children}</> : (
+        <div className="public-route-progress" role="status">
+          <span className="sr-only">{label}</span>
+          <span aria-hidden="true" />
         </div>
       )}
     </div>
