@@ -21,7 +21,9 @@ import {
   breadcrumbList,
   faqPageSchema,
 } from '@/lib/schemaHelpers';
-import { buildSiteFaqs, formatCatalogFromPrice } from '@/lib/catalogCopy';
+import { buildSiteFaqs, catalogMinPrice } from '@/lib/catalogCopy';
+import { lowestHomepageEmi } from '@/lib/finance';
+import { formatINR } from '@/lib/utils';
 import { SITE_FAQS } from '@/data/seoContent';
 import { getHomepageHeroOffers } from '@/lib/offerValidity';
 
@@ -36,7 +38,9 @@ export default function Home() {
   const { settings: financeSettings } = useFinance();
   const { offers: saleOffers } = useSaleOffers();
   const catalog = allScooters || [];
-  const fromPrice = formatCatalogFromPrice(allScooters || [], saleOffers) || '';
+  const startingPrice = catalogMinPrice(allScooters || [], saleOffers);
+  const fromPrice = startingPrice == null ? '' : formatINR(startingPrice);
+  const startingEmi = lowestHomepageEmi(startingPrice, financeSettings);
   const faqs = buildSiteFaqs(site.faqs?.length ? site.faqs : SITE_FAQS, catalog, saleOffers);
 
   const heroSrc = photos?.hero?.url || financeSettings?.heroImageUrl || photos?.gallery?.find((photo) => photo?.url)?.url || null;
@@ -122,6 +126,7 @@ export default function Home() {
       <HeroCarousel
         heroImageUrl={heroSrc}
         fromPrice={fromPrice}
+        startingEmi={startingEmi}
         offers={heroOffers}
       />
       <HomeGrab />

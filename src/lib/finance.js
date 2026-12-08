@@ -63,3 +63,25 @@ export function emiFrom({ price, annualRate, tenureMonths, downPaymentPct, setti
     fileCharges: merged.fileCharges,
   }).emi;
 }
+
+
+/** Lowest estimate across saved tenures at the showroom's standard down payment. */
+export function lowestHomepageEmi(price, settings) {
+  if (!settings?.estimateVerified || !Number.isFinite(price) || price <= 0) return null;
+  const { downPaymentPct, interestRate: annualRate, tenureOptions, fileCharges } = settings;
+  if (!Number.isFinite(downPaymentPct) || downPaymentPct < 0 || downPaymentPct >= 100 ||
+      !Number.isFinite(annualRate) || annualRate < 0 ||
+      !Number.isFinite(fileCharges) || fileCharges < 0 || !Array.isArray(tenureOptions)) return null;
+
+  const downPayment = Math.round((price * downPaymentPct) / 100);
+  if (downPayment >= price) return null;
+  const terms = tenureOptions.filter((months) => Number.isSafeInteger(months) && months > 0);
+  return terms.reduce((best, tenureMonths) => {
+    const { emi } = calculateEMI({ price, downPayment, annualRate, tenureMonths, fileCharges });
+    if (!Number.isSafeInteger(emi) || emi <= 0) return best;
+    if (!best || emi < best.emi || (emi === best.emi && tenureMonths < best.tenureMonths)) {
+      return { emi, downPayment, tenureMonths, annualRate, fileCharges };
+    }
+    return best;
+  }, null);
+}

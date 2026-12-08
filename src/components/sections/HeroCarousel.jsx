@@ -10,9 +10,10 @@ import { OfferSpotlight } from '@/components/offers/OfferSpotlight';
 import { useSaleOffers } from '@/context/SaleOffersContext';
 import { usePublicOffers } from '@/hooks/usePublicOffers';
 import { hasOfferDiscount, offerMotionLabel } from '@/lib/offerPresentation';
+import { formatINR } from '@/lib/utils';
 
 /** Editorial showroom opener: real owner media, clear actions, compact height. */
-export function HeroCarousel({ heroImageUrl, fromPrice, offers = [] }) {
+export function HeroCarousel({ heroImageUrl, fromPrice, startingEmi, offers = [] }) {
   const { site } = useSite();
   const { t, locale } = useLocale();
   const { photos } = useSitePhotos();
@@ -35,7 +36,7 @@ export function HeroCarousel({ heroImageUrl, fromPrice, offers = [] }) {
         <p className="showroom-hero-tagline">{t('home.h1')}</p>
         <div className="w-full min-w-0 text-center">
           {fromPrice ? (
-            <p
+            <div
               className="mx-auto mt-4 grid w-full max-w-xs place-items-center gap-0.5 rounded-2xl border border-sky-200 bg-gradient-to-br from-white to-sky-50 px-3 pb-3 pt-2.5 text-center shadow-sm sm:mt-5 sm:px-4"
               data-home-starting-price
             >
@@ -45,7 +46,27 @@ export function HeroCarousel({ heroImageUrl, fromPrice, offers = [] }) {
               <strong className="max-w-full break-words font-display text-[clamp(2.2rem,10.5vw,3.55rem)] font-extrabold leading-[1.1] tracking-tight text-sky-950 tabular-nums">
                 {fromPrice}
               </strong>
-            </p>
+              <div className="mt-1 w-full border-t border-sky-200 pt-2 text-sky-950">
+                {startingEmi ? (
+                  <div data-home-emi>
+                    <p className="text-base font-bold leading-tight sm:text-lg">
+                      {t('home.emiFrom', { amount: formatINR(startingEmi.emi) })}
+                    </p>
+                    <p className="mt-1 text-xs leading-snug text-sky-900">
+                      {t('home.emiTerms', {
+                        down: formatINR(startingEmi.downPayment),
+                        months: startingEmi.tenureMonths,
+                        rate: startingEmi.annualRate,
+                      })}
+                    </p>
+                  </div>
+                ) : null}
+                <Link to="/finance#emi-calculator" className="inline-flex min-h-7 items-center rounded-sm px-1 text-xs font-semibold text-sky-900 underline decoration-sky-700/60 underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-800">
+                  {t('home.emiCalculator')}
+                </Link>
+                {startingEmi ? <p className="text-[11px] leading-snug text-sky-900">{t('home.emiApproval')}</p> : null}
+              </div>
+            </div>
           ) : null}
           <div className="showroom-hero-actions !justify-center">
             <Link to="/test-ride-berhampore" className="showroom-hero-primary">
