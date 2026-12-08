@@ -106,6 +106,7 @@ export function Footer() {
               { label: 'Compare', to: '/compare' },
               { label: 'Test ride', to: '/test-ride-berhampore' },
               { label: 'Offers', to: '/offers' },
+              { label: 'Wholesale', to: '/wholesale' },
             ]}
           />
           <FooterLinkColumn
