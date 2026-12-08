@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Bike, CalendarDays, Handshake, Images, Info, MapPin, Menu, MessageCircle, Phone, Tag, Wallet, Wrench, X } from 'lucide-react';
+import { Bike, CalendarDays, ChevronRight, Handshake, Images, Info, MapPin, Menu, MessageCircle, Phone, Tag, Wallet, Wrench, X } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import { SITE, telUrl, whatsappUrl } from '@/config/site';
 import { useSite } from '@/context/SiteSettingsContext';
@@ -30,7 +30,7 @@ const MOBILE_LINKS = [
 ];
 
 const MOBILE_ACTION_CLASS =
-  'flex min-h-11 min-w-0 items-center gap-2 rounded-xl border border-sky-200 bg-white px-2 py-2 text-sm font-semibold text-slate-900 hover:bg-sky-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 sm:px-3';
+  'inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full border border-sky-200 bg-white px-3 py-1.5 text-[13px] font-semibold leading-snug text-slate-900 hover:bg-sky-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 motion-safe:transition-colors';
 
 function MobileAction({ icon: Icon, label, ...props }) {
   return (
@@ -53,6 +53,10 @@ export function Navbar() {
   const mobileMenu = useRef(null);
   const bn = locale === 'bn';
   const location = useLocation();
+  const closeFromNavigation = (to) => {
+    setOpen(false);
+    if (location.pathname === to) menuButton.current?.focus();
+  };
 
   useEffect(() => {
     setOpen(false);
@@ -165,36 +169,37 @@ export function Navbar() {
         ref={mobileMenu}
         aria-label={bn ? 'মোবাইল নেভিগেশন' : 'Mobile navigation'}
         hidden={!open}
-        className="mobile-menu-panel border-t border-sky-100 lg:hidden"
+        className="border-t border-sky-100 bg-gradient-to-b from-white via-white to-sky-50 lg:hidden"
       >
-        <div className="container-px max-h-[calc(100dvh-4rem-env(safe-area-inset-top))] overflow-y-auto overscroll-y-contain py-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <ul className="grid grid-cols-2 gap-2">
+        <div className="container-px max-h-[calc(100dvh-4rem-env(safe-area-inset-top))] overflow-y-auto overscroll-y-contain pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <p className="mb-1 px-1 text-xs font-semibold tracking-wide text-slate-600">
+            {bn ? 'শোরুম ঘুরে দেখুন' : 'Explore the showroom'}
+          </p>
+          <ul className="divide-y divide-sky-100" role="list">
             {MOBILE_LINKS.map(({ to, key, en, bn: bengali, icon: Icon }) => (
               <li key={to} className="min-w-0">
                 <NavLink
                   to={to}
-                  onClick={() => {
-                    setOpen(false);
-                    if (location.pathname === to) menuButton.current?.focus();
-                  }}
+                  onClick={() => closeFromNavigation(to)}
                   className={({ isActive }) =>
                     cn(
-                      'mobile-menu-link flex h-full min-h-12 min-w-0 items-center gap-2 rounded-xl px-2 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 sm:px-3',
-                      isActive ? 'bg-sky-100 text-heading' : 'bg-white text-ink hover:bg-sky-50',
+                      'flex min-h-11 min-w-0 items-center gap-3 rounded-lg px-1.5 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-700 motion-safe:transition-colors sm:px-2',
+                      isActive ? 'bg-sky-50 text-sky-950' : 'text-ink hover:bg-sky-50',
                     )
                   }
                 >
                   <Icon size={16} aria-hidden="true" className="shrink-0 text-sky-800" />
-                  <span className="min-w-0 break-words">{key ? t(key) : bn ? bengali : en}</span>
+                  <span className="min-w-0 flex-1 break-words">{key ? t(key) : bn ? bengali : en}</span>
+                  <ChevronRight size={14} aria-hidden="true" className="shrink-0 text-slate-500" />
                 </NavLink>
               </li>
             ))}
           </ul>
           <div className="mt-3 border-t border-sky-200 pt-3">
-            <p className="mb-2 text-xs font-semibold text-slate-700">
+            <p id="mobile-menu-actions" className="mb-2 text-xs font-semibold text-slate-700">
               {bn ? 'শোরুমের সঙ্গে যোগাযোগ' : 'Showroom quick actions'}
             </p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="flex flex-wrap gap-x-2 gap-y-1.5" role="group" aria-labelledby="mobile-menu-actions">
               <MobileAction icon={Phone} label={t('cta.callShowroom')} href={telUrl(undefined, site)}
                 onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'mobile-menu' })} />
               <MobileAction icon={MessageCircle} label={t('cta.whatsapp')} href={whatsappUrl(undefined, site)}
@@ -203,7 +208,7 @@ export function Navbar() {
               <MobileAction icon={MapPin} label={bn ? 'দিকনির্দেশ' : 'Get Directions'} href={site.maps?.link || SITE.maps.link}
                 target="_blank" rel="noopener noreferrer"
                 onClick={() => trackEvent(EVENT.DIRECTIONS_CLICK, { from: 'mobile-menu' })} />
-              <Link to="/test-ride-berhampore" onClick={() => setOpen(false)} className={MOBILE_ACTION_CLASS}>
+              <Link to="/test-ride-berhampore" onClick={() => closeFromNavigation('/test-ride-berhampore')} className={MOBILE_ACTION_CLASS}>
                 <CalendarDays size={16} aria-hidden="true" className="shrink-0 text-sky-800" />
                 <span className="min-w-0 break-words">{t('cta.testRide')}</span>
               </Link>
