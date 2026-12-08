@@ -494,10 +494,6 @@
 .ownership-panel-service .ownership-panel-link { color: #245c5f; }
 
 .product-buy-box { border: 1px solid #e7e9e1; border-radius: 1.75rem; background: #fff; padding: clamp(1.1rem, 3vw, 2rem); box-shadow: 0 18px 55px rgba(31,43,27,0.06); }
-.mobile-action-dock { position: fixed; z-index: 60; right: max(0.75rem, env(safe-area-inset-right)); bottom: calc(0.65rem + env(safe-area-inset-bottom)); left: max(0.75rem, env(safe-area-inset-left)); display: grid; grid-template-columns: 1.12fr 1fr 1fr; gap: 0.35rem; border: 1px solid rgba(33,43,31,0.1); border-radius: 1.2rem; background: rgba(255,255,255,0.96); padding: 0.4rem; box-shadow: 0 10px 35px rgba(20,29,18,0.16); backdrop-filter: blur(12px); }
-.mobile-action { display: flex; min-width: 0; min-height: 2.8rem; flex-direction: column; align-items: center; justify-content: center; gap: 0.2rem; border-radius: 0.85rem; color: #384638; font-size: 0.6rem; font-weight: 700; line-height: 1; text-align: center; }
-.mobile-action span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mobile-action-primary { background: #b7e5fa; color: #173842; }
 .footer-link-group > summary { display: flex; min-height: 2.6rem; cursor: pointer; align-items: center; justify-content: space-between; list-style: none; }
 .footer-link-group > summary::-webkit-details-marker { display: none; }
 .footer-link-group > summary::after { content: '+'; padding-right: 0.2rem; color: rgba(255,255,255,0.55); font-size: 1.1rem; }
@@ -514,7 +510,6 @@
 .test-ride-booking-card { margin: 2.5rem 0; max-width: 52rem; border: 1px solid #e4e8df; border-radius: 1.5rem; background: #f1f2eb; padding: clamp(1rem, 4vw, 2rem); }
 
 @media (min-width: 1024px) {
-  .mobile-action-dock { display: none; }
   .footer-link-group > summary { min-height: 0; cursor: default; pointer-events: none; }
   .footer-link-group > summary::after { display: none; }
 }
@@ -559,7 +554,6 @@
   .ownership-grid { grid-template-columns: 1fr; gap: 0.7rem; margin-top: 1.25rem; }
   .ownership-panel { min-height: 15rem; border-radius: 1.25rem; }
   .product-buy-box { border-radius: 1.25rem; padding: 1rem; }
-  .product-action-dock { display: grid; }
   .finance-stage { grid-template-columns: 1fr; gap: 0.6rem; border-radius: 1.25rem; padding: 0.65rem; }
   .finance-stage-story { padding: 1.25rem 1rem; }
   .finance-calculator-panel { border-radius: 1rem; padding: 1rem; }
