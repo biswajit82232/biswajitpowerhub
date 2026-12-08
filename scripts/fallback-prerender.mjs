@@ -153,7 +153,7 @@ function buildScooterSeo(id, catalog, offers = []) {
   const short = (scooter.name || meta.name || 'Scooter').replace(/\s*Electric Scooter$/i, '');
   return {
     title: meta.title || `${short} Electric Scooter Berhampore — Price & Test Ride`,
-    description: `Buy ${short} at Biswajit Power Hub, Chunakhali, Berhampore. No licence required.${price ? ` From ${price}.` : ''} Book test ride. Call 096355 05436.`,
+    description: `Buy ${short} at Biswajit Power Hub, Chunakhali, Berhampore.${price ? ` From ${price}.` : ''} Book test ride. Call 096355 05436.`,
     name: meta.name || `${short} Electric Scooter`,
     h1: meta.h1 || `${short} Electric Scooter in Berhampore — Price, Features & Test Ride`,
   };
@@ -221,7 +221,7 @@ function buildRoutes(catalog, offers = []) {
     path: '/scooters',
     title: publishedCatalog ? 'Electric Scooter Models in Berhampore | Biswajit Power Hub' : 'Electric Scooters in Berhampore | Activa, Zoom & More',
     description:
-      'Compare all low-speed electric scooters at Biswajit Power Hub. No licence required. Test rides available at Chunakhali, Berhampore.',
+      'Compare all low-speed electric scooters at Biswajit Power Hub. Confirm licence and registration requirements for your model. Test rides available at Chunakhali, Berhampore.',
     h1: 'Electric Scooters in Berhampore',
     schema: 'faq',
   },
@@ -1240,15 +1240,11 @@ function pageH2s(catalog = SCOOTERS, offers = []) {
   '/no-licence-electric-scooters-west-bengal': [
     {
       h2: 'Do You Need a Licence for Electric Scooters?',
-      p: 'Do you need a licence for electric scooters in West Bengal? For eligible low-speed models — maximum speed not exceeding 25 km/h under Central Motor Vehicles rules — the answer is generally no driving licence and no RTO registration the way petrol scooters require. That is exactly the category Biswajit Power Hub stocks in Berhampore for Murshidabad families who want simple, legal ownership. High-speed electric scooters still need licence and registration — our team at Chunakhali explains the difference in plain language.',
+      p: 'Licence and registration requirements depend on the exact model and its documentation. A quoted maximum speed is not enough to establish an exemption. Ask the showroom to confirm the documents for your model before buying or riding.',
     },
     {
-      h2: 'Which Models Require No Registration?',
-      p: `Every showroom model we sell is a low-speed (≤25 km/h) electric scooter designed for no-licence use: Activa, Zoom, Double Light, and Single Light.${fromPrice ? ` Prices start from ${fromPrice}.` : ''} You charge at home and can ask our team for current model and battery-pack prices.`,
-    },
-    {
-      h2: 'Legal Low-Speed EVs in West Bengal',
-      p: 'Legal low-speed EVs in West Bengal are popular because they remove paperwork friction while cutting running costs. Common myths we hear in Berhampore: any electric scooter is licence-free (false — only low-speed eligible models), and no paperwork means no service (false — we include 3 free servicing and motor/controller warranty). Book a free test ride at Chunakhali Bus Stand — no appointment needed Open all days 9 AM–8:30 PM. Call 096355 05436 for stock.',
+      h2: 'Check Licence and Registration by Model',
+      p: 'Ask the Biswajit Power Hub team to confirm the requirements for the exact model you are considering. Check the live catalogue for current models and battery options.',
     },
   ],
   '/battery-upgrade-berhampore': [

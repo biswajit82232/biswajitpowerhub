@@ -10,7 +10,7 @@ export const SITE_FAQS = [
     question: 'Do I need a licence to ride your electric scooters?',
     bnQuestion: 'আপনার ইলেকট্রিক স্কুটার চালাতে লাইসেন্স লাগে?',
     answer:
-      'No! Our low-speed electric scooters (under 25 km/h) require no driving licence and no RTO registration in West Bengal as per the Central Motor Vehicles Act. You can ride them legally without any paperwork.',
+      'Requirements depend on the exact model and its documentation. A quoted top speed alone is not proof of exemption. Ask the showroom to confirm the licence and registration requirements before buying or riding.',
     bnAnswer:
       'না! আমাদের লো-স্পিড ইলেকট্রিক স্কুটার (২৫ কিমি/ঘণ্টা পর্যন্ত) চালাতে ড্রাইভিং লাইসেন্স বা RTO রেজিস্ট্রেশন লাগে না — পশ্চিমবঙ্গে সেন্ট্রাল মোটর ভেহিকেলস অ্যাক্ট অনুযায়ী। কোনো কাগজপত্র ছাড়াই চালাতে পারেন।',
   },

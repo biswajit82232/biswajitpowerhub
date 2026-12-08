@@ -318,3 +318,20 @@ test('admin uses a private two-tab catalog draft and the migration restricts dra
   assert.match(rollbackUi, /await loadPublicationState\(\)/);
   assert.doesNotMatch(rollbackUi, /await load\(\)/, 'publication rollback must not reload over local draft edits');
 });
+
+
+test('published scooters do not infer licence or registration exemptions from speed or non-boolean flags', () => {
+  for (const [specs, licence, registration] of [
+    [{ topSpeed: 25 }, false, false],
+    [{ topSpeed: 20, noLicence: 'true', noRegistration: 1 }, false, false],
+    [{ noLicence: true, noRegistration: null }, true, false],
+    [{ noLicence: false, noRegistration: true }, false, true],
+  ]) {
+    const [model] = publishedCatalogToScooters({
+      ...fixture,
+      models: [{ ...fixture.models[0], specs }],
+    });
+    assert.equal(model.noLicence, licence);
+    assert.equal(model.noRegistration, registration);
+  }
+});
