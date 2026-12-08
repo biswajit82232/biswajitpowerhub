@@ -16,6 +16,8 @@ import { formatINR } from '@/lib/utils';
 export function HeroCarousel({ heroImageUrl, fromPrice, startingEmi, offers = [] }) {
   const { site } = useSite();
   const { t, locale } = useLocale();
+  const headline = site.tagline;
+  const typeHeadline = typeof headline === 'string' && headline.trim().toLowerCase() === 'powering every ride';
   const { photos } = useSitePhotos();
   const { offers: publishedOffers } = useSaleOffers();
   const current = usePublicOffers(publishedOffers);
@@ -30,8 +32,16 @@ export function HeroCarousel({ heroImageUrl, fromPrice, startingEmi, offers = []
         <p className="showroom-hero-brand">
           Biswajit <span>Power Hub</span>
         </p>
-        <h1 className="showroom-hero-title">
-          {site.tagline}
+        <h1 className="showroom-hero-title" aria-label={typeHeadline ? headline : undefined}>
+          {typeHeadline ? (
+            <span aria-hidden="true">
+              {[...headline.trim()].map((character, index) => character === ' ' ? ' ' : (
+                <span key={index} className="home-hero-typed-char" style={{ '--bph-type-index': index }}>
+                  {character}
+                </span>
+              ))}
+            </span>
+          ) : headline}
         </h1>
         <p className="showroom-hero-tagline">{t('home.h1')}</p>
         <div className="w-full min-w-0 text-center">

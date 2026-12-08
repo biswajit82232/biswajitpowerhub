@@ -1,12 +1,12 @@
-/* Only Home hero text; media, actions, and other pages keep their existing behavior. */
+/* Reveal only the homepage headline, preserving its real text and line wrapping. */
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  .showroom-hero-copy :is(.showroom-hero-brand, .showroom-hero-title, .showroom-hero-tagline),
-  .showroom-hero-copy [data-home-starting-price] > strong {
-    animation: bph-hero-text-settle 260ms cubic-bezier(0.21, 0.65, 0.36, 1) 1;
+  .showroom-hero-title .home-hero-typed-char {
+    animation: bph-hero-type-character 1ms step-end 1 backwards;
+    animation-delay: calc(var(--bph-type-index) * 37ms);
   }
 
-  @keyframes bph-hero-text-settle {
-    from { transform: translateY(4px); }
-    to { transform: none; }
+  @keyframes bph-hero-type-character {
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
 }
