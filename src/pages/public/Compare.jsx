@@ -111,7 +111,7 @@ function CompactSlot({ scooter, options, onChange, onRemove, canRemove, offers }
             </option>
           ))}
         </Select>
-        <p className="mt-0.5 truncate text-[11px] font-bold text-heading sm:text-xs">
+        <p className="mt-0.5 break-words text-[11px] font-bold text-heading sm:text-xs">
           <ComparePrice scooter={scooter} offers={offers} />
         </p>
       </div>
@@ -160,7 +160,7 @@ function CompareGrid({ chosen, rows, available, onSwap, onRemove, onAdd, options
         {swipeHint}
       </p>
 
-      <div className="isolate overflow-x-auto overscroll-x-contain">
+      <div className="isolate overflow-x-auto overscroll-x-contain focus-visible:ring-inset" role="region" aria-label={modelsLabel} tabIndex={0}>
         <div
           className="grid min-w-max border-collapse"
           style={{ gridTemplateColumns: gridCols }}

@@ -65,7 +65,7 @@ export default function AreasWeServe() {
           <>
             One showroom in Berhampore — customers from across Murshidabad. Free test rides at{' '}
             {GBP_NAP.address}. Looking for a dealer near you? Start with{' '}
-            <Link to="/electric-scooter-near-me-berhampore" className="font-semibold text-white underline-offset-2 hover:underline">
+            <Link to="/electric-scooter-near-me-berhampore" className="font-semibold text-brand-600 underline underline-offset-2">
               electric scooter near me Berhampore
             </Link>
             .

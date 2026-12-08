@@ -459,7 +459,7 @@
 .model-stage-media { position: relative; display: grid; min-height: 31rem; place-items: center; overflow: hidden; background: radial-gradient(ellipse at 50% 55%, #fff 0%, #e5f3fa 78%); }
 .model-stage-media img { transition: transform 500ms cubic-bezier(.2,.7,.2,1); }
 .model-stage-media:hover img { transform: scale(1.025); }
-.model-stage-index { position: absolute; right: 1rem; bottom: 1rem; color: #787f72; font-size: 0.65rem; letter-spacing: 0.15em; }
+.model-stage-index { position: absolute; right: 1rem; bottom: 1rem; color: #4c5c46; font-size: 0.65rem; letter-spacing: 0.15em; }
 .model-stage-copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: clamp(1.5rem, 4vw, 3.5rem); }
 .model-stage-badge { margin-bottom: 1rem; border-radius: 999px; background: #e2e8d9; padding: 0.35rem 0.7rem; color: #405833; font-size: 0.65rem; font-weight: 700; }
 .model-stage-name { margin-top: 0.2rem; font-family: var(--font-display, inherit); font-size: clamp(2rem, 3.8vw, 3.75rem); line-height: 1; letter-spacing: -0.05em; }
@@ -501,6 +501,8 @@
 .finance-stage-wrap { padding: clamp(2.5rem, 6vw, 5rem) 0; background: #f3f1e9; }
 .finance-stage { display: grid; grid-template-columns: minmax(15rem, 0.72fr) minmax(0, 1.28fr); gap: 1rem; overflow: hidden; border-radius: 1.75rem; background: #253426; padding: 1rem; color: white; }
 .finance-stage-story { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: clamp(1rem, 3vw, 2.5rem); }
+.finance-stage-story h2 { color: inherit; }
+.finance-stage-story .eyebrow { color: #c9dda8; }
 .finance-calculator-panel { border-radius: 1.25rem; background: #fff; padding: clamp(1rem, 3vw, 2rem); color: #252d24; }
 .finance-calculator-panel > .eyebrow { margin-bottom: 0.9rem; }
 .service-booking-layout { overflow: hidden; border-radius: 1.75rem; background: #253426; padding: 1rem; color: white; }
@@ -560,6 +562,36 @@
   .service-booking-layout { grid-template-columns: 1fr; gap: 0.5rem; border-radius: 1.25rem; padding: 0.65rem; }
   .test-ride-booking-card { margin: 1.5rem 0; border-radius: 1.15rem; }
 }
+/* Key controls keep their full labels, even in Bengali at narrow reflow widths. */
+@media (max-width: 639px) {
+  .product-buy-box a.tap-target {
+    height: auto;
+    max-inline-size: 100%;
+    padding-block: 0.5rem;
+    white-space: normal;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .product-buy-box a.tap-target svg {
+    flex-shrink: 0;
+  }
+}
+
+/* Forced-color palettes drop shadows, so keyboard focus needs a real outline. */
+@media (forced-colors: active) {
+  .public-site :focus-visible,
+  body:has(.public-site) [role="dialog"] :focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px;
+  }
+
+  .public-site .text-gradient {
+    color: CanvasText;
+    background: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .showroom-hero-primary,.showroom-hero-secondary,.model-stage-media img,.ownership-panel { transition: none; }
 }
