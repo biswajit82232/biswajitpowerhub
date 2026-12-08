@@ -55,19 +55,19 @@
     },
     {
       "source": "/admin",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/(.*)",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/scooters/:id",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/accessories/:id",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     }
   ],
   "headers": [

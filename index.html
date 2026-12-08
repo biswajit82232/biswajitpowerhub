@@ -13,20 +13,15 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="shortcut icon" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <!-- Hide the crawler copy inside #root before first paint. React replaces it. -->
+    <!-- Readable before the app mounts, even when the bundle or stylesheet fails. -->
     <style>
-      html { background: #071018; }
-      #seo-static {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 1px;
-        height: 1px;
-        margin: 0;
-        padding: 0;
-        overflow: hidden;
-        clip-path: inset(50%);
-        contain: strict;
+      html { background: #f6fbfe; }
+      #seo-static { background: #f6fbfe; color: #17191b; font: 1rem/1.6 system-ui, sans-serif; min-height: 100vh; overflow-wrap: anywhere; }
+      #seo-static *, #seo-static *::before, #seo-static *::after { box-sizing: border-box; }
+      #seo-static a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+      @media (scripting: enabled) {
+        #seo-static { animation: public-static-boot 1s step-end both; }
+        @keyframes public-static-boot { from { visibility: hidden; } to { visibility: visible; } }
       }
     </style>
     <link rel="canonical" href="https://biswajitpowerhub.in/" />
@@ -100,7 +95,7 @@
   </head>
   <body>
     <div id="root">
-      <main style="font-family: Montserrat, system-ui, sans-serif; max-width: 800px; min-height: 100vh; box-sizing: border-box; margin: 0 auto; padding: 60px 20px 20px; line-height: 1.6; color: #1a1a1a;">
+      <main id="seo-static" style="font-family: Montserrat, system-ui, sans-serif; max-width: 800px; min-height: 100vh; box-sizing: border-box; margin: 0 auto; padding: 60px 20px 20px; line-height: 1.6; color: #1a1a1a;">
         <h1 style="color:#00368F;letter-spacing:-0.015em;">Biswajit Power Hub — Best Electric Scooter Dealer in Berhampore, Murshidabad</h1>
         <p>Premium low-speed electric scooters in Berhampore. No licence, no registration for eligible models. Call 096355 05436 for a test ride at Chunakhali Bus Stand.</p>
         <p><strong>Location:</strong> Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal 742102</p>

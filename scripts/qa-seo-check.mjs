@@ -162,6 +162,34 @@ if (!existsSync(notFound) || !/noindex/i.test(readFileSync(notFound, 'utf8'))) {
   log('OK 404.html');
 }
 
+const appShellPath = join(DIST, 'app-shell.html');
+const appShell = existsSync(appShellPath) ? readFileSync(appShellPath, 'utf8') : '';
+if (!/<div id="root"><\/div>/.test(appShell)
+  || /id="seo-static"/.test(appShell)
+  || !/<meta name="robots" content="noindex,nofollow"/.test(appShell)
+  || !/<script type="module"[^>]+src="[^"]+\.js"/.test(appShell)
+  || !/<noscript>/.test(appShell)) {
+  log('FAIL isolated app shell must stay empty, noindex and bootable');
+  fail += 1;
+}
+const { rewrites } = JSON.parse(readFileSync('vercel.json', 'utf8'));
+for (const source of ['/admin', '/admin/(.*)', '/scooters/:id', '/accessories/:id']) {
+  if (!rewrites.some((rule) => rule.source === source && rule.destination === '/app-shell.html')) {
+    log(`FAIL ${source} should use the empty app shell when no static page exists`);
+    fail += 1;
+  }
+}
+for (const route of ['/', '/accessories', '/scooters', '/contact']) {
+  const html = readFileSync(htmlPath(route), 'utf8');
+  if (!html.includes('<div id="seo-static">')
+    || !/@media\s*\(\s*scripting\s*:\s*enabled\s*\)/.test(html)
+    || /<div id="seo-static"[^>]*(?:clip-path|width:1px)/.test(html)
+    || /aria-label="Call or WhatsApp the showroom"/.test(html)) {
+    log(`FAIL ${route} lacks readable, dock-free public fallback`);
+    fail += 1;
+  }
+}
+
 const robots = readFileSync('public/robots.txt', 'utf8');
 for (const needle of ['Disallow: /admin', 'Disallow: /ad-landing', 'Sitemap:']) {
   if (!robots.includes(needle)) {
