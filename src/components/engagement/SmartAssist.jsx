@@ -359,8 +359,21 @@ export function SmartAssist() {
 export function SmartAssistDesktopHint() {
   const { decision } = useShopperIntelligence();
   const { site } = useSite();
-  if (!decision || decision.action === ACTION.NONE) return null;
-  if (decision.potential < 40 && decision.confused < 40) return null;
+  const eligible = !!decision && decision.action !== ACTION.NONE &&
+    (decision.potential >= 40 || decision.confused >= 40);
+  const [footerVisible, setFooterVisible] = useState(true);
+
+  useEffect(() => {
+    if (!eligible || typeof IntersectionObserver !== 'function') return undefined;
+    const footer = document.getElementById('site-footer');
+    if (!footer) return undefined;
+
+    const observer = new IntersectionObserver(([entry]) => setFooterVisible(entry.isIntersecting));
+    observer.observe(footer);
+    return () => observer.disconnect();
+  }, [eligible]);
+
+  if (!eligible || footerVisible) return null;
 
   const scooter = decision.scooter;
   const msg = buildSmartWhatsappMessage({ scooter, mood: decision.mood });
