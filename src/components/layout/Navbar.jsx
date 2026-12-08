@@ -67,7 +67,10 @@ export function Navbar() {
           className="inline-flex min-w-0 items-center gap-2.5 text-ink"
           aria-label={SITE.name}
         >
-          <img className="header-wide-mark" src="/header-mark.webp" width={244} height={107} alt="" decoding="async" />
+          {/* Crop only the blank margins of the owner’s original square artwork. */}
+          <svg className="header-wide-mark mix-blend-multiply" viewBox="158 406 969 402" aria-hidden="true" focusable="false">
+            <image href="/header-owner-mark.webp" width="1254" height="1254" />
+          </svg>
           <span className="min-w-0 max-w-full leading-tight">
             <span className="block break-normal font-display text-[clamp(0.75rem,4.1vw,0.95rem)] font-normal tracking-tight sm:text-lg">
               Biswajit <span className="text-[#3F6B12]">Power Hub</span>
