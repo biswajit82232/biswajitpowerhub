@@ -35,7 +35,9 @@ function getBrowserStorage() {
 }
 
 function hasBlockingUi() {
-  const hasDialog = [...document.querySelectorAll('[role="dialog"], dialog[open], [data-shopper-assist]')].some(isVisible);
+  const hasDialog = [...document.querySelectorAll(
+    '[role="dialog"], dialog[open], [data-shopper-assist], #showroom-mobile-menu:not([hidden])',
+  )].some(isVisible);
   const hasVisibleForm = [...document.querySelectorAll('form')].some(isVisible);
   const inputFocused = document.activeElement?.matches?.(
     'input, textarea, select, [contenteditable="true"], :is(a[href], button, summary, [tabindex]:not([tabindex="-1"])):focus-visible',
