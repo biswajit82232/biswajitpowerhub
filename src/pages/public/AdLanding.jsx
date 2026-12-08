@@ -3,6 +3,7 @@ import { SEO } from '@/components/common/SEO';
 import Button from '@/components/ui/Button';
 import { LanguageToggle } from '@/components/common/LanguageToggle';
 import { SITE_URL, whatsappUrl, telUrl, formatPhoneDisplay } from '@/config/site';
+import { showroomPhones } from '@/lib/showroomPhones';
 import { useSite } from '@/context/SiteSettingsContext';
 import { useLocale } from '@/context/LocaleContext';
 import { trackEvent, EVENT } from '@/lib/tracking';
@@ -18,7 +19,7 @@ import { OfferSpotlight } from '@/components/offers/OfferSpotlight';
 export default function AdLanding() {
   const { site } = useSite();
   const { t } = useLocale();
-  const phone = site.phones[0];
+  const phones = showroomPhones(site.phones);
   const maps = site.maps.link;
   const perks = (site.perks || []).slice(0, 3);
   const { data: scooters } = useAsync(() => getScooters(), []);
@@ -29,7 +30,7 @@ export default function AdLanding() {
     <div className="relative min-h-screen bg-white text-body">
       <SEO
         title="No Licence Electric Scooters in Berhampore — Test Ride Today"
-        description={`No licence electric scooters in Berhampore. Test ride at ${site.name}, Chunakhali. Call ${formatPhoneDisplay(phone)}.`}
+        description={`No licence electric scooters in Berhampore. Test ride at ${site.name}, Chunakhali. See showroom contact options.`}
         path="/ad-landing"
         noindex
         titleTemplate={false}
@@ -61,17 +62,20 @@ export default function AdLanding() {
         ) : null}
 
         <div className="mt-8 flex flex-col gap-3">
-          <Button
-            href={telUrl(phone, site)}
-            target="_self"
-            variant="dealerPrimary"
-            size="lg"
-            icon={Phone}
-            fullWidth
-            onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'ad-landing' })}
-          >
-            {t('cta.call')}: {formatPhoneDisplay(phone).replace('+91 ', '0')}
-          </Button>
+          {phones.map((phone, index) => (
+            <Button
+              key={phone}
+              href={telUrl(phone, site)}
+              target="_self"
+              variant={index === 0 ? 'dealerPrimary' : 'dealerSecondary'}
+              size="lg"
+              icon={Phone}
+              fullWidth
+              onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'ad-landing' })}
+            >
+              {t('cta.call')}: {formatPhoneDisplay(phone)}
+            </Button>
+          ))}
           <Button
             href={whatsappUrl('Hi, I saw your ad — I want a test ride', site)}
             variant="whatsapp"

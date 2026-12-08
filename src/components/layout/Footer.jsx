@@ -14,6 +14,7 @@ import { useSite } from '@/context/SiteSettingsContext';
 import { trackEvent, EVENT } from '@/lib/tracking';
 import { useLocale } from '@/context/LocaleContext';
 import { FOOTER_PATH_KEYS } from '@/i18n/messages';
+import { showroomPhones } from '@/lib/showroomPhones';
 
 const linkClass =
   'flex min-h-7 w-full items-center break-words py-0.5 text-xs leading-snug text-white/70 transition hover:text-white focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8ec82] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0c0e11] sm:text-[13px]';
@@ -42,7 +43,7 @@ export function Footer() {
   const year = new Date().getFullYear();
   const { site } = useSite();
   const { t } = useLocale();
-  const primaryPhone = site.phones[0];
+  const phones = showroomPhones(site.phones);
   const addressLine = formatShowroomAddress(site.address);
 
   return (
@@ -57,13 +58,16 @@ export function Footer() {
               </address>
             </div>
             <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-xs">
-              <a
-                href={telUrl(primaryPhone, site)}
-                onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'footer' })}
-                className="inline-flex min-h-7 items-center font-semibold text-white hover:text-[#c8ec82] focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8ec82]"
-              >
-                {formatPhoneDisplay(primaryPhone)}
-              </a>
+              {phones.map((phone) => (
+                <a
+                  key={phone}
+                  href={telUrl(phone, site)}
+                  onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'footer' })}
+                  className="inline-flex min-h-11 min-w-0 items-center whitespace-nowrap font-semibold text-white hover:text-[#c8ec82] focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8ec82]"
+                >
+                  <bdi>{formatPhoneDisplay(phone)}</bdi>
+                </a>
+              ))}
               <a
                 href={whatsappUrl(undefined, site)}
                 target="_blank"
