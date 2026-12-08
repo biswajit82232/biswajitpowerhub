@@ -33,6 +33,7 @@ import {
 } from '@/lib/salePrice';
 import { getStartingPrice } from '@/lib/scooterVariants';
 import { formatINR } from '@/lib/utils';
+import { OFFER_IMAGE_ACCEPT } from '@/lib/offerImages';
 
 const EMPTY = {
   title: '',
@@ -77,7 +78,7 @@ export default function Offers() {
   const onUpload = async (e) => {
     const file = e.target.files?.[0];
     e.target.value = '';
-    if (!file) return;
+    if (!file || uploading || saving) return;
     setUploading(true);
     try {
       const url = await uploadOfferImage(file);
@@ -92,6 +93,7 @@ export default function Offers() {
 
   const onSave = async (e) => {
     e.preventDefault();
+    if (uploading || saving) return;
     const isSaleDraft = form.kind === SCOOTER_SALE_KIND;
     const discountMode = normalizeDiscountMode(form.discountMode);
     const salePercent = normalizeSalePercent(form.discountPercent);
@@ -188,7 +190,7 @@ export default function Offers() {
         title="Offers & Freebies"
         subtitle="Promos, free gifts, and showroom prices that change what the customer sees."
         action={
-          <Button variant="primary" icon={Plus} onClick={() => setEditing('new')} className="w-full sm:w-auto">
+          <Button variant="primary" icon={Plus} onClick={() => setEditing('new')} disabled={uploading || saving} className="w-full sm:w-auto">
             New Offer
           </Button>
         }
@@ -212,7 +214,7 @@ export default function Offers() {
               icon={Tag}
               title="No offers yet"
               description="Add a promo, a free gift, or a percent-off sale on selected scooters."
-              action={<Button variant="primary" icon={Plus} onClick={() => setEditing('new')}>Add Offer</Button>}
+              action={<Button variant="primary" icon={Plus} onClick={() => setEditing('new')} disabled={uploading || saving}>Add Offer</Button>}
             />
           ) : (
             <ul className="space-y-3">
@@ -266,9 +268,9 @@ export default function Offers() {
                       </div>
                     </div>
                     <InventoryRowActions
-                      onEdit={() => setEditing(offer)}
+                      onEdit={uploading || saving ? undefined : () => setEditing(offer)}
                       onDelete={
-                        String(offer.id).startsWith('legacy')
+                        uploading || saving || String(offer.id).startsWith('legacy')
                           ? undefined
                           : () => setConfirmDelete(offer.id)
                       }
@@ -287,7 +289,7 @@ export default function Offers() {
                 <h3 className="font-display text-lg font-bold text-heading">
                   {editing === 'new' ? 'New offer' : 'Edit offer'}
                 </h3>
-                <button type="button" onClick={() => setEditing(null)} className="rounded-lg p-2 text-muted hover:bg-slate-50">
+                <button type="button" onClick={() => setEditing(null)} disabled={uploading || saving} aria-label="Close offer editor" className="rounded-lg p-2 text-muted hover:bg-slate-50">
                   <X className="h-4 w-4" />
                 </button>
               </div>
@@ -305,7 +307,6 @@ export default function Offers() {
                           ...f,
                           kind,
                           promoCode: kind === 'promo' ? f.promoCode : '',
-                          imageUrl: kind === 'free_with_purchase' ? f.imageUrl : '',
                           discountPercent: percent,
                           discountText: kind === SCOOTER_SALE_KIND ? `${percent}% OFF` : f.discountText,
                           scooterIds: Array.isArray(f.scooterIds) ? f.scooterIds : [],
@@ -546,49 +547,50 @@ export default function Offers() {
                       className="font-mono uppercase"
                     />
                   </Field>
-                ) : (
-                  <Field label="Photo of free gift" htmlFor="offer-photo" hint="Owner-uploaded image for this offer">
-                    <div className="flex items-center gap-3">
+                ) : null}
+                <Field label="Offer photo" htmlFor="offer-photo" hint="Optional · appears with this offer" className="sm:col-span-2">
+                  <div className="flex flex-wrap items-center gap-3">
+                    {form.imageUrl ? (
+                      <img src={form.imageUrl} alt="" className="h-16 w-20 rounded-xl bg-surface-alt object-contain ring-1 ring-line" />
+                    ) : (
+                      <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-red-50 text-red-500">
+                        <ImagePlus className="h-6 w-6" aria-hidden="true" />
+                      </span>
+                    )}
+                    <div className="flex flex-col gap-1">
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        icon={uploading ? Loader2 : ImagePlus}
+                        disabled={uploading || saving}
+                        onClick={() => fileRef.current?.click()}
+                      >
+                        {uploading ? 'Uploading…' : form.imageUrl ? 'Replace photo' : 'Upload photo'}
+                      </Button>
                       {form.imageUrl ? (
-                        <img src={form.imageUrl} alt="" className="h-14 w-14 rounded-xl object-cover ring-1 ring-line" />
-                      ) : (
-                        <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-red-50 text-red-500">
-                          <Gift className="h-6 w-6" />
-                        </span>
-                      )}
-                      <div className="flex flex-col gap-1">
-                        <Button
+                        <button
                           type="button"
-                          variant="secondary"
-                          size="sm"
-                          icon={uploading ? Loader2 : ImagePlus}
-                          disabled={uploading}
-                          onClick={() => fileRef.current?.click()}
+                          className="text-left text-xs font-medium text-muted hover:text-heading disabled:opacity-50"
+                          disabled={uploading || saving}
+                          onClick={() => set('imageUrl', '')}
                         >
-                          {uploading ? 'Uploading…' : form.imageUrl ? 'Replace photo' : 'Upload photo'}
-                        </Button>
-                        {form.imageUrl ? (
-                          <button
-                            type="button"
-                            className="text-left text-xs font-medium text-muted hover:text-heading"
-                            onClick={() => set('imageUrl', '')}
-                          >
-                            Remove photo
-                          </button>
-                        ) : null}
-                      </div>
-                      <input
-                        ref={fileRef}
-                        id="offer-photo"
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={onUpload}
-                      />
+                          Remove photo
+                        </button>
+                      ) : null}
                     </div>
-                    <ImageUploadGuidance dimensions="800 × 800 px max" ratio="any ratio; display keeps source proportions" formats="Image formats decoded by this browser" size="under 10 MB; under 300 KB is practical" destination="Homepage spotlight while active, /offers card, and offer details" saveAction="After upload, click Save Offer" />
-                  </Field>
-                )}
+                    <input
+                      ref={fileRef}
+                      id="offer-photo"
+                      type="file"
+                      accept={OFFER_IMAGE_ACCEPT}
+                      disabled={uploading || saving}
+                      className="hidden"
+                      onChange={onUpload}
+                    />
+                  </div>
+                  <ImageUploadGuidance dimensions="800 × 800 px max" ratio="any ratio; display keeps source proportions" formats="JPG, PNG, WebP or GIF (still image)" size="up to 10 MB; under 300 KB is practical" destination="Homepage spotlight while active, /offers card, and offer details" saveAction="After upload, click Save Offer" />
+                </Field>
                 <Field label="Sort order" htmlFor="offer-sort" className="sm:col-span-2 sm:max-w-xs">
                   <Input
                     id="offer-sort"
@@ -646,10 +648,10 @@ export default function Offers() {
               </label>
 
               <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:gap-3">
-                <Button type="submit" variant="primary" icon={Save} loading={saving} className="w-full sm:w-auto">
+                <Button type="submit" variant="primary" icon={Save} loading={saving} disabled={uploading} className="w-full sm:w-auto">
                   Save Offer
                 </Button>
-                <Button type="button" variant="secondary" onClick={() => setEditing(null)} className="w-full sm:w-auto">
+                <Button type="button" variant="secondary" onClick={() => setEditing(null)} disabled={uploading || saving} className="w-full sm:w-auto">
                   Cancel
                 </Button>
               </div>

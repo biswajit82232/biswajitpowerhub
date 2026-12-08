@@ -1,3 +1,4 @@
+import { scooterPrimaryPhoto } from '@/lib/catalogModelPhotos';
 import { Link } from 'react-router-dom';
 import { ScooterImage } from '@/components/common/ScooterImage';
 import { Badge } from '@/components/ui/Badge';
@@ -28,7 +29,7 @@ export function DealerProductCard({ scooter, imageOverride, tags = [], className
   const emi = emiFrom({ price: priceQuote.sale, settings });
   const range = formatRangeRange(scooter);
   const topSpeed = scooter.topSpeed ?? '—';
-  const imgSrc = imageOverride || scooter.images?.[0];
+  const imgSrc = scooterPrimaryPhoto(scooter, imageOverride);
   const stock = STOCK_LABELS[scooter.stock] || STOCK_LABELS.in_stock;
 
   const mobileTags = tags.slice(0, 1);

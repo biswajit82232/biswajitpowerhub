@@ -1,10 +1,11 @@
+import { Link } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import { ImagePlus, Loader2, Save, Trash2, Copy, Check, Plus } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import { useSitePhotos } from '@/context/SitePhotosContext';
 import { uploadSitePhotoFile } from '@/features/site/sitePhotosService';
-import { getScooters } from '@/features/scooters/scooterService';
+import { getLegacyScooters } from '@/features/scooters/scooterService';
 import { useAsync } from '@/hooks/useAsync';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { SiteImage } from '@/components/common/SiteImage';
@@ -95,9 +96,61 @@ function SlotEditor({ title, hint, slot, onChange, folder, maxW, maxH, guidance 
   );
 }
 
+// While the legacy catalog is live, keep its existing Home overrides editable
+// in Inventory only. They are never imported into the new draft.
+export function LegacyLiveModelPhotos({ checkStillLive }) {
+  const { photos, savePhotos } = useSitePhotos();
+  const [expanded, setExpanded] = useState(false);
+  const { data: models } = useAsync(() => expanded ? getLegacyScooters() : [], [expanded]);
+  const [changes, setChanges] = useState({});
+  const [saving, setSaving] = useState(false);
+  const { toast } = useToast();
+  const names = new Map((models || []).map((model) => [model.id, model.name]));
+  const ids = [...new Set([...names.keys(), ...Object.keys(photos.models || {})])];
+
+  async function saveLegacy() {
+    setSaving(true);
+    try {
+      if (checkStillLive && !await checkStillLive()) {
+        toast('A new catalog is live. Reload Inventory to manage its photos.', 'error');
+        return;
+      }
+      const submitted = changes;
+      await savePhotos((current) => ({ ...current, models: { ...current.models, ...submitted } }));
+      setChanges((current) => Object.fromEntries(
+        Object.entries(current).filter(([id, slot]) => slot !== submitted[id]),
+      ));
+      toast('Legacy live photos saved. Your new draft was not changed.', 'success');
+    } catch {
+      toast('Could not save legacy live photos. Reload Inventory and try again.', 'error');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <details className="mb-4 rounded-xl border border-line bg-white p-3" onToggle={(event) => setExpanded(event.currentTarget.open)}>
+      <summary className="cursor-pointer text-sm font-semibold text-heading">Legacy live photos</summary>
+      {expanded && (
+        <div className="mt-3 space-y-3">
+          <p className="text-sm text-body">These overrides affect the current legacy homepage model cards immediately when saved. They do not change the private draft or the new catalog.</p>
+          {ids.map((id) => (
+            <SlotEditor key={id} title={`Legacy model — ${names.get(id) || id}`}
+              hint="Existing live homepage override" slot={changes[id] || photos.models?.[id] || { url: null, alt: names.get(id) || '' }}
+              folder={`model/${id}`} maxW={600} maxH={400}
+              onChange={(next) => setChanges((current) => ({ ...current, [id]: next }))} />
+          ))}
+          {ids.length === 0 && <p className="text-sm text-muted">No legacy model photos are available to edit.</p>}
+          <Button type="button" variant="secondary" icon={Save} loading={saving}
+            disabled={saving || !Object.keys(changes).length} onClick={saveLegacy}>Save legacy live photos</Button>
+        </div>
+      )}
+    </details>
+  );
+}
+
 export function SitePhotosEditor() {
   const { photos, savePhotos } = useSitePhotos();
-  const { data: scooters } = useAsync(() => getScooters(), []);
   const [draft, setDraft] = useState(() => structuredClone(photos));
   const previousPhotos = useRef(photos);
   const [saving, setSaving] = useState(false);
@@ -109,26 +162,10 @@ export function SitePhotosEditor() {
     setDraft((current) => syncSitePhotoDraft(previous, photos, current));
   }, [photos]);
 
-  useEffect(() => {
-    if (!scooters?.length) return;
-    setDraft((d) => {
-      const models = { ...d.models };
-      for (const s of scooters) {
-        if (!models[s.id]) {
-          models[s.id] = {
-            url: null,
-            alt: `${s.name} electric scooter at Biswajit Power Hub Berhampore`,
-          };
-        }
-      }
-      return { ...d, models };
-    });
-  }, [scooters]);
-
   const onSave = async () => {
     setSaving(true);
     try {
-      await savePhotos((current) => ({ ...draft, customerHandovers: current.customerHandovers }));
+      await savePhotos((current) => ({ ...draft, models: current.models, customerHandovers: current.customerHandovers }));
       toast('Site photos saved.', 'success');
     } catch (err) {
       toast(err?.message || 'Save failed.', 'error');
@@ -137,22 +174,13 @@ export function SitePhotosEditor() {
     }
   };
 
-  const modelEntries = (() => {
-    const fromCatalog = (scooters || []).map((s) => [
-      s.id,
-      draft.models?.[s.id] || { url: null, alt: s.name },
-    ]);
-    if (fromCatalog.length) return fromCatalog;
-    return Object.entries(draft.models || {});
-  })();
-
   return (
     <section className="max-w-3xl space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="font-display text-lg font-bold text-heading">Site Photos</h3>
           <p className="mt-1 text-sm text-muted">
-            Hero, gallery, model cards (from inventory), and about page.
+            Homepage, showroom gallery, and about page photos.
             {!isSupabaseConfigured ? ' Demo mode stores local previews until Supabase is connected.' : ''}
           </p>
         </div>
@@ -224,27 +252,7 @@ export function SitePhotosEditor() {
         ))}
       </div>
 
-      {modelEntries.map(([id, slot]) => {
-        const name = scooters?.find((s) => s.id === id)?.name || id;
-        return (
-          <SlotEditor
-            key={id}
-            title={`Model — ${name}`}
-            hint="Recommended 800×600 · homepage model-card overrides"
-            slot={slot || { url: null, alt: '' }}
-            folder={`model/${id}`}
-            maxW={600}
-            maxH={400}
-            guidance={{ dimensions: '800 × 600 px', ratio: '4:3 source', formats: 'JPEG / PNG / WebP', size: 'under 10 MB; under 400 KB is practical', destination: 'Home model cards, price modules and WhatsApp catalog; inventory images remain the product-page source', saveAction: 'Click Save Photos' }}
-            onChange={(next) =>
-              setDraft((d) => ({
-                ...d,
-                models: { ...d.models, [id]: next },
-              }))
-            }
-          />
-        );
-      })}
+      <p className="text-sm text-muted">Model photos are managed in <Link className="font-semibold underline" to="/admin/inventory">Inventory → Models</Link>.</p>
 
       <SlotEditor
         title="About page team photo"

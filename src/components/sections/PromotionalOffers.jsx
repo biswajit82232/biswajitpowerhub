@@ -1,6 +1,6 @@
 import { Gift, Tag, Copy, Check, MessageCircle, Phone, Star } from 'lucide-react';
-import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Section } from '@/components/common/Section';
 import { Reveal } from '@/components/common/Reveal';
 import Button from '@/components/ui/Button';
@@ -345,8 +345,14 @@ function OfferStrip({ offer, site, onOpen }) {
 export function PromotionalOffers({ compact = false, showEmpty = false }) {
   const { site } = useSite();
   const { t, locale } = useLocale();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const { offers, loading } = useSaleOffers();
+  const { pathname, search, hash } = useLocation();
+  const navigate = useNavigate();
+  const searchParams = new URLSearchParams(search);
+  const { offers, loading, refresh } = useSaleOffers();
+  useEffect(() => {
+    // Visitors can reach this route long after the storefront provider loaded.
+    void refresh();
+  }, [refresh]);
   const activeOffers = usePublicOffers(offers);
   const [pauseMotion, setPauseMotion] = useState(false);
   const visibleOffers = presentOffers(activeOffers, { includeSales: true });
@@ -356,14 +362,14 @@ export function PromotionalOffers({ compact = false, showEmpty = false }) {
     if (!offer) return;
     const next = new URLSearchParams(searchParams);
     next.set('offer', String(offer.id));
-    setSearchParams(next, { replace: true });
+    navigate({ pathname, search: next.toString(), hash }, { replace: true, preventScrollReset: true });
   };
 
   const closeOffer = () => {
     if (searchParams.get('offer')) {
       const next = new URLSearchParams(searchParams);
       next.delete('offer');
-      setSearchParams(next, { replace: true });
+      navigate({ pathname, search: next.toString(), hash }, { replace: true, preventScrollReset: true });
     }
   };
 
