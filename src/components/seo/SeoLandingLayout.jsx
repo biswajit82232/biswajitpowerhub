@@ -10,7 +10,7 @@ import { trackEvent, EVENT } from '@/lib/tracking';
 import { SITE_FAQS } from '@/data/seoContent';
 import { useLocale } from '@/context/LocaleContext';
 
-export function ShowroomCtaRow({ from = 'seo-landing', whatsappMessage }) {
+export function ShowroomCtaRow({ from = 'seo-landing', whatsappMessage, testRideAnchor }) {
   const { site } = useSite();
   const { t } = useLocale();
   const directionsNeededInline = from === 'contact' || from === '/test-ride-berhampore';
@@ -18,7 +18,9 @@ export function ShowroomCtaRow({ from = 'seo-landing', whatsappMessage }) {
     <div>
       <nav className="grid w-full grid-cols-3 gap-2 sm:gap-3" aria-label={t('nav.showroom')}>
         <Button
-          to="/test-ride-berhampore"
+          to={testRideAnchor ? undefined : "/test-ride-berhampore"}
+          href={testRideAnchor}
+          target={testRideAnchor ? "_self" : undefined}
           variant="dealerSecondary"
           size="sm"
           icon={CalendarCheck}
@@ -111,6 +113,7 @@ export function SeoLandingLayout({
   children,
   faqs,
   showFaq = true,
+  testRideAnchor,
 }) {
   const { t } = useLocale();
   const { site } = useSite();
@@ -130,7 +133,7 @@ export function SeoLandingLayout({
                 <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:mt-4 sm:text-base">{intro}</p>
               ) : null}
               <div className="mt-5 sm:mt-6">
-                <ShowroomCtaRow from={path} />
+                <ShowroomCtaRow from={path} testRideAnchor={testRideAnchor} />
               </div>
             </Reveal>
           </div>
@@ -154,7 +157,7 @@ export function SeoLandingLayout({
             </p>
             {showFaq ? <FaqSection faqs={faqs} /> : null}
             <div className="mt-8">
-              <ShowroomCtaRow from={`${path}-bottom`} />
+              <ShowroomCtaRow from={`${path}-bottom`} testRideAnchor={testRideAnchor} />
             </div>
           </div>
         </div>

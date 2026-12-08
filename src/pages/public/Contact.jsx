@@ -1,6 +1,4 @@
 import { useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
-import { riseProps } from '@/lib/motion';
 import { Link } from 'react-router-dom';
 import { MapPin, Clock, Send } from 'lucide-react';
 import { SEO } from '@/components/common/SEO';
@@ -210,35 +208,30 @@ export default function Contact() {
         titleTemplate={false}
       />
 
-      {/* Atmosphere: landmark / entrance photo first */}
-      <section className="relative isolate -mt-[var(--header-offset)] min-h-[38vh] overflow-hidden bg-[#071018] sm:min-h-[48vh]">
-        <SiteImage
-          src={landmarkPhoto}
-          alt={landmarkAlt}
-          width={1600}
-          height={900}
-          loading="eager"
-          className="absolute inset-0 h-full w-full !aspect-auto bg-heading"
-          imgClassName="object-cover object-center"
-          placeholderLabel="Find us at Chunakhali Bus Stand, Nimtala"
-        />
-        <div
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-heading via-heading/55 to-heading/25"
-          aria-hidden
-        />
-        <div className="container-px relative flex min-h-[38vh] flex-col justify-end pb-8 pt-24 sm:min-h-[48vh] sm:pb-12 sm:pt-28">
-          <Breadcrumbs
-            items={[{ name: t('crumb.home'), to: '/' }, { name: t('nav.contact') }]}
-            className="mb-0 text-white/70 [&_a]:text-white/80 [&_a:hover]:text-white [&_[aria-current]]:text-white"
-          />
-          <Reveal>
-            <motion.h1 className="mt-4 font-display text-3xl font-normal tracking-tight text-white sm:text-6xl" {...riseProps(0.08)}>
+      <section aria-labelledby="showroom-title" className="border-b border-line bg-gradient-to-br from-sky-50 via-white to-teal-50">
+        <div className="container-px grid items-center gap-6 py-6 sm:gap-8 sm:py-10 lg:grid-cols-2 lg:gap-12">
+          <div className="min-w-0">
+            <Breadcrumbs items={[{ name: t('crumb.home'), to: '/' }, { name: t('nav.contact') }]} />
+            <h1 id="showroom-title" className="mt-4 max-w-2xl font-display text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-5xl">
               {t('contact.h1')}
-            </motion.h1>
-            <p className="mt-3 max-w-xl text-base text-white/80 sm:text-lg">
-              {t('contact.heroSub')}
-            </p>
-          </Reveal>
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-body sm:text-base">{t('contact.heroSub')}</p>
+            <div className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-body">
+              <Clock className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
+              <p><span className="font-semibold text-heading">{t('contact.hours')} </span>{site.hours?.summary || 'Open all days 9:00 AM – 8:30 PM'}</p>
+            </div>
+            <div className="mt-4 max-w-lg"><ShowroomCtaRow from="contact" /></div>
+          </div>
+          <SiteImage
+            src={landmarkPhoto}
+            alt={landmarkAlt}
+            width={1600}
+            height={900}
+            loading="eager"
+            className="aspect-[2/1] w-full overflow-hidden rounded-2xl bg-surface-alt ring-1 ring-line sm:aspect-video"
+            imgClassName="object-cover object-center"
+            placeholderLabel="Find us at Chunakhali Bus Stand, Nimtala"
+          />
         </div>
       </section>
 
@@ -283,17 +276,6 @@ export default function Contact() {
                 ) : null}
               </div>
 
-              <div className="mt-5 flex items-start gap-3 text-sm text-body">
-                <Clock className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
-                <p>
-                  <span className="font-semibold text-heading">{t('contact.hours')} </span>
-                  {site.hours?.summary || 'Open all days 9:00 AM – 8:30 PM'}
-                </p>
-              </div>
-
-              <div className="mt-6">
-                <ShowroomCtaRow from="contact" />
-              </div>
             </Reveal>
 
             <Reveal delay={0.05}>
