@@ -1,6 +1,6 @@
 import { scooterPrimaryPhoto } from '@/lib/catalogModelPhotos';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, BatteryCharging, Gauge } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, BatteryCharging } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ScooterImage } from '@/components/common/ScooterImage';
 import { SalePriceStack } from '@/components/common/SaleMark';
@@ -10,25 +10,21 @@ import { useSaleOffers } from '@/context/SaleOffersContext';
 import { useSitePhotos } from '@/context/SitePhotosContext';
 import { emiFrom } from '@/lib/finance';
 import { buildShowroomGuides, sortByShowroomPrice } from '@/lib/shopperGuide';
-import { getScooterVariants, withVariant } from '@/lib/scooterVariants';
-import { getVerifiedStartingPrice, hasVerifiedPackPrices } from '@/lib/verifiedPricing';
+import { lowestAvailableBundle, selectableBundlePacks } from '@/lib/bundlePresentation';
+import { BestBundleRange, BundleEntryLabel } from '@/features/scooters/BundleSummary';
 import { formatINR } from '@/lib/utils';
 
 const PREFERRED_PACKS = ['standard', 'lithium-pro'];
 
-function ModelCard({ selected, guide, t, quote, settings, photos }) {
-  const variants = getScooterVariants(selected);
+function ModelCard({ selected, guide, t, locale, quote, settings, photos }) {
+  const variants = selectableBundlePacks(selected);
   const [variantId, setVariantId] = useState('');
-  const activeVariant = variants.find((variant) => variant.id === variantId) || variants[0];
-  const display = withVariant(selected, activeVariant?.id ?? null);
-  const pricingVerified = activeVariant
-    ? hasVerifiedPackPrices(selected) && Number(activeVariant.price) > 0
-    : getVerifiedStartingPrice(selected) != null;
-  const verifiedPrice = activeVariant && pricingVerified
-    ? Number(activeVariant.price)
-    : getVerifiedStartingPrice(selected);
-  const priceQuote = quote(verifiedPrice || 0, selected.id);
-  const emi = emiFrom({ price: priceQuote.sale, settings });
+  const entry = lowestAvailableBundle(selected, quote);
+  const activeVariant = variants.find((variant) => variant.id === variantId) || entry?.pack || variants[0];
+  const priceQuote = entry?.priced;
+  const emi = priceQuote ? emiFrom({ price: priceQuote.sale, settings }) : null;
+  const selectedQuote = entry?.pack && activeVariant?.id !== entry.pack.id
+    ? quote(activeVariant.price, selected.id) : null;
   const role = guide && ['lowest', 'bestDeal'].includes(guide.role) ? t(`guide.${guide.role}`) : '';
   const modelImage = scooterPrimaryPhoto(selected, photos?.models?.[selected.id]?.url);
   const packChoices = variants.length > 1
@@ -83,8 +79,9 @@ function ModelCard({ selected, guide, t, quote, settings, photos }) {
         )}
 
         <div className="model-stage-price">
-          {pricingVerified ? (
+          {priceQuote ? (
             <>
+              <BundleEntryLabel pack={entry.pack} className="basis-full text-xs font-semibold text-body" />
               <SalePriceStack quote={priceQuote} size="md" align="start" caption={false} />
               <span className="model-stage-emi">{t('card.emiFrom', { amount: formatINR(emi) })}</span>
             </>
@@ -93,10 +90,12 @@ function ModelCard({ selected, guide, t, quote, settings, photos }) {
           )}
         </div>
 
-        <div className="model-stage-stats">
-          <div><Gauge size={16} aria-hidden="true" /><span>{activeVariant?.range ? `${activeVariant.range} km` : selected.range ? `${selected.range} km` : '—'}</span></div>
-          <div><BatteryCharging size={16} aria-hidden="true" /><span>{display.batteryCapacity || selected.batteryCapacity || '—'}</span></div>
-        </div>
+        {selectedQuote?.sale > 0 && (
+          <p className="mt-2 break-words text-xs font-semibold text-body">
+            {locale === 'bn' ? 'নির্বাচিত ব্যাটারি' : 'Selected pack'} · {activeVariant.name}: {formatINR(selectedQuote.sale)}
+          </p>
+        )}
+        <BestBundleRange scooter={selected} className="mt-3 break-words text-sm text-body" />
 
         <div className="mt-auto pt-3">
           <Link
@@ -113,7 +112,7 @@ function ModelCard({ selected, guide, t, quote, settings, photos }) {
 }
 
 export function HomeModelPrices({ scooters = [] }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const { quote, offers } = useSaleOffers();
   const { settings } = useFinance();
   const { photos } = useSitePhotos();
@@ -199,6 +198,7 @@ export function HomeModelPrices({ scooters = [] }) {
               selected={selected}
               guide={guides.find((item) => String(item.id) === String(selected.id))}
               t={t}
+              locale={locale}
               quote={quote}
               settings={settings}
               photos={photos}

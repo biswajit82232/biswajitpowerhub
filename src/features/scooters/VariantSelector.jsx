@@ -1,7 +1,8 @@
-import { knownDetailText, modelDetailCapacity, positiveDetailNumber } from '@/lib/modelDetailFacts';
+import { knownDetailText, modelDetailCapacity } from '@/lib/modelDetailFacts';
 import { Check } from 'lucide-react';
+import { bestBundleEstimate, formatPackEstimate, lowestAvailableBundle, packEstimatedRange, selectableBundlePacks } from '@/lib/bundlePresentation';
 import { formatINR } from '@/lib/utils';
-import { getCheapestVariant, getScooterVariants, shouldShowVariantSelector } from '@/lib/scooterVariants';
+import { shouldShowVariantSelector } from '@/lib/scooterVariants';
 import { useSaleOffers } from '@/context/SaleOffersContext';
 import { useLocale } from '@/context/LocaleContext';
 import { hasVerifiedPackPrices } from '@/lib/verifiedPricing';
@@ -11,14 +12,12 @@ export function VariantSelector({ scooter, selectedId, onChange, showPrices = ha
   const { t, locale } = useLocale();
   const bn = locale === 'bn';
   const number = new Intl.NumberFormat(bn ? 'bn-IN' : 'en-IN', { maximumFractionDigits: 2 });
-  const variants = getScooterVariants(scooter);
+  const variants = selectableBundlePacks(scooter);
   if (!shouldShowVariantSelector(scooter, selectedId)) return null;
 
-  const cheapest = getCheapestVariant(scooter);
-  const minPrice = cheapest?.price ?? null;
-  const startingName = cheapest?.name || 'starting pack';
-  const ranges = variants.map((v) => positiveDetailNumber(v.range)).filter((r) => r !== null);
-  const maxRange = ranges.length ? Math.max(...ranges) : null;
+  const entry = showPrices ? lowestAvailableBundle(scooter, quote) : null;
+  const startingName = entry?.pack?.name;
+  const best = bestBundleEstimate(scooter);
   const many = variants.length > 2;
 
   return (
@@ -43,15 +42,15 @@ export function VariantSelector({ scooter, selectedId, onChange, showPrices = ha
       >
         {variants.map((variant) => {
           const selected = variant.id === selectedId;
-          const priced = quote(variant.price, scooter.id);
-          const cheapestQuote = minPrice != null ? quote(minPrice, scooter.id) : null;
+          const priced = showPrices ? quote(variant.price, scooter.id) : null;
+          const cheapestQuote = entry?.priced;
           const priceDelta =
             cheapestQuote && priced.sale > cheapestQuote.sale
               ? priced.sale - cheapestQuote.sale
               : null;
-          const range = positiveDetailNumber(variant.range);
-          const isBestRange = maxRange != null && range === maxRange;
-          const isStarting = cheapest && variant.id === cheapest.id;
+          const range = packEstimatedRange(variant);
+          const isBestRange = Boolean(best && variant.id === best.id);
+          const isStarting = Boolean(entry?.pack && variant.id === entry.pack.id);
           const capacity = modelDetailCapacity(variant);
           const meta = [capacity != null ? `${number.format(capacity)} Ah` : null, knownDetailText(variant.batteryType)].filter(Boolean).join(' · ');
 
@@ -75,7 +74,7 @@ export function VariantSelector({ scooter, selectedId, onChange, showPrices = ha
                     </span>
                     {isBestRange && (
                       <span className="inline-flex rounded-md bg-sky-50 px-1.5 py-0.5 text-[10px] font-bold tracking-tight text-sky-700 ring-1 ring-sky-100">
-                        Max range
+                        {bn ? 'সর্বোচ্চ আনুমানিক রেঞ্জ' : 'Best estimated range'}
                       </span>
                     )}
                     {isStarting && (
@@ -121,8 +120,8 @@ export function VariantSelector({ scooter, selectedId, onChange, showPrices = ha
                 </div>
                 {range != null && (
                   <p className="shrink-0 rounded-lg bg-white/80 px-2 py-1.5 text-right text-sm font-bold text-heading ring-1 ring-brand-100 sm:rounded-xl sm:px-2.5">
-                    {number.format(range)} {bn ? 'কিমি' : 'km'}
-                    <span className="mt-0.5 block text-[10px] font-medium text-muted">{bn ? 'প্রতি চার্জে' : 'per charge'}</span>
+                    {formatPackEstimate(range, locale)}
+                    <span className="mt-0.5 block text-[10px] font-medium text-muted">{bn ? 'আনুমানিক প্রতি চার্জে' : 'estimated per charge'}</span>
                   </p>
                 )}
               </div>

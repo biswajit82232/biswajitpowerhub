@@ -15,7 +15,6 @@ import { EMI_DISCLAIMER, EMI_DISCLAIMER_NOTE } from '@/config/finance';
 import { trackEvent, EVENT } from '@/lib/tracking';
 import { breadcrumbList } from '@/lib/schemaHelpers';
 import {
-  formatRangeRange,
   formatVariantSpec,
 } from '@/lib/scooterVariants';
 import { ShowroomCtaRow } from '@/components/seo/SeoLandingLayout';
@@ -23,10 +22,20 @@ import { DealerPageHero } from '@/components/common/DealerPageHero';
 import { useLocale } from '@/context/LocaleContext';
 import { useSaleOffers } from '@/context/SaleOffersContext';
 import { quoteScooterPrice } from '@/lib/salePrice';
-import { getVerifiedStartingPrice } from '@/lib/verifiedPricing';
+import { bestBundleEstimate, lowestAvailableBundle, packWarrantyText, selectableBundlePacks } from '@/lib/bundlePresentation';
+import { BestBundleRange, BundleEntryLabel } from '@/features/scooters/BundleSummary';
 
 const MAX_SLOTS = 3;
 const LABEL_W = '8.75rem';
+
+function compareEntry(scooter, offers) {
+  return lowestAvailableBundle(scooter, (price) => quoteScooterPrice(price, scooter.id, offers, scooter));
+}
+
+function compareEmi(scooter, offers, settings) {
+  const entry = compareEntry(scooter, offers);
+  return entry ? emiFrom({ price: entry.priced.sale, settings }) : null;
+}
 
 function compareRows(settings, t, offers) {
   return [
@@ -34,31 +43,31 @@ function compareRows(settings, t, offers) {
       id: 'price',
       label: t('cmp.price'),
       get: (s) => <ComparePrice scooter={s} offers={offers} />,
-      compareKey: (s) => {
-        const price = getVerifiedStartingPrice(s);
-        return price == null ? null : quoteScooterPrice(price, s.id, offers).sale;
-      },
+      compareKey: (s) => compareEntry(s, offers)?.priced.sale ?? null,
     },
     {
       id: 'emi',
       label: t('cmp.emi'),
-      get: (s) => getVerifiedStartingPrice(s) != null
-        ? `${formatINR(emiFrom({ price: quoteScooterPrice(getVerifiedStartingPrice(s), s.id, offers).sale, settings }))}/mo*`
-        : t('pdp.priceUnavailable'),
-      compareKey: (s) => getVerifiedStartingPrice(s) != null
-        ? emiFrom({ price: quoteScooterPrice(getVerifiedStartingPrice(s), s.id, offers).sale, settings })
-        : null,
+      get: (s) => {
+        const emi = compareEmi(s, offers, settings);
+        return emi == null ? t('pdp.priceUnavailable') : `${formatINR(emi)}/mo*`;
+      },
+      compareKey: (s) => compareEmi(s, offers, settings),
     },
     {
       id: 'range',
       label: t('pdp.range'),
-      get: (s) => formatRangeRange(s),
-      compareKey: (s) => formatRangeRange(s),
+      get: (s) => bestBundleEstimate(s) ? <BestBundleRange scooter={s} /> : null,
+      compareKey: (s) => bestBundleEstimate(s)?.max ?? null,
     },
     { id: 'topSpeed', label: t('pdp.topSpeed'), get: (s) => `${s.topSpeed} km/h` },
     { id: 'batteryCapacity', label: t('pdp.batteryCapacity'), get: (s) => formatVariantSpec(s, 'batteryCapacity') },
     { id: 'batteryType', label: t('pdp.batteryType'), get: (s) => formatVariantSpec(s, 'batteryType') },
-    { id: 'batteryWarranty', label: t('pdp.batteryWarranty'), get: (s) => formatVariantSpec(s, 'batteryWarranty') },
+    { id: 'batteryWarranty', label: t('pdp.batteryWarranty'), get: (s) => {
+      const packs = selectableBundlePacks(s);
+      if (!packs.length) return s.publishedCatalog ? null : packWarrantyText(s.batteryWarranty);
+      return [...new Set(packs.map((pack) => packWarrantyText(pack.batteryWarranty)).filter(Boolean))].join(' / ');
+    } },
     { id: 'charging', label: t('cmp.charging'), get: (s) => s.chargingTime },
     { id: 'motor', label: t('pdp.motor'), get: (s) => s.motor },
     { id: 'weight', label: t('pdp.weight'), get: (s) => s.weight },
@@ -76,15 +85,15 @@ function stickyLabelClass(even) {
 
 function ComparePrice({ scooter, offers }) {
   const { t } = useLocale();
-  const price = getVerifiedStartingPrice(scooter);
-  if (price == null) return t('pdp.priceUnavailable');
-  const range = quoteScooterPrice(price, scooter.id, offers);
-  if (!range.onSale) return formatINR(range.sale);
+  const entry = compareEntry(scooter, offers);
+  if (!entry) return t('pdp.priceUnavailable');
+  const range = entry.priced;
   return (
-    <span>
-      <span className="block font-extrabold text-red-600">{formatINR(range.sale)}</span>
-      <span className="block text-[11px] text-muted line-through">{formatINR(range.list)}</span>
-    </span>
+    <div>
+      <BundleEntryLabel pack={entry.pack} className="text-[11px] font-semibold text-body" />
+      <span className={range.onSale ? 'block font-extrabold text-red-600' : 'block'}>{formatINR(range.sale)}</span>
+      {range.onSale && <span className="block text-[11px] text-muted line-through">{formatINR(range.list)}</span>}
+    </div>
   );
 }
 

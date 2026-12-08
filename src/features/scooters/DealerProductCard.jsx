@@ -3,9 +3,6 @@ import { Link } from 'react-router-dom';
 import { ScooterImage } from '@/components/common/ScooterImage';
 import { Badge } from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
-import {
-  formatRangeRange,
-} from '@/lib/scooterVariants';
 import { STOCK_LABELS } from '@/data/scooters';
 import { cn, formatINR } from '@/lib/utils';
 import { useLocale } from '@/context/LocaleContext';
@@ -13,7 +10,9 @@ import { useSaleOffers } from '@/context/SaleOffersContext';
 import { SalePriceStack } from '@/components/common/SaleMark';
 import { emiFrom } from '@/lib/finance';
 import { useFinance } from '@/context/FinanceSettingsContext';
-import { getVerifiedStartingPrice } from '@/lib/verifiedPricing';
+import { lowestAvailableBundle } from '@/lib/bundlePresentation';
+import { positiveDetailNumber } from '@/lib/modelDetailFacts';
+import { BestBundleRange, BundleEntryLabel } from '@/features/scooters/BundleSummary';
 
 /**
  * Dealer-style product card with smart discovery badges (trending / value).
@@ -23,12 +22,11 @@ export function DealerProductCard({ scooter, imageOverride, tags = [], className
   const { settings } = useFinance();
   const { quote, isBestDeal } = useSaleOffers();
   if (!scooter) return null;
-  const verifiedPrice = getVerifiedStartingPrice(scooter);
-  const pricingVerified = verifiedPrice != null;
-  const priceQuote = quote(verifiedPrice || 0, scooter.id);
-  const emi = emiFrom({ price: priceQuote.sale, settings });
-  const range = formatRangeRange(scooter);
-  const topSpeed = scooter.topSpeed ?? '—';
+  const entry = lowestAvailableBundle(scooter, quote);
+  const priceQuote = entry?.priced;
+  const pricingVerified = Boolean(entry);
+  const emi = pricingVerified ? emiFrom({ price: priceQuote.sale, settings }) : null;
+  const topSpeed = positiveDetailNumber(scooter.topSpeed);
   const imgSrc = scooterPrimaryPhoto(scooter, imageOverride);
   const stock = STOCK_LABELS[scooter.stock] || STOCK_LABELS.in_stock;
 
@@ -85,13 +83,12 @@ export function DealerProductCard({ scooter, imageOverride, tags = [], className
         </h3>
         {pricingVerified ? (
           <>
-            <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">{t('card.starting')}</p>
+            <BundleEntryLabel pack={entry.pack} className="mt-3 text-xs font-semibold text-body" />
             <SalePriceStack quote={priceQuote} size="md" align="center" />
           </>
         ) : <p className="mt-3 text-sm font-semibold text-muted">{t('pdp.priceUnavailable')}</p>}
-        <p className="mt-2 text-sm text-body">
-          {range} · {topSpeed} km/h
-        </p>
+        <BestBundleRange scooter={scooter} className="mt-2 break-words text-sm text-body" />
+        {topSpeed != null && <p className="mt-1 text-xs text-body">{topSpeed} km/h</p>}
         {pricingVerified && <p className="mt-1 text-xs font-semibold text-[#3F6B12]">{t('card.emiFrom', { amount: formatINR(emi) })}</p>}
         <div className="mt-auto flex justify-center pt-5">
           <Button to={`/scooters/${scooter.id}`} variant="dealerPrimary" size="sm">

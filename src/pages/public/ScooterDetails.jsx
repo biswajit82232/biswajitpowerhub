@@ -37,6 +37,8 @@ import {
   SCOOTER_SEO,
 } from '@/lib/schemaHelpers';
 import { buildModelSeo } from '@/lib/catalogCopy';
+import { formatPackEstimate, lowestAvailableBundle, packEstimatedRange, packWarrantyText, selectableBundlePacks } from '@/lib/bundlePresentation';
+import { BestBundleRange } from '@/features/scooters/BundleSummary';
 import { Breadcrumbs } from '@/components/common/Breadcrumbs';
 import { getApprovedReviews } from '@/features/reviews/reviewService';
 import { useSaleOffers } from '@/context/SaleOffersContext';
@@ -91,9 +93,10 @@ function ScooterDetailsPage({ id, initialVariantId }) {
 
   useEffect(() => {
     if (scooter) {
-      setVariantId(resolveInitialVariantId(scooter, initialVariantId));
+      const entry = !initialVariantId ? lowestAvailableBundle(scooter, quote) : null;
+      setVariantId(entry?.pack?.id ?? resolveInitialVariantId(scooter, initialVariantId));
     }
-  }, [scooter, initialVariantId, batteryRevision]);
+  }, [scooter, initialVariantId, batteryRevision, quote]);
 
   const display = scooter ? withVariant(scooter, variantId) : null;
   const handleVariantChange = (nextId) => {
@@ -135,15 +138,19 @@ function ScooterDetailsPage({ id, initialVariantId }) {
   const facts = getModelDetailFacts(scooter, display);
   const bn = locale === 'bn';
   const number = new Intl.NumberFormat(bn ? 'bn-IN' : 'en-IN', { maximumFractionDigits: 2 });
+  const selectedPack = display.selectedVariant;
+  const selectedWarranty = packWarrantyText(facts.selectedBatteryWarranty);
+  const estimate = !display.invalidVariantSelection && scooter.stock !== 'out_of_stock' && (!selectedPack || selectableBundlePacks(scooter).some((pack) => pack.id === selectedPack.id))
+    ? packEstimatedRange(selectedPack || (facts.range ? { range: facts.range } : null)) : null;
   const specs = [
-    { id: 'range', value: facts.range, unit: bn ? 'কিমি' : 'km', label: t('pdp.range'), icon: MapPin },
+    { id: 'range', value: formatPackEstimate(estimate, locale), label: bn ? 'আনুমানিক রেঞ্জ' : 'Estimated range', icon: MapPin },
     { id: 'speed', value: facts.topSpeed, unit: bn ? 'কিমি/ঘণ্টা' : 'km/h', label: t('pdp.topSpeed'), icon: Gauge },
     { id: 'capacity', value: facts.capacity, unit: 'Ah', label: t('pdp.batteryCapacity'), icon: BatteryCharging },
   ].filter(({ value }) => value !== null);
   const colours = [...new Set((Array.isArray(scooter.colors) ? scooter.colors : []).map(knownDetailText).filter(Boolean))];
   const description = knownDetailText(scooter.description);
   const priceQuote = quote(display.price, scooter.id);
-  const pricingVerified = display.invalidVariantSelection ? false : display.selectedVariant
+  const pricingVerified = display.invalidVariantSelection || scooter.stock === 'out_of_stock' || (selectedPack && !selectableBundlePacks(scooter).some((pack) => pack.id === selectedPack.id)) ? false : display.selectedVariant
     ? hasVerifiedPackPrices(scooter) && Number(display.price) > 0
     : getVerifiedStartingPrice(scooter) != null;
   const stock = STOCK_LABELS[scooter.stock] || STOCK_LABELS.in_stock;
@@ -246,9 +253,11 @@ function ScooterDetailsPage({ id, initialVariantId }) {
               showPrices={hasVerifiedPackPrices(scooter)}
             />
 
-            {facts.selectedBatteryWarranty && (
+            <BestBundleRange scooter={scooter} className="mt-3 break-words text-xs text-body" />
+
+            {selectedWarranty && (
               <p className="mt-3 break-words rounded-xl bg-sky-50 px-3 py-2 text-xs leading-relaxed text-slate-700">
-                <strong>{t('pdp.batteryWarranty')}:</strong> {facts.selectedBatteryWarranty}
+                <strong>{t('pdp.batteryWarranty')}:</strong> {selectedWarranty}
               </p>
             )}
 
@@ -302,7 +311,7 @@ function ScooterDetailsPage({ id, initialVariantId }) {
                 {specs.length > 0 && (
                   <dl className="mt-3 grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,6.75rem),1fr))] gap-2">
                     {specs.map(({ id, label, value, unit, icon }) => (
-                      <Spec key={id} label={label} value={`${number.format(value)} ${unit}`} icon={icon} />
+                      <Spec key={id} label={label} value={unit ? `${number.format(value)} ${unit}` : value} icon={icon} />
                     ))}
                   </dl>
                 )}
