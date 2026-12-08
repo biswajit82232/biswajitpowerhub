@@ -3,7 +3,8 @@ import { fetchWithCache, clearCache } from '@/lib/cache';
 import { getFinanceSettings } from '@/features/finance/financeService';
 import { filterCurrentOffers, isOfferCurrentlyActive } from '@/lib/offerValidity';
 import { writeOfferWithCompatibility } from '@/lib/offerSaveCompatibility';
-import { compressForUpload } from '@/lib/resizeImage';
+import { resizeImageFile } from '@/lib/resizeImage';
+import { assertOfferImageFile, offerImageColumns, OFFER_IMAGE_EXTENSIONS } from '@/lib/offerImages';
 import { withTimeout, FETCH_TIMEOUT_MS, MUTATION_TIMEOUT_MS, UPLOAD_TIMEOUT_MS } from '@/lib/utils';
 import {
   AMOUNT_MODE,
@@ -105,7 +106,7 @@ function toRow(offer) {
     promo_code: kind === 'promo' ? (offer.promoCode?.trim() || '') : '',
     description: offer.description?.trim() || '',
     kind,
-    image_url: kind === 'free_with_purchase' ? (offer.imageUrl?.trim() || '') : '',
+    ...offerImageColumns(offer),
     show_on_hero: offer.showOnHero !== false,
     discount_percent: discountPercent,
     discount_mode: discountMode,
@@ -261,14 +262,21 @@ export async function getAllOffers() {
 }
 
 export async function uploadOfferImage(file) {
-  const upload = await compressForUpload(file, 800, 800);
+  assertOfferImageFile(file);
+  let upload;
+  try {
+    upload = await resizeImageFile(file, 800, 800);
+  } catch {
+    throw new Error('This offer photo could not be read. Choose another image.');
+  }
+  assertOfferImageFile(upload);
   if (isSupabaseConfigured && supabase) {
-    const ext = upload.name.split('.').pop()?.toLowerCase() || 'webp';
-    const path = `offers/${Date.now()}.${ext}`;
+    const ext = OFFER_IMAGE_EXTENSIONS[upload.type];
+    const path = `offers/${crypto.randomUUID()}.${ext}`;
     const { error } = await withTimeout(
       supabase.storage
         .from('scooter-images')
-        .upload(path, upload, { upsert: true, contentType: upload.type }),
+        .upload(path, upload, { upsert: false, contentType: upload.type }),
       UPLOAD_TIMEOUT_MS,
       'Offer image upload timed out',
     );
@@ -306,6 +314,7 @@ export async function saveOffer(offer) {
 
   const list = readLocal();
   const stored = mapRow({
+    image_url: list.find((item) => item.id === offer.id)?.imageUrl || '',
     ...payload,
     id: offer.id || crypto.randomUUID(),
     created_at: offer.createdAt || new Date().toISOString(),
