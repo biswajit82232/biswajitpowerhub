@@ -4,6 +4,7 @@
 
 @layer base {
   :root {
+    --bph-app-styles: ready;
     --header-height: 64px;
     --header-offset: calc(var(--header-height) + env(safe-area-inset-top, 0px));
     --showroom-paper: #f7f6f2;

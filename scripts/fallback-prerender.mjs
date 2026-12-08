@@ -1308,7 +1308,6 @@ function modelCardsHtml(catalog = SCOOTERS, offers = []) {
   return `<div style="display:grid;gap:1rem;margin:1.5rem 0;">${models
     .map(
       (m) => `<article style="border:1px solid #e5e5e5;border-radius:12px;padding:1rem;background:#fff;">
-      <img src="${BASE}/og-image.png" alt="${escapeHtml(m.name)} electric scooter at Biswajit Power Hub Berhampore" width="600" height="400" loading="lazy" style="width:100%;max-width:100%;height:auto;border-radius:8px;background:#e0e0e0;" />
       <p style="margin:0.75rem 0 0;font-weight:700;">${escapeHtml(m.name)}</p>
       <p style="margin:0.25rem 0;"><span style="display:inline-block;background:#0d8043;color:#fff;font-size:0.75rem;font-weight:700;padding:0.25rem 0.6rem;border-radius:8px;">✓ No Licence Required</span></p>
       <p style="margin:0.35rem 0;">From ${escapeHtml(m.price)}</p>
@@ -1324,31 +1323,23 @@ function crawlableBody(route, heroUrl = null) {
   const showCards = route.path === '/' || route.path === '/scooters';
   const catalog = route._catalog || SCOOTERS;
   const homeLcp = route.path === '/' ? heroLcpImg(heroUrl) : '';
-  // Don't eagerly fetch heavy OG art on home — it steals bandwidth from the real LCP hero.
-  const midImage =
-    route.path === '/' && heroUrl
-      ? ''
-      : `<img src="${BASE}/og-image.png" alt="Biswajit Power Hub electric scooter showroom at Chunakhali Bus Stand Berhampore Murshidabad" width="1200" height="600" loading="lazy" decoding="async" style="width:100%;max-width:100%;height:auto;border-radius:12px;background:#e0e0e0;margin:1rem 0;" />`;
-
-  // In the HTML for crawlers that do not run JavaScript. Visually clipped so visitors
-  // do not see this plain page (or the logo graphic) flash before React mounts.
+  // Public, human-readable fallback. React replaces this subtree when it mounts.
   return `
-<div id="seo-static" style="position:absolute;left:0;top:0;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);contain:strict">
+<div id="seo-static">
 ${homeLcp}
 <nav aria-label="Showroom CTAs" style="display:flex;flex-wrap:wrap;gap:0.5rem;padding:0.75rem 1rem;background:#fff;border-bottom:1px solid #E5E7EE;">
   <a href="tel:+919635505436" style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0.75rem 1.25rem;background:#DE0039;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;">Call: 096355 05436</a>
   <a href="https://wa.me/919635505436" style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0.75rem 1.25rem;background:#0d8043;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;">WhatsApp</a>
   <a href="${MAPS_URL}" style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0.75rem 1rem;color:#00368F;font-weight:700;text-decoration:none;">Get Directions</a>
 </nav>
-<main data-seo-prerender="true" style="font-family:Inter,Montserrat,system-ui,sans-serif;max-width:800px;min-height:100vh;box-sizing:border-box;margin:0 auto;padding:20px 16px 120px;line-height:1.6;color:#212121;">
+<main data-seo-prerender="true" style="font-family:Inter,Montserrat,system-ui,sans-serif;max-width:800px;min-height:100vh;box-sizing:border-box;margin:0 auto;padding:20px 16px 48px;line-height:1.6;color:#212121;">
   <h1 style="color:#212121;font-size:2rem;font-weight:400;line-height:1.1;letter-spacing:-0.03em;">${h1}</h1>
   <p>${desc}</p>
-  ${midImage}
   ${sectionsHtml(route)}
   ${showCards ? `<h2 style="font-size:1.35rem;color:#1a1a1a;margin-top:2rem;">Popular Models: Activa, Zoom, Single Light &amp; Double Light</h2>${modelCardsHtml(catalog, route._offers || [])}` : ''}
   <p style="margin-top:2rem;"><a href="${BASE}/scooters">Electric scooters in Berhampore</a> · <a href="${BASE}/best-electric-scooters-berhampore">Best electric scooters Berhampore</a> · <a href="${BASE}/contact">Visit showroom</a> · <a href="${BASE}/test-ride-berhampore">Free test ride</a></p>
 </main>
-<footer style="background:#212121;color:#fff;padding:2rem 1rem 6rem;">
+<footer style="background:#212121;color:#fff;padding:2rem 1rem;">
   <div style="max-width:960px;margin:0 auto;display:grid;gap:1.5rem;">
     <div>
       <img src="${BASE}/logo.png" alt="Biswajit Power Hub logo" width="40" height="40" style="height:40px;width:40px;border-radius:10px;object-fit:cover;" />
@@ -1376,10 +1367,6 @@ ${homeLcp}
   <p style="text-align:center;margin:0.5rem 0 0;color:rgba(255,255,255,0.55);font-size:0.875rem;">Best Electric Scooters in Berhampore | No Licence Required | Low Running Cost</p>
   <p style="text-align:center;margin:0.75rem 0 0;font-size:0.875rem;"><a href="${BASE}/terms" style="color:#fff;">Terms of Service</a> · <a href="${BASE}/sales-terms" style="color:#fff;">Sales Terms &amp; Warranty</a> · <a href="${BASE}/gallery" style="color:#fff;">Showroom Gallery</a> · <a href="${BASE}/privacy" style="color:#fff;">Privacy Policy</a> · <a href="${BASE}/about" style="color:#fff;">About</a> · <a href="${BASE}/social" style="color:#fff;">Social</a></p>
 </footer>
-<div role="navigation" aria-label="Call or WhatsApp the showroom" style="position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:0.5rem;padding:0.5rem;padding-bottom:calc(0.5rem + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E5E7EE;">
-  <a href="tel:+919635505436" style="flex:1;display:flex;min-height:48px;align-items:center;justify-content:center;background:#DE0039;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;">Call</a>
-  <a href="https://wa.me/919635505436" style="flex:1;display:flex;min-height:48px;align-items:center;justify-content:center;background:#0d8043;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;">WhatsApp</a>
-</div>
 </div>`;
 }
 
@@ -1482,6 +1469,14 @@ if (!existsSync(shellPath)) {
 }
 
 const shell = readFileSync(shellPath, 'utf8');
+const appShell = shell
+  .replace(/<div id="root">[\s\S]*?(?=<\/body>)/i, `<div id="root"></div>
+    <noscript><p>JavaScript is required for this page. <a href="/">Visit the public website</a>.</p></noscript>
+  `)
+  .replace(/<title>[^<]*<\/title>/i, '<title>Biswajit Power Hub</title>')
+  .replace(/<meta\s+name="robots"[^>]*>\s*/gi, '')
+  .replace('</head>', '    <meta name="robots" content="noindex,nofollow" />\n  </head>');
+writeFileSync(join(DIST, 'app-shell.html'), appShell, 'utf8');
 const [enrichment, publicPriceSettings, activeSales, liveReviews, heroUrl] = await Promise.all([
   fetchScooterEnrichment(),
   fetchPublicPriceSettings(),
