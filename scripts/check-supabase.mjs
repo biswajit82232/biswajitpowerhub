@@ -91,6 +91,9 @@ console.log('RLS verify: after applying harden_rls_storage_and_rpc.sql, run');
 console.log('  supabase/migrations/verify_harden_rls.sql in the SQL editor.');
 console.log('  Expect zero leftover policies named "auth all site settings" / "auth all offers".\n');
 console.log('Also ensure VITE_ADMIN_EMAILS matches every row in public.admin_allowlist.\n');
+console.log('Auth: disable public sign-ups in the Supabase dashboard (config.toml alone does not flip production).\n');
+
+let failed = false;
 
 // Anon must not be able to insert catalog rows (open RLS / using(true) footgun).
 const rlsProbe = await fetch(`${url}/rest/v1/scooters`, {
@@ -114,7 +117,67 @@ if (rlsProbe.status === 201) {
   });
   console.log('❌ RLS probe: anon INSERT into scooters succeeded — database is NOT production-safe.');
   console.log('   Apply lock_admin_rls_allowlist.sql + harden_rls_storage_and_rpc.sql, then re-run.\n');
-  process.exit(1);
+  failed = true;
 } else {
-  console.log(`✓ RLS probe: anon INSERT into scooters rejected (HTTP ${rlsProbe.status}) — expected.\n`);
+  console.log(`✓ RLS probe: anon INSERT into scooters rejected (HTTP ${rlsProbe.status}) — expected.`);
 }
+
+const tinyPng = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+  'base64',
+);
+const storageProbePath = `reviews/__rls_probe_${Date.now()}_${Math.random().toString(36).slice(2, 10)}.png`;
+const storageProbe = await fetch(
+  `${url}/storage/v1/object/review-photos/${storageProbePath}`,
+  {
+    method: 'POST',
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${key}`,
+      'Content-Type': 'image/png',
+      'x-upsert': 'false',
+    },
+    body: tinyPng,
+  },
+);
+const storageBody = await storageProbe.text();
+if (storageProbe.ok) {
+  console.log('❌ Storage probe: anon upload to review-photos succeeded — apply harden_review_photos_auth_and_rates.sql.');
+  failed = true;
+} else if (
+  storageProbe.status === 400 || storageProbe.status === 403 || storageProbe.status === 401
+) {
+  const denied = /AccessDenied|row-level security|Unauthorized|not allowed|policy/i.test(storageBody)
+    || storageProbe.status === 401
+    || storageProbe.status === 403;
+  if (denied) {
+    console.log(`✓ Storage probe: anon review-photos upload rejected (HTTP ${storageProbe.status}) — expected.`);
+  } else {
+    console.log(`? Storage probe: unexpected rejection (HTTP ${storageProbe.status}): ${storageBody.slice(0, 160)}`);
+    console.log('   Re-run after confirming Storage policies; do not treat this as a pass.');
+    failed = true;
+  }
+} else {
+  console.log(`? Storage probe: unexpected HTTP ${storageProbe.status}: ${storageBody.slice(0, 160)}`);
+  failed = true;
+}
+
+try {
+  const settings = await fetch(`${url}/auth/v1/settings`, { headers: { apikey: key } });
+  if (settings.ok) {
+    const body = await settings.json();
+    if (body.disable_signup === true) {
+      console.log('✓ Auth probe: public sign-up is disabled.');
+    } else {
+      console.log('❌ Auth probe: public sign-up is still enabled — turn it off in Authentication → Providers.');
+      failed = true;
+    }
+  } else {
+    console.log(`? Auth probe: could not read /auth/v1/settings (HTTP ${settings.status}).`);
+  }
+} catch (err) {
+  console.log(`? Auth probe failed: ${err.message}`);
+}
+
+console.log('');
+if (failed) process.exit(1);

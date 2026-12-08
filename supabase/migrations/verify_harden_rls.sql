@@ -1,5 +1,5 @@
--- Verify migration 23 applied (run in Supabase SQL editor after harden_rls_storage_and_rpc.sql)
--- Expect: zero rows for leftover permissive policies; storage policies use is_admin.
+-- Verify harden_rls_storage_and_rpc.sql + harden_review_photos_auth_and_rates.sql
+-- Expect: zero leftover permissive public policies; review-photos has no anon upload/list.
 
 select policyname, tablename
 from pg_policies
@@ -26,3 +26,14 @@ where schemaname = 'storage'
     or policyname like '%review photos%'
   )
 order by policyname;
+
+-- Expect zero rows (anon/auth uploads and public listing must be gone).
+select policyname
+from pg_policies
+where schemaname = 'storage'
+  and tablename = 'objects'
+  and policyname in (
+    'Anon upload review photos',
+    'Auth upload review photos',
+    'Public read review photos'
+  );

@@ -52,6 +52,7 @@ const ORDER = [
   'add_showroom_price_offer.sql',
   'add_offer_validity_dates.sql',
   'add_private_catalog_workspace.sql',
+  'harden_review_photos_auth_and_rates.sql',
 ];
 
 function getDatabaseUrl(env) {

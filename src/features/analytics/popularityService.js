@@ -38,6 +38,7 @@ export async function fetchRawEvents(limit = 8000) {
           FETCH_TIMEOUT_MS,
           'Analytics events timed out',
         );
+        // Admins only — non-admin / open-signup sessions fall through to the public RPC.
         if (!error) return (data || []).map(normalizeEvent);
       }
 

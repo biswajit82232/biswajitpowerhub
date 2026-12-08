@@ -33,12 +33,13 @@ The SEO overhaul in this repo is correct for **non-www** (`https://biswajitpower
 - **Client:** `VITE_ADMIN_EMAILS` is an optional extra UI gate (public in the JS bundle — not a secret).
 - After changing emails, insert/delete rows in `admin_allowlist`. Update Vercel env only if you use the extra gate.
 - Apply migration `harden_public_writes_push_and_rate_limits.sql` (order 27) for form rate limits, admin-only push subscriptions, and review-photo path prefix.
+- Apply migration `harden_review_photos_auth_and_rates.sql` (order 35) to close direct anon Storage uploads, admin-gate `get_analytics_events`, and tighten public write caps. Public review photos then require the Vercel route `/api/review-photo` plus `SUPABASE_SERVICE_ROLE_KEY` on the server (same key already used by `/api/admin-notify`).
 
 ## Auth dashboard (manual)
 
 Enable **leaked password protection** in Supabase → Authentication → Providers → Email (HaveIBeenPwned). This cannot be flipped via SQL.
 
-Turn **off public sign-ups**: Supabase → Authentication → Sign In / Providers → disable "Allow new users to sign up". The site never calls `signUp`; admins are added by hand under Authentication → Users and must also be in `admin_allowlist`. RLS already limits every admin table to `is_admin()`, so this is defence in depth. `supabase/config.toml` carries the same setting (`enable_signup = false`) for `supabase config push`.
+**Required:** turn **off public sign-ups** in the live project: Supabase → Authentication → Providers → Email → disable "Allow new users to sign up". Confirm with `GET /auth/v1/settings` → `disable_signup: true`. The site never calls `signUp`; admins are added by hand under Authentication → Users and must also be in `admin_allowlist`. `supabase/config.toml` sets `enable_signup = false` for `supabase config push`, but the dashboard flag is what production enforces — verify it after every project restore.
 
 ## Content Security Policy
 

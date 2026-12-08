@@ -7,8 +7,17 @@ const WINDOW_MS = 60_000;
 const MAX_PER_IP = 20;
 
 function clientIp(req) {
-  const forwarded = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
-  return forwarded || req.socket?.remoteAddress || 'unknown';
+  const headers = req?.headers || {};
+  const vercel = String(headers['x-vercel-forwarded-for'] || '').split(',')[0].trim();
+  if (vercel) return vercel;
+  const real = String(headers['x-real-ip'] || '').trim();
+  if (real) return real;
+  const hops = String(headers['x-forwarded-for'] || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (hops.length) return hops[hops.length - 1];
+  return req.socket?.remoteAddress || 'unknown';
 }
 
 function allow(ip) {

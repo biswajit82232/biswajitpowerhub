@@ -26,26 +26,37 @@ function bustReviewCache() {
   clearCache('reviews_approved');
 }
 
-/** Upload a customer review photo to Supabase Storage. Falls back to base64 in demo mode. */
+async function fileToBase64(file) {
+  const buffer = await file.arrayBuffer();
+  const bytes = new Uint8Array(buffer);
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 1) binary += String.fromCharCode(bytes[i]);
+  return btoa(binary);
+}
+
+/**
+ * Upload a customer review photo through the rate-limited /api/review-photo proxy.
+ * Direct anon Storage inserts are closed; falls back to data URL in demo mode.
+ */
 export async function uploadReviewPhoto(file) {
   const upload = await compressForUpload(file, 1000, 1000);
   if (isSupabaseConfigured && supabase) {
     try {
-      const ext = upload.name.split('.').pop().toLowerCase() || 'jpg';
-      const path = `reviews/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-      const { error } = await withTimeout(
-        supabase.storage
-          .from('review-photos')
-          .upload(path, upload, { upsert: false, contentType: upload.type }),
+      const base64 = await fileToBase64(upload);
+      const res = await withTimeout(
+        fetch('/api/review-photo', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ base64 }),
+        }),
         UPLOAD_TIMEOUT_MS,
         'Review photo upload timed out',
       );
-      if (!error) {
-        const { data } = supabase.storage.from('review-photos').getPublicUrl(path);
-        return data.publicUrl;
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok || !payload?.url) {
+        throw new Error(payload?.error || 'Image upload failed');
       }
-      console.warn('[Storage] Review photo upload failed:', error.message);
-      throw new Error(error.message || 'Image upload failed');
+      return payload.url;
     } catch (e) {
       console.warn('[Storage] Review photo upload exception:', e);
       throw e instanceof Error ? e : new Error('Image upload failed');
