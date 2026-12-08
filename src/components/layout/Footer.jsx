@@ -130,7 +130,18 @@ export function Footer() {
               { label: 'Social', to: '/social' },
             ]}
           />
-          <FooterLinkColumn title={t('footer.support')} t={t} links={FOOTER_QUICK_LINKS} />
+          <FooterLinkColumn
+            title={t('footer.support')}
+            t={t}
+            links={FOOTER_QUICK_LINKS}
+            extra={(
+              <li>
+                <Link to="/contact#callback" className={`${linkClass} font-semibold text-white`}>
+                  {t('footer.requestCallback')}
+                </Link>
+              </li>
+            )}
+          />
           <FooterLinkColumn
             title={t('footer.legal') || 'Legal & Gallery'}
             t={t}

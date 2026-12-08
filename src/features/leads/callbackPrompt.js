@@ -2,6 +2,14 @@ export const CALLBACK_PROMPT_STORAGE_KEY = 'bph_callback_prompt_seen_v1';
 export const LEGACY_CALLBACK_PROMPT_STORAGE_KEY = 'bph_no_licence_prompt_seen';
 export const CALLBACK_PROMPT_DELAY_MS = 8000;
 
+export const CALLBACK_PROMPT_RETRY_MS = 1000;
+export const CALLBACK_PROMPT_MAX_WAIT_MS = 24000;
+
+export function intersectsViewport(rect, { width, height }) {
+  return rect.width > 0 && rect.height > 0
+    && rect.top < height && rect.bottom > 0 && rect.left < width && rect.right > 0;
+}
+
 const BLOCKED_ROUTES = [
   '/contact',
   '/service',
@@ -18,13 +26,14 @@ export function isCallbackPromptRouteEligible(pathname = '/') {
   return !BLOCKED_ROUTES.some((path) => pathname === path || pathname.startsWith(`${path}/`));
 }
 
-export function shouldShowCallbackPrompt({ pathname, seen, hasDialog, hasVisibleForm, inputFocused }) {
+export function shouldShowCallbackPrompt({ pathname, seen, hasDialog, hasVisibleForm, inputFocused, pageHidden }) {
   return Boolean(
     !seen
     && isCallbackPromptRouteEligible(pathname)
     && !hasDialog
     && !hasVisibleForm
-    && !inputFocused,
+    && !inputFocused
+    && !pageHidden,
   );
 }
 

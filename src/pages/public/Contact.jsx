@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { MapPin, Clock, Send } from 'lucide-react';
 import { SEO } from '@/components/common/SEO';
 import { Reveal } from '@/components/common/Reveal';
@@ -155,6 +155,16 @@ function ContactMessageForm() {
 }
 
 export default function Contact() {
+  const { hash } = useLocation();
+  const callbackSection = useRef(null);
+
+  useEffect(() => {
+    if (hash !== '#callback') return;
+    const section = callbackSection.current;
+    section?.focus({ preventScroll: true });
+    section?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }, [hash]);
+
   const { site } = useSite();
   const { t } = useLocale();
   const { photos } = useSitePhotos();
@@ -318,7 +328,7 @@ export default function Contact() {
           {/* Callback form remains available after the primary contact form. */}
           <div className="space-y-8">
             <Reveal delay={0.08}>
-              <div id="callback" className="scroll-mt-24 border-t border-line pt-8">
+              <div id="callback" ref={callbackSection} tabIndex={-1} className="scroll-mt-24 border-t border-line pt-8">
                 <h3 className="font-display text-xl font-normal tracking-tight text-ink">{t('contact.callback')}</h3>
                 <p className="mt-1 text-sm text-muted">{t('contact.callbackHint')}</p>
                 <div className="mt-5">
