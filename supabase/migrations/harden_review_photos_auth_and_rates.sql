@@ -11,6 +11,7 @@
 drop policy if exists "Anon upload review photos" on storage.objects;
 drop policy if exists "Auth upload review photos" on storage.objects;
 drop policy if exists "Public read review photos" on storage.objects;
+drop policy if exists "Admin read review photos" on storage.objects;
 drop policy if exists "Admin upload review photos" on storage.objects;
 drop policy if exists "Admin update review photos" on storage.objects;
 drop policy if exists "Admin delete review photos" on storage.objects;
@@ -253,6 +254,62 @@ $$;
 
 revoke all on function public.upsert_lead(text, text, text, text, text, int, text, jsonb) from public;
 grant execute on function public.upsert_lead(text, text, text, text, text, int, text, jsonb) to anon, authenticated;
+
+-- ---------------------------------------------------------------------------
+-- 5. Shared review-photo upload rate log (service_role / API only)
+-- ---------------------------------------------------------------------------
+create table if not exists public.review_photo_upload_log (
+  id bigint generated always as identity primary key,
+  ip_hash text not null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists review_photo_upload_log_ip_created_idx
+  on public.review_photo_upload_log (ip_hash, created_at desc);
+create index if not exists review_photo_upload_log_created_idx
+  on public.review_photo_upload_log (created_at desc);
+
+alter table public.review_photo_upload_log enable row level security;
+revoke all on public.review_photo_upload_log from public, anon, authenticated;
+
+create or replace function public.assert_review_photo_upload_rate(p_ip_hash text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  recent_ip int;
+  recent_global int;
+begin
+  if p_ip_hash is null or length(trim(p_ip_hash)) < 16 then
+    raise exception 'rate limited';
+  end if;
+
+  select count(*) into recent_ip
+  from public.review_photo_upload_log
+  where ip_hash = p_ip_hash
+    and created_at > now() - interval '10 minutes';
+  if coalesce(recent_ip, 0) >= 4 then
+    raise exception 'rate limited';
+  end if;
+
+  select count(*) into recent_global
+  from public.review_photo_upload_log
+  where created_at > now() - interval '10 minutes';
+  if coalesce(recent_global, 0) >= 24 then
+    raise exception 'rate limited';
+  end if;
+
+  insert into public.review_photo_upload_log (ip_hash) values (trim(p_ip_hash));
+
+  delete from public.review_photo_upload_log
+  where created_at < now() - interval '1 day';
+end;
+$$;
+
+revoke all on function public.assert_review_photo_upload_rate(text) from public, anon, authenticated;
+grant execute on function public.assert_review_photo_upload_rate(text) to service_role;
 
 insert into public.schema_migrations (filename)
 values ('harden_review_photos_auth_and_rates.sql')

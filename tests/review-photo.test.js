@@ -39,7 +39,7 @@ test('review-photo handler requires JSON and configured credentials', async () =
   const uploads = [];
   const handler = createReviewPhotoHandler({
     env: {},
-    ipLimiter: () => true,
+    assertRate: async () => {},
     uploadObject: async (...args) => { uploads.push(args); return 'https://test.invalid/x.webp'; },
   });
   const res = mockRes();
@@ -53,9 +53,10 @@ test('review-photo handler uploads a valid image through the service role path',
     create: { width: 48, height: 48, channels: 3, background: { r: 90, g: 10, b: 10 } },
   }).png().toBuffer();
   const uploads = [];
+  const rates = [];
   const handler = createReviewPhotoHandler({
     env,
-    ipLimiter: () => true,
+    assertRate: async (...args) => { rates.push(args); },
     uploadObject: async (url, key, path, file) => {
       uploads.push({ url, key, path, bytes: file.length });
       return `${url}/storage/v1/object/public/review-photos/${path}`;
@@ -70,37 +71,27 @@ test('review-photo handler uploads a valid image through the service role path',
   assert.equal(res.statusCode, 200);
   assert.match(res.body.url, /\/reviews\/.+\.webp$/);
   assert.equal(uploads.length, 1);
+  assert.equal(rates.length, 1);
   assert.equal(uploads[0].key, env.SUPABASE_SERVICE_ROLE_KEY);
   assert.match(uploads[0].path, /^reviews\/.+\.webp$/);
 });
 
-test('review-photo handler rate-limits repeat callers', async () => {
+test('review-photo handler rate-limits when shared Postgres limiter rejects', async () => {
   const png = await sharp({
     create: { width: 16, height: 16, channels: 3, background: { r: 1, g: 2, b: 3 } },
   }).png().toBuffer();
-  let allowed = true;
   const handler = createReviewPhotoHandler({
     env,
-    ipLimiter: () => {
-      const ok = allowed;
-      allowed = false;
-      return ok;
+    assertRate: async () => {
+      throw new ReviewPhotoError(429, 'Too many photo uploads. Try again in a few minutes.');
     },
     uploadObject: async () => 'https://test.invalid/ok.webp',
   });
-  const first = mockRes();
+  const res = mockRes();
   await handler({
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: { base64: png.toString('base64') },
-  }, first);
-  assert.equal(first.statusCode, 200);
-
-  const second = mockRes();
-  await handler({
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: { base64: png.toString('base64') },
-  }, second);
-  assert.equal(second.statusCode, 429);
+  }, res);
+  assert.equal(res.statusCode, 429);
 });

@@ -126,8 +126,9 @@ const tinyPng = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
   'base64',
 );
+const storageProbePath = `reviews/__rls_probe_${Date.now()}_${Math.random().toString(36).slice(2, 10)}.png`;
 const storageProbe = await fetch(
-  `${url}/storage/v1/object/review-photos/reviews/__rls_probe_do_not_keep__.png`,
+  `${url}/storage/v1/object/review-photos/${storageProbePath}`,
   {
     method: 'POST',
     headers: {
@@ -139,11 +140,26 @@ const storageProbe = await fetch(
     body: tinyPng,
   },
 );
+const storageBody = await storageProbe.text();
 if (storageProbe.ok) {
   console.log('❌ Storage probe: anon upload to review-photos succeeded — apply harden_review_photos_auth_and_rates.sql.');
   failed = true;
+} else if (
+  storageProbe.status === 400 || storageProbe.status === 403 || storageProbe.status === 401
+) {
+  const denied = /AccessDenied|row-level security|Unauthorized|not allowed|policy/i.test(storageBody)
+    || storageProbe.status === 401
+    || storageProbe.status === 403;
+  if (denied) {
+    console.log(`✓ Storage probe: anon review-photos upload rejected (HTTP ${storageProbe.status}) — expected.`);
+  } else {
+    console.log(`? Storage probe: unexpected rejection (HTTP ${storageProbe.status}): ${storageBody.slice(0, 160)}`);
+    console.log('   Re-run after confirming Storage policies; do not treat this as a pass.');
+    failed = true;
+  }
 } else {
-  console.log(`✓ Storage probe: anon review-photos upload rejected (HTTP ${storageProbe.status}) — expected.`);
+  console.log(`? Storage probe: unexpected HTTP ${storageProbe.status}: ${storageBody.slice(0, 160)}`);
+  failed = true;
 }
 
 try {

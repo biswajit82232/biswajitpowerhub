@@ -5,16 +5,14 @@
  * Env (Vercel):
  *   SUPABASE_URL / VITE_SUPABASE_URL
  *   SUPABASE_SERVICE_ROLE_KEY
+ *
+ * Rate limits are enforced in Postgres via assert_review_photo_upload_rate()
+ * so every Vercel instance shares the same quota.
  */
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import sharp from 'sharp';
 
 const FILE_LIMIT = 2 * 1024 * 1024;
-const WINDOW_MS = 10 * 60 * 1000;
-const MAX_PER_IP = 4;
-const MAX_GLOBAL = 24;
-const recentByIp = new Map();
-let globalHits = [];
 
 function readEnv(map, name, ...aliases) {
   for (const key of [name, ...aliases]) {
@@ -29,25 +27,8 @@ function clientIp(req) {
   return forwarded || req.socket?.remoteAddress || 'unknown';
 }
 
-function prune(now) {
-  globalHits = globalHits.filter((t) => now - t < WINDOW_MS);
-  for (const [ip, hits] of recentByIp) {
-    const next = hits.filter((t) => now - t < WINDOW_MS);
-    if (next.length) recentByIp.set(ip, next);
-    else recentByIp.delete(ip);
-  }
-}
-
-function allow(ip) {
-  const now = Date.now();
-  prune(now);
-  if (globalHits.length >= MAX_GLOBAL) return false;
-  const hits = recentByIp.get(ip) || [];
-  if (hits.length >= MAX_PER_IP) return false;
-  hits.push(now);
-  recentByIp.set(ip, hits);
-  globalHits.push(now);
-  return true;
+export function hashUploadIp(ip) {
+  return createHash('sha256').update(String(ip || 'unknown')).digest('hex');
 }
 
 export class ReviewPhotoError extends Error {
@@ -114,6 +95,24 @@ function readBody(req) {
   return body;
 }
 
+async function assertSharedUploadRate(supabaseUrl, serviceKey, ipHash) {
+  const res = await fetch(`${supabaseUrl}/rest/v1/rpc/assert_review_photo_upload_rate`, {
+    method: 'POST',
+    headers: {
+      apikey: serviceKey,
+      Authorization: `Bearer ${serviceKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ p_ip_hash: ipHash }),
+  });
+  if (res.ok) return;
+  const text = await res.text();
+  if (/rate limited/i.test(text) || res.status === 429) {
+    throw new ReviewPhotoError(429, 'Too many photo uploads. Try again in a few minutes.');
+  }
+  throw new ReviewPhotoError(502, `Upload rate check failed (${res.status}).`);
+}
+
 async function uploadWithServiceRole(supabaseUrl, serviceKey, path, file) {
   const res = await fetch(`${supabaseUrl}/storage/v1/object/review-photos/${path}`, {
     method: 'POST',
@@ -136,7 +135,7 @@ export function createReviewPhotoHandler({
   env: envMap = process.env,
   encodePhoto = normalizeReviewPhoto,
   uploadObject = uploadWithServiceRole,
-  ipLimiter = allow,
+  assertRate = assertSharedUploadRate,
 } = {}) {
   return async function handler(req, res) {
     res.setHeader('Cache-Control', 'private, no-store');
@@ -153,9 +152,6 @@ export function createReviewPhotoHandler({
       if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) {
         throw new ReviewPhotoError(415, 'Send application/json.');
       }
-      if (!ipLimiter(clientIp(req))) {
-        throw new ReviewPhotoError(429, 'Too many photo uploads. Try again in a few minutes.');
-      }
 
       const supabaseUrl = readEnv(envMap, 'SUPABASE_URL', 'VITE_SUPABASE_URL');
       const serviceKey = readEnv(envMap, 'SUPABASE_SERVICE_ROLE_KEY');
@@ -163,10 +159,13 @@ export function createReviewPhotoHandler({
         throw new ReviewPhotoError(503, 'Photo upload is not configured on the server.');
       }
 
+      const base = String(supabaseUrl).replace(/\/$/, '');
+      await assertRate(base, serviceKey, hashUploadIp(clientIp(req)));
+
       const body = readBody(req);
       const file = await encodePhoto(body.base64);
       const path = `reviews/${Date.now().toString(36)}-${randomUUID().slice(0, 8)}.webp`;
-      const url = await uploadObject(String(supabaseUrl).replace(/\/$/, ''), serviceKey, path, file);
+      const url = await uploadObject(base, serviceKey, path, file);
       return res.status(200).json({ url });
     } catch (error) {
       const expected = error instanceof ReviewPhotoError;
