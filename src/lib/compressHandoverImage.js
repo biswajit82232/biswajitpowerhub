@@ -62,18 +62,18 @@ function canvasBlob(canvas, type, quality) {
   });
 }
 
-async function encodeAtSize(decoded, width, height) {
+async function encodeAtSize(decoded, width, height, types, preserveAlpha) {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
-  const context = canvas.getContext('2d', { alpha: false });
+  const context = canvas.getContext('2d', { alpha: preserveAlpha });
   if (!context) throw new Error('This browser cannot prepare the photo for upload.');
   context.imageSmoothingEnabled = true;
   context.imageSmoothingQuality = 'high';
   decoded.draw(context, width, height);
 
   let best = null;
-  for (const type of ['image/webp', 'image/jpeg']) {
+  for (const type of types) {
     for (const quality of [0.84, 0.76, 0.68, 0.60, 0.52]) {
       const blob = await canvasBlob(canvas, type, quality);
       // Some browsers silently return PNG when WebP is unsupported.
@@ -89,7 +89,7 @@ async function encodeAtSize(decoded, width, height) {
  * Compresses a customer handover in-browser. Never returns the original file:
  * unsupported/uncorruptible inputs are rejected instead of uploaded uncompressed.
  */
-export async function compressHandoverImage(file) {
+export async function compressHandoverImage(file, { types = ['image/webp', 'image/jpeg'], preserveAlpha = false } = {}) {
   if (!file || !String(file.type || '').startsWith('image/')) {
     throw new Error('Choose a photo file to continue.');
   }
@@ -106,7 +106,7 @@ export async function compressHandoverImage(file) {
     // Always encode once, even when the original is already smaller than the
     // downscale floor. The floor only constrains subsequent resize attempts.
     while (true) {
-      const encoded = await encodeAtSize(decoded, width, height);
+      const encoded = await encodeAtSize(decoded, width, height, types, preserveAlpha);
       if (encoded && (!best || encoded.blob.size < best.blob.size)) best = encoded;
       if (encoded?.blob.size <= TARGET_BYTES) break;
       if (Math.max(width, height) <= MIN_LONG_SIDE) break;
