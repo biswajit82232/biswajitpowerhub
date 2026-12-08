@@ -22,7 +22,7 @@ import { useFinance } from '@/context/FinanceSettingsContext';
 import { getAllValueBadges } from '@/lib/valueBadges';
 import { useAsync } from '@/hooks/useAsync';
 import { formatINR } from '@/lib/utils';
-import { formatVariantNames, getScooterVariants, withVariant } from '@/lib/scooterVariants';
+import { formatVariantNames, resolveInitialVariantId, withVariant } from '@/lib/scooterVariants';
 import { summarizePack } from '@/lib/batteryPack';
 import { resolveLegacyScooterId } from '@/lib/legacyScooters';
 import { STOCK_LABELS } from '@/data/scooters';
@@ -81,7 +81,7 @@ function ScooterDetailsPage({ id, initialVariantId }) {
     return getScooterInsights(all);
   }, []);
   const [testRideOpen, setTestRideOpen] = useState(false);
-  const [variantId, setVariantId] = useState(null);
+  const [variantId, setVariantId] = useState(() => initialVariantId || null);
 
   useEffect(() => {
     scrollToTop();
@@ -89,11 +89,7 @@ function ScooterDetailsPage({ id, initialVariantId }) {
 
   useEffect(() => {
     if (scooter) {
-      const variants = getScooterVariants(scooter);
-      const preferred = initialVariantId && variants.some((v) => v.id === initialVariantId)
-        ? initialVariantId
-        : variants[0]?.id;
-      setVariantId(preferred ?? null);
+      setVariantId(resolveInitialVariantId(scooter, initialVariantId));
     }
   }, [scooter, initialVariantId, batteryRevision]);
 
@@ -140,7 +136,7 @@ function ScooterDetailsPage({ id, initialVariantId }) {
   }
 
   const priceQuote = quote(display.price, scooter.id);
-  const pricingVerified = display.selectedVariant
+  const pricingVerified = display.invalidVariantSelection ? false : display.selectedVariant
     ? hasVerifiedPackPrices(scooter) && Number(display.price) > 0
     : getVerifiedStartingPrice(scooter) != null;
   const stock = STOCK_LABELS[scooter.stock] || STOCK_LABELS.in_stock;

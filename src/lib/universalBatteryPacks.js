@@ -151,6 +151,9 @@ export function resolveVariantsFromCatalog(
   packs = catalogRef,
   scooterConfig = scooterConfigRef,
 ) {
+  if (scooter?.publishedCatalog === true) {
+    return Array.isArray(scooter.variants) ? scooter.variants : [];
+  }
   if (isComponentPricingEnabled(componentPricingRef, scooter?.id)) {
     const componentTotals = getComponentTotals({
       modelId: scooter.id,
