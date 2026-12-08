@@ -66,7 +66,10 @@ const EVENT_COPY = {
 };
 
 const recentNotifies = new Map();
-const DEDUPE_MS = 10 * 60 * 1000;
+const DEDUPE_MS = 15 * 60 * 1000;
+const PUSH_WINDOW_MS = 5 * 60 * 1000;
+const MAX_PUSH_BURSTS = 20;
+let recentPushBursts = [];
 
 function alreadyNotified(table, id) {
   if (!table || !id) return false;
@@ -81,6 +84,15 @@ function alreadyNotified(table, id) {
     }
   }
   return false;
+}
+
+/** Caps webhook→push amplification when public forms are flooded. */
+function pushBurstAllowed() {
+  const now = Date.now();
+  recentPushBursts = recentPushBursts.filter((t) => now - t < PUSH_WINDOW_MS);
+  if (recentPushBursts.length >= MAX_PUSH_BURSTS) return false;
+  recentPushBursts.push(now);
+  return true;
 }
 
 function env(name, ...aliases) {
@@ -182,6 +194,10 @@ export default async function handler(req, res) {
 
   if (alreadyNotified(table, record.id)) {
     return res.status(200).json({ ok: true, skipped: true, reason: 'duplicate' });
+  }
+
+  if (!pushBurstAllowed()) {
+    return res.status(200).json({ ok: true, skipped: true, reason: 'rate_limited' });
   }
 
   const payload = buildPayload(table, record);

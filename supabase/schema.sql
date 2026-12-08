@@ -400,7 +400,7 @@ begin
     select count(*) into new_leads_recent
     from public.leads
     where created_at > now() - interval '5 minutes';
-    if coalesce(new_leads_recent, 0) >= 40 then
+    if coalesce(new_leads_recent, 0) >= 12 then
       raise exception 'rate limited';
     end if;
   end if;
@@ -445,20 +445,22 @@ returns table (
   created_at timestamptz,
   visitor_id text
 )
-language sql
+language plpgsql
 security definer
 set search_path = public
 stable
 as $$
+begin
+  if auth.uid() is null or not public.is_admin() then
+    raise exception 'not authorized' using errcode = '42501';
+  end if;
+
+  return query
   select
     e.event_type,
-    case
-      when public.is_admin() then e.meta
-      else coalesce(e.meta, '{}'::jsonb)
-        - 'name' - 'phone' - 'email' - 'message' - 'details'
-    end as meta,
+    e.meta,
     e.created_at,
-    case when public.is_admin() then e.visitor_id else null end as visitor_id
+    e.visitor_id
   from public.lead_events e
   where e.event_type in (
     'scooter_view',
@@ -473,19 +475,9 @@ as $$
     'contact_form',
     'page_view'
   )
-  and (
-    public.is_admin()
-    or e.event_type in (
-      'scooter_view',
-      'emi_calculator_used',
-      'simulator_used',
-      'test_ride_booked',
-      'callback_request',
-      'compare_used'
-    )
-  )
   order by e.created_at desc
   limit greatest(1, least(coalesce(p_limit, 8000), 8000));
+end;
 $$;
 
 revoke all on function public.get_analytics_events(int) from public, anon;
@@ -527,21 +519,30 @@ declare
   vid text;
   recent_visitor int;
   recent_global int;
+  recent_hour int;
   visitor_window interval;
   global_cap int;
+  hour_cap int;
   global_window interval := interval '5 minutes';
 begin
   vid := nullif(trim(coalesce(to_jsonb(NEW) ->> 'visitor_id', '')), '');
 
   if TG_TABLE_NAME = 'lead_events' then
     visitor_window := interval '10 seconds';
-    global_cap := 200;
+    global_cap := 80;
+    hour_cap := 400;
   elsif TG_TABLE_NAME = 'reviews' then
-    visitor_window := interval '30 seconds';
-    global_cap := 20;
+    visitor_window := interval '60 seconds';
+    global_cap := 8;
+    hour_cap := 40;
   else
-    visitor_window := interval '2 seconds';
-    global_cap := 40;
+    visitor_window := interval '5 seconds';
+    global_cap := 12;
+    hour_cap := 60;
+  end if;
+
+  if TG_TABLE_NAME <> 'reviews' and vid is null then
+    raise exception 'rate limited';
   end if;
 
   if vid is not null and TG_TABLE_NAME <> 'reviews' then
@@ -553,7 +554,7 @@ begin
     using vid, visitor_window;
 
     if TG_TABLE_NAME = 'lead_events' then
-      if coalesce(recent_visitor, 0) >= 15 then
+      if coalesce(recent_visitor, 0) >= 8 then
         raise exception 'rate limited';
       end if;
     elsif coalesce(recent_visitor, 0) > 0 then
@@ -569,6 +570,16 @@ begin
   using global_window;
 
   if coalesce(recent_global, 0) >= global_cap then
+    raise exception 'rate limited';
+  end if;
+
+  execute format(
+    'select count(*) from public.%I where created_at > now() - interval ''1 hour''',
+    TG_TABLE_NAME
+  )
+  into recent_hour;
+
+  if coalesce(recent_hour, 0) >= hour_cap then
     raise exception 'rate limited';
   end if;
 

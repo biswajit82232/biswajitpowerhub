@@ -91,6 +91,9 @@ console.log('RLS verify: after applying harden_rls_storage_and_rpc.sql, run');
 console.log('  supabase/migrations/verify_harden_rls.sql in the SQL editor.');
 console.log('  Expect zero leftover policies named "auth all site settings" / "auth all offers".\n');
 console.log('Also ensure VITE_ADMIN_EMAILS matches every row in public.admin_allowlist.\n');
+console.log('Auth: disable public sign-ups in the Supabase dashboard (config.toml alone does not flip production).\n');
+
+let failed = false;
 
 // Anon must not be able to insert catalog rows (open RLS / using(true) footgun).
 const rlsProbe = await fetch(`${url}/rest/v1/scooters`, {
@@ -114,7 +117,51 @@ if (rlsProbe.status === 201) {
   });
   console.log('❌ RLS probe: anon INSERT into scooters succeeded — database is NOT production-safe.');
   console.log('   Apply lock_admin_rls_allowlist.sql + harden_rls_storage_and_rpc.sql, then re-run.\n');
-  process.exit(1);
+  failed = true;
 } else {
-  console.log(`✓ RLS probe: anon INSERT into scooters rejected (HTTP ${rlsProbe.status}) — expected.\n`);
+  console.log(`✓ RLS probe: anon INSERT into scooters rejected (HTTP ${rlsProbe.status}) — expected.`);
 }
+
+const tinyPng = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+  'base64',
+);
+const storageProbe = await fetch(
+  `${url}/storage/v1/object/review-photos/reviews/__rls_probe_do_not_keep__.png`,
+  {
+    method: 'POST',
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${key}`,
+      'Content-Type': 'image/png',
+      'x-upsert': 'false',
+    },
+    body: tinyPng,
+  },
+);
+if (storageProbe.ok) {
+  console.log('❌ Storage probe: anon upload to review-photos succeeded — apply harden_review_photos_auth_and_rates.sql.');
+  failed = true;
+} else {
+  console.log(`✓ Storage probe: anon review-photos upload rejected (HTTP ${storageProbe.status}) — expected.`);
+}
+
+try {
+  const settings = await fetch(`${url}/auth/v1/settings`, { headers: { apikey: key } });
+  if (settings.ok) {
+    const body = await settings.json();
+    if (body.disable_signup === true) {
+      console.log('✓ Auth probe: public sign-up is disabled.');
+    } else {
+      console.log('❌ Auth probe: public sign-up is still enabled — turn it off in Authentication → Providers.');
+      failed = true;
+    }
+  } else {
+    console.log(`? Auth probe: could not read /auth/v1/settings (HTTP ${settings.status}).`);
+  }
+} catch (err) {
+  console.log(`? Auth probe failed: ${err.message}`);
+}
+
+console.log('');
+if (failed) process.exit(1);

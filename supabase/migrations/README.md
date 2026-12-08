@@ -59,6 +59,7 @@ Or run each file manually in the **Supabase SQL editor** (skip any already appli
 | 32 | `add_showroom_price_offer.sql` | Rupee-off and typed showroom prices by model |
 | 33 | `add_offer_validity_dates.sql` | Optional inclusive India-local offer start and end dates |
 | 34 | `add_private_catalog_workspace.sql` | Empty private Models/Batteries draft, versioned public snapshots, Admin RPC save/publish/rollback |
+| 35 | `harden_review_photos_auth_and_rates.sql` | Close anon/auth `review-photos` uploads (use `/api/review-photo`); admin-only analytics RPC; tighter form/lead rate limits |
 
 All migrations are idempotent (`if not exists` / `on conflict`) — safe to re-run.
 
