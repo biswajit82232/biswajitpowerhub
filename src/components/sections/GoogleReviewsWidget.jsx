@@ -14,7 +14,7 @@ function ExternalAction({ href, children, onClick, primary = false }) {
       target="_blank"
       rel="noopener noreferrer"
       onClick={onClick}
-      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-4 py-3 text-center text-sm font-semibold leading-snug transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 ${primary ? 'public-primary' : 'border border-sky-200 bg-white text-heading hover:bg-sky-50'}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-center text-xs font-semibold leading-snug transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 ${primary ? 'public-primary' : 'border border-sky-200 bg-white text-heading hover:bg-sky-50'}`}
     >
       <span>{children}</span><ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
     </a>
@@ -71,16 +71,19 @@ export function GoogleReviewsWidget() {
     return () => window.clearTimeout(timer);
   }, [loadWidget, iframeSrcDoc]);
 
-  const movePage = (delta) => setPage((current) => (current + delta + pageCount) % pageCount);
+  const movePage = (delta) => {
+    sectionRef.current?.querySelector('.home-reviews-cards')?.scrollTo({ left: 0 });
+    setPage((current) => (current + delta + pageCount) % pageCount);
+  };
   const formatDate = (date) => new Intl.DateTimeFormat(bn ? 'bn-IN' : 'en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
 
   return (
     <section ref={sectionRef} className="home-google-reviews" aria-label={bn ? 'Google পর্যালোচনা' : 'Google reviews'}>
       <div className="container-px mx-auto max-w-6xl">
-        <h2 className="text-center font-display text-2xl font-semibold tracking-tight text-heading sm:text-3xl">
+        <h2 className="text-center font-display text-xl font-semibold tracking-tight text-heading sm:text-2xl">
           {bn ? 'Google রিভিউ' : 'Google reviews'}
         </h2>
-        <HomeSketchLine className="home-sketch-line-centered" />
+        <HomeSketchLine className="home-sketch-line-centered home-reviews-sketch" />
         {loadWidget && widgetState !== 'failed' ? (
           <iframe
             key={iframeSrcDoc}
@@ -100,20 +103,20 @@ export function GoogleReviewsWidget() {
         {(!loadWidget || widgetState !== 'ready') && (
           <div aria-live={widgetState === 'failed' ? 'polite' : undefined}>
 
-            <div className="home-reviews-cards" aria-label={bn ? 'নির্বাচিত Google পর্যালোচনা' : 'Selected Google reviews'}>
+            <div className="home-reviews-cards" role="region" tabIndex={0} aria-label={bn ? 'নির্বাচিত Google পর্যালোচনা' : 'Selected Google reviews'}>
               {visibleReviews.map((review) => (
-                <article key={review.name} className="home-review-card flex flex-col p-4 sm:p-5">
-                  <div className="mb-3 flex gap-1 text-amber-700" aria-hidden="true">
-                    {[0, 1, 2, 3, 4].map((i) => <Star key={i} className="size-3.5 fill-current" />)}
+                <article key={review.name} className="home-review-card flex flex-col">
+                  <div className="mb-1.5 flex gap-0.5 text-amber-700" aria-hidden="true">
+                    {[0, 1, 2, 3, 4].map((i) => <Star key={i} className="size-3 fill-current" />)}
                   </div>
-                  <p className="break-words text-sm leading-relaxed text-heading">“{review.text}”</p>
-                  <p className="mt-auto break-words pt-4 text-xs font-semibold text-body">{review.name}</p>
-                  <p className="mt-1 text-xs text-muted">{bn ? 'Google-এ নির্বাচিত পর্যালোচনা · ৫/৫ · ' : 'Selected Google review · 5/5 · '}<time dateTime={review.date}>{formatDate(review.date)}</time></p>
+                  <p className="line-clamp-4 break-words text-xs leading-relaxed text-heading">“{review.text}”</p>
+                  <p className="mt-auto break-words pt-2 text-xs font-semibold text-body">{review.name}</p>
+                  <p className="mt-1 text-xs text-muted">{bn ? 'Google · ৫/৫ · ' : 'Google · 5/5 · '}<time dateTime={review.date}>{formatDate(review.date)}</time></p>
                 </article>
               ))}
             </div>
             {pageCount > 1 && (
-              <div className="mt-4 flex items-center justify-center gap-2">
+              <div className="mt-2 flex items-center justify-center gap-2">
                 <button type="button" className="home-reviews-page-control" onClick={() => movePage(-1)} aria-label={bn ? 'আগের নির্বাচিত পর্যালোচনা' : 'Previous selected reviews'}><ChevronLeft aria-hidden="true" /></button>
                 <span className="text-xs text-body" aria-live="polite">{page + 1} / {pageCount}</span>
                 <button type="button" className="home-reviews-page-control" onClick={() => movePage(1)} aria-label={bn ? 'পরের নির্বাচিত পর্যালোচনা' : 'Next selected reviews'}><ChevronRight aria-hidden="true" /></button>
@@ -122,7 +125,7 @@ export function GoogleReviewsWidget() {
           </div>
         )}
 
-        <div className="home-review-actions mt-5 justify-center">
+        <div className="home-review-actions mt-3 justify-center">
           <ExternalAction href={reviewLink} primary>
             {bn ? 'Google-এ রিভিউ লিখুন' : 'Leave a Review on Google'}
           </ExternalAction>
@@ -130,7 +133,7 @@ export function GoogleReviewsWidget() {
             {bn ? 'Google Maps-এ বর্তমান রিভিউ পড়ুন' : 'Read current reviews on Google Maps'}
           </ExternalAction>
         </div>
-        <p className="mt-3 text-center text-xs text-muted">
+        <p className="mt-1.5 text-center text-xs text-muted">
           <a className="underline underline-offset-4 focus-visible:outline focus-visible:outline-2" href={GOOGLE_REVIEWS_ATTRIBUTION} target="_blank" rel="noopener noreferrer">
             {bn ? 'ReplyOnTheFly-এর রিভিউ' : 'Reviews by ReplyOnTheFly'}
           </a>

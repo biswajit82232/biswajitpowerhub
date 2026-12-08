@@ -22,11 +22,12 @@ export function SiteImage({
   sizes,
   /** Optional responsive widths for CDN srcset (e.g. [640, 960, 1280]). */
   srcSetWidths,
-  /** Width-only CDN renditions retain the entire source image. */
+  /** Let the caller supply the frame dimensions without an inline aspect-ratio. */
   preserveRatio = false,
 }) {
   // Fallback chain: optimized CDN variant -> original URL -> placeholder.
-  const [failStage, setFailStage] = useState(0);
+  const [failure, setFailure] = useState(null);
+  const failStage = failure?.src === src ? failure.stage : 0;
   const canOptimize = optimize && isSupabaseStorageUrl(src);
   const exhausted = failStage >= (canOptimize ? 2 : 1);
 
@@ -34,14 +35,10 @@ export function SiteImage({
   let resolvedSrcSet;
   if (failStage === 0 && canOptimize) {
     const w = Math.min(width || 800, 1280);
-    const h = Math.min(height || 600, 720);
-    resolvedSrc = optimizedImageUrl(src, w, quality, preserveRatio ? undefined : { height: h, resize: 'cover' });
+    resolvedSrc = optimizedImageUrl(src, w, quality);
     if (Array.isArray(srcSetWidths) && srcSetWidths.length > 1 && width > 0 && height > 0) {
       resolvedSrcSet = srcSetWidths
-        .map((sw) => {
-          const sh = Math.round((height / width) * sw);
-          return `${optimizedImageUrl(src, sw, quality, preserveRatio ? undefined : { height: sh, resize: 'cover' })} ${sw}w`;
-        })
+        .map((sw) => `${optimizedImageUrl(src, sw, quality)} ${sw}w`)
         .join(', ');
     }
   }
@@ -65,8 +62,8 @@ export function SiteImage({
           loading={loading}
           decoding="async"
           fetchPriority={fetchPriority}
-          onError={() => setFailStage((s) => s + 1)}
-          className={cn('h-full w-full max-w-full object-cover', imgClassName)}
+          onError={() => setFailure((previous) => ({ src, stage: (previous?.src === src ? previous.stage : 0) + 1 }))}
+          className={cn('h-full w-full max-w-full object-contain object-center', imgClassName)}
         />
       ) : (
         <div

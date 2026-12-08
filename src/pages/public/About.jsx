@@ -66,27 +66,22 @@ export default function About() {
       />
 
       <section aria-labelledby="about-title" className="relative isolate overflow-hidden bg-[#071018] text-white">
-        <SiteImage
-          src={aboutPhoto}
-          alt={
-            photos?.about?.alt ||
-            'Biswajit Power Hub team at Chunakhali showroom Berhampore Murshidabad'
-          }
-          width={1280}
-          height={640}
-          loading="eager"
-          preserveRatio
-          srcSetWidths={[480, 768, 1280]}
-          sizes="100vw"
-          className="aspect-[2/1] min-h-[140px] w-full lg:absolute lg:inset-0 lg:h-full lg:!aspect-auto lg:min-h-0"
-          imgClassName="!object-contain object-center lg:!object-cover"
-          placeholderLabel="Team photo coming soon — meet us at the showroom"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 hidden lg:block lg:bg-[linear-gradient(90deg,rgba(7,16,24,.98)_0%,rgba(7,16,24,.94)_46%,rgba(7,16,24,.28)_100%)]"
-        />
-        <div className="container-px relative pb-5 pt-3 sm:pb-7 sm:pt-4 lg:py-10">
+        <div className="container-px grid min-w-0 items-center gap-4 py-4 sm:gap-6 sm:py-6 lg:grid-cols-2">
+          <SiteImage
+            src={aboutPhoto}
+            alt={
+              photos?.about?.alt ||
+              'Biswajit Power Hub team at Chunakhali showroom Berhampore Murshidabad'
+            }
+            width={1280}
+            height={640}
+            loading="eager"
+            preserveRatio
+            srcSetWidths={[480, 768, 1280]}
+            sizes="(min-width: 1024px) 45vw, 100vw"
+            className="aspect-[2/1] min-h-[140px] w-full rounded-xl border border-white/15 !bg-[#10212b] lg:order-2"
+            placeholderLabel="Team photo coming soon — meet us at the showroom"
+          />
           <div className="max-w-xl">
             <Breadcrumbs
               items={[{ name: t('crumb.home'), to: '/' }, { name: t('nav.about') }]}

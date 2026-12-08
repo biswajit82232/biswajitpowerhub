@@ -65,3 +65,14 @@ export function lowestAvailableBundle(scooter, quote) {
     return { priced, pack };
   }, null);
 }
+
+
+/** Match the exact card price. Keep unpriced/available rows before sold-out rows. */
+export function sortScootersByDisplayedPrice(scooters, quote) {
+  return (scooters || []).map((scooter) => ({
+    scooter,
+    soldOut: scooter?.stock === 'out_of_stock',
+    price: lowestAvailableBundle(scooter, quote)?.priced.sale ?? Infinity,
+  })).sort((a, b) => Number(a.soldOut) - Number(b.soldOut) || a.price - b.price)
+    .map(({ scooter }) => scooter);
+}

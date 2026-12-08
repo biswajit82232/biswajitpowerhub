@@ -51,7 +51,7 @@ export default function Gallery() {
                       loading={index < 2 ? 'eager' : 'lazy'}
                       optimize
                       className="aspect-[4/3] w-full bg-[#edf0e9]"
-                      imgClassName="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
+                      imgClassName="h-full w-full"
                     />
                     <figcaption className="px-4 py-3 text-xs leading-relaxed text-[#697064]">{photo.alt}</figcaption>
                   </figure>

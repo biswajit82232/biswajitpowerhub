@@ -30,7 +30,7 @@ const MOBILE_LINKS = [
 ];
 
 const MOBILE_ACTION_CLASS =
-  'inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full border border-sky-200 bg-white px-3 py-1.5 text-[13px] font-semibold leading-snug text-slate-900 hover:bg-sky-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 motion-safe:transition-colors';
+  'inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-xl border border-sky-200 bg-white px-2.5 py-1.5 text-[13px] font-semibold leading-snug text-slate-900 hover:bg-sky-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 motion-safe:transition-colors';
 
 function MobileAction({ icon: Icon, label, ...props }) {
   return (
@@ -53,6 +53,10 @@ export function Navbar() {
   const mobileMenu = useRef(null);
   const bn = locale === 'bn';
   const location = useLocation();
+  const closeMenu = () => {
+    setOpen(false);
+    menuButton.current?.focus();
+  };
   const closeFromNavigation = (to) => {
     setOpen(false);
     if (location.pathname === to) menuButton.current?.focus();
@@ -111,7 +115,7 @@ export function Navbar() {
             <image href="/header-owner-mark.webp" width="1254" height="1254" />
           </svg>
           <span className="min-w-0 max-w-full leading-tight">
-            <span data-brand-wordmark className="block whitespace-nowrap font-display text-[clamp(0.8rem,3.6vw,0.92rem)] font-bold tracking-[0.045em] sm:text-base">
+            <span data-brand-wordmark className="block break-words font-display text-[clamp(0.8rem,3.6vw,0.92rem)] font-bold tracking-[0.045em] sm:text-base">
               BISWAJIT <span className="text-[#3F6B12]">POWER HUB</span>
             </span>
             <span className="mt-1 hidden text-[10px] font-semibold uppercase tracking-[0.16em] text-muted sm:block">
@@ -153,7 +157,7 @@ export function Navbar() {
           <button
             type="button"
             ref={menuButton}
-            className="tap-target flex h-10 w-10 items-center justify-center rounded-full text-ink ring-1 ring-black/10 lg:hidden"
+            className="showroom-menu-trigger tap-target flex h-10 w-10 items-center justify-center rounded-xl text-ink ring-1 ring-sky-200 lg:hidden"
             onClick={() => setOpen((value) => !value)}
             aria-label={open ? (bn ? 'মেনু বন্ধ করুন' : 'Close menu') : (bn ? 'মেনু খুলুন' : 'Open menu')}
             aria-expanded={open}
@@ -164,18 +168,19 @@ export function Navbar() {
         </div>
       </div>
 
+      {open && <div aria-hidden="true" className="showroom-menu-scrim lg:hidden" onClick={closeMenu} />}
       <nav
         id="showroom-mobile-menu"
         ref={mobileMenu}
         aria-label={bn ? 'মোবাইল নেভিগেশন' : 'Mobile navigation'}
         hidden={!open}
-        className="border-t border-sky-100 bg-gradient-to-b from-white via-white to-sky-50 lg:hidden"
+        className="showroom-menu-panel relative border-t border-sky-100 lg:hidden"
       >
-        <div className="container-px max-h-[calc(100dvh-4rem-env(safe-area-inset-top))] overflow-y-auto overscroll-y-contain pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <p className="mb-1 px-1 text-xs font-semibold tracking-wide text-slate-600">
+        <div className="container-px max-h-[calc(100dvh-4rem-env(safe-area-inset-top))] overflow-y-auto overscroll-y-contain pt-3.5 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <p className="mb-2.5 px-1 text-xs font-bold tracking-wide text-slate-700">
             {bn ? 'শোরুম ঘুরে দেখুন' : 'Explore the showroom'}
           </p>
-          <ul className="divide-y divide-sky-100" role="list">
+          <ul className="showroom-menu-grid grid grid-cols-2 gap-1.5 sm:gap-2" role="list">
             {MOBILE_LINKS.map(({ to, key, en, bn: bengali, icon: Icon }) => (
               <li key={to} className="min-w-0">
                 <NavLink
@@ -183,14 +188,14 @@ export function Navbar() {
                   onClick={() => closeFromNavigation(to)}
                   className={({ isActive }) =>
                     cn(
-                      'flex min-h-11 min-w-0 items-center gap-3 rounded-lg px-1.5 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-700 motion-safe:transition-colors sm:px-2',
-                      isActive ? 'bg-sky-50 text-sky-950' : 'text-ink hover:bg-sky-50',
+                      'showroom-menu-tile flex min-h-11 min-w-0 items-center gap-1.5 rounded-xl border px-1.5 py-1.5 text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-700 sm:gap-2 sm:px-2.5 sm:text-sm',
+                      isActive ? 'border-sky-300 bg-sky-100 text-sky-950' : 'border-sky-100 bg-white text-ink hover:bg-sky-50',
                     )
                   }
                 >
-                  <Icon size={16} aria-hidden="true" className="shrink-0 text-sky-800" />
+                  <span className="grid size-6 shrink-0 place-items-center rounded-lg bg-sky-50 text-sky-900 sm:size-8"><Icon size={15} aria-hidden="true" /></span>
                   <span className="min-w-0 flex-1 break-words">{key ? t(key) : bn ? bengali : en}</span>
-                  <ChevronRight size={14} aria-hidden="true" className="shrink-0 text-slate-500" />
+                  <ChevronRight size={13} aria-hidden="true" className="hidden shrink-0 text-slate-500 min-[370px]:block" />
                 </NavLink>
               </li>
             ))}
@@ -199,7 +204,7 @@ export function Navbar() {
             <p id="mobile-menu-actions" className="mb-2 text-xs font-semibold text-slate-700">
               {bn ? 'শোরুমের সঙ্গে যোগাযোগ' : 'Showroom quick actions'}
             </p>
-            <div className="flex flex-wrap gap-x-2 gap-y-1.5" role="group" aria-labelledby="mobile-menu-actions">
+            <div className="grid grid-cols-2 gap-1.5" role="group" aria-labelledby="mobile-menu-actions">
               <MobileAction icon={Phone} label={t('cta.callShowroom')} href={telUrl(undefined, site)}
                 onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'mobile-menu' })} />
               <MobileAction icon={MessageCircle} label={t('cta.whatsapp')} href={whatsappUrl(undefined, site)}

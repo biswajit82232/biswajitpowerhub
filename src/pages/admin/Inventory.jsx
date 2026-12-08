@@ -465,7 +465,7 @@ export default function Inventory() {
             {visibleModels.map((model) => {
               const price = pricePreview(model, workspace);
               return <article key={model.id} className="grid gap-3 rounded-2xl border border-line bg-white p-3 shadow-sm sm:grid-cols-[5rem_minmax(0,1fr)_auto] sm:items-center sm:p-4">
-                <ScooterImage src={catalogModelPhotoUrls(model)[0]} alt={model.name} name={model.name} fit="contain" className="h-16 w-20 rounded-xl bg-surface-alt object-contain sm:h-16 sm:w-20" />
+                <ScooterImage src={catalogModelPhotoUrls(model)[0]} alt={model.name} name={model.name} className="h-16 w-20 rounded-xl bg-surface-alt object-contain sm:h-16 sm:w-20" />
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2"><h2 className="font-bold text-heading">{model.name}</h2><Badge tone={STOCK_BADGE[model.stockStatus]?.[1]}>{STOCK_BADGE[model.stockStatus]?.[0]}</Badge></div>
                   <p className="mt-1 break-words text-xs text-muted">{model.id} · Scooter {formatINR(Number(model.basePrice))} · {model.compatibleBatteryIds.length} selected batteries</p>

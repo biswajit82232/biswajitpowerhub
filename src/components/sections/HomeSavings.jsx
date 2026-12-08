@@ -56,7 +56,7 @@ function PhotoCard({ src, hue, to, className, children }) {
             name=""
             width={960}
             height={720}
-            fit="cover"
+
             className="h-full w-full"
           />
         </span>

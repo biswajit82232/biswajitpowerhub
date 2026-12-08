@@ -52,7 +52,7 @@ export function ScooterCard({ scooter, index = 0, valueBadges = [], popularityTa
           width={600}
           height={450}
           loading="lazy"
-          className="aspect-[4/3] w-full max-w-full bg-surface-alt transition-transform duration-500 ease-premium group-hover:scale-[1.02]"
+          className="aspect-[4/3] w-full max-w-full bg-surface-alt"
         />
         <div className="absolute left-3 top-3 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-1">
           <Badge tone={stock.tone}>{t(`stock.${scooter.stock}`)}</Badge>

@@ -21,7 +21,6 @@ export function AccessoryCard({ accessory }) {
           width={128}
           height={128}
           className="aspect-square w-full rounded-lg bg-surface-alt [&>div]:p-2"
-          fit="contain"
         />
       </div>
       <div className="min-w-0 break-words [overflow-wrap:anywhere]">

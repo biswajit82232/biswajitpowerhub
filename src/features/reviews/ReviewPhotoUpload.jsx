@@ -43,7 +43,7 @@ export function ReviewPhotoUpload({ preview, onChange, disabled = false }) {
           <img
             src={preview}
             alt="Review photo preview"
-            className="h-32 w-full max-w-xs rounded-xl object-cover ring-2 ring-brand-200 shadow-soft sm:h-36"
+            className="h-32 w-full max-w-xs rounded-xl object-contain ring-2 ring-brand-200 shadow-soft sm:h-36"
           />
           {!disabled && (
             <button

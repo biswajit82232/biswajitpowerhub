@@ -51,7 +51,6 @@ function ModelCard({ selected, guide, t, locale, quote, settings, photos }) {
           height={750}
           loading="lazy"
           className="h-full w-full rounded-2xl"
-          fit="contain"
         />
       </div>
       <div className="flex flex-1 flex-col px-4 pb-4 pt-3 sm:px-5">

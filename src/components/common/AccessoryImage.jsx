@@ -19,22 +19,19 @@ export function AccessoryImage({
   className,
   name,
   loading = 'lazy',
-  fit = 'cover',
   width,
   height,
 }) {
   // Fallback chain: optimized CDN variant -> original URL -> placeholder.
-  const [failStage, setFailStage] = useState(0);
+  const [failure, setFailure] = useState(null);
+  const failStage = failure?.src === src ? failure.stage : 0;
   const canOptimize = isSupabaseStorageUrl(src);
   const exhausted = failStage >= (canOptimize ? 2 : 1);
   const displayW = width || 800;
   const displayH = height || 600;
   const resolvedSrc =
     failStage === 0 && canOptimize
-      ? optimizedImageUrl(src, displayW, 75, {
-          height: displayH,
-          resize: fit === 'cover' ? 'cover' : 'contain',
-        })
+      ? optimizedImageUrl(src, displayW, 75)
       : src;
   const showImage = Boolean(src) && !exhausted;
 
@@ -48,11 +45,8 @@ export function AccessoryImage({
           height={displayH}
           loading={loading}
           decoding="async"
-          onError={() => setFailStage((s) => s + 1)}
-          className={cn(
-            'h-full w-full',
-            fit === 'contain' ? 'object-contain object-center' : 'object-cover object-center',
-          )}
+          onError={() => setFailure((previous) => ({ src, stage: (previous?.src === src ? previous.stage : 0) + 1 }))}
+          className="h-full w-full object-contain object-center"
         />
       ) : (
         <div

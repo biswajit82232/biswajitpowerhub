@@ -56,7 +56,7 @@ export function AccessoryImageUpload({ images = [], onChange, accessoryId }) {
               <img
                 src={url}
                 alt={`Photo ${idx + 1}`}
-                className="h-20 w-20 rounded-xl object-cover ring-2 ring-line shadow-soft"
+                className="h-20 w-20 rounded-xl object-contain ring-2 ring-line shadow-soft"
               />
               {idx === 0 && (
                 <span className="absolute -top-1.5 left-1 rounded-full bg-brand-500 px-1.5 py-0.5 text-[9px] font-bold text-white">

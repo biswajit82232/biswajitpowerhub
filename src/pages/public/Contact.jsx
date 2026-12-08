@@ -239,7 +239,7 @@ export default function Contact() {
             height={900}
             loading="eager"
             className="aspect-[2/1] w-full overflow-hidden rounded-2xl bg-surface-alt ring-1 ring-line sm:aspect-video"
-            imgClassName="object-cover object-center"
+            imgClassName="object-contain object-center"
             placeholderLabel="Find us at Chunakhali Bus Stand, Nimtala"
           />
         </div>

@@ -104,7 +104,7 @@ export default function AdLanding() {
           alt={`${site.name} showroom at Chunakhali Bus Stand Berhampore Murshidabad`}
           width={800}
           height={420}
-          className="mt-8 h-44 w-full border border-line object-cover"
+          className="mt-8 h-44 w-full border border-line object-contain"
           loading="lazy"
         />
 

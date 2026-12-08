@@ -52,30 +52,29 @@ export function DealerProductCard({ scooter, imageOverride, tags = [], className
           height={450}
           loading="lazy"
           className="mx-auto aspect-[4/3] w-full max-w-full bg-surface-alt"
-          fit="cover"
         />
-        {showBadges && (
-          <div className="absolute left-3 top-3 flex max-w-[calc(100%-1.5rem)] flex-wrap justify-start gap-1">
-            {(scooter.stock === 'out_of_stock' || scooter.stock === 'low_stock') && (
-              <Badge tone={stock.tone}>{t(`stock.${scooter.stock}`)}</Badge>
-            )}
-            {scooter.noLicence && <Badge tone="success">{t('card.noLicence')}</Badge>}
-            {pricingVerified && priceQuote.onSale && isBestDeal(scooter.id) ? (
-              <Badge tone="hot" className="hidden sm:inline-flex">{t('card.bestDeal')}</Badge>
-            ) : null}
-            {mobileTags.map((tag) => (
-              <Badge key={tag.id || tag.label} tone={tag.tone || 'brand'} className="sm:hidden">
-                {tag.id === 'trending' || tag.id === 'hot' ? t(`tag.${tag.id}`) : tag.label}
-              </Badge>
-            ))}
-            {tags.map((tag) => (
-              <Badge key={`d-${tag.id || tag.label}`} tone={tag.tone || 'brand'} className="hidden sm:inline-flex">
-                {tag.id === 'trending' || tag.id === 'hot' ? t(`tag.${tag.id}`) : tag.label}
-              </Badge>
-            ))}
-          </div>
-        )}
       </Link>
+      {showBadges && (
+        <div className="mx-2 mt-2 flex flex-wrap justify-center gap-1">
+          {(scooter.stock === 'out_of_stock' || scooter.stock === 'low_stock') && (
+            <Badge tone={stock.tone}>{t(`stock.${scooter.stock}`)}</Badge>
+          )}
+          {scooter.noLicence && <Badge tone="success">{t('card.noLicence')}</Badge>}
+          {pricingVerified && priceQuote.onSale && isBestDeal(scooter.id) ? (
+            <Badge tone="hot" className="hidden sm:inline-flex">{t('card.bestDeal')}</Badge>
+          ) : null}
+          {mobileTags.map((tag) => (
+            <Badge key={tag.id || tag.label} tone={tag.tone || 'brand'} className="sm:hidden">
+              {tag.id === 'trending' || tag.id === 'hot' ? t(`tag.${tag.id}`) : tag.label}
+            </Badge>
+          ))}
+          {tags.map((tag) => (
+            <Badge key={`d-${tag.id || tag.label}`} tone={tag.tone || 'brand'} className="hidden sm:inline-flex">
+              {tag.id === 'trending' || tag.id === 'hot' ? t(`tag.${tag.id}`) : tag.label}
+            </Badge>
+          ))}
+        </div>
+      )}
 
       <div className="flex flex-1 flex-col items-center border-t border-line px-2 pb-6 pt-4">
         <h3 className="font-display text-2xl font-normal tracking-tight text-ink">
