@@ -10,6 +10,7 @@ function StockToggle({ active, onClick }) {
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={active}
       className={cn(
         'h-9 shrink-0 rounded-lg px-2.5 text-xs font-semibold ring-1 transition whitespace-nowrap',
         active ? 'bg-brand-50 text-brand-700 ring-brand-200' : 'bg-surface text-body ring-line',
@@ -42,7 +43,7 @@ export function CatalogToolbar({
     <div className="border-b border-line bg-surface-alt/40">
       <div className="container-px py-2">
         {leading}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <div className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
             <Input
@@ -54,12 +55,12 @@ export function CatalogToolbar({
             />
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5 overflow-x-auto scrollbar-none">
+          <div className="flex min-w-0 max-w-full flex-wrap items-center gap-1.5 sm:shrink-0">
             {children}
             <Select
               value={sort}
               onChange={(e) => onSortChange(e.target.value)}
-              className={cn(catalogSelectClass, 'w-[8.25rem] sm:w-36')}
+              className={cn(catalogSelectClass, 'min-w-0 max-w-full flex-1 sm:w-36 sm:flex-none')}
               aria-label="Sort"
             >
               {sortOptions.map(({ value, label }) => (

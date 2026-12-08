@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
+import { canObserveViewport } from '@/lib/motion';
 
 /**
- * Scroll-triggered reveal. Fades + slides up once when entering the viewport.
- * Safety timeout + reduced-motion so content never stays stuck at opacity 0.
+ * Subtle scroll entrance. Text remains readable before observation or animation.
+ * Unsupported and reduced-motion environments render in the final position.
  */
 export function Reveal({ children, delay = 0, y = 12, className, as = 'div', once = true, amount = 0.05 }) {
   const MotionTag = motion[as] || motion.div;
@@ -17,15 +18,16 @@ export function Reveal({ children, delay = 0, y = 12, className, as = 'div', onc
     return () => window.clearTimeout(t);
   }, []);
 
-  const visible = reduceMotion || inView || timedOut;
+  const observe = canObserveViewport() && !reduceMotion;
+  const visible = !observe || inView || timedOut;
 
   return (
     <MotionTag
-      ref={ref}
+      ref={observe ? ref : null}
       className={className}
       initial={false}
-      animate={visible ? { opacity: 1, y: 0 } : { opacity: 0, y }}
-      transition={{ duration: reduceMotion ? 0 : 0.6, delay: visible ? delay : 0, ease: [0.21, 0.65, 0.36, 1] }}
+      animate={{ y: visible ? 0 : Math.min(y, 10) }}
+      transition={{ duration: observe ? 0.36 : 0, delay: observe && visible ? delay : 0, ease: [0.21, 0.65, 0.36, 1] }}
     >
       {children}
     </MotionTag>
@@ -33,7 +35,7 @@ export function Reveal({ children, delay = 0, y = 12, className, as = 'div', onc
 }
 
 /**
- * Staggered container — children fade up in sequence.
+ * Staggered container: children move up in sequence.
  * Use with <RevealItem> for each child.
  */
 export function RevealGroup({ children, className, stagger = 0.08, once = true, amount = 0.05 }) {
@@ -47,17 +49,18 @@ export function RevealGroup({ children, className, stagger = 0.08, once = true, 
     return () => window.clearTimeout(t);
   }, []);
 
-  const visible = reduceMotion || inView || timedOut;
+  const observe = canObserveViewport() && !reduceMotion;
+  const visible = !observe || inView || timedOut;
 
   return (
     <motion.div
-      ref={ref}
+      ref={observe ? ref : null}
       className={className}
-      initial="hidden"
+      initial={observe ? 'hidden' : false}
       animate={visible ? 'show' : 'hidden'}
       variants={{
         hidden: {},
-        show: { transition: { staggerChildren: reduceMotion ? 0 : stagger } },
+        show: { transition: { staggerChildren: observe ? stagger : 0 } },
       }}
     >
       {children}
@@ -66,8 +69,8 @@ export function RevealGroup({ children, className, stagger = 0.08, once = true, 
 }
 
 export const revealItemVariants = {
-  hidden: { opacity: 0, y: 24 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.21, 0.65, 0.36, 1] } },
+  hidden: { y: 8 },
+  show: { y: 0, transition: { duration: 0.36, ease: [0.21, 0.65, 0.36, 1] } },
 };
 
 export function RevealItem({ children, className, as = 'div' }) {
@@ -77,8 +80,8 @@ export function RevealItem({ children, className, as = 'div' }) {
     <MotionTag
       className={className}
       variants={
-        reduceMotion
-          ? { hidden: { opacity: 1, y: 0 }, show: { opacity: 1, y: 0 } }
+        reduceMotion || !canObserveViewport()
+          ? { hidden: { y: 0 }, show: { y: 0 } }
           : revealItemVariants
       }
     >

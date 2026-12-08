@@ -60,7 +60,7 @@ export function ScooterImage({
           <span className="relative mb-3 grid h-12 w-12 place-items-center rounded-full bg-[#263426] text-[11px] font-bold tracking-[0.12em] text-[#b7e06a]">BPH</span>
           <Bike className="relative h-1/3 max-h-24 w-auto opacity-80" strokeWidth={1.4} />
           {name && (
-            <span className="relative mt-3 text-sm font-bold tracking-tight opacity-70">
+            <span className="relative mt-3 text-center text-sm font-bold tracking-tight">
               {name}
             </span>
           )}

@@ -7,7 +7,7 @@ export function SectionHeading({ eyebrow, title, subtitle, align = 'center', cla
   return (
     <Reveal className={cn(centered ? 'mx-auto max-w-2xl text-center' : 'max-w-2xl', className)}>
       {eyebrow && (
-        <p className="mb-2.5 text-[0.65rem] font-bold uppercase tracking-[0.2em] text-[#6c8e35] sm:text-[0.7rem]">
+        <p className="mb-2.5 text-[0.65rem] font-bold uppercase tracking-[0.2em] text-[#4a6121] sm:text-[0.7rem]">
           {eyebrow}
         </p>
       )}

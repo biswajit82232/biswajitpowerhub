@@ -67,7 +67,7 @@ export function AccessoryImage({
           <div className="pointer-events-none absolute -bottom-10 -left-6 h-28 w-28 rounded-full bg-white/30 blur-2xl" />
           <Package className="relative h-1/3 max-h-20 w-auto opacity-90" strokeWidth={1.4} />
           {name && (
-            <span className="relative mt-3 text-center text-xs font-bold tracking-tight opacity-70">
+            <span className="relative mt-3 text-center text-xs font-bold tracking-tight text-heading">
               {name}
             </span>
           )}
