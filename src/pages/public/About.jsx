@@ -95,6 +95,10 @@ export default function About() {
             <p className="mt-3 max-w-xl text-base text-white/80">
               {t('about.heroSub')}
             </p>
+            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium text-white">
+              <time dateTime="2025-11">{t('about.established')}</time>
+              <span>{t('about.gstin')}: <bdi className="whitespace-nowrap font-mono">19AKFPH1283D1ZE</bdi></span>
+            </div>
           </Reveal>
         </div>
       </section>
@@ -131,7 +135,7 @@ export default function About() {
                   EMI numbers instead of brochure pressure.
                 </p>
                 <p className="mt-4">
-                  Over the years we have helped hundreds of local customers choose between Activa, Zoom, Single
+                  Since opening we have helped hundreds of local customers choose between Activa, Zoom, Single
                   Light, and Double Light, arrange financing, and upgrade batteries for extra range. Our
                   expertise is hands-on: walk-in servicing, genuine spare parts, and neighbours who already ride
                   home from Chunakhali.
