@@ -7,10 +7,10 @@ test('Google review widget uses the approved listing and isolated slider setting
   assert.equal(GOOGLE_REVIEWS_PLACE_ID, 'ChIJP_miqYx9-TkR9z1fb-iGyxI');
   assert.match(source, /data-place-id','ChIJP_miqYx9-TkR9z1fb-iGyxI/);
   assert.match(source, /data-layout','slider/);
-  assert.match(source, /data-theme','dark/);
+  assert.match(source, /data-theme','light/);
   assert.match(source, /data-min-rating','4/);
   assert.match(source, /data-size','3/);
-  assert.match(source, /data-autoplay','4/);
+  assert.match(source, /data-autoplay','0/);
 });
 
 test('selected review fallback preserves owner supplied dates and copy without freshness claims', () => {

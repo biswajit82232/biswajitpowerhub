@@ -22,6 +22,8 @@ export function SiteImage({
   sizes,
   /** Optional responsive widths for CDN srcset (e.g. [640, 960, 1280]). */
   srcSetWidths,
+  /** Width-only CDN renditions retain the entire source image. */
+  preserveRatio = false,
 }) {
   // Fallback chain: optimized CDN variant -> original URL -> placeholder.
   const [failStage, setFailStage] = useState(0);
@@ -33,12 +35,12 @@ export function SiteImage({
   if (failStage === 0 && canOptimize) {
     const w = Math.min(width || 800, 1280);
     const h = Math.min(height || 600, 720);
-    resolvedSrc = optimizedImageUrl(src, w, quality, { height: h, resize: 'cover' });
+    resolvedSrc = optimizedImageUrl(src, w, quality, preserveRatio ? undefined : { height: h, resize: 'cover' });
     if (Array.isArray(srcSetWidths) && srcSetWidths.length > 1 && width > 0 && height > 0) {
       resolvedSrcSet = srcSetWidths
         .map((sw) => {
           const sh = Math.round((height / width) * sw);
-          return `${optimizedImageUrl(src, sw, quality, { height: sh, resize: 'cover' })} ${sw}w`;
+          return `${optimizedImageUrl(src, sw, quality, preserveRatio ? undefined : { height: sh, resize: 'cover' })} ${sw}w`;
         })
         .join(', ');
     }
@@ -50,7 +52,7 @@ export function SiteImage({
   return (
     <div
       className={cn('relative isolate overflow-hidden', fill ? 'bg-transparent' : 'bg-brand-50', className)}
-      style={fill || !(width && height) ? undefined : { aspectRatio: `${width} / ${height}` }}
+      style={fill || preserveRatio || !(width && height) ? undefined : { aspectRatio: `${width} / ${height}` }}
     >
       {show ? (
         <img
