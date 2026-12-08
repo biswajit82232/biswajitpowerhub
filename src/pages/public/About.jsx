@@ -11,8 +11,6 @@ import { breadcrumbList, postalAddressSchema, openingHoursSchema } from '@/lib/s
 import { Breadcrumbs } from '@/components/common/Breadcrumbs';
 import { trackEvent, EVENT } from '@/lib/tracking';
 import { useMemo } from 'react';
-import { motion } from 'framer-motion';
-import { riseProps } from '@/lib/motion';
 import { useLocale } from '@/context/LocaleContext';
 
 const PERK_ICONS = [Wrench, ShieldCheck, BatteryCharging];
@@ -64,46 +62,47 @@ export default function About() {
         titleTemplate={false}
       />
 
-      <section className="relative isolate -mt-[var(--header-offset)] min-h-[70vh] overflow-hidden bg-[#071018] sm:min-h-[78vh]">
-        <SiteImage
-          src={aboutPhoto}
-          alt={
-            photos?.about?.alt ||
-            'Biswajit Power Hub team at Chunakhali showroom Berhampore Murshidabad'
-          }
-          width={1600}
-          height={900}
-          loading="eager"
-          className="absolute inset-0 h-full w-full !aspect-auto bg-heading"
-          imgClassName="object-cover object-center"
-          placeholderLabel="Team photo coming soon — meet us at the showroom"
-        />
-        <div
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-heading via-heading/60 to-heading/30"
-          aria-hidden
-        />
-        <div className="container-px relative flex flex-col justify-end pb-8 pt-24 sm:min-h-[78vh] sm:pb-16 sm:pt-28">
+      <section aria-labelledby="about-title" className="border-b border-line bg-surface-alt/40">
+        <div className="container-px py-5 sm:py-8">
           <Breadcrumbs
             items={[{ name: t('crumb.home'), to: '/' }, { name: t('nav.about') }]}
-            className="mb-0 text-white/70 [&_a]:text-white/80 [&_a:hover]:text-white [&_[aria-current]]:text-white"
+            className="mb-4 sm:mb-5"
           />
-          <Reveal>
-            <p className="mt-4 text-xs font-medium uppercase tracking-[0.22em] text-go">{t('about.eyebrow')}</p>
-            <motion.h1 className="mt-2 font-display text-3xl font-normal tracking-tight text-white sm:text-6xl" {...riseProps(0.08)}>
-              {t('about.h1')}
-            </motion.h1>
-            <p className="mt-3 max-w-xl text-base text-white/80">
-              {t('about.heroSub')}
-            </p>
-            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium text-white">
-              <time dateTime="2025-11">{t('about.established')}</time>
-              <span>{t('about.gstin')}: <bdi className="whitespace-nowrap font-mono">19AKFPH1283D1ZE</bdi></span>
+          <div className="grid items-center gap-4 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-8">
+            <div className="min-w-0">
+              <p className="text-xs font-medium uppercase tracking-[0.18em] text-body">{t('about.eyebrow')}</p>
+              <h1 id="about-title" className="mt-1.5 font-display text-3xl font-normal leading-tight tracking-tight text-heading sm:text-5xl">
+                {t('about.h1')}
+              </h1>
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-body sm:text-base">
+                {t('about.heroSub')}
+              </p>
+              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium text-heading">
+                <time dateTime="2025-11">{t('about.established')}</time>
+                <span>{t('about.gstin')}: <bdi className="whitespace-nowrap font-mono">19AKFPH1283D1ZE</bdi></span>
+              </div>
             </div>
-          </Reveal>
+            <SiteImage
+              src={aboutPhoto}
+              alt={
+                photos?.about?.alt ||
+                'Biswajit Power Hub team at Chunakhali showroom Berhampore Murshidabad'
+              }
+              width={1280}
+              height={640}
+              loading="eager"
+              preserveRatio
+              srcSetWidths={[480, 768, 1280]}
+              sizes="(min-width: 1024px) 55vw, 100vw"
+              className="aspect-[2/1] min-h-[140px] max-h-[340px] w-full rounded-2xl border border-line bg-surface-alt"
+              imgClassName="!object-contain object-center"
+              placeholderLabel="Team photo coming soon — meet us at the showroom"
+            />
+          </div>
         </div>
       </section>
 
-      <Section>
+      <Section tight>
         <div className="mx-auto max-w-3xl">
           <Reveal>
             <div className="space-y-10 text-base leading-relaxed text-body [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-normal [&_h2]:tracking-tight [&_h2]:text-ink">
