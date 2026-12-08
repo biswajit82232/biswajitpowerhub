@@ -22,6 +22,7 @@ import { filterCurrentOffers } from '../src/lib/offerValidity.js';
 import { resolveVerifiedListPrices } from '../src/lib/verifiedPricing.js';
 import { loadEnv } from './load-env.mjs';
 import { getComponentTotals, normalizeComponentPricing } from '../src/lib/componentPricing.js';
+import { publishedCatalogToScooters } from '../src/lib/catalogWorkspace.js';
 
 const loadedEnv = loadEnv();
 for (const [k, v] of Object.entries(loadedEnv)) {
@@ -92,6 +93,14 @@ function startingPriceOf(scooter, offers = []) {
 
 /** Merge seed scooters with live Supabase enrichment (admin inventory). */
 function mergeCatalog(enrichment = {}, { packs = [], scooterConfig = {}, componentPricing } = {}) {
+  const publishedCatalog = Object.values(enrichment).some((scooter) => scooter?.publishedCatalog === true);
+  if (publishedCatalog) {
+    return Object.values(enrichment)
+      .filter((scooter) => scooter?.publishedCatalog === true)
+      .sort((a, b) => (a.stock === 'out_of_stock') - (b.stock === 'out_of_stock')
+        || (startingPriceOf(a) ?? Number.MAX_SAFE_INTEGER) - (startingPriceOf(b) ?? Number.MAX_SAFE_INTEGER)
+        || a.name.localeCompare(b.name));
+  }
   const ids = new Set([...SCOOTERS.map((s) => s.id), ...Object.keys(enrichment)]);
   return [...ids].map((id) => {
     const seed = CATALOG[id] || {};
@@ -137,8 +146,8 @@ function priceListPhrase(catalog, offers = []) {
 }
 
 function buildScooterSeo(id, catalog, offers = []) {
-  const meta = SCOOTER_SEO_META[id] || {};
   const scooter = catalog.find((s) => s.id === id) || CATALOG[id] || {};
+  const meta = scooter.publishedCatalog ? {} : (SCOOTER_SEO_META[id] || {});
   const price = formatINR(startingPriceOf(scooter, offers));
   const short = (scooter.name || meta.name || 'Scooter').replace(/\s*Electric Scooter$/i, '');
   return {
@@ -191,6 +200,10 @@ function buildRoutes(catalog, offers = []) {
   const fromPrice = catalogFromPrice(catalog, offers);
   const fromBit = fromPrice ? ` From ${fromPrice}.` : '';
   const pricesPhrase = priceListPhrase(catalog, offers);
+  const publishedCatalog = catalog.some((scooter) => scooter.publishedCatalog === true);
+  const modelNames = publishedCatalog
+    ? catalog.map((scooter) => scooter.name).join(', ')
+    : 'Activa, Zoom, Single Light and Double Light';
 
   return [
   {
@@ -201,17 +214,17 @@ function buildRoutes(catalog, offers = []) {
     h1: 'Biswajit Power Hub — Best Electric Scooter Dealer in Berhampore, Murshidabad',
     schema: 'local',
     crawlText:
-      `Best electric scooters in Berhampore at Biswajit Power Hub, Chunakhali Bus Stand, Murshidabad. Popular models: Activa, Zoom, Single Light and Double Light — no licence required.${fromBit} Why choose Biswajit Power Hub? Honest pricing, free test rides, EMI, and custom battery upgrades with genuine spare parts. Visit any day 9 AM to 8:30 PM. Call 096355 05436. FAQ covers licence rules, live showroom prices, range, EMI.`,
+      `Best electric scooters in Berhampore at Biswajit Power Hub, Chunakhali Bus Stand, Murshidabad. Current models: ${modelNames} — no licence required on eligible units.${fromBit} Ask about free test rides, EMI, and compatible battery options. Call 096355 05436.`,
   },
   {
     path: '/scooters',
-    title: 'Electric Scooters in Berhampore | Activa, Zoom & More',
+    title: publishedCatalog ? 'Electric Scooter Models in Berhampore | Biswajit Power Hub' : 'Electric Scooters in Berhampore | Activa, Zoom & More',
     description:
       'Compare all low-speed electric scooters at Biswajit Power Hub. No licence required. Test rides available at Chunakhali, Berhampore.',
     h1: 'Electric Scooters in Berhampore',
     schema: 'faq',
   },
-  ...Object.keys(SCOOTER_SEO_META).map((id) => {
+  ...Object.keys(SCOOTER_SEO_META).filter((id) => !catalog.some((s) => s.publishedCatalog) || catalog.some((s) => s.id === id)).map((id) => {
     const seo = buildScooterSeo(id, catalog, offers);
     return {
       path: `/scooters/${id}`,
@@ -241,7 +254,7 @@ function buildRoutes(catalog, offers = []) {
     h1: 'Best Electric Scooters in Berhampore (2026) — Top Models Compared',
     schema: 'crumbs',
     crawlText:
-      `Compare Activa, Zoom, Double Light, and Single Light at Biswajit Power Hub in Berhampore and Murshidabad. Every model is a low-speed electric scooter with no licence and no RTO registration required.${fromBit} ${pricesPhrase ? `Current starting prices: ${pricesPhrase}.` : 'Ask our team for today’s model and battery-pack prices.'} Visit Chunakhali Bus Stand for a free test ride, EMI options, and custom battery upgrades.`,
+      `Compare ${modelNames} at Biswajit Power Hub in Berhampore and Murshidabad. Eligible low-speed models need no licence or RTO registration.${fromBit} ${pricesPhrase ? `Current starting prices: ${pricesPhrase}.` : 'Ask our team for today’s model and battery-pack prices.'} Call or WhatsApp to confirm your preferred model before coming for a free walk-in test ride.`,
   },
   {
     path: '/low-budget-electric-scooters-berhampore',
@@ -261,7 +274,7 @@ function buildRoutes(catalog, offers = []) {
     h1: 'No Licence Electric Scooters in West Bengal (2026) — Complete Guide',
     schema: 'crumbs',
     crawlText:
-      `Eligible low-speed electric scooters under 25 km/h can be ridden in West Bengal without a driving licence or RTO registration. Compare Activa, Zoom, Single Light, and Double Light at Biswajit Power Hub in Berhampore.${fromBit} Call or WhatsApp to confirm your preferred model is available before coming for a free walk-in test ride at Chunakhali, Murshidabad.`,
+      `Eligible low-speed electric scooters under 25 km/h can be ridden in West Bengal without a driving licence or RTO registration. Compare ${modelNames} at Biswajit Power Hub in Berhampore.${fromBit} Call or WhatsApp to confirm your preferred model is available before coming for a free walk-in test ride at Chunakhali, Murshidabad.`,
   },
   {
     path: '/battery-upgrade-berhampore',
@@ -301,7 +314,7 @@ function buildRoutes(catalog, offers = []) {
     h1: `Battery Scooty in Berhampore — Local E-Scooty Showroom at Chunakhali${fromPrice ? ` (From ${fromPrice})` : ''}`,
     schema: 'crumbs',
     crawlText:
-      `Searching battery scooty, e-scooty, or battery wali scooty near Berhampore? Compare Activa, Zoom, Single Light, and Double Light low-speed battery scooties at Biswajit Power Hub, Chunakhali Bus Stand.${fromBit} Call or WhatsApp to confirm your preferred model is available before coming for a free walk-in test ride. No licence on eligible models, EMI. Call 096355 05436. This is the buy-new page — battery upgrades for existing scooters are a separate service.`,
+      `Searching battery scooty, e-scooty, or battery wali scooty near Berhampore? Compare ${modelNames} low-speed battery scooties at Biswajit Power Hub, Chunakhali Bus Stand.${fromBit} Call or WhatsApp to confirm your preferred model is available before coming for a free walk-in test ride. No licence on eligible models, EMI. Call 096355 05436. This is the buy-new page — battery upgrades for existing scooters are a separate service.`,
   },
   {
     path: '/areas-we-serve',
@@ -490,6 +503,28 @@ async function fetchCatalogRows(table, select = 'id,name', fallback = []) {
 
 /** Live catalog images/prices keyed by scooter id (Supabase when available). */
 async function fetchScooterEnrichment() {
+  const url = process.env.VITE_SUPABASE_URL;
+  const key = process.env.VITE_SUPABASE_ANON_KEY;
+  if (url && key) {
+    const response = await fetch(`${url}/rest/v1/catalog_publications?select=id,version,payload&is_active=eq.true&limit=1`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
+    });
+    if (response.ok) {
+      const rows = await response.json();
+      if (Array.isArray(rows) && rows.length) {
+        const scooters = publishedCatalogToScooters(rows[0].payload);
+        if (!scooters.length) throw new Error('[fallback-prerender] Active catalog publication is empty or invalid; refusing legacy or seed fallback.');
+        return Object.fromEntries(scooters.map((scooter) => [scooter.id, scooter]));
+      }
+    } else {
+      const body = await response.text();
+      let errorCode = '';
+      try { errorCode = JSON.parse(body)?.code || ''; } catch { /* non-JSON response */ }
+      if (errorCode !== 'PGRST205' && errorCode !== '42P01' && response.status !== 404) {
+        throw new Error(`[fallback-prerender] Active catalog could not be checked safely (HTTP ${response.status} ${errorCode}).`);
+      }
+    }
+  }
   const rows = await fetchCatalogRows('scooters', 'id,name,price,images,variants,description,stock_status');
   const map = {};
   for (const row of rows) {
@@ -903,17 +938,23 @@ function websiteSchema() {
   };
 }
 
-function itemListSchema() {
+function itemListSchema(catalog = SCOOTERS) {
+  const publishedCatalog = (catalog || []).some((scooter) => scooter.publishedCatalog === true);
+  const entries = publishedCatalog
+    ? catalog.filter((scooter) => isScooterIndexable(scooter)).map((scooter) => ({ id: scooter.id, name: `${scooter.name} Electric Scooter` }))
+    : [
+        { id: 'activa', name: 'Activa Electric Scooter' },
+        { id: 'zoom', name: 'Zoom Electric Scooter' },
+        { id: 'single-light', name: 'Single Light Electric Scooter' },
+        { id: 'double-light', name: 'Double Light Electric Scooter' },
+      ];
   return {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
     name: 'Electric Scooters at Biswajit Power Hub',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Activa Electric Scooter', url: `${BASE}/scooters/activa` },
-      { '@type': 'ListItem', position: 2, name: 'Zoom Electric Scooter', url: `${BASE}/scooters/zoom` },
-      { '@type': 'ListItem', position: 3, name: 'Single Light Electric Scooter', url: `${BASE}/scooters/single-light` },
-      { '@type': 'ListItem', position: 4, name: 'Double Light Electric Scooter', url: `${BASE}/scooters/double-light` },
-    ],
+    itemListElement: entries.map((entry, index) => ({
+      '@type': 'ListItem', position: index + 1, name: entry.name, url: `${BASE}/scooters/${entry.id}`,
+    })),
   };
 }
 
@@ -922,7 +963,7 @@ function productSchema(route, enrichment = {}, reviews = [], saleOffers = []) {
   const seed = CATALOG[id] || {};
   const live = enrichment[id] || {};
   const name = route.productName || live.name || seed.name || 'Electric Scooter';
-  const shortName = (seed.name || live.name || name).replace(/\s*Electric Scooter$/i, '');
+  const shortName = (live.name || seed.name || name).replace(/\s*Electric Scooter$/i, '');
   // Prefer live Supabase catalog when available so admin price updates match schema.
   const listPrices = resolveVerifiedListPrices(live);
   const anchor = listPrices.length ? Math.min(...listPrices) : 0;
@@ -932,13 +973,15 @@ function productSchema(route, enrichment = {}, reviews = [], saleOffers = []) {
   }).filter((value) => Number.isFinite(value) && value > 0);
   const low = prices.length ? Math.min(...prices) : 0;
   const high = prices.length ? Math.max(...prices) : 0;
-  const images = (Array.isArray(live.images) ? live.images : seed.images || []).filter(Boolean);
+  const images = (live.publishedCatalog ? (Array.isArray(live.images) ? live.images : [])
+    : (Array.isArray(live.images) ? live.images : seed.images || [])).filter(Boolean);
   const rating = ratingForScooter(reviews, shortName);
   const review = reviewsForScooter(reviews, shortName);
   const seller = sellerRef();
 
-  const stockKnown = ['in_stock', 'low_stock', 'out_of_stock'].includes(live.stock_status);
-  const availability = live.stock_status === 'out_of_stock' ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock';
+  const stockStatus = live.stock_status || live.stock;
+  const stockKnown = ['in_stock', 'low_stock', 'out_of_stock'].includes(stockStatus);
+  const availability = stockStatus === 'out_of_stock' ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock';
   const offers = low > 0 && stockKnown
     ? prices.length > 1
       ? {
@@ -970,8 +1013,9 @@ function productSchema(route, enrichment = {}, reviews = [], saleOffers = []) {
     mpn: id,
     image: images.length ? images : [`${BASE}/og-image.png`],
     description:
-      seed.description ||
-      `Low-speed ${name} model at Biswajit Power Hub, Berhampore. Call or WhatsApp to confirm current availability before visiting. No licence required for eligible models.`,
+      live.description || (live.publishedCatalog
+        ? `Current ${name} model details and compatible battery prices. Call the showroom to confirm availability before visiting.`
+        : seed.description || `Low-speed ${name} model at Biswajit Power Hub, Berhampore. Call or WhatsApp to confirm current availability before visiting. No licence required for eligible models.`),
     brand: { '@type': 'Brand', name: seed.brand || 'PowerHub' },
     ...(rating ? { aggregateRating: rating } : {}),
     ...(review ? { review } : {}),
@@ -1058,7 +1102,7 @@ function schemasFor(route, enrichment = {}, reviews = [], saleOffers = []) {
     return [crumbs, localBusinessSchema(), organizationSchema(), websiteSchema(), faqSchema(catalog, saleOffers)];
   }
   if (route.schema === 'faq') {
-    return [crumbs, itemListSchema(), faqSchema(catalog, saleOffers)];
+    return [crumbs, itemListSchema(catalog), faqSchema(catalog, saleOffers)];
   }
   if (route.schema === 'product') return [crumbs, productSchema(route, enrichment, reviews, saleOffers)];
   if (route.schema === 'community' || route.path === '/community') return [crumbs];
@@ -1151,6 +1195,10 @@ function pageH2s(catalog = SCOOTERS, offers = []) {
   const fromPrice = catalogFromPrice(catalog, offers);
   const fromBit = fromPrice ? ` from ${fromPrice}` : '';
   const pricesPhrase = priceListPhrase(catalog, offers);
+  const publishedCatalog = catalog.some((scooter) => scooter.publishedCatalog === true);
+  const modelNames = publishedCatalog
+    ? catalog.map((scooter) => scooter.name).join(', ')
+    : 'Activa, Zoom, Single Light, and Double Light';
   const entry = catalog[0];
   const entryLine = entry
     ? `${entry.name}${formatINR(startingPriceOf(entry, offers)) ? ` from ${formatINR(startingPriceOf(entry, offers))}` : ''}`
@@ -1163,8 +1211,10 @@ function pageH2s(catalog = SCOOTERS, offers = []) {
       p: `If you are searching for the best electric scooters in Berhampore, Biswajit Power Hub is the local showroom built for Murshidabad families who want clean mobility without licence paperwork. Every model we sell is a low-speed electric scooter (≤25 km/h) — no driving licence and no RTO registration for eligible units — so your on-road cost stays close to the showroom price. From school runs in Berhampore town to weekly markets across Murshidabad, riders choose us for clear pricing, free test rides at Chunakhali Bus Stand, and after-sales support you can walk into. ${pricesPhrase ? `Current starting prices: ${pricesPhrase}.` : 'Ask our team for today’s model and battery-pack prices.'} Typical home charging depends on usage and the local tariff, with servicing and warranty terms confirmed for each model.`,
     },
     {
-      h2: 'Popular Models: Activa, Zoom, Single Light & Double Light',
-      p: 'Popular models shown at Biswajit Power Hub include Activa, Zoom, Single Light, and Double Light. Call or WhatsApp to confirm your preferred model is available before coming for a free walk-in test ride in Berhampore. Activa suits riders who need more range for Berhampore–Kandi or Berhampore–Jalangi routes. Zoom feels planted and premium for office commutes across Murshidabad. Double Light balances comfort and price for family errands, while Single Light keeps the cash outlay lowest for first-time EV buyers. Every model carries a No Licence Required badge for eligible low-speed use, with EMI guidance and free test rides.',
+      h2: publishedCatalog ? 'Current Scooter Models' : 'Popular Models: Activa, Zoom, Single Light & Double Light',
+      p: publishedCatalog
+        ? `Current models at Biswajit Power Hub: ${modelNames}. Call or WhatsApp to confirm your preferred model is available before coming for a free walk-in test ride in Berhampore. Select a compatible battery to see the current bundle price; if none is available, ask the showroom for a quote.`
+        : 'Popular models shown at Biswajit Power Hub include Activa, Zoom, Single Light, and Double Light. Call or WhatsApp to confirm your preferred model is available before coming for a free walk-in test ride in Berhampore. Activa suits riders who need more range for Berhampore–Kandi or Berhampore–Jalangi routes. Zoom feels planted and premium for office commutes across Murshidabad. Double Light balances comfort and price for family errands, while Single Light keeps the cash outlay lowest for first-time EV buyers. Every model carries a No Licence Required badge for eligible low-speed use, with EMI guidance and free test rides.',
     },
     {
       h2: 'Why Choose Biswajit Power Hub?',
@@ -1238,7 +1288,7 @@ function pageH2s(catalog = SCOOTERS, offers = []) {
   '/test-ride-berhampore': [
     {
       h2: 'How to Book a Free Test Ride',
-      p: 'How to book a free test ride in Berhampore: walk into Biswajit Power Hub at Chunakhali Bus Stand any day between 9:00 AM and 8:30 PM. No appointment is required for our low-speed models. To try Activa, Zoom, Double Light, or Single Light, call or WhatsApp 096355 05436 to confirm your preferred model is available before coming. Bring your phone number for EMI follow-up; a driving licence is not required for our low-speed models. Ask about genuine spare parts and battery upgrades after the ride.',
+      p: `How to book a free test ride in Berhampore: walk into Biswajit Power Hub at Chunakhali Bus Stand any day between 9:00 AM and 8:30 PM. No appointment is required for our low-speed models. To try ${modelNames}, call or WhatsApp 096355 05436 to confirm your preferred model is available before coming. A driving licence is not required for our low-speed models. Ask about genuine spare parts and battery upgrades after the ride.`,
     },
     {
       h2: 'What to Expect at Our Showroom',

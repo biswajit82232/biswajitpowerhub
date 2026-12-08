@@ -7,7 +7,6 @@ import { SITE_URL } from '@/config/site';
 import { DEFAULT_HOURS_SUMMARY } from '@/features/site/siteHours';
 import { useAsync } from '@/hooks/useAsync';
 import { getScooters } from '@/features/scooters/scooterService';
-import { SCOOTERS } from '@/data/scooters';
 import {
   buildComparisonRows,
   buildSiteFaqs,
@@ -19,7 +18,7 @@ export default function BestElectricScooters() {
   const path = '/best-electric-scooters-berhampore';
   const { data: scooters } = useAsync(() => getScooters(), []);
   const { offers: saleOffers } = useSaleOffers();
-  const list = scooters?.length ? scooters : SCOOTERS;
+  const list = scooters || [];
   // Prices can change when shared battery settings hydrate without new inventory rows.
   const rows = buildComparisonRows(list, saleOffers);
   const fromPrice = formatCatalogFromPrice(list, saleOffers);

@@ -8,7 +8,6 @@ import { useAsync } from '@/hooks/useAsync';
 import { getScooters } from '@/features/scooters/scooterService';
 import { useFinance } from '@/context/FinanceSettingsContext';
 import { breadcrumbList } from '@/lib/schemaHelpers';
-import { SCOOTERS } from '@/data/scooters';
 import { useLocale } from '@/context/LocaleContext';
 
 const FINANCE_WA =
@@ -18,7 +17,7 @@ export default function FinancePage() {
   const { data: scooters, loading } = useAsync(() => getScooters(), []);
   const { settings } = useFinance();
   const { t } = useLocale();
-  const list = scooters?.length ? scooters : SCOOTERS;
+  const list = scooters || [];
 
   const jsonLd = breadcrumbList([
     { name: 'Home', path: '/' },

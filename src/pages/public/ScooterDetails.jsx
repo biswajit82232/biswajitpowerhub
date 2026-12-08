@@ -82,7 +82,7 @@ function ScooterDetailsPage({ id, initialVariantId }) {
     return getScooterInsights(all);
   }, []);
   const [testRideOpen, setTestRideOpen] = useState(false);
-  const [variantId, setVariantId] = useState(null);
+  const [variantId, setVariantId] = useState(() => initialVariantId || null);
 
   useEffect(() => {
     scrollToTop();
@@ -93,7 +93,7 @@ function ScooterDetailsPage({ id, initialVariantId }) {
       const variants = getScooterVariants(scooter);
       const preferred = initialVariantId && variants.some((v) => v.id === initialVariantId)
         ? initialVariantId
-        : variants[0]?.id;
+        : (scooter.publishedCatalog && initialVariantId ? initialVariantId : variants[0]?.id);
       setVariantId(preferred ?? null);
     }
   }, [scooter, initialVariantId, batteryRevision]);
@@ -141,7 +141,7 @@ function ScooterDetailsPage({ id, initialVariantId }) {
   }
 
   const priceQuote = quote(display.price, scooter.id);
-  const pricingVerified = display.selectedVariant
+  const pricingVerified = display.invalidVariantSelection ? false : display.selectedVariant
     ? hasVerifiedPackPrices(scooter) && Number(display.price) > 0
     : getVerifiedStartingPrice(scooter) != null;
   const stock = STOCK_LABELS[scooter.stock] || STOCK_LABELS.in_stock;

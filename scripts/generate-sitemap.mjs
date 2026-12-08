@@ -9,6 +9,7 @@ import { SERVICE_LOCATIONS } from '../src/data/locations.js';
 import { BLOG_POSTS } from '../src/data/blogPosts.js';
 import { ACCESSORIES } from '../src/data/accessories.js';
 import { loadEnv } from './load-env.mjs';
+import { publishedCatalogToScooters } from '../src/lib/catalogWorkspace.js';
 
 const env = loadEnv();
 const BASE = (env.VITE_SITE_URL || 'https://biswajitpowerhub.in').replace(/\/$/, '');
@@ -29,6 +30,24 @@ async function fetchPublicRows(table, fields) {
     console.warn(`[sitemap] ${table} anonymous read failed: ${error.message}`);
     return null;
   }
+}
+
+async function fetchActiveCatalogPublication() {
+  const url = env.VITE_SUPABASE_URL;
+  const key = env.VITE_SUPABASE_ANON_KEY;
+  if (!url || !key) return null;
+  const response = await fetch(`${url}/rest/v1/catalog_publications?select=id,version,payload&is_active=eq.true&limit=1`, {
+    headers: { apikey: key, Authorization: `Bearer ${key}` },
+  });
+  if (!response.ok) {
+    const body = await response.text();
+    let code = '';
+    try { code = JSON.parse(body)?.code || ''; } catch { /* not JSON */ }
+    if (response.status === 404 || code === 'PGRST205' || code === '42P01') return null;
+    throw new Error(`[sitemap] Active catalog could not be checked safely (HTTP ${response.status} ${code}).`);
+  }
+  const rows = await response.json();
+  return Array.isArray(rows) ? rows[0] || null : null;
 }
 
 const STATIC_PAGES = [
@@ -69,11 +88,20 @@ function urlEntry(loc, priority, changefreq) {
   </url>`;
 }
 
+const activeCatalogPublication = await fetchActiveCatalogPublication();
 const [liveScooters, liveAccessories] = await Promise.all([
-  fetchPublicRows('scooters', 'id,name,description'),
+  activeCatalogPublication ? Promise.resolve(null) : fetchPublicRows('scooters', 'id,name,description'),
   fetchPublicRows('accessories', 'id,name,description'),
 ]);
-const scooterRows = liveScooters ?? SEO_READY_SCOOTER_IDS.map((id) => ({ id }));
+const publishedScooters = activeCatalogPublication
+  ? publishedCatalogToScooters(activeCatalogPublication.payload)
+  : null;
+if (activeCatalogPublication && !publishedScooters.length) {
+  throw new Error('[sitemap] Active catalog publication is empty or invalid; refusing to list legacy models.');
+}
+const scooterRows = activeCatalogPublication
+  ? publishedScooters
+  : (liveScooters ?? SEO_READY_SCOOTER_IDS.map((id) => ({ id })));
 const scooterIds = [...new Set(scooterRows
   .filter(isScooterIndexable)
   .map((row) => String(row.id)))];

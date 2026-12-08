@@ -1,0 +1,190 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import {
+  EMPTY_CATALOG_WORKSPACE,
+  calculateBundlePrice,
+  normalizeCatalogWorkspace,
+  publishedCatalogToScooters,
+  validateCatalogDraft,
+} from '../src/lib/catalogWorkspace.js';
+import { formatRangeRange, getStartingPrice, getVariantById, withVariant } from '../src/lib/scooterVariants.js';
+import { getVerifiedStartingPrice } from '../src/lib/verifiedPricing.js';
+import { createCatalogWorkspaceService } from '../src/features/scooters/catalogWorkspaceService.js';
+import { buildComparisonRows, buildModelSeo, formatCatalogFromPrice } from '../src/lib/catalogCopy.js';
+import { quoteScooterPrice } from '../src/lib/salePrice.js';
+import { emiFrom } from '../src/lib/finance.js';
+
+const fixture = {
+  models: [
+    { id: 'city-runner', name: 'City Runner', basePrice: 32000, stockStatus: 'in_stock', compatibleBatteryIds: ['standard-48v', 'long-range'], specs: {} },
+    { id: 'hill-rider', name: 'Hill Rider', basePrice: 41000, stockStatus: 'out_of_stock', compatibleBatteryIds: ['standard-48v'], specs: {} },
+  ],
+  batteries: [
+    { id: 'standard-48v', name: '48V Standard', price: 9000, stockStatus: 'in_stock', specs: { capacity: '48V · 24Ah', rangeKm: 58 } },
+    { id: 'long-range', name: 'Long Range', price: 15000, stockStatus: 'in_stock', specs: { capacity: '48V · 32Ah', rangeKm: 92 } },
+    { id: 'low-stock-pack', name: 'Low Stock', price: 12000, stockStatus: 'low_stock', specs: {} },
+    { id: 'sold-out', name: 'Unavailable', price: 19000, stockStatus: 'out_of_stock', specs: {} },
+  ],
+};
+
+function serviceFor(rpcHandler) {
+  const calls = [];
+  const client = {
+    from(table) {
+      const query = {
+        select(columns) { calls.push(['select', table, columns]); return query; },
+        eq(column, value) { calls.push(['eq', table, column, value]); return query; },
+        order(column, options) { calls.push(['order', table, column, options]); return Promise.resolve({ data: [], error: null }); },
+        single() { return Promise.resolve({ data: { id: 1, revision: 2, payload: { models: [], batteries: [] }, updated_at: 'now' }, error: null }); },
+        maybeSingle() { return Promise.resolve({ data: null, error: null }); },
+      };
+      return query;
+    },
+    async rpc(name, params) {
+      calls.push(['rpc', name, params]);
+      return rpcHandler(name, params);
+    },
+  };
+  return { service: createCatalogWorkspaceService(client), calls };
+}
+
+test('new private workspace starts empty and does not import the legacy catalog', () => {
+  assert.deepEqual(normalizeCatalogWorkspace(EMPTY_CATALOG_WORKSPACE), { models: [], batteries: [] });
+  assert.deepEqual(publishedCatalogToScooters(EMPTY_CATALOG_WORKSPACE), []);
+  assert.equal(validateCatalogDraft(EMPTY_CATALOG_WORKSPACE, { forPublish: true }).ok, false);
+});
+
+test('published projection adds one chosen compatible in-stock battery exactly once', () => {
+  assert.equal(calculateBundlePrice(fixture.models[0], fixture.batteries[0]), 41000);
+  const scooters = publishedCatalogToScooters(fixture);
+  assert.deepEqual(scooters.map(({ id }) => id), ['city-runner', 'hill-rider']);
+  assert.deepEqual(scooters[0].variants.map(({ id, price }) => [id, price]), [
+    ['standard-48v', 41000], ['long-range', 47000],
+  ]);
+  assert.equal(scooters[0].variants.some(({ id }) => id === 'low-stock-pack'), false);
+  assert.equal(scooters[1].stock, 'out_of_stock');
+  assert.equal(scooters[0].price, 41000);
+  assert.equal(scooters[0].basePrice, 32000);
+});
+
+test('pack selection, starting price and verified price share the published totals', () => {
+  const model = publishedCatalogToScooters(fixture)[0];
+  assert.equal(getStartingPrice(model), 41000);
+  assert.equal(getVerifiedStartingPrice(model), 41000);
+  assert.equal(withVariant(model, 'long-range').price, 47000);
+  assert.equal(getVariantById(model, 'sold-out'), null);
+  const invalidSelection = withVariant(model, 'low-stock-pack');
+  assert.equal(invalidSelection.price, null, 'unknown/unavailable selection must not quote another pack');
+  assert.equal(invalidSelection.askPrice, true);
+  assert.equal(getVerifiedStartingPrice(invalidSelection), null);
+});
+
+test('current offer, list price, SEO copy, and EMI derive from the same assembled bundle', () => {
+  const model = publishedCatalogToScooters(fixture)[0];
+  const offers = [{ kind: 'scooter_sale', active: true, scooterIds: [model.id], discountPercent: 10, priceTechnique: 'exact' }];
+  const starting = quoteScooterPrice(getStartingPrice(model), model.id, offers, model);
+  const comparison = buildComparisonRows([model], offers)[0];
+  const seo = buildModelSeo(model, {}, offers);
+  assert.equal(starting.list, 41000);
+  assert.equal(starting.sale, 36900);
+  assert.equal(comparison.priceValue, starting.sale);
+  assert.equal(formatCatalogFromPrice([model], offers), '₹36,900');
+  assert.match(seo.description, /From ₹36,900/);
+  const selected = withVariant(model, 'long-range');
+  const selectedQuote = quoteScooterPrice(selected.price, model.id, offers, model);
+  assert.equal(selectedQuote.list, 47000);
+  assert.equal(selectedQuote.sale, 42300);
+  assert.equal(emiFrom({ price: selectedQuote.sale, settings: { interestRate: 0, defaultTenure: 12, downPaymentPct: 0, fileCharges: 0 } }), 3525);
+});
+
+test('no compatible available pack means no public price or selected variant', () => {
+  const catalog = {
+    models: [{ id: 'solo', name: 'Solo', basePrice: 30000, stockStatus: 'in_stock', compatibleBatteryIds: ['dead-pack'], specs: {} }],
+    batteries: [{ id: 'dead-pack', name: 'Dead Pack', price: 8000, stockStatus: 'out_of_stock', specs: {} }],
+  };
+  const [model] = publishedCatalogToScooters(catalog);
+  assert.equal(model.price, null);
+  assert.equal(model.askPrice, true);
+  assert.deepEqual(model.variants, []);
+  assert.equal(model.range, 0);
+  assert.equal(formatRangeRange(model), '—');
+  assert.equal(getVerifiedStartingPrice(model), null);
+});
+
+test('battery stock changes remove customer options and leave the model with Ask price', () => {
+  const soldOutSnapshot = {
+    ...fixture,
+    batteries: fixture.batteries.map((battery) => ({ ...battery, stockStatus: 'out_of_stock' })),
+  };
+  const scooters = publishedCatalogToScooters(soldOutSnapshot);
+  assert.equal(scooters.length, 2, 'models stay listed after battery stock changes');
+  assert.deepEqual(scooters.map((scooter) => scooter.id), ['city-runner', 'hill-rider']);
+  assert.ok(scooters.every((scooter) => scooter.price === null && scooter.variants.length === 0 && scooter.askPrice));
+});
+
+test('draft validation rejects empty, partial, duplicate, fractional and dangling catalogs', () => {
+  assert.equal(validateCatalogDraft(EMPTY_CATALOG_WORKSPACE, { forPublish: true }).ok, false);
+  assert.equal(validateCatalogDraft({ models: [{ ...fixture.models[0], basePrice: 0 }], batteries: fixture.batteries }).ok, false);
+  assert.equal(validateCatalogDraft({ models: [{ ...fixture.models[0], basePrice: 32000.5 }], batteries: fixture.batteries }).ok, false);
+  assert.equal(validateCatalogDraft({ models: [fixture.models[0], fixture.models[0]], batteries: fixture.batteries }).ok, false);
+  assert.equal(validateCatalogDraft({ models: [{ ...fixture.models[0], compatibleBatteryIds: ['missing'] }], batteries: fixture.batteries }).ok, false);
+  assert.equal(validateCatalogDraft({ models: [{ ...fixture.models[0], imageUrl: 'javascript:alert(1)' }], batteries: fixture.batteries }).ok, false);
+  assert.equal(validateCatalogDraft({ models: [{ ...fixture.models[0], specs: { topSpeed: '50.5' } }], batteries: fixture.batteries }).ok, false);
+  assert.equal(calculateBundlePrice({ basePrice: '' }, fixture.batteries[0]), null);
+  assert.equal(calculateBundlePrice(fixture.models[0], { price: '' }), null);
+});
+
+test('private service persists a saved revision, exposes conflicts, and confirms publish/rollback results', async () => {
+  const { service, calls } = serviceFor(async (name) => {
+    if (name === 'save_admin_catalog_draft') return { data: [{ revision: 3, payload: fixture, updated_at: 'saved' }], error: null };
+    if (name === 'publish_admin_catalog_draft') return { data: [{ id: 'pub-2', version: 2, payload: fixture, parent_publication_id: 'pub-1' }], error: null };
+    if (name === 'rollback_admin_catalog_publication') return { data: 'pub-1', error: null };
+    throw new Error(`Unexpected RPC ${name}`);
+  });
+  const loaded = await service.loadDraft();
+  assert.equal(loaded.revision, 2);
+  const saved = await service.saveDraft(loaded.revision, fixture);
+  assert.equal(saved.revision, 3);
+  assert.deepEqual(saved.payload, normalizeCatalogWorkspace(fixture));
+  const published = await service.publishDraft(saved.revision, 'pub-1');
+  assert.equal(published.id, 'pub-2');
+  assert.equal(await service.rollback('pub-2', 'pub-1'), 'pub-1');
+  assert.deepEqual(calls.filter(([kind]) => kind === 'rpc').map(([, name, args]) => [name, args.p_expected_revision, args.p_expected_active_publication_id]), [
+    ['save_admin_catalog_draft', 2, undefined],
+    ['publish_admin_catalog_draft', 3, 'pub-1'],
+    ['rollback_admin_catalog_publication', undefined, 'pub-2'],
+  ]);
+
+  const conflictService = serviceFor(async () => ({ data: null, error: { code: '40001', message: 'stale revision' } })).service;
+  await assert.rejects(conflictService.saveDraft(2, fixture), (error) => error.code === '40001');
+});
+
+test('admin uses a private two-tab catalog draft and the migration restricts draft reads/writes', async () => {
+  const [admin, sql, service, scooterService] = await Promise.all([
+    readFile(new URL('../src/pages/admin/Inventory.jsx', import.meta.url), 'utf8'),
+    readFile(new URL('../supabase/migrations/add_private_catalog_workspace.sql', import.meta.url), 'utf8'),
+    readFile(new URL('../src/features/scooters/catalogWorkspaceService.js', import.meta.url), 'utf8'),
+    readFile(new URL('../src/features/scooters/scooterService.js', import.meta.url), 'utf8'),
+  ]);
+  assert.match(admin, /label: 'Models'/);
+  assert.match(admin, /label: 'Batteries'/);
+  assert.match(admin, /Add Model/);
+  assert.match(admin, /Add Battery/);
+  assert.doesNotMatch(admin, /localStorage|sessionStorage|SCOOTERS|getScooters\(/);
+  assert.match(sql, /default '\{"models":\[\],"batteries":\[\]}'::jsonb/);
+  assert.match(sql, /alter table public\.catalog_admin_drafts enable row level security/);
+  assert.match(sql, /for select to authenticated\s+using \(public\.is_admin\(\)\)/);
+  assert.match(sql, /revoke all on public\.catalog_admin_drafts from public, anon, authenticated/);
+  assert.match(sql, /save_admin_catalog_draft\(p_expected_revision bigint, p_payload jsonb\)/);
+  assert.match(sql, /for update/);
+  assert.match(sql, /is distinct from p_expected_revision/);
+  assert.match(sql, /on public\.catalog_publications\s+for select to anon, authenticated\s+using \(is_active\)/);
+  assert.match(sql, /rollback_admin_catalog_publication/);
+  assert.doesNotMatch(sql, /insert into public\.(?:scooters|site_settings)/i);
+  assert.match(service, /save_admin_catalog_draft/);
+  assert.match(service, /publish_admin_catalog_draft/);
+  assert.match(scooterService, /catalog_publications/);
+  assert.match(scooterService, /publishedCatalogToScooters\(publication\.payload\)/);
+  assert.match(scooterService, /maxStaleSeconds:\s*0/);
+});

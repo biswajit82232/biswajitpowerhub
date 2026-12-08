@@ -6,13 +6,12 @@ import { DealerPageHero } from '@/components/common/DealerPageHero';
 import { useAsync } from '@/hooks/useAsync';
 import { getScooters } from '@/features/scooters/scooterService';
 import { breadcrumbList, faqPageSchema, SCOOTER_FAQS } from '@/lib/schemaHelpers';
-import { SCOOTERS } from '@/data/scooters';
 import { useLocale } from '@/context/LocaleContext';
 
 export default function Scooters() {
   const { t } = useLocale();
   const { data: scooters, loading } = useAsync(() => getScooters(), []);
-  const list = scooters?.length ? scooters : SCOOTERS;
+  const list = useMemo(() => scooters || [], [scooters]);
 
   const scootersJsonLd = useMemo(() => {
     const SEO_MODELS = [
@@ -31,15 +30,15 @@ export default function Scooters() {
         '@context': 'https://schema.org',
         '@type': 'ItemList',
         name: 'Electric Scooters at Biswajit Power Hub',
-        itemListElement: SEO_MODELS.map((s, i) => ({
+        itemListElement: list.filter((s) => s.publishedCatalog || SEO_MODELS.some((known) => known.id === s.id)).map((s, i) => ({
           '@type': 'ListItem',
           position: i + 1,
-          name: s.name,
+          name: `${s.name} Electric Scooter`,
           url: `https://biswajitpowerhub.in/scooters/${s.id}`,
         })),
       },
     ];
-  }, []);
+  }, [list]);
 
   return (
     <>

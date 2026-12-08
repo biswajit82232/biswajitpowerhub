@@ -6,9 +6,10 @@ import { SCOOTERS } from '@/data/scooters';
 import { normalizeScooter } from '@/lib/scooterVariants';
 import { getInventoryPricingStatus } from '@/lib/inventoryPricing';
 import { DEFAULT_REAL_RANGE_FACTOR } from '@/lib/rangeDefaults';
+import { publishedCatalogToScooters } from '@/lib/catalogWorkspace';
 
 const CACHE_KEY = 'scooters_v7';
-const CACHE_TTL = 30;
+const CACHE_TTL = 10;
 const SEED_BY_ID = Object.fromEntries(SCOOTERS.map((s) => [s.id, s]));
 
 /**
@@ -107,6 +108,21 @@ export async function getScooters() {
     }
 
     try {
+      const { data: publication, error: publicationError } = await withTimeout(
+        supabase.from('catalog_publications')
+          .select('id,version,payload')
+          .eq('is_active', true)
+          .maybeSingle(),
+        FETCH_TIMEOUT_MS,
+        'Published catalog fetch timed out',
+      );
+      if (publicationError && publicationError.code !== '42P01') {
+        throw new Error(`Published catalog could not be checked safely: ${publicationError.message || 'database error'}`);
+      }
+      if (!publicationError && publication) {
+        return normalizeAll(publishedCatalogToScooters(publication.payload));
+      }
+
       const { data, error } = await withTimeout(
         supabase.from('scooters').select('*').order('price', { ascending: true }),
         FETCH_TIMEOUT_MS,
@@ -126,25 +142,13 @@ export async function getScooters() {
       console.warn('[Scooters] Supabase fetch failed:', err.message);
       throw err;
     }
-  }, CACHE_TTL, { maxStaleSeconds: 30 }).catch(() => normalizeAll(SCOOTERS));
+  }, CACHE_TTL, { maxStaleSeconds: 0 }).catch((error) => {
+    if (isSupabaseConfigured) throw error;
+    return normalizeAll(SCOOTERS).map((scooter) => ({ ...scooter, pricingVerified: false }));
+  });
 }
 
 export async function getScooterById(id) {
-  if (isSupabaseConfigured && supabase) {
-    try {
-      const { data, error } = await withTimeout(
-        supabase.from('scooters').select('*').eq('id', id).maybeSingle(),
-        FETCH_TIMEOUT_MS,
-        'Scooter fetch timed out',
-      );
-
-      if (!error && data) return normalizeScooter(fromRow(data));
-      if (!error) return null;
-    } catch (err) {
-      console.warn('[Scooters] Single fetch failed:', err.message);
-    }
-  }
-
   const all = await getScooters();
   return all.find((s) => s.id === id) || null;
 }
