@@ -5,6 +5,7 @@ import { PublicLayout } from '@/components/layout/PublicLayout';
 import { BareAdsLayout } from '@/components/layout/BareAdsLayout';
 import { ProtectedRoute } from '@/routes/ProtectedRoute';
 import { RouteLoader } from '@/components/ui/Loading';
+import { PRICE_COMPARISON } from '@/data/priceComparison';
 import { SERVICE_LOCATIONS } from '@/data/locations';
 
 // Public pages (lazy for code-splitting)
@@ -38,6 +39,7 @@ const AreasWeServe = lazy(() => import('@/pages/public/AreasWeServe'));
 const Social = lazy(() => import('@/pages/public/Social'));
 const Gallery = lazy(() => import('@/pages/public/Gallery'));
 const SalesTerms = lazy(() => import('@/pages/public/SalesTerms'));
+const PriceComparison = lazy(() => import('@/pages/public/PriceComparison'));
 const Wholesale = lazy(() => import('@/pages/public/Wholesale'));
 const WarrantyServiceHelp = lazy(() => import('@/pages/public/WarrantyServiceHelp'));
 
@@ -77,6 +79,7 @@ export default function App() {
         <Route path="community" element={<Reviews />} />
         <Route path="reviews" element={<Navigate to="/community" replace />} />
         <Route path="about" element={<About />} />
+        <Route path={PRICE_COMPARISON.path} element={<PriceComparison />} />
         <Route path="wholesale" element={<Wholesale />} />
         <Route path="service" element={<Service />} />
         <Route path="finance" element={<FinancePage />} />

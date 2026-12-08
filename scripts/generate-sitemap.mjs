@@ -3,6 +3,7 @@
  * Includes static pages, SEO landings, location pages, guides, and SEO-ready scooters.
  * Accessory detail URLs with substantive seed copy are included; thin stubs stay out.
  */
+import { PRICE_COMPARISON } from '../src/data/priceComparison.js';
 import { writeFileSync } from 'fs';
 import { isAccessoryIndexable, isScooterIndexable, SEO_READY_SCOOTER_IDS } from '../src/data/seoReady.js';
 import { SERVICE_LOCATIONS } from '../src/data/locations.js';
@@ -68,6 +69,7 @@ const STATIC_PAGES = [
   { path: '/community', priority: '0.7', changefreq: 'weekly' },
   { path: '/compare', priority: '0.5', changefreq: 'monthly' },
   { path: '/about', priority: '0.6', changefreq: 'monthly' },
+  { path: PRICE_COMPARISON.path, priority: '0.7', changefreq: 'monthly' },
   { path: '/wholesale', priority: '0.65', changefreq: 'monthly' },
   { path: '/service', priority: '0.7', changefreq: 'monthly' },
   { path: '/warranty-service-help', priority: '0.65', changefreq: 'monthly' },

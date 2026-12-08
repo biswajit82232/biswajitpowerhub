@@ -1,3 +1,4 @@
+import { PRICE_COMPARISON, PRICE_EXAMPLES } from '../src/data/priceComparison.js';
 /**
  * Lightweight post-build SEO sanity check (no test runner in package.json).
  * Run after `npm run build`.
@@ -33,6 +34,7 @@ const routes = [
   '/contact',
   '/community',
   '/about',
+  PRICE_COMPARISON.path,
   '/wholesale',
   '/service',
   '/warranty-service-help',
@@ -200,6 +202,18 @@ for (const needle of ['Disallow: /admin', 'Disallow: /ad-landing', 'Sitemap:']) 
 }
 
 const homeHtml = readFileSync(join(DIST, 'index.html'), 'utf8');
+const guideHtml = readFileSync(htmlPath(PRICE_COMPARISON.path), 'utf8');
+const guideSitemap = readFileSync(join(DIST, 'sitemap.xml'), 'utf8');
+const guidePath = PRICE_COMPARISON.path;
+if (!guideHtml.includes('data-seo-prerender="true"')
+  || !guideHtml.includes(PRICE_COMPARISON.dateISO)
+  || !PRICE_EXAMPLES.every((example) => guideHtml.includes(example.source))
+  || !guideHtml.includes('Not a West Bengal dealer quote')
+  || !guideSitemap.includes(`<loc>https://biswajitpowerhub.in${guidePath}</loc>`)
+  || !homeHtml.match(/<footer[\s\S]*?electric-scooter-price-comparison-berhampore[\s\S]*?<\/footer>/)) {
+  log('FAIL price comparison must be readable without JavaScript, sourced, in the sitemap, and linked in the footer');
+  fail += 1;
+}
 const verificationTags = [...homeHtml.matchAll(/<meta\s+name="google-site-verification"\s+content="[^"]+"\s*\/?\s*>/gi)];
 if (verificationTags.length !== 1) {
   log(`FAIL homepage must contain exactly one Google verification tag; found ${verificationTags.length}`);

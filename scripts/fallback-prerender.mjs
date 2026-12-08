@@ -10,6 +10,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { isAccessoryIndexable, isScooterIndexable } from '../src/data/seoReady.js';
+import { PRICE_COMPARISON, PRICE_EXAMPLES, PRICE_CHECKLIST, priceGap } from '../src/data/priceComparison.js';
 import { SCOOTERS } from '../src/data/scooters.js';
 import { SERVICE_LOCATIONS } from '../src/data/locations.js';
 import { BLOG_POSTS } from '../src/data/blogPosts.js';
@@ -352,6 +353,12 @@ function buildRoutes(catalog, offers = []) {
       'Trusted electric scooter showroom in Berhampore, Murshidabad. No licence EVs, battery upgrades, test rides at Chunakhali Bus Stand.',
     h1: 'About Biswajit Power Hub — Trusted EV Dealer in Berhampore, Murshidabad',
     schema: 'crumbs',
+  },
+  {
+    path: PRICE_COMPARISON.path,
+    title: PRICE_COMPARISON.title,
+    h1: PRICE_COMPARISON.heading,
+    description: PRICE_COMPARISON.description,
   },
   {
     path: '/wholesale',
@@ -1327,6 +1334,24 @@ const MODEL_H2S = [
 ];
 
 function sectionsHtml(route) {
+  if (route.path === PRICE_COMPARISON.path) {
+    const guide = PRICE_COMPARISON;
+    const cards = PRICE_EXAMPLES.map((entry, index) => {
+      const gap = index > 0 && priceGap(entry) > 0
+        ? `<p>${escapeHtml(formatINR(priceGap(entry)))} above the Single Light price shown</p>`
+        : '';
+      return `<li style="padding-top:0.75rem"><h3>${escapeHtml(entry.name)}</h3>
+        <p><strong>${escapeHtml(formatINR(entry.price))}</strong> · ${escapeHtml(entry.battery)}</p>
+        ${gap}<p>${escapeHtml(entry.basis)}</p>
+        <p><a href="${escapeHtml(entry.source)}">${escapeHtml(entry.sourceLabel)}</a></p>
+        </li>`;
+    }).join('');
+    return `<section><h2>Three published prices, side by side</h2>
+      <p>Prices checked <time datetime="${guide.dateISO}">${escapeHtml(guide.dateLabel)}</time>.</p>
+      <p>${escapeHtml(guide.note)}</p><ul>${cards}</ul></section>
+      <section><h2>Before you compare two quotes</h2>
+      <ul>${PRICE_CHECKLIST.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul></section>`;
+  }
   const catalog = route._catalog || SCOOTERS;
   let sections = pageH2s(catalog, route._offers || [])[route.path];
   if (!sections && route.path?.startsWith('/scooters/') && route.schema === 'product') {
@@ -1404,7 +1429,7 @@ ${homeLcp}
     </div>
     <div>
       <p style="font-weight:700;font-size:0.875rem;color:#81C032;">Quick Links</p>
-      <p style="margin:0.5rem 0;"><a href="${BASE}/" style="color:#fff;">Home</a> · <a href="${BASE}/scooters" style="color:#fff;">Scooters</a> · <a href="${BASE}/best-electric-scooters-berhampore" style="color:#fff;">Best in Berhampore</a> · <a href="${BASE}/low-budget-electric-scooters-berhampore" style="color:#fff;">Low Budget</a> · <a href="${BASE}/no-licence-electric-scooters-west-bengal" style="color:#fff;">No Licence</a> · <a href="${BASE}/battery-upgrade-berhampore" style="color:#fff;">Battery Upgrade</a> · <a href="${BASE}/test-ride-berhampore" style="color:#fff;">Test Ride</a> · <a href="${BASE}/accessories" style="color:#fff;">Accessories</a> · <a href="${BASE}/compare" style="color:#fff;">Compare</a> · <a href="${BASE}/community" style="color:#fff;">Our Community</a> · <a href="${BASE}/offers" style="color:#fff;">Offers</a> · <a href="${BASE}/wholesale" style="color:#fff;">Wholesale</a> · <a href="${BASE}/finance" style="color:#fff;">Finance</a> · <a href="${BASE}/service" style="color:#fff;">Service</a> · <a href="${BASE}/about" style="color:#fff;">About</a> · <a href="${BASE}/contact" style="color:#fff;">Contact</a></p>
+      <p style="margin:0.5rem 0;"><a href="${BASE}/" style="color:#fff;">Home</a> · <a href="${BASE}/scooters" style="color:#fff;">Scooters</a> · <a href="${BASE}/best-electric-scooters-berhampore" style="color:#fff;">Best in Berhampore</a> · <a href="${BASE}/low-budget-electric-scooters-berhampore" style="color:#fff;">Low Budget</a> · <a href="${BASE}/no-licence-electric-scooters-west-bengal" style="color:#fff;">No Licence</a> · <a href="${BASE}/battery-upgrade-berhampore" style="color:#fff;">Battery Upgrade</a> · <a href="${BASE}/test-ride-berhampore" style="color:#fff;">Test Ride</a> · <a href="${BASE}/accessories" style="color:#fff;">Accessories</a> · <a href="${BASE}/compare" style="color:#fff;">Compare</a> · <a href="${BASE}/community" style="color:#fff;">Our Community</a> · <a href="${BASE}/offers" style="color:#fff;">Offers</a> · <a href="${BASE}${PRICE_COMPARISON.path}" style="color:#fff;">${PRICE_COMPARISON.linkLabel}</a> · <a href="${BASE}/wholesale" style="color:#fff;">Wholesale</a> · <a href="${BASE}/finance" style="color:#fff;">Finance</a> · <a href="${BASE}/service" style="color:#fff;">Service</a> · <a href="${BASE}/about" style="color:#fff;">About</a> · <a href="${BASE}/contact" style="color:#fff;">Contact</a></p>
     </div>
     <div>
       <p style="font-weight:700;font-size:0.875rem;color:#81C032;">Contact</p>
