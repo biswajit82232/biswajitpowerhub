@@ -15,6 +15,11 @@ test('hero preloads only uncropped, width-only responsive storage renditions', (
     assert.ok(!params.has('height') && !params.has('resize'));
   }
   assert.match(read('src/components/sections/HeroCarousel.jsx'), /\bpreserveRatio\b/);
+  const staticRenderer = read('scripts/fallback-prerender.mjs');
+  const heroFunctions = staticRenderer.split('function heroResponsiveAttrs')[1].split('async function buildNoindexCatalogRoutes')[0];
+  assert.match(heroFunctions, /heroImageSources\(heroUrl\)/);
+  assert.match(heroFunctions, /height:auto;object-fit:contain/);
+  assert.doesNotMatch(heroFunctions, /16\/7|object-fit:cover|min-height/);
 });
 test('public layout uses the existing Suspense loader without a logo splash or timer', () => {
   const layout = read('src/components/layout/PublicLayout.jsx');
