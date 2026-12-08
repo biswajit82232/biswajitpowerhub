@@ -23,6 +23,7 @@ import { resolveVerifiedListPrices } from '../src/lib/verifiedPricing.js';
 import { loadEnv } from './load-env.mjs';
 import { getComponentTotals, normalizeComponentPricing } from '../src/lib/componentPricing.js';
 import { publishedCatalogToScooters } from '../src/lib/catalogWorkspace.js';
+import { LICENCE_ANSWER_EN, LICENCE_GUIDE_DESCRIPTION } from '../src/lib/catalogLicence.js';
 import { HERO_IMAGE, heroImageSources } from '../src/lib/imageCdn.js';
 
 const loadedEnv = loadEnv();
@@ -271,11 +272,11 @@ function buildRoutes(catalog, offers = []) {
     path: '/no-licence-electric-scooters-west-bengal',
     title: 'No Licence Electric Scooters in West Bengal (2026) Guide',
     description:
-      `No licence, no registration electric scooters in West Bengal${fromPrice ? ` from ${fromPrice}` : ''}. Legal low-speed EVs at Biswajit Power Hub. Test ride today. Call 096355 05436.`,
+      LICENCE_GUIDE_DESCRIPTION,
     h1: 'No Licence Electric Scooters in West Bengal (2026) — Complete Guide',
     schema: 'crumbs',
     crawlText:
-      `Eligible low-speed electric scooters under 25 km/h can be ridden in West Bengal without a driving licence or RTO registration. Compare ${modelNames} at Biswajit Power Hub in Berhampore.${fromBit} Call or WhatsApp to confirm your preferred model is available before coming for a free walk-in test ride at Chunakhali, Murshidabad.`,
+      LICENCE_ANSWER_EN,
   },
   {
     path: '/battery-upgrade-berhampore',
@@ -1015,7 +1016,7 @@ function faqSchema(catalog = SCOOTERS, offers = []) {
         name: 'Do I need a licence to ride your electric scooters?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'No! Our low-speed electric scooters (under 25 km/h) require no driving licence and no RTO registration in West Bengal as per the Central Motor Vehicles Act. You can ride them legally without any paperwork.',
+          text: LICENCE_ANSWER_EN,
         },
       },
       {
@@ -1190,7 +1191,7 @@ function pageH2s(catalog = SCOOTERS, offers = []) {
       h2: publishedCatalog ? 'Current Scooter Models' : 'Popular Models: Activa, Zoom, Single Light & Double Light',
       p: publishedCatalog
         ? `Current models at Biswajit Power Hub: ${modelNames}. Call or WhatsApp to confirm your preferred model is available before coming for a free walk-in test ride in Berhampore. Select a compatible battery to see the current bundle price; if none is available, ask the showroom for a quote.`
-        : 'Popular models shown at Biswajit Power Hub include Activa, Zoom, Single Light, and Double Light. Call or WhatsApp to confirm your preferred model is available before coming for a free walk-in test ride in Berhampore. Activa suits riders who need more range for Berhampore–Kandi or Berhampore–Jalangi routes. Zoom feels planted and premium for office commutes across Murshidabad. Double Light balances comfort and price for family errands, while Single Light keeps the cash outlay lowest for first-time EV buyers. Every model carries a No Licence Required badge for eligible low-speed use, with EMI guidance and free test rides.',
+        : 'Popular models shown at Biswajit Power Hub include Activa, Zoom, Single Light, and Double Light. Call or WhatsApp to confirm your preferred model is available before coming for a free walk-in test ride in Berhampore. Activa suits riders who need more range for Berhampore–Kandi or Berhampore–Jalangi routes. Zoom feels planted and premium for office commutes across Murshidabad. Double Light balances comfort and price for family errands, while Single Light keeps the cash outlay lowest for first-time EV buyers. Ask about documents for your preferred model, EMI guidance and free test rides.',
     },
     {
       h2: 'Why Choose Biswajit Power Hub?',
@@ -1240,7 +1241,7 @@ function pageH2s(catalog = SCOOTERS, offers = []) {
   '/no-licence-electric-scooters-west-bengal': [
     {
       h2: 'Do You Need a Licence for Electric Scooters?',
-      p: 'Licence and registration requirements depend on the exact model and its documentation. A quoted maximum speed is not enough to establish an exemption. Ask the showroom to confirm the documents for your model before buying or riding.',
+      p: LICENCE_ANSWER_EN,
     },
     {
       h2: 'Check Licence and Registration by Model',
@@ -1368,7 +1369,6 @@ function modelCardsHtml(catalog = SCOOTERS, offers = []) {
     .map(
       (m) => `<article style="border:1px solid #e5e5e5;border-radius:12px;padding:1rem;background:#fff;">
       <p style="margin:0.75rem 0 0;font-weight:700;">${escapeHtml(m.name)}</p>
-      <p style="margin:0.25rem 0;"><span style="display:inline-block;background:#0d8043;color:#fff;font-size:0.75rem;font-weight:700;padding:0.25rem 0.6rem;border-radius:8px;">✓ No Licence Required</span></p>
       <p style="margin:0.35rem 0;">From ${escapeHtml(m.price)}</p>
       <p style="margin:0;"><a href="${BASE}/scooters/${m.id}">View Details</a></p>
     </article>`,
@@ -1423,7 +1423,7 @@ ${homeLcp}
     </div>
   </div>
   <p style="text-align:center;margin:2rem 0 0;color:rgba(255,255,255,0.55);font-size:0.875rem;">© 2026 Biswajit Power Hub. Electric Scooter Dealer in Berhampore, Murshidabad.</p>
-  <p style="text-align:center;margin:0.5rem 0 0;color:rgba(255,255,255,0.55);font-size:0.875rem;">Best Electric Scooters in Berhampore | No Licence Required | Low Running Cost</p>
+  <p style="text-align:center;margin:0.5rem 0 0;color:rgba(255,255,255,0.55);font-size:0.875rem;">Best Electric Scooters in Berhampore | Low Running Cost</p>
   <p style="text-align:center;margin:0.75rem 0 0;font-size:0.875rem;"><a href="${BASE}/terms" style="color:#fff;">Terms of Service</a> · <a href="${BASE}/sales-terms" style="color:#fff;">Sales Terms &amp; Warranty</a> · <a href="${BASE}/gallery" style="color:#fff;">Showroom Gallery</a> · <a href="${BASE}/privacy" style="color:#fff;">Privacy Policy</a> · <a href="${BASE}/about" style="color:#fff;">About</a> · <a href="${BASE}/social" style="color:#fff;">Social</a></p>
 </footer>
 </div>`;

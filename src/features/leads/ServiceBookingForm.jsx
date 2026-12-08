@@ -144,6 +144,7 @@ export function ServiceBookingForm({ scooters = [], defaultKind = 'free_1', onSu
           <Input
             id="svc-name"
             name="name"
+            autoComplete="name"
             placeholder={t('form.fullName')}
             value={form.name}
             error={errors.name}
@@ -157,6 +158,7 @@ export function ServiceBookingForm({ scooters = [], defaultKind = 'free_1', onSu
           <Input
             id="svc-phone"
             name="phone"
+            autoComplete="tel"
             type="tel"
             inputMode="tel"
             maxLength={16}

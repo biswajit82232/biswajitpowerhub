@@ -4,6 +4,7 @@
  */
 import { readFileSync, existsSync } from 'fs';
 import { join } from 'path';
+import { LICENCE_ANSWER_EN, LICENCE_GUIDE_DESCRIPTION } from '../src/lib/catalogLicence.js';
 import { SERVICE_LOCATIONS } from '../src/data/locations.js';
 
 const DIST = 'dist';
@@ -236,6 +237,16 @@ if (!siteSrc.includes("latitude: '24.116865'")) {
   fail += 1;
 } else {
   log('OK geo coords');
+}
+
+for (const route of ['/', '/scooters', '/no-licence-electric-scooters-west-bengal']) {
+  const raw = readFileSync(htmlPath(route), 'utf8');
+  if (raw.includes('✓ No Licence Required') || raw.includes('You can ride them legally without any paperwork.')
+    || (route === '/no-licence-electric-scooters-west-bengal' && (!raw.includes(LICENCE_GUIDE_DESCRIPTION) || !raw.includes(LICENCE_ANSWER_EN)))
+    || (route === '/' && !raw.includes(LICENCE_ANSWER_EN))) {
+    console.error(`FAIL: unsupported exemption claim or missing cautious FAQ copy in ${route}`);
+    fail += 1;
+  }
 }
 
 if (fail) {

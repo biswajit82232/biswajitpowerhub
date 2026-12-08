@@ -1,3 +1,4 @@
+import { LICENCE_GUIDE_DESCRIPTION, hasListedLicenceAndRegistrationExemptions } from '@/lib/catalogLicence';
 import { Link } from 'react-router-dom';
 import { useMemo } from 'react';
 import { SeoLandingLayout } from '@/components/seo/SeoLandingLayout';
@@ -22,7 +23,7 @@ export default function NoLicenceElectricScooters() {
   const { data: scooters } = useAsync(() => getScooters(), []);
   const list = useMemo(() => scooters || [], [scooters]);
   const models = useMemo(
-    () => list.filter((s) => s.noLicence === true && s.noRegistration === true),
+    () => list.filter(hasListedLicenceAndRegistrationExemptions),
     [list],
   );
   const { offers: saleOffers } = useSaleOffers();
@@ -50,7 +51,7 @@ export default function NoLicenceElectricScooters() {
   return (
     <SeoLandingLayout
       title="No Licence Electric Scooters in West Bengal (2026) Guide"
-      description="Learn what to check about licence and registration before choosing a low-speed electric scooter in West Bengal. Biswajit Power Hub, Berhampore."
+      description={LICENCE_GUIDE_DESCRIPTION}
       path={path}
       h1="No Licence Electric Scooters in West Bengal (2026) — Complete Guide"
       intro="Yes — you can legally ride certain low-speed electric scooters in West Bengal without a driving licence or RTO registration. Here is how it works at Biswajit Power Hub, Berhampore, Murshidabad."

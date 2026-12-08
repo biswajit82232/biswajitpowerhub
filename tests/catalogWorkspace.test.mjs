@@ -335,3 +335,17 @@ test('published scooters do not infer licence or registration exemptions from sp
     assert.equal(model.noRegistration, registration);
   }
 });
+
+
+test('eligibility guide requires both flags and shares cautious English and Bengali FAQ copy', async () => {
+  const { LICENCE_ANSWER_EN, LICENCE_ANSWER_BN, hasListedLicenceAndRegistrationExemptions } = await import('../src/lib/catalogLicence.js');
+  for (const [flags, expected] of [
+    [{}, false], [{ noLicence: true }, false], [{ noLicence: true, noRegistration: false }, false],
+    [{ noLicence: 'true', noRegistration: true }, false], [{ noLicence: true, noRegistration: true }, true],
+  ]) {
+    const [model] = publishedCatalogToScooters({ ...fixture, models: [{ ...fixture.models[0], specs: { topSpeed: 25, ...flags } }] });
+    assert.equal(hasListedLicenceAndRegistrationExemptions(model), expected);
+  }
+  assert.match(LICENCE_ANSWER_EN, /top speed alone is not proof/i);
+  assert.match(LICENCE_ANSWER_BN, /সর্বোচ্চ গতি ছাড়ের প্রমাণ নয়/);
+});
