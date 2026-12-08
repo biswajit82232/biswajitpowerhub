@@ -121,6 +121,7 @@ async function catalogue(client, b, encodePhoto) {
 async function editPost(client, b) {
   const table = client.from('power_hub_post_drafts');
   const id = requireUuid(b.id);
+  if (b.operation === 'post.get') return { post: pick(await table.select(postFields).eq('id', id).maybeSingle()) };
   if (b.operation === 'post.archive' || b.operation === 'post.restore') {
     const result = await table.update({ archived: b.operation === 'post.archive' }).eq('id', id).eq('revision', whole(b.revision)).select(postFields).maybeSingle();
     const row = pick(result);
@@ -129,7 +130,15 @@ async function editPost(client, b) {
   }
   if (!DESK_CHANNELS.includes(b.channel)) throw new DeskError(400, 'Choose a supported post channel.');
   const values = { title: bounded(b.title, 120), body: bounded(b.body, 1600), channel: b.channel };
-  if (b.operation === 'post.create') return { post: pick(await table.insert({ id, ...values }).select(postFields).single()) };
+  if (b.operation === 'post.create') {
+    const result = await table.insert({ id, ...values }).select(postFields).single();
+    if (result.error?.code !== '23505') return { post: pick(result) };
+    const existing = pick(await client.from('power_hub_post_drafts').select(postFields).eq('id', id).maybeSingle());
+    if (existing && Object.entries(values).every(([key, value]) => existing[key] === value)) {
+      return { post: existing };
+    }
+    throw new DeskError(409, 'This request ID already saved a different post. Refresh before creating another.');
+  }
   const result = await table.update(values).eq('id', id).eq('revision', whole(b.revision)).eq('archived', false).select(postFields).maybeSingle();
   const row = pick(result);
   if (!row) throw new DeskError(409, 'This post is archived or changed. Refresh before saving.');
@@ -170,7 +179,7 @@ export function createPowerHubDeskHandler({
       if (b.operation === 'report.enquiries') return res.status(200).json(await report(client, b.days));
       if (b.operation === 'post.list') return res.status(200).json(await pagePosts(client, b.offset, b.archived));
       if (DESK_CATALOG_OPS.includes(b.operation)) return res.status(200).json(await catalogue(client, b, encodePhoto));
-      if (['post.create', 'post.edit', 'post.archive', 'post.restore'].includes(b.operation)) return res.status(200).json(await editPost(client, b));
+      if (['post.get', 'post.create', 'post.edit', 'post.archive', 'post.restore'].includes(b.operation)) return res.status(200).json(await editPost(client, b));
       throw new DeskError(400, 'This action is not available. Publish, live prices, and permanent deletion are not exposed.');
     } catch (error) {
       const expected = error instanceof DeskError;

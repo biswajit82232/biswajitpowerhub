@@ -159,8 +159,22 @@ export default function PowerHubDesk() {
               event.preventDefault();
               run(async () => {
                 if (!post.id && !newPostId.current) newPostId.current = crypto.randomUUID();
-                await request({ ...post, id: post.id || newPostId.current, operation: post.id ? 'post.edit' : 'post.create' });
-                if (!post.id) newPostId.current = '';
+                const editing = Boolean(post.id);
+                const id = post.id || newPostId.current;
+                try {
+                  await request({ ...post, id, operation: editing ? 'post.edit' : 'post.create' });
+                } catch (error) {
+                  if (editing) throw error;
+                  // Confirm whether a response was lost after the private draft saved.
+                  const found = await request({ operation: 'post.get', id }).catch(() => null);
+                  if (!found?.post) throw error;
+                  newPostId.current = '';
+                  if (found.post.title !== post.title.trim() || found.post.body !== post.body.trim() || found.post.channel !== post.channel) {
+                    await refreshAfterWrite();
+                    throw new Error('An earlier version was saved. Select it from the list to edit it, or save this text as a new draft.');
+                  }
+                }
+                if (!editing) newPostId.current = '';
                 setNotice('Post draft saved. It was not published.');
                 setPost(initialPost);
                 await refreshAfterWrite();

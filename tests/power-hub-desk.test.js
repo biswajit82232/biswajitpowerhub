@@ -30,17 +30,17 @@ function fixture({ isAdmin = true, validUser = true, dbError = null, conflict = 
       },
       from(table) {
         calls.push(['from', table]);
-        let filter, range;
+        let filter, range, duplicate;
         const sel = {
           select() { return this; }, eq(key, value) { if (key === 'archived') filter = value; return this; },
           range(start, end) { range = [start, end]; return this; }, gte() { return this; }, lt() { return this; },
           order() { return this; }, limit() { return this; },
           single() {
             if (table === 'catalog_admin_drafts') return Promise.resolve(ok(state.draft));
-            return Promise.resolve(ok(state.posts[0]));
+            return Promise.resolve(duplicate ? { error: { code: '23505' } } : ok(state.posts[0]));
           },
           maybeSingle() { return Promise.resolve(ok(state.posts[0])); },
-          insert(x) { calls.push(['insert', table, x]); state.posts = [x]; return this; },
+          insert(x) { calls.push(['insert', table, x]); duplicate = state.posts.some((p) => p.id === x.id); if (!duplicate) state.posts.unshift(x); return this; },
           update(x) { calls.push(['update', table, x]); state.posts[0] = { ...state.posts[0], ...x }; return this; },
           then(resolve) {
             const result = table === 'power_hub_desk_history' && dbError
@@ -166,4 +166,16 @@ test('active and archived posts are paged separately and older drafts stay acces
   assert.deepEqual(archived.body.posts.map((item) => item.title), ['Draft 60', 'Draft 61']);
   assert.equal(archived.body.postPage.hasMore, false);
   assert.equal((await f.send({ ...basic, body: { operation: 'post.list', archived: 'false', offset: 0 } })).statusCode, 400);
+});
+
+test('a lost create reply can be recovered by its UUID without duplicating or changing a post', async () => {
+  const f = fixture();
+  const body = { operation: 'post.create', id: postId, title: 'Saturday offer', body: 'Owner review only', channel: 'website' };
+  assert.equal((await f.send({ ...basic, body })).statusCode, 200);
+  assert.equal((await f.send({ ...basic, body })).statusCode, 200);
+  assert.equal(f.state.posts.length, 1);
+  assert.equal((await f.send({ ...basic, body: { ...body, title: 'Changed' } })).statusCode, 409);
+  const lookup = await f.send({ ...basic, body: { operation: 'post.get', id: postId } });
+  assert.equal(lookup.body.post.title, 'Saturday offer');
+  assert.equal(f.state.posts.length, 1);
 });

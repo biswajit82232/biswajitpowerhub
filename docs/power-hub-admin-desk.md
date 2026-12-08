@@ -41,6 +41,7 @@ checks access. There is no cross-origin browser access or public tool endpoint.
 | photo.detach | revision, id (model slug), position (one-based; confirm which photo to detach) |
 | catalog.undo | revision; restores the snapshot before the last Desk edit if no other draft edit intervened |
 | post.list | offset (number of rows to skip), archived (boolean); returns up to 20 rows and paging metadata |
+| post.get | id; retrieve one private draft, including to check a create after a lost response |
 | post.create | id (caller-generated UUID, stable across retries), title, body, channel (website/google-business/social) |
 | post.edit | same fields plus revision from the latest private post |
 | post.archive / post.restore | id, revision |
