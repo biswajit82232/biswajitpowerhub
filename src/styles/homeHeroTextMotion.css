@@ -1,0 +1,12 @@
+/* Only Home hero text; media, actions, and other pages keep their existing behavior. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .showroom-hero-copy :is(.showroom-hero-brand, .showroom-hero-title, .showroom-hero-tagline),
+  .showroom-hero-copy [data-home-starting-price] > strong {
+    animation: bph-hero-text-settle 260ms cubic-bezier(0.21, 0.65, 0.36, 1) 1;
+  }
+
+  @keyframes bph-hero-text-settle {
+    from { transform: translateY(4px); }
+    to { transform: none; }
+  }
+}

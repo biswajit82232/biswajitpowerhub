@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ExternalLink, Star } from 'lucide-react';
 import { SITE } from '@/config/site';
 import { useSite } from '@/context/SiteSettingsContext';
 import { useLocale } from '@/context/LocaleContext';
-import { buildGoogleReviewsWidgetDocument, SELECTED_GOOGLE_REVIEWS } from '@/lib/googleReviewSeed';
+import { buildGoogleReviewsWidgetDocument, GOOGLE_REVIEWS_ATTRIBUTION, SELECTED_GOOGLE_REVIEWS } from '@/lib/googleReviewSeed';
 
 function ExternalAction({ href, children, onClick, primary = false }) {
   if (!href) return null;
@@ -29,6 +29,7 @@ export function GoogleReviewsWidget() {
   const bn = locale === 'bn';
   const [loadWidget, setLoadWidget] = useState(false);
   const [widgetState, setWidgetState] = useState('loading');
+  const [widgetHeight, setWidgetHeight] = useState(0);
   const [page, setPage] = useState(0);
   const reviewLink = site?.maps?.reviewLink || SITE.maps.reviewLink;
   const listingLink = site?.maps?.link || SITE.maps.link;
@@ -50,7 +51,13 @@ export function GoogleReviewsWidget() {
   useEffect(() => {
     const onMessage = (event) => {
       if (event.source !== iframeRef.current?.contentWindow || event.data?.source !== 'bph-reviews-widget') return;
-      setWidgetState(event.data.type === 'ready' ? 'ready' : 'failed');
+      const { type, height } = event.data;
+      if (type === 'ready' && Number.isInteger(height) && height >= 64 && height <= 4000) {
+        setWidgetHeight(height);
+        setWidgetState('ready');
+      } else if (['error', 'timeout', 'unfit'].includes(type)) {
+        setWidgetState('failed');
+      }
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
@@ -68,7 +75,10 @@ export function GoogleReviewsWidget() {
 
   return (
     <section ref={sectionRef} className="home-google-reviews" aria-label={bn ? 'Google পর্যালোচনা' : 'Google reviews'}>
-      <div className="container-px">
+      <div className="container-px mx-auto max-w-6xl">
+        <h2 className="mb-4 text-center font-display text-2xl font-semibold tracking-tight text-heading sm:mb-6 sm:text-3xl">
+          {bn ? 'Google রিভিউ' : 'Google reviews'}
+        </h2>
         {loadWidget && widgetState !== 'failed' ? (
           <iframe
             key={iframeSrcDoc}
@@ -77,25 +87,31 @@ export function GoogleReviewsWidget() {
             sandbox="allow-scripts allow-popups"
             referrerPolicy="strict-origin-when-cross-origin"
             srcDoc={iframeSrcDoc}
-            className={`home-reviews-live w-full ${widgetState === 'ready' ? 'is-ready' : 'is-loading'}`}
+            className={`block w-full border-0 bg-transparent ${widgetState === 'ready' ? '' : 'pointer-events-none opacity-0'}`}
+            style={{ height: widgetHeight || 1 }}
+            tabIndex={widgetState === 'ready' ? 0 : -1}
+            aria-hidden={widgetState !== 'ready' || undefined}
             loading="lazy"
           />
         ) : null}
 
         {(!loadWidget || widgetState !== 'ready') && (
           <div aria-live={widgetState === 'failed' ? 'polite' : undefined}>
-            {widgetState === 'failed' && <p className="mb-3 text-sm text-body">{bn ? 'লাইভ রিভিউ লোড হয়নি। নির্বাচিত মতামত নিচে দেখুন।' : 'Live reviews did not load. The selected reviews are shown below.'}</p>}
+
             <div className="home-reviews-cards" aria-label={bn ? 'নির্বাচিত Google পর্যালোচনা' : 'Selected Google reviews'}>
               {visibleReviews.map((review) => (
-                <article key={review.name} className="home-review-card">
-                  <p className="text-sm leading-relaxed text-heading">“{review.text}”</p>
-                  <p className="mt-4 text-xs font-semibold text-body">{review.name}</p>
+                <article key={review.name} className="home-review-card flex flex-col p-4 sm:p-5">
+                  <div className="mb-3 flex gap-1 text-amber-700" aria-hidden="true">
+                    {[0, 1, 2, 3, 4].map((i) => <Star key={i} className="size-3.5 fill-current" />)}
+                  </div>
+                  <p className="break-words text-sm leading-relaxed text-heading">“{review.text}”</p>
+                  <p className="mt-auto break-words pt-4 text-xs font-semibold text-body">{review.name}</p>
                   <p className="mt-1 text-xs text-muted">{bn ? 'Google-এ নির্বাচিত পর্যালোচনা · ৫/৫ · ' : 'Selected Google review · 5/5 · '}<time dateTime={review.date}>{formatDate(review.date)}</time></p>
                 </article>
               ))}
             </div>
             {pageCount > 1 && (
-              <div className="mt-3 flex items-center justify-end gap-2">
+              <div className="mt-4 flex items-center justify-center gap-2">
                 <button type="button" className="home-reviews-page-control" onClick={() => movePage(-1)} aria-label={bn ? 'আগের নির্বাচিত পর্যালোচনা' : 'Previous selected reviews'}><ChevronLeft aria-hidden="true" /></button>
                 <span className="text-xs text-body" aria-live="polite">{page + 1} / {pageCount}</span>
                 <button type="button" className="home-reviews-page-control" onClick={() => movePage(1)} aria-label={bn ? 'পরের নির্বাচিত পর্যালোচনা' : 'Next selected reviews'}><ChevronRight aria-hidden="true" /></button>
@@ -104,7 +120,7 @@ export function GoogleReviewsWidget() {
           </div>
         )}
 
-        <div className="home-review-actions mt-4">
+        <div className="home-review-actions mt-5 justify-center">
           <ExternalAction href={reviewLink} primary>
             {bn ? 'Google-এ রিভিউ লিখুন' : 'Leave a Review on Google'}
           </ExternalAction>
@@ -112,6 +128,11 @@ export function GoogleReviewsWidget() {
             {bn ? 'Google Maps-এ বর্তমান রিভিউ পড়ুন' : 'Read current reviews on Google Maps'}
           </ExternalAction>
         </div>
+        <p className="mt-3 text-center text-xs text-muted">
+          <a className="underline underline-offset-4 focus-visible:outline focus-visible:outline-2" href={GOOGLE_REVIEWS_ATTRIBUTION} target="_blank" rel="noopener noreferrer">
+            {bn ? 'ReplyOnTheFly-এর রিভিউ' : 'Reviews by ReplyOnTheFly'}
+          </a>
+        </p>
       </div>
     </section>
   );

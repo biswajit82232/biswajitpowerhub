@@ -13,6 +13,7 @@ import { ToastProvider } from '@/components/ui/Toast';
 import { ErrorBoundary } from '@/components/common/ErrorBoundary';
 import { reportClientError } from '@/lib/clientError';
 import './index.css';
+import './styles/homeHeroTextMotion.css';
 
 if (typeof window !== 'undefined') {
   window.addEventListener('unhandledrejection', (event) => {
