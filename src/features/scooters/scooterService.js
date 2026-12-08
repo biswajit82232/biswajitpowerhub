@@ -9,6 +9,7 @@ import { DEFAULT_REAL_RANGE_FACTOR } from '@/lib/rangeDefaults';
 import { isMissingCatalogPublicationTableError, publishedCatalogToScooters } from '@/lib/catalogWorkspace';
 
 const CACHE_KEY = 'scooters_v7';
+const LEGACY_CACHE_KEY = 'legacy_scooters_v1';
 const CACHE_TTL = 10;
 const SEED_BY_ID = Object.fromEntries(SCOOTERS.map((s) => [s.id, s]));
 
@@ -98,7 +99,29 @@ export function toRow(s) {
 
 function bustScooterCache() {
   clearCache(CACHE_KEY);
+  clearCache(LEGACY_CACHE_KEY);
   clearCache('scooters');
+}
+
+async function readLegacyScooters() {
+  if (!isSupabaseConfigured || !supabase) {
+    return normalizeAll(SCOOTERS).map((scooter) => ({ ...scooter, pricingVerified: false }));
+  }
+  const { data, error } = await withTimeout(
+    supabase.from('scooters').select('*').order('price', { ascending: true }),
+    FETCH_TIMEOUT_MS,
+    'Scooter catalog fetch timed out',
+  );
+  if (!error && Array.isArray(data)) return normalizeAll(data.map(fromRow));
+  if (error?.code === '42P01' || error?.code === 'PGRST205') {
+    return normalizeAll(SCOOTERS).map((scooter) => ({ ...scooter, pricingVerified: false }));
+  }
+  throw new Error(error?.message || 'Scooter catalog fetch failed');
+}
+
+/** Read the mutable legacy table for integrations that still write to it. */
+export async function getLegacyScooters() {
+  return fetchWithCache(LEGACY_CACHE_KEY, readLegacyScooters, CACHE_TTL, { maxStaleSeconds: 0 });
 }
 
 export async function getScooters() {
@@ -123,21 +146,7 @@ export async function getScooters() {
         return normalizeAll(publishedCatalogToScooters(publication.payload));
       }
 
-      const { data, error } = await withTimeout(
-        supabase.from('scooters').select('*').order('price', { ascending: true }),
-        FETCH_TIMEOUT_MS,
-        'Scooter catalog fetch timed out',
-      );
-
-      if (!error && Array.isArray(data)) {
-        return normalizeAll(data.map(fromRow));
-      }
-
-      if (error?.code === '42P01') {
-        return normalizeAll(SCOOTERS).map((scooter) => ({ ...scooter, pricingVerified: false }));
-      }
-
-      throw new Error(error?.message || 'Scooter catalog fetch failed');
+      return await readLegacyScooters();
     } catch (err) {
       console.warn('[Scooters] Supabase fetch failed:', err.message);
       throw err;

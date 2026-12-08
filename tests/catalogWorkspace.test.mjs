@@ -171,6 +171,7 @@ test('admin uses a private two-tab catalog draft and the migration restricts dra
     readFile(new URL('../src/features/scooters/catalogWorkspaceService.js', import.meta.url), 'utf8'),
     readFile(new URL('../src/features/scooters/scooterService.js', import.meta.url), 'utf8'),
   ]);
+  const vyapar = await readFile(new URL('../src/features/vyapar/vyaparService.js', import.meta.url), 'utf8');
   assert.match(admin, /label: 'Models'/);
   assert.match(admin, /label: 'Batteries'/);
   assert.match(admin, /Add Model/);
@@ -187,10 +188,21 @@ test('admin uses a private two-tab catalog draft and the migration restricts dra
   assert.match(sql, /is distinct from p_expected_revision/);
   assert.match(sql, /on public\.catalog_publications\s+for select to anon, authenticated\s+using \(is_active\)/);
   assert.match(sql, /rollback_admin_catalog_publication/);
+  const publishRpc = sql.slice(sql.indexOf('create or replace function public.publish_admin_catalog_draft'), sql.indexOf('create or replace function public.rollback_admin_catalog_publication'));
+  const rollbackRpc = sql.slice(sql.indexOf('create or replace function public.rollback_admin_catalog_publication'), sql.indexOf('revoke all on function public.save_admin_catalog_draft'));
+  const lockStatement = "pg_advisory_xact_lock(hashtext('bph.catalog_publication.active')::bigint)";
+  assert.ok(publishRpc.indexOf(lockStatement) < publishRpc.indexOf('select p.id into v_active'), 'publish takes the shared lock before checking the active pointer');
+  assert.ok(rollbackRpc.indexOf(lockStatement) < rollbackRpc.indexOf('select p.parent_publication_id'), 'rollback takes the same shared lock before checking its expected active snapshot');
   assert.doesNotMatch(sql, /insert into public\.(?:scooters|site_settings)/i);
   assert.match(service, /save_admin_catalog_draft/);
   assert.match(service, /publish_admin_catalog_draft/);
   assert.match(scooterService, /catalog_publications/);
   assert.match(scooterService, /publishedCatalogToScooters\(publication\.payload\)/);
   assert.match(scooterService, /maxStaleSeconds:\s*0/);
+  assert.match(scooterService, /export async function getLegacyScooters\(\)/);
+  assert.match(vyapar, /import \{ getLegacyScooters, upsertScooter \}/);
+  assert.doesNotMatch(vyapar, /getScooters\(/, 'legacy-table writes must not start from the public publication projection');
+  const rollbackUi = admin.slice(admin.indexOf('const rollback = async () =>'), admin.indexOf('const sortedModels = useMemo'));
+  assert.match(rollbackUi, /await loadPublicationState\(\)/);
+  assert.doesNotMatch(rollbackUi, /await load\(\)/, 'publication rollback must not reload over local draft edits');
 });

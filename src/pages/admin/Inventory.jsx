@@ -223,21 +223,28 @@ export default function Inventory() {
   const dirty = useMemo(() => JSON.stringify(workspace) !== JSON.stringify(savedWorkspace), [workspace, savedWorkspace]);
   const publishValidation = useMemo(() => validateCatalogDraft(workspace, { forPublish: true }), [workspace]);
 
+  const loadPublicationState = useCallback(async () => {
+    const [publication, publications] = await Promise.all([
+      catalogWorkspaceService.loadActivePublication(),
+      catalogWorkspaceService.loadPublicationHistory(),
+    ]);
+    setActivePublication(publication);
+    setHistory(publications);
+    return publication;
+  }, []);
+
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
-      const [draft, publication, publications] = await Promise.all([
+      const [draft] = await Promise.all([
         catalogWorkspaceService.loadDraft(),
-        catalogWorkspaceService.loadActivePublication(),
-        catalogWorkspaceService.loadPublicationHistory(),
+        loadPublicationState(),
       ]);
       const catalog = normalizeCatalogWorkspace(draft.payload);
       setRevision(draft.revision);
       setWorkspace(catalog);
       setSavedWorkspace(catalog);
-      setActivePublication(publication);
-      setHistory(publications);
     } catch (err) {
       setError(err?.code === '42P01'
         ? 'Private Catalog Workspace is not installed yet. Apply supabase/migrations/add_private_catalog_workspace.sql in the Supabase SQL Editor, then reload this page. No legacy records will be imported.'
@@ -247,7 +254,7 @@ export default function Inventory() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [loadPublicationState]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -326,16 +333,22 @@ export default function Inventory() {
 
   const rollback = async () => {
     if (rollingBack || !activePublication) return;
+    const expectedActiveId = activePublication.id;
+    const previousPublicationId = activePublication.parent_publication_id || null;
     setRollingBack(true);
     setError('');
     setSuccess('');
     try {
-      await catalogWorkspaceService.rollback(activePublication.id, activePublication.parent_publication_id || null);
+      await catalogWorkspaceService.rollback(expectedActiveId, previousPublicationId);
       setShowRollback(false);
-      await load();
-      setSuccess(activePublication.parent_publication_id
+      setSuccess(previousPublicationId
         ? 'Previous public catalog restored. The newer snapshot remains in history.'
         : 'Legacy public catalog restored. New catalog snapshots remain saved privately.');
+      try {
+        await loadPublicationState();
+      } catch {
+        setError('Rollback was confirmed, but publication history could not refresh. Your private draft and unsaved edits remain on this screen. Reload publication history before another publish or rollback.');
+      }
     } catch (err) {
       setError(err?.code === '40001'
         ? 'The active catalog changed in another session. Reload publication history before rolling back.'
