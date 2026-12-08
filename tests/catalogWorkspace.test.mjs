@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import {
   EMPTY_CATALOG_WORKSPACE,
   calculateBundlePrice,
+  isMissingCatalogPublicationTableError,
   normalizeCatalogWorkspace,
   publishedCatalogToScooters,
   validateCatalogDraft,
@@ -53,6 +54,9 @@ test('new private workspace starts empty and does not import the legacy catalog'
   assert.deepEqual(normalizeCatalogWorkspace(EMPTY_CATALOG_WORKSPACE), { models: [], batteries: [] });
   assert.deepEqual(publishedCatalogToScooters(EMPTY_CATALOG_WORKSPACE), []);
   assert.equal(validateCatalogDraft(EMPTY_CATALOG_WORKSPACE, { forPublish: true }).ok, false);
+  assert.equal(isMissingCatalogPublicationTableError({ code: 'PGRST205' }), true);
+  assert.equal(isMissingCatalogPublicationTableError({ code: '42P01' }), true);
+  assert.equal(isMissingCatalogPublicationTableError({ code: '42501' }), false);
 });
 
 test('published projection adds one chosen compatible in-stock battery exactly once', () => {
@@ -178,6 +182,8 @@ test('admin uses a private two-tab catalog draft and the migration restricts dra
   assert.match(sql, /revoke all on public\.catalog_admin_drafts from public, anon, authenticated/);
   assert.match(sql, /save_admin_catalog_draft\(p_expected_revision bigint, p_payload jsonb\)/);
   assert.match(sql, /for update/);
+  assert.match(sql, /select d\.\* into v_draft from public\.catalog_admin_drafts d where d\.id = 1 for update/);
+  assert.equal((sql.match(/pg_advisory_xact_lock\(hashtext\('bph\.catalog_publication\.active'\)::bigint\)/g) || []).length, 2);
   assert.match(sql, /is distinct from p_expected_revision/);
   assert.match(sql, /on public\.catalog_publications\s+for select to anon, authenticated\s+using \(is_active\)/);
   assert.match(sql, /rollback_admin_catalog_publication/);

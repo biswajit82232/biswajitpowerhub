@@ -196,7 +196,9 @@ begin
   if not public.is_admin() then
     raise exception 'Admin access required' using errcode = '42501';
   end if;
-  select * into v_draft from public.catalog_admin_drafts where id = 1 for update;
+  -- Serialize every active-pointer change with rollback before checking revisions.
+  perform pg_advisory_xact_lock(hashtext('bph.catalog_publication.active')::bigint);
+  select d.* into v_draft from public.catalog_admin_drafts d where d.id = 1 for update;
   if v_draft.revision is distinct from p_expected_revision then
     raise exception 'Catalog draft changed in another session. Reload and review it before publishing.' using errcode = '40001';
   end if;
@@ -231,6 +233,8 @@ begin
   if not public.is_admin() then
     raise exception 'Admin access required' using errcode = '42501';
   end if;
+  -- Use the same transaction lock as publish_admin_catalog_draft.
+  perform pg_advisory_xact_lock(hashtext('bph.catalog_publication.active')::bigint);
   select p.parent_publication_id into v_previous
   from public.catalog_publications p
   where p.id = p_expected_active_publication_id and p.is_active

@@ -6,7 +6,7 @@ import { SCOOTERS } from '@/data/scooters';
 import { normalizeScooter } from '@/lib/scooterVariants';
 import { getInventoryPricingStatus } from '@/lib/inventoryPricing';
 import { DEFAULT_REAL_RANGE_FACTOR } from '@/lib/rangeDefaults';
-import { publishedCatalogToScooters } from '@/lib/catalogWorkspace';
+import { isMissingCatalogPublicationTableError, publishedCatalogToScooters } from '@/lib/catalogWorkspace';
 
 const CACHE_KEY = 'scooters_v7';
 const CACHE_TTL = 10;
@@ -116,7 +116,7 @@ export async function getScooters() {
         FETCH_TIMEOUT_MS,
         'Published catalog fetch timed out',
       );
-      if (publicationError && publicationError.code !== '42P01') {
+      if (publicationError && !isMissingCatalogPublicationTableError(publicationError)) {
         throw new Error(`Published catalog could not be checked safely: ${publicationError.message || 'database error'}`);
       }
       if (!publicationError && publication) {

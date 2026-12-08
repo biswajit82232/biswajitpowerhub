@@ -2,6 +2,10 @@ export const EMPTY_CATALOG_WORKSPACE = Object.freeze({ models: [], batteries: []
 const STOCK_VALUES = new Set(['in_stock', 'low_stock', 'out_of_stock']);
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+export function isMissingCatalogPublicationTableError(error) {
+  return error?.code === '42P01' || error?.code === 'PGRST205';
+}
+
 export function normalizeCatalogWorkspace(value) {
   if (!value || typeof value !== 'object') return { models: [], batteries: [] };
   return {
