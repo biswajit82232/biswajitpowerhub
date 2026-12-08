@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react';
 import { formatINR } from '@/lib/utils';
-import { getCheapestVariant, getScooterVariants } from '@/lib/scooterVariants';
+import { getCheapestVariant, getScooterVariants, shouldShowVariantSelector } from '@/lib/scooterVariants';
 import { useSaleOffers } from '@/context/SaleOffersContext';
 import { useLocale } from '@/context/LocaleContext';
 import { hasVerifiedPackPrices } from '@/lib/verifiedPricing';
@@ -9,7 +9,7 @@ export function VariantSelector({ scooter, selectedId, onChange, showPrices = ha
   const { quote } = useSaleOffers();
   const { t } = useLocale();
   const variants = getScooterVariants(scooter);
-  if (variants.length < 2) return null;
+  if (!shouldShowVariantSelector(scooter, selectedId)) return null;
 
   const cheapest = getCheapestVariant(scooter);
   const minPrice = cheapest?.price ?? null;
@@ -20,9 +20,17 @@ export function VariantSelector({ scooter, selectedId, onChange, showPrices = ha
 
   return (
     <div className="mt-5">
-      <p className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-muted sm:mb-3 sm:text-xs">
-        Choose your battery
-      </p>
+      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 sm:mb-3">
+        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted sm:text-xs">
+          {variants.length ? t('pdp.chooseBattery') : t('pdp.selectedBatteryUnavailable')}
+        </p>
+        {selectedId && !variants.some((variant) => variant.id === selectedId) ? (
+          <button type="button" onClick={() => onChange(null)} className="min-h-10 rounded-lg px-2 text-xs font-semibold text-brand-800 underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
+            {t('pdp.clearSavedBatteryChoice')}
+          </button>
+        ) : null}
+      </div>
+      {!variants.length ? <p role="status" className="rounded-xl border border-line bg-surface-alt p-3 text-sm text-body">{t('pdp.noCompatibleBatteryAvailable')}</p> : null}
       <div
         className={
           many

@@ -9,6 +9,21 @@ export function getScooterVariants(scooter) {
   return Array.isArray(scooter?.variants) ? scooter.variants : [];
 }
 
+/** Keep a chooser visible when a URL points to a pack removed from the live catalog. */
+export function shouldShowVariantSelector(scooter, selectedId) {
+  const variants = getScooterVariants(scooter);
+  if (variants.length > 1) return true;
+  return Boolean(selectedId) && !variants.some((variant) => variant.id === selectedId);
+}
+
+/** Preserve valid links and stale published choices until the visitor acts. */
+export function resolveInitialVariantId(scooter, initialVariantId) {
+  const variants = getScooterVariants(scooter);
+  if (initialVariantId && variants.some((variant) => variant.id === initialVariantId)) return initialVariantId;
+  if (scooter?.publishedCatalog && initialVariantId) return initialVariantId;
+  return variants[0]?.id ?? null;
+}
+
 /** True when the model has more than one buyable battery pack. */
 export function hasMultipleVariants(scooter) {
   return getScooterVariants(scooter).length > 1;

@@ -10,7 +10,7 @@ import {
   publishedCatalogToScooters,
   validateCatalogDraft,
 } from '../src/lib/catalogWorkspace.js';
-import { formatRangeRange, getStartingPrice, getVariantById, withVariant } from '../src/lib/scooterVariants.js';
+import { formatRangeRange, getStartingPrice, getVariantById, resolveInitialVariantId, shouldShowVariantSelector, withVariant } from '../src/lib/scooterVariants.js';
 import { getVerifiedStartingPrice } from '../src/lib/verifiedPricing.js';
 import { createCatalogWorkspaceService } from '../src/features/scooters/catalogWorkspaceService.js';
 import { buildComparisonRows, buildModelSeo, formatCatalogFromPrice } from '../src/lib/catalogCopy.js';
@@ -111,6 +111,48 @@ test('pack selection, starting price and verified price share the published tota
   assert.equal(getVerifiedStartingPrice(invalidSelection), null);
 });
 
+test('stale battery URLs can be explicitly recovered without swapping the quoted pack', async () => {
+  const current = publishedCatalogToScooters({
+    models: [{ ...fixture.models[0], compatibleBatteryIds: ['low-stock-pack'] }],
+    batteries: fixture.batteries,
+  })[0];
+  const stale = withVariant(current, 'standard');
+  assert.equal(stale.price, null);
+  assert.equal(stale.invalidVariantSelection, true);
+  assert.equal(shouldShowVariantSelector(current, 'standard'), true, 'one current pack is offered to replace a stale URL selection');
+  assert.equal(resolveInitialVariantId(current, 'standard'), 'standard', 'load keeps the old URL selection until the visitor chooses');
+  assert.equal(resolveInitialVariantId(current, current.variants[0].id), current.variants[0].id, 'a valid pack URL remains selected');
+  assert.equal(current.variants[0].stockStatus, 'low_stock', 'low stock remains a selectable, available choice');
+  assert.equal(withVariant(current, current.variants[0].id).price, 44000, 'price appears only after explicit selection');
+  assert.equal(shouldShowVariantSelector(current, current.variants[0].id), false, 'normal one-pack models keep the compact layout');
+
+  const empty = publishedCatalogToScooters({
+    models: [{ ...fixture.models[0], compatibleBatteryIds: ['sold-out'] }],
+    batteries: fixture.batteries,
+  })[0];
+  assert.equal(empty.variants.length, 0);
+  assert.equal(shouldShowVariantSelector(empty, 'standard'), true, 'stale URL can be cleared when no pack is available');
+  assert.equal(shouldShowVariantSelector(empty, null), false, 'no choice and no packs need no selector');
+  assert.equal(withVariant(empty, 'standard').price, null);
+  assert.equal(resolveInitialVariantId(empty, 'standard'), 'standard');
+  assert.equal(resolveInitialVariantId(empty, null), null);
+
+  const multiple = publishedCatalogToScooters(fixture)[0];
+  assert.equal(shouldShowVariantSelector(multiple, 'standard'), true);
+  assert.equal(resolveInitialVariantId(multiple, 'long-range'), 'long-range');
+  assert.equal(resolveInitialVariantId(multiple, 'removed-pack'), 'removed-pack');
+
+  const [selector, details] = await Promise.all([
+    readFile(new URL('../src/features/scooters/VariantSelector.jsx', import.meta.url), 'utf8'),
+    readFile(new URL('../src/pages/public/ScooterDetails.jsx', import.meta.url), 'utf8'),
+  ]);
+  assert.match(selector, /shouldShowVariantSelector\(scooter, selectedId\)/);
+  assert.match(selector, /onChange\(variant\.id\)/);
+  assert.match(selector, /onChange\(null\)/);
+  assert.match(selector, /t\('pdp\.clearSavedBatteryChoice'\)/);
+  assert.match(details, /resolveInitialVariantId\(scooter, initialVariantId\)/);
+});
+
 test('current offer, list price, SEO copy, and EMI derive from the same assembled bundle', () => {
   const model = publishedCatalogToScooters(fixture)[0];
   const offers = [{ kind: 'scooter_sale', active: true, scooterIds: [model.id], discountPercent: 10, priceTechnique: 'exact' }];
@@ -192,11 +234,14 @@ test('private service persists a saved revision, exposes conflicts, and confirms
 });
 
 test('admin uses a private two-tab catalog draft and the migration restricts draft reads/writes', async () => {
-  const [admin, sql, service, scooterService] = await Promise.all([
+  const [admin, sql, service, scooterService, fallback, legacyInventory, legacyBatteries] = await Promise.all([
     readFile(new URL('../src/pages/admin/Inventory.jsx', import.meta.url), 'utf8'),
     readFile(new URL('../supabase/migrations/add_private_catalog_workspace.sql', import.meta.url), 'utf8'),
     readFile(new URL('../src/features/scooters/catalogWorkspaceService.js', import.meta.url), 'utf8'),
     readFile(new URL('../src/features/scooters/scooterService.js', import.meta.url), 'utf8'),
+    readFile(new URL('../src/pages/admin/LegacyCatalogFallback.jsx', import.meta.url), 'utf8'),
+    readFile(new URL('../src/pages/admin/LegacyInventory.jsx', import.meta.url), 'utf8'),
+    readFile(new URL('../src/pages/admin/LegacyBatteries.jsx', import.meta.url), 'utf8'),
   ]);
   const [vyapar, vyaparPage] = await Promise.all([
     readFile(new URL('../src/features/vyapar/vyaparService.js', import.meta.url), 'utf8'),
@@ -236,6 +281,16 @@ test('admin uses a private two-tab catalog draft and the migration restricts dra
   assert.doesNotMatch(vyaparPage, /getScooters/);
   assert.match(admin, /const saveEntry = \(kind, value\) => \{\s*if \(saving\) return;/);
   assert.match(admin, /const confirmRemove = \(\) => \{\s*if \(saving \|\| !removeEntry\) return;/);
+  assert.match(admin, /isMissingCatalogPublicationTableError\(err\)/);
+  assert.match(admin, /setLegacyFallback\(true\)/);
+  assert.match(admin, /if \(legacyFallback\) return <LegacyCatalogFallback tab=\{activeTab\} \/>/);
+  assert.match(fallback, /temporary fallback edits the current inventory\/settings workflow/);
+  assert.match(fallback, /<LegacyInventory \/>/);
+  assert.match(fallback, /<LegacyBatteries \/>/);
+  assert.match(legacyInventory, /export default function LegacyInventory/);
+  assert.match(legacyInventory, /upsertScooter/);
+  assert.match(legacyBatteries, /export default function LegacyBatteries/);
+  assert.match(legacyBatteries, /saveSiteSettings/);
   assert.match(admin, /disabled=\{saving\}>Add Model/);
   assert.match(admin, /disabled=\{saving\}>Add Battery/);
   const rollbackUi = admin.slice(admin.indexOf('const rollback = async () =>'), admin.indexOf('const sortedModels = useMemo'));

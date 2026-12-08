@@ -13,6 +13,7 @@ import { ScooterImage } from '@/components/common/ScooterImage';
 import { formatINR } from '@/lib/utils';
 import {
   calculateBundlePrice,
+  isMissingCatalogPublicationTableError,
   isBatteryAvailable,
   isSafeCatalogImageUrl,
   normalizeCatalogWorkspace,
@@ -22,6 +23,7 @@ import {
   validateCatalogDraft,
 } from '@/lib/catalogWorkspace';
 import { catalogWorkspaceService } from '@/features/scooters/catalogWorkspaceService';
+import LegacyCatalogFallback from '@/pages/admin/LegacyCatalogFallback';
 
 const STOCK_OPTIONS = [
   { value: 'in_stock', label: 'In stock' },
@@ -214,6 +216,7 @@ export default function Inventory() {
   const [publishing, setPublishing] = useState(false);
   const [rollingBack, setRollingBack] = useState(false);
   const [error, setError] = useState('');
+  const [legacyFallback, setLegacyFallback] = useState(false);
   const [success, setSuccess] = useState('');
   const [entry, setEntry] = useState(null);
   const [removeEntry, setRemoveEntry] = useState(null);
@@ -237,6 +240,7 @@ export default function Inventory() {
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
+    setLegacyFallback(false);
     try {
       const [draft] = await Promise.all([
         catalogWorkspaceService.loadDraft(),
@@ -247,9 +251,10 @@ export default function Inventory() {
       setWorkspace(catalog);
       setSavedWorkspace(catalog);
     } catch (err) {
-      setError(err?.code === '42P01'
-        ? 'Private Catalog Workspace is not installed yet. Apply supabase/migrations/add_private_catalog_workspace.sql in the Supabase SQL Editor, then reload this page. No legacy records will be imported.'
-        : err?.code === '42501'
+      if (isMissingCatalogPublicationTableError(err)) {
+        setLegacyFallback(true);
+        setError('');
+      } else setError(err?.code === '42501'
           ? 'Your signed-in account is not authorized for catalog Admin access. Ask an existing Admin to check the admin allowlist.'
           : err?.message || 'The private catalog could not be loaded. No local-only changes were saved.');
     } finally {
@@ -369,6 +374,8 @@ export default function Inventory() {
   const visibleBatteries = workspace.batteries.filter((battery) => `${battery.name} ${battery.id}`.toLowerCase().includes(search.toLowerCase()));
   const activeCount = activePublication ? publishedCatalogToScooters(activePublication.payload).length : 0;
   const latestPublished = history[0] || null;
+
+  if (legacyFallback) return <LegacyCatalogFallback tab={activeTab} />;
 
   return (
     <>

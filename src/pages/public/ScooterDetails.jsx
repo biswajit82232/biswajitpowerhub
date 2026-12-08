@@ -23,7 +23,7 @@ import { useFinance } from '@/context/FinanceSettingsContext';
 import { getAllValueBadges } from '@/lib/valueBadges';
 import { useAsync } from '@/hooks/useAsync';
 import { formatINR } from '@/lib/utils';
-import { formatVariantNames, getScooterVariants, withVariant } from '@/lib/scooterVariants';
+import { formatVariantNames, resolveInitialVariantId, withVariant } from '@/lib/scooterVariants';
 import { summarizePack } from '@/lib/batteryPack';
 import { resolveLegacyScooterId } from '@/lib/legacyScooters';
 import { STOCK_LABELS } from '@/data/scooters';
@@ -90,11 +90,7 @@ function ScooterDetailsPage({ id, initialVariantId }) {
 
   useEffect(() => {
     if (scooter) {
-      const variants = getScooterVariants(scooter);
-      const preferred = initialVariantId && variants.some((v) => v.id === initialVariantId)
-        ? initialVariantId
-        : (scooter.publishedCatalog && initialVariantId ? initialVariantId : variants[0]?.id);
-      setVariantId(preferred ?? null);
+      setVariantId(resolveInitialVariantId(scooter, initialVariantId));
     }
   }, [scooter, initialVariantId, batteryRevision]);
 
