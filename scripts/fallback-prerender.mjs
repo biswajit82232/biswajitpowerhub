@@ -261,7 +261,7 @@ function buildRoutes(catalog, offers = []) {
     h1: 'No Licence Electric Scooters in West Bengal (2026) — Complete Guide',
     schema: 'crumbs',
     crawlText:
-      `Eligible low-speed electric scooters under 25 km/h can be ridden in West Bengal without a driving licence or RTO registration. Biswajit Power Hub in Berhampore stocks Activa, Zoom, Single Light, and Double Light.${fromBit} Test ride at Chunakhali, Murshidabad, any day 9 AM to 8:30 PM.`,
+      `Eligible low-speed electric scooters under 25 km/h can be ridden in West Bengal without a driving licence or RTO registration. Compare Activa, Zoom, Single Light, and Double Light at Biswajit Power Hub in Berhampore.${fromBit} Call or WhatsApp to confirm your preferred model is available before coming for a free walk-in test ride at Chunakhali, Murshidabad.`,
   },
   {
     path: '/battery-upgrade-berhampore',
@@ -281,7 +281,7 @@ function buildRoutes(catalog, offers = []) {
     h1: 'Free Test Ride Electric Scooter in Berhampore — Book Today',
     schema: 'crumbs',
     crawlText:
-      'Free supervised test rides are available at Biswajit Power Hub, Chunakhali Bus Stand, Berhampore. No appointment needed any day 9 AM to 8:30 PM. A driving licence is not required for our low-speed models. Try Activa, Zoom, Double Light, or Single Light before you buy.',
+      'Free supervised walk-in test rides are available at Biswajit Power Hub, Chunakhali Bus Stand, Berhampore. No appointment needed any day 9 AM to 8:30 PM. A driving licence is not required for our low-speed models. Call or WhatsApp to confirm your preferred model is available before coming.',
   },
   {
     path: '/electric-scooter-near-me-berhampore',
@@ -301,7 +301,7 @@ function buildRoutes(catalog, offers = []) {
     h1: `Battery Scooty in Berhampore — Local E-Scooty Showroom at Chunakhali${fromPrice ? ` (From ${fromPrice})` : ''}`,
     schema: 'crumbs',
     crawlText:
-      `Searching battery scooty, e-scooty, or battery wali scooty near Berhampore? Biswajit Power Hub at Chunakhali Bus Stand stocks Activa, Zoom, Single Light, and Double Light low-speed battery scooties.${fromBit} No licence on eligible models, free test ride, EMI. Call 096355 05436. This is the buy-new page — battery upgrades for existing scooters are a separate service.`,
+      `Searching battery scooty, e-scooty, or battery wali scooty near Berhampore? Compare Activa, Zoom, Single Light, and Double Light low-speed battery scooties at Biswajit Power Hub, Chunakhali Bus Stand.${fromBit} Call or WhatsApp to confirm your preferred model is available before coming for a free walk-in test ride. No licence on eligible models, EMI. Call 096355 05436. This is the buy-new page — battery upgrades for existing scooters are a separate service.`,
   },
   {
     path: '/areas-we-serve',
@@ -971,7 +971,7 @@ function productSchema(route, enrichment = {}, reviews = [], saleOffers = []) {
     image: images.length ? images : [`${BASE}/og-image.png`],
     description:
       seed.description ||
-      `Premium low-speed ${name} available at Biswajit Power Hub, Berhampore. No licence required for eligible models.`,
+      `Low-speed ${name} model at Biswajit Power Hub, Berhampore. Call or WhatsApp to confirm current availability before visiting. No licence required for eligible models.`,
     brand: { '@type': 'Brand', name: seed.brand || 'PowerHub' },
     ...(rating ? { aggregateRating: rating } : {}),
     ...(review ? { review } : {}),
@@ -1164,7 +1164,7 @@ function pageH2s(catalog = SCOOTERS, offers = []) {
     },
     {
       h2: 'Popular Models: Activa, Zoom, Single Light & Double Light',
-      p: 'Popular models at Biswajit Power Hub — Activa, Zoom, Single Light, and Double Light — are stocked for quick test rides in Berhampore. Activa suits riders who need more range for Berhampore–Kandi or Berhampore–Jalangi routes. Zoom feels planted and premium for office commutes across Murshidabad. Double Light balances comfort and price for family errands, while Single Light keeps the cash outlay lowest for first-time EV buyers. Every model carries a No Licence Required badge for eligible low-speed use, with EMI guidance and free test rides.',
+      p: 'Popular models shown at Biswajit Power Hub include Activa, Zoom, Single Light, and Double Light. Call or WhatsApp to confirm your preferred model is available before coming for a free walk-in test ride in Berhampore. Activa suits riders who need more range for Berhampore–Kandi or Berhampore–Jalangi routes. Zoom feels planted and premium for office commutes across Murshidabad. Double Light balances comfort and price for family errands, while Single Light keeps the cash outlay lowest for first-time EV buyers. Every model carries a No Licence Required badge for eligible low-speed use, with EMI guidance and free test rides.',
     },
     {
       h2: 'Why Choose Biswajit Power Hub?',
@@ -1238,7 +1238,7 @@ function pageH2s(catalog = SCOOTERS, offers = []) {
   '/test-ride-berhampore': [
     {
       h2: 'How to Book a Free Test Ride',
-      p: 'How to book a free test ride in Berhampore: simply walk into Biswajit Power Hub at Chunakhali Bus Stand any day between 9:00 AM and 8:30 PM. No appointment is required for our low-speed models. Prefer a heads-up? Call or WhatsApp 096355 05436 and tell us which scooter you want to try — Activa, Zoom, Double Light, or Single Light. Bring your phone number for EMI follow-up; a driving licence is not required for our low-speed models. Ask about genuine spare parts and battery upgrades after the ride.',
+      p: 'How to book a free test ride in Berhampore: walk into Biswajit Power Hub at Chunakhali Bus Stand any day between 9:00 AM and 8:30 PM. No appointment is required for our low-speed models. To try Activa, Zoom, Double Light, or Single Light, call or WhatsApp 096355 05436 to confirm your preferred model is available before coming. Bring your phone number for EMI follow-up; a driving licence is not required for our low-speed models. Ask about genuine spare parts and battery upgrades after the ride.',
     },
     {
       h2: 'What to Expect at Our Showroom',

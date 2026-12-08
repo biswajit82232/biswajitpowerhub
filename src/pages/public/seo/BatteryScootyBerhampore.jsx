@@ -99,9 +99,10 @@ export default function BatteryScootyBerhampore() {
       <h2>Battery scooty showroom in Berhampore</h2>
       <p>
         In Murshidabad, most families search <strong>battery scooty</strong> or <strong>e-scooty</strong>{' '}
-        — not “electric scooter”. {SITE.name} stocks low-speed battery scooties you can sit on, charge at
-        home, and ride around Berhampore town without petrol. Eligible models need no licence and no RTO
-        registration.
+        — not “electric scooter”. {SITE.name} helps you compare low-speed battery scooties you can sit
+        on, charge at home, and ride around Berhampore town without petrol. Call or WhatsApp to confirm
+        your preferred model is available before coming for a free walk-in test ride. Eligible models
+        need no licence and no RTO registration.
       </p>
       <ul>
         <li>Showroom: {GBP_NAP.address}</li>

@@ -63,8 +63,8 @@ export default function TestRide() {
         our low-speed models. Prefer a heads-up? Call or WhatsApp 096355 05436 and tell us which scooter
         you want to try — <Link to="/scooters/activa">Activa</Link>,{' '}
         <Link to="/scooters/zoom">Zoom</Link>, <Link to="/scooters/double-light">Double Light</Link>, or{' '}
-        <Link to="/scooters/single-light">Single Light</Link> — so we can keep that colour ready when stock
-        allows.
+        <Link to="/scooters/single-light">Single Light</Link> — to confirm your preferred model before
+        coming.
       </p>
       <ul>
         <li>Bring your phone number for EMI follow-up if you like the ride</li>
