@@ -6,9 +6,11 @@ import { SCOOTERS } from '@/data/scooters';
 import { normalizeScooter } from '@/lib/scooterVariants';
 import { getInventoryPricingStatus } from '@/lib/inventoryPricing';
 import { DEFAULT_REAL_RANGE_FACTOR } from '@/lib/rangeDefaults';
+import { isMissingCatalogPublicationTableError, publishedCatalogToScooters } from '@/lib/catalogWorkspace';
 
 const CACHE_KEY = 'scooters_v7';
-const CACHE_TTL = 30;
+const LEGACY_CACHE_KEY = 'legacy_scooters_v1';
+const CACHE_TTL = 10;
 const SEED_BY_ID = Object.fromEntries(SCOOTERS.map((s) => [s.id, s]));
 
 /**
@@ -97,7 +99,29 @@ export function toRow(s) {
 
 function bustScooterCache() {
   clearCache(CACHE_KEY);
+  clearCache(LEGACY_CACHE_KEY);
   clearCache('scooters');
+}
+
+async function readLegacyScooters() {
+  if (!isSupabaseConfigured || !supabase) {
+    return normalizeAll(SCOOTERS).map((scooter) => ({ ...scooter, pricingVerified: false }));
+  }
+  const { data, error } = await withTimeout(
+    supabase.from('scooters').select('*').order('price', { ascending: true }),
+    FETCH_TIMEOUT_MS,
+    'Scooter catalog fetch timed out',
+  );
+  if (!error && Array.isArray(data)) return normalizeAll(data.map(fromRow));
+  if (error?.code === '42P01' || error?.code === 'PGRST205') {
+    return normalizeAll(SCOOTERS).map((scooter) => ({ ...scooter, pricingVerified: false }));
+  }
+  throw new Error(error?.message || 'Scooter catalog fetch failed');
+}
+
+/** Read the mutable legacy table for integrations that still write to it. */
+export async function getLegacyScooters() {
+  return fetchWithCache(LEGACY_CACHE_KEY, readLegacyScooters, CACHE_TTL, { maxStaleSeconds: 0 });
 }
 
 export async function getScooters() {
@@ -107,44 +131,33 @@ export async function getScooters() {
     }
 
     try {
-      const { data, error } = await withTimeout(
-        supabase.from('scooters').select('*').order('price', { ascending: true }),
+      const { data: publication, error: publicationError } = await withTimeout(
+        supabase.from('catalog_publications')
+          .select('id,version,payload')
+          .eq('is_active', true)
+          .maybeSingle(),
         FETCH_TIMEOUT_MS,
-        'Scooter catalog fetch timed out',
+        'Published catalog fetch timed out',
       );
-
-      if (!error && Array.isArray(data)) {
-        return normalizeAll(data.map(fromRow));
+      if (publicationError && !isMissingCatalogPublicationTableError(publicationError)) {
+        throw new Error(`Published catalog could not be checked safely: ${publicationError.message || 'database error'}`);
+      }
+      if (!publicationError && publication) {
+        return normalizeAll(publishedCatalogToScooters(publication.payload));
       }
 
-      if (error?.code === '42P01') {
-        return normalizeAll(SCOOTERS).map((scooter) => ({ ...scooter, pricingVerified: false }));
-      }
-
-      throw new Error(error?.message || 'Scooter catalog fetch failed');
+      return await readLegacyScooters();
     } catch (err) {
       console.warn('[Scooters] Supabase fetch failed:', err.message);
       throw err;
     }
-  }, CACHE_TTL, { maxStaleSeconds: 30 }).catch(() => normalizeAll(SCOOTERS));
+  }, CACHE_TTL, { maxStaleSeconds: 0 }).catch((error) => {
+    if (isSupabaseConfigured) throw error;
+    return normalizeAll(SCOOTERS).map((scooter) => ({ ...scooter, pricingVerified: false }));
+  });
 }
 
 export async function getScooterById(id) {
-  if (isSupabaseConfigured && supabase) {
-    try {
-      const { data, error } = await withTimeout(
-        supabase.from('scooters').select('*').eq('id', id).maybeSingle(),
-        FETCH_TIMEOUT_MS,
-        'Scooter fetch timed out',
-      );
-
-      if (!error && data) return normalizeScooter(fromRow(data));
-      if (!error) return null;
-    } catch (err) {
-      console.warn('[Scooters] Single fetch failed:', err.message);
-    }
-  }
-
   const all = await getScooters();
   return all.find((s) => s.id === id) || null;
 }

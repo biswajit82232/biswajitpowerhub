@@ -11,6 +11,7 @@ import { Select } from '@/components/ui/Input';
 import { RangeSlider } from '@/components/ui/RangeSlider';
 import {
   simulate,
+  hasSimulatorInputs,
   getChargingHabit,
   getSuitability,
   getSmartInsight,
@@ -151,20 +152,32 @@ export function EVSimulator({ scooters = [], settings, loading = false }) {
   const [variantId, setVariantId] = useState('');
   const [dailyDistance, setDailyDistance] = useState(45);
   const tracked = useRef(false);
+  const simulatorScooters = useMemo(() => scooters.filter((model) =>
+    getScooterVariants(model).some((variant) => hasSimulatorInputs({
+      ...model,
+      ...variant,
+      batteryCapacity: variant.batteryCapacity ?? model.batteryCapacity,
+      range: variant.range ?? model.range,
+    }))), [scooters]);
 
   useEffect(() => {
-    if (!scooters.length) return;
+    if (!simulatorScooters.length) return;
     setScooterId((current) =>
-      current && scooters.some((s) => s.id === current) ? current : scooters[0].id
+      current && simulatorScooters.some((s) => s.id === current) ? current : simulatorScooters[0].id
     );
-  }, [scooters]);
+  }, [simulatorScooters]);
 
   const scooter = useMemo(
-    () => scooters.find((s) => s.id === scooterId) ?? null,
-    [scooters, scooterId]
+    () => simulatorScooters.find((s) => s.id === scooterId) ?? null,
+    [simulatorScooters, scooterId]
   );
 
-  const variants = useMemo(() => getScooterVariants(scooter), [scooter]);
+  const variants = useMemo(() => getScooterVariants(scooter).filter((variant) => hasSimulatorInputs({
+    ...scooter,
+    ...variant,
+    batteryCapacity: variant.batteryCapacity ?? scooter?.batteryCapacity,
+    range: variant.range ?? scooter?.range,
+  })), [scooter]);
 
   useEffect(() => {
     if (!scooter) return;
@@ -174,9 +187,10 @@ export function EVSimulator({ scooters = [], settings, loading = false }) {
     );
   }, [scooterId, scooter]);
 
+  const activeVariantId = variants.some((variant) => variant.id === variantId) ? variantId : variants[0]?.id;
   const simulationScooter = useMemo(
-    () => (scooter && variantId ? withVariant(scooter, variantId) : scooter),
-    [scooter, variantId]
+    () => (scooter && activeVariantId ? withVariant(scooter, activeVariantId) : null),
+    [scooter, activeVariantId]
   );
 
   const result = useMemo(
@@ -215,11 +229,11 @@ export function EVSimulator({ scooters = [], settings, loading = false }) {
     );
   }
 
-  if (!scooters.length) {
+  if (!simulatorScooters.length) {
     return (
       <div className="mx-auto max-w-3xl border border-line bg-white p-10 text-center shadow-soft">
         <p className="text-sm text-muted">
-          Scooter data is unavailable right now. Please refresh the page or try again in a moment.
+          {scooters.length ? 'No currently available battery has both capacity and range details for a savings estimate. Please contact the showroom for help.' : 'Scooter data is unavailable right now. Please refresh the page or try again in a moment.'}
         </p>
       </div>
     );
@@ -252,7 +266,7 @@ export function EVSimulator({ scooters = [], settings, loading = false }) {
                   onInteract();
                 }}
               >
-                {scooters.map((s) => (
+                {simulatorScooters.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name}
                   </option>

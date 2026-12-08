@@ -3,7 +3,6 @@ import Button from '@/components/ui/Button';
 import { ScooterImage } from '@/components/common/ScooterImage';
 import { useAsync } from '@/hooks/useAsync';
 import { getScooters } from '@/features/scooters/scooterService';
-import { SCOOTERS } from '@/data/scooters';
 import { formatINR } from '@/lib/utils';
 import { useSaleOffers } from '@/context/SaleOffersContext';
 import { whatsappCatalogUrl } from '@/lib/whatsappLinks';
@@ -28,7 +27,7 @@ export function WhatsAppCatalog() {
   const { quote } = useSaleOffers();
   const catalogUrl = whatsappCatalogUrl(site);
   const { data: remote } = useAsync(() => getScooters(), []);
-  const scooters = (remote?.length ? remote : SCOOTERS).slice(0, 4);
+  const scooters = (remote || []).slice(0, 4);
 
   if (!catalogUrl) return null;
 

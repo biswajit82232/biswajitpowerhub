@@ -9,6 +9,21 @@ export function getScooterVariants(scooter) {
   return Array.isArray(scooter?.variants) ? scooter.variants : [];
 }
 
+/** Keep a chooser visible when a URL points to a pack removed from the live catalog. */
+export function shouldShowVariantSelector(scooter, selectedId) {
+  const variants = getScooterVariants(scooter);
+  if (variants.length > 1) return true;
+  return Boolean(selectedId) && !variants.some((variant) => variant.id === selectedId);
+}
+
+/** Preserve valid links and stale published choices until the visitor acts. */
+export function resolveInitialVariantId(scooter, initialVariantId) {
+  const variants = getScooterVariants(scooter);
+  if (initialVariantId && variants.some((variant) => variant.id === initialVariantId)) return initialVariantId;
+  if (scooter?.publishedCatalog && initialVariantId) return initialVariantId;
+  return variants[0]?.id ?? null;
+}
+
 /** True when the model has more than one buyable battery pack. */
 export function hasMultipleVariants(scooter) {
   return getScooterVariants(scooter).length > 1;
@@ -27,6 +42,10 @@ function positivePrices(variants) {
 
 export function getStartingPrice(scooter) {
   const variants = getScooterVariants(scooter);
+  if (scooter?.publishedCatalog === true) {
+    const prices = positivePrices(variants);
+    return prices.length ? Math.min(...prices) : 0;
+  }
   if (isComponentPricingForScooter(scooter?.id)) {
     if (!variants.length || variants.some((variant) => !(Number(variant?.price) > 0))) return 0;
     return Math.min(...variants.map((variant) => Number(variant.price)));
@@ -48,7 +67,21 @@ export function getVariantById(scooter, variantId) {
 export function withVariant(scooter, variantId) {
   if (!scooter) return null;
   const variant = getVariantById(scooter, variantId);
-  if (!variant) return scooter;
+  if (!variant) {
+    // A selected id that is not part of a newly published catalog must never
+    // quietly turn into another battery quote (or the legacy/base price).
+    if (scooter.publishedCatalog === true && variantId != null && variantId !== '') {
+      return {
+        ...scooter,
+        price: null,
+        selectedVariant: null,
+        askPrice: true,
+        pricingVerified: false,
+        invalidVariantSelection: true,
+      };
+    }
+    return scooter;
+  }
 
   return {
     ...scooter,
@@ -65,6 +98,7 @@ export function withVariant(scooter, variantId) {
 export function formatPriceRange(scooter, formatINR) {
   const variants = getScooterVariants(scooter);
   const priced = positivePrices(variants);
+  if (scooter?.publishedCatalog === true && !priced.length) return null;
   if (priced.length < 2) return formatINR(getStartingPrice(scooter));
   const min = Math.min(...priced);
   const max = Math.max(...priced);
@@ -75,6 +109,7 @@ export function formatPriceRange(scooter, formatINR) {
 /** e.g. "50–65 km" across Standard / Lithium Pro */
 export function formatRangeRange(scooter) {
   const variants = getScooterVariants(scooter);
+  if (scooter?.publishedCatalog === true && !variants.length) return '—';
   if (variants.length < 2) return `${scooter.range ?? variants[0]?.range ?? 0} km`;
   const ranges = variants
     .map((v) => Number(v.range ?? scooter.range))

@@ -14,7 +14,13 @@ export function resolveVerifiedListPrices({ price, variants, componentPricingMod
 
 /** Return only prices whose source is the current inventory/pack catalog. */
 export function getVerifiedStartingPrice(scooter) {
-  if (!scooter || !isUniversalBatteryStateHydrated()) return null;
+  if (!scooter || scooter.invalidVariantSelection === true) return null;
+  if (scooter.publishedCatalog === true) {
+    const variants = getScooterVariants(scooter);
+    const amounts = resolveVerifiedListPrices({ variants, componentPricingMode: true });
+    return amounts.length ? Math.min(...amounts) : null;
+  }
+  if (!isUniversalBatteryStateHydrated()) return null;
   const variants = getScooterVariants(scooter);
   if (isComponentPricingForScooter(scooter.id) && !variants.length) return null;
 
@@ -41,6 +47,11 @@ export function getVerifiedStartingPrice(scooter) {
 }
 
 export function hasVerifiedPackPrices(scooter) {
+  if (scooter?.invalidVariantSelection === true) return false;
+  if (scooter?.publishedCatalog === true) {
+    const variants = getScooterVariants(scooter);
+    return variants.length > 0 && resolveVerifiedListPrices({ variants }).length > 0;
+  }
   if (!isUniversalBatteryStateHydrated()) return false;
   if (isComponentPricingForScooter(scooter?.id) && !getScooterVariants(scooter).length) return false;
   if (scooter?.pricingOrigin === 'inventory') {

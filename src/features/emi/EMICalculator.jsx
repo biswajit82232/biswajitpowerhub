@@ -97,7 +97,7 @@ export function EMICalculator({ price: priceProp, settings, scooterId: scooterId
     [price, downPayment, rate, tenure, settings?.fileCharges]
   );
 
-  if (Array.isArray(scooters) && scooters.length && !verifiedScooters.length && priceProp == null) {
+  if (Array.isArray(scooters) && !verifiedScooters.length && priceProp == null) {
     return (
       <div className="rounded-2xl bg-surface p-5 text-sm leading-relaxed text-muted ring-1 ring-line">
         {t('pdp.priceUnavailable')}

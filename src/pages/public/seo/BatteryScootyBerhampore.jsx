@@ -6,7 +6,6 @@ import { breadcrumbList, faqPageSchema, postalAddressSchema } from '@/lib/schema
 import { SITE, SITE_URL, GBP_NAP } from '@/config/site';
 import { useAsync } from '@/hooks/useAsync';
 import { getScooters } from '@/features/scooters/scooterService';
-import { SCOOTERS } from '@/data/scooters';
 import { formatCatalogFromPrice } from '@/lib/catalogCopy';
 import { useSaleOffers } from '@/context/SaleOffersContext';
 
@@ -49,7 +48,7 @@ export default function BatteryScootyBerhampore() {
   const priority = getPriorityLocations();
   const { data: scooters } = useAsync(() => getScooters(), []);
   const { offers: saleOffers } = useSaleOffers();
-  const fromPrice = formatCatalogFromPrice(scooters?.length ? scooters : SCOOTERS, saleOffers);
+  const fromPrice = formatCatalogFromPrice(scooters || [], saleOffers);
 
   const jsonLd = useMemo(
     () => [

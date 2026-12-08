@@ -21,7 +21,6 @@ import {
   breadcrumbList,
   faqPageSchema,
 } from '@/lib/schemaHelpers';
-import { SCOOTERS } from '@/data/scooters';
 import { buildSiteFaqs, formatCatalogFromPrice } from '@/lib/catalogCopy';
 import { SITE_FAQS } from '@/data/seoContent';
 import { getHomepageHeroOffers } from '@/lib/offerValidity';
@@ -36,7 +35,7 @@ export default function Home() {
   const { data: allScooters } = useAsync(() => getScooters(), []);
   const { settings: financeSettings } = useFinance();
   const { offers: saleOffers } = useSaleOffers();
-  const catalog = allScooters?.length ? allScooters : SCOOTERS;
+  const catalog = allScooters || [];
   const fromPrice = formatCatalogFromPrice(allScooters || [], saleOffers) || '';
   const faqs = buildSiteFaqs(site.faqs?.length ? site.faqs : SITE_FAQS, catalog, saleOffers);
 
