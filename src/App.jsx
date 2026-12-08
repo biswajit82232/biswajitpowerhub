@@ -38,6 +38,7 @@ const AreasWeServe = lazy(() => import('@/pages/public/AreasWeServe'));
 const Social = lazy(() => import('@/pages/public/Social'));
 const Gallery = lazy(() => import('@/pages/public/Gallery'));
 const SalesTerms = lazy(() => import('@/pages/public/SalesTerms'));
+const Wholesale = lazy(() => import('@/pages/public/Wholesale'));
 const WarrantyServiceHelp = lazy(() => import('@/pages/public/WarrantyServiceHelp'));
 
 // Admin (separate chunk)
@@ -76,6 +77,7 @@ export default function App() {
         <Route path="community" element={<Reviews />} />
         <Route path="reviews" element={<Navigate to="/community" replace />} />
         <Route path="about" element={<About />} />
+        <Route path="wholesale" element={<Wholesale />} />
         <Route path="service" element={<Service />} />
         <Route path="finance" element={<FinancePage />} />
         <Route path="offers" element={<OffersPage />} />
