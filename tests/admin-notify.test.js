@@ -191,6 +191,51 @@ test('a burst-capped lead is not stuck in the dedupe map', async () => {
   });
 });
 
+test('a failed prune waits for the other devices before deciding the claim', async () => {
+  await withEnv(async () => {
+    let releaseSlow;
+    const slow = new Promise((resolve) => { releaseSlow = resolve; });
+    let sends = 0;
+    const handler = createAdminNotifyHandler({
+      push: {
+        setVapidDetails() {},
+        async sendNotification(sub) {
+          sends += 1;
+          if (String(sub.endpoint).endsWith('/slow')) {
+            await slow;
+            return;
+          }
+          const error = new Error('gone');
+          error.statusCode = 410;
+          throw error;
+        },
+      },
+      fetchImpl: async (url, options) => {
+        if (options?.method === 'DELETE') throw new Error('prune failed');
+        return {
+          ok: true,
+          json: async () => [
+            { id: 'slow', endpoint: 'https://push.example/slow', p256dh: 'p', auth: 'a' },
+            { id: 'gone', endpoint: 'https://push.example/gone', p256dh: 'p', auth: 'a' },
+          ],
+        };
+      },
+    });
+    const first = mockRes();
+    const pending = handler(insert, first.res);
+    await new Promise((resolve) => setImmediate(resolve));
+    releaseSlow();
+    await pending;
+    assert.equal(first.out.statusCode, 200);
+    assert.equal(first.out.body.sent, 1);
+    assert.equal(first.out.body.pruned, 1);
+    const second = mockRes();
+    await handler(insert, second.res);
+    assert.equal(second.out.body.reason, 'duplicate');
+    assert.equal(sends, 2);
+  });
+});
+
 test('an expired subscription is pruned and does not retry', async () => {
   await withEnv(async () => {
     const deleted = [];

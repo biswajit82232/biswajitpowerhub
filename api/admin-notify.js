@@ -246,34 +246,33 @@ export function createAdminNotifyHandler({
     let pruned = 0;
     let transient = 0;
 
-    try {
-      await Promise.all(
-        subscriptions.map(async (sub) => {
+    // Each device settles on its own. A failed prune must not cancel the other
+    // sends or let the handler read `sent` while a push is still in flight.
+    await Promise.all(subscriptions.map(async (sub) => {
+      try {
+        await push.sendNotification(
+          {
+            endpoint: sub.endpoint,
+            keys: { p256dh: sub.p256dh, auth: sub.auth },
+          },
+          json,
+          { urgency: 'high', TTL: 60 * 60 * 12 },
+        );
+        sent += 1;
+      } catch (err) {
+        const status = err?.statusCode;
+        if (status === 404 || status === 410) {
           try {
-            await push.sendNotification(
-              {
-                endpoint: sub.endpoint,
-                keys: { p256dh: sub.p256dh, auth: sub.auth },
-              },
-              json,
-              { urgency: 'high', TTL: 60 * 60 * 12 },
-            );
-            sent += 1;
-          } catch (err) {
-            const status = err?.statusCode;
-            if (status === 404 || status === 410) {
-              await deleteSubscription(fetchImpl, supabaseUrl, serviceKey, sub.id);
-              pruned += 1;
-            } else {
-              transient += 1;
-            }
+            await deleteSubscription(fetchImpl, supabaseUrl, serviceKey, sub.id);
+          } catch {
+            // The device is already gone. Keep going so sibling sends finish.
           }
-        }),
-      );
-    } catch (err) {
-      if (sent === 0) releaseNotify(table, record.id);
-      return res.status(500).json({ error: err.message || 'Push delivery failed' });
-    }
+          pruned += 1;
+        } else {
+          transient += 1;
+        }
+      }
+    }));
 
     // Nothing was delivered and at least one device failed for a reason other
     // than an expired subscription. Drop the claim so the webhook can retry.
