@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { ArrowUpRight, MessageCircle } from 'lucide-react';
 import { SEO } from '@/components/common/SEO';
 import { DealerPageHero } from '@/components/common/DealerPageHero';
@@ -25,6 +27,14 @@ export default function FinancePage() {
   const { t } = useLocale();
   const { site } = useSite();
   const list = scooters || [];
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    if (hash !== '#emi-calculator') return;
+    const target = document.getElementById('emi-calculator');
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: 'start' });
+  }, [hash]);
 
   const jsonLd = breadcrumbList([
     { name: 'Home', path: '/' },
@@ -64,7 +74,7 @@ export default function FinancePage() {
                 <li>{t('home.factEmi')}</li>
               </ul>
             </div>
-            <div className="finance-calculator-panel">
+            <div id="emi-calculator" tabIndex={-1} className="finance-calculator-panel scroll-mt-[calc(var(--header-offset)+1rem)]">
               <p className="eyebrow">{t('fin.emiHint')}</p>
               <EMICalculator scooters={list} settings={settings} />
               <p className="mt-3 text-xs leading-relaxed text-muted">{t('fin.disclaimer')}</p>

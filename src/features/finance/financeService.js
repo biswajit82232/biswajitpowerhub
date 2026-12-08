@@ -38,11 +38,12 @@ export async function uploadHeroImage(file) {
 }
 
 const ROW_ID = 1;
-const CACHE_KEY = 'finance_settings_v3';
+const CACHE_KEY = 'finance_settings_v4';
 const CACHE_TTL = 60;
 
 function bustFinanceCache() {
   clearCache(CACHE_KEY);
+  clearCache('finance_settings_v3');
   clearCache('finance_settings');
 }
 
@@ -75,6 +76,9 @@ export async function getFinanceSettings({ bypassCache = false } = {}) {
           petrolMileageKmPerLitre: Number(data.petrol_mileage_km_per_litre ?? FINANCE_DEFAULTS.petrolMileageKmPerLitre),
           electricityRatePerUnit: Number(data.electricity_rate_per_unit ?? FINANCE_DEFAULTS.electricityRatePerUnit),
           heroImageUrl: data.hero_image_url || null,
+          estimateVerified: [data.interest_rate, data.down_payment_pct, data.file_charges]
+            .every((value) => value != null && String(value).trim() !== '' && Number.isFinite(Number(value))) &&
+            Array.isArray(data.tenure_options) && data.tenure_options.length > 0,
         };
       }
 
@@ -87,7 +91,7 @@ export async function getFinanceSettings({ bypassCache = false } = {}) {
       console.warn('[finance] Failed to load settings:', err.message);
       throw err;
     }
-  }, CACHE_TTL).catch(() => ({ ...FINANCE_DEFAULTS, heroImageUrl: null }));
+  }, CACHE_TTL, { maxStaleSeconds: 0 }).catch(() => ({ ...FINANCE_DEFAULTS, heroImageUrl: null }));
 }
 
 export async function saveFinanceSettings(settings) {
