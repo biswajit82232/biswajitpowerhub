@@ -75,6 +75,27 @@ test('published projection adds selected in-stock and low-stock batteries, exclu
   assert.equal(scooters[0].basePrice, 32000);
 });
 
+test('draft shopper categories reach the public budget and premium model projections', async () => {
+  const [model] = publishedCatalogToScooters({
+    models: [{ ...fixture.models[0], specs: { isBudget: true, isPremium: true } }],
+    batteries: fixture.batteries,
+  });
+  assert.equal(model.isBudget, true);
+  assert.equal(model.isPremium, true);
+  const [admin, emi, simulator] = await Promise.all([
+    readFile(new URL('../src/pages/admin/Inventory.jsx', import.meta.url), 'utf8'),
+    readFile(new URL('../src/features/emi/EMICalculator.jsx', import.meta.url), 'utf8'),
+    readFile(new URL('../src/features/simulator/EVSimulator.jsx', import.meta.url), 'utf8'),
+  ]);
+  assert.match(admin, /isBudget: false, isPremium: false/);
+  assert.match(admin, /key: 'isBudget', label: 'Budget'/);
+  assert.match(admin, /key: 'isPremium', label: 'Premium'/);
+  assert.match(emi, /Array\.isArray\(scooters\) && !verifiedScooters\.length && priceProp == null/);
+  assert.match(simulator, /getScooterVariants\(model\)\.some\(\(variant\) => hasSimulatorInputs/);
+  assert.match(simulator, /getScooterVariants\(scooter\)\.filter\(\(variant\) => hasSimulatorInputs/);
+  assert.match(simulator, /No currently available battery has both capacity and range details/);
+});
+
 test('a lowest-priced low-stock pack is the default selection, From price, and verified structured-data input', async () => {
   const lowStockFirst = publishedCatalogToScooters({
     models: [{ ...fixture.models[0], compatibleBatteryIds: ['low-stock-pack', 'standard-48v'] }],

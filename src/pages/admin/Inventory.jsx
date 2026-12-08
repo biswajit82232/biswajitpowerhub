@@ -40,7 +40,7 @@ const STOCK_BADGE = {
 function emptyModel() {
   return {
     id: '', name: '', basePrice: '', stockStatus: 'in_stock', compatibleBatteryIds: [], imageUrl: '',
-    specs: { topSpeed: '', batteryCapacity: '', description: '' },
+    specs: { topSpeed: '', batteryCapacity: '', description: '', isBudget: false, isPremium: false },
   };
 }
 
@@ -165,6 +165,19 @@ function CatalogEntryForm({ kind, initial, workspace, onSave, onCancel, onDelete
               </Field>
               <Field label="Top speed (km/h)"><Input type="number" min="0" value={value.specs.topSpeed} onChange={(e) => updateSpec('topSpeed', e.target.value)} /></Field>
               <Field label="Battery capacity note"><Input value={value.specs.batteryCapacity} onChange={(e) => updateSpec('batteryCapacity', e.target.value)} placeholder="Shown when useful" /></Field>
+              <Field label="Shopper categories" hint="Choose the public model group(s) and existing bulk-offer targets for this model.">
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {[
+                    { key: 'isBudget', label: 'Budget' },
+                    { key: 'isPremium', label: 'Premium' },
+                  ].map((category) => (
+                    <label key={category.key} className="flex min-h-11 items-center gap-2 rounded-lg border border-line bg-white px-3 text-sm font-medium text-body">
+                      <input type="checkbox" checked={value.specs[category.key] === true} onChange={(event) => updateSpec(category.key, event.target.checked)} className="h-4 w-4 accent-brand-600" />
+                      {category.label}
+                    </label>
+                  ))}
+                </div>
+              </Field>
               <Field label="Short description" className="sm:col-span-2"><Textarea rows={3} value={value.specs.description} onChange={(e) => updateSpec('description', e.target.value)} /></Field>
             </div>
           </details>
