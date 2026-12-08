@@ -74,7 +74,7 @@ export default function SalesTerms() {
           <p className="mt-2 font-display text-2xl font-semibold tracking-tight sm:text-4xl">Powering Every Ride</p>
           <p className="mt-1 text-sm text-white/75">E-Scooty | Battery</p>
           <div className="mt-6 flex flex-wrap items-end justify-between gap-4 border-t border-white/20 pt-4">
-            <h1 className="font-display text-xl font-semibold sm:text-2xl">{t('salesTerms.title')}</h1>
+            <h1 className="font-display text-xl font-semibold text-white sm:text-2xl">{t('salesTerms.title')}</h1>
             <p className="text-xs font-medium text-white/75">T&amp;C v17 · Aug 2026</p>
           </div>
         </header>

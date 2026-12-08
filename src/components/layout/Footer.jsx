@@ -46,7 +46,7 @@ export function Footer() {
   const addressLine = formatShowroomAddress(site.address);
 
   return (
-    <footer className="relative mt-auto overflow-x-hidden border-t border-white/10 bg-[#0c0e11] pb-[calc(5rem+env(safe-area-inset-bottom))] text-white">
+    <footer className="relative mt-auto overflow-x-hidden border-t border-white/10 bg-[#0c0e11] pb-[env(safe-area-inset-bottom)] text-white lg:pb-[calc(5rem+env(safe-area-inset-bottom))]">
       <div className="container-px py-5 sm:py-7">
         <motion.div className="grid grid-cols-2 gap-x-5 gap-y-6 sm:grid-cols-3 sm:gap-x-7 lg:grid-cols-4 xl:grid-cols-7" {...riseProps()}>
           <div className="col-span-2 min-w-0 border-b border-white/10 pb-4 sm:col-span-1 sm:border-0 sm:pb-0">
@@ -106,6 +106,7 @@ export function Footer() {
               { label: 'Compare', to: '/compare' },
               { label: 'Test ride', to: '/test-ride-berhampore' },
               { label: 'Offers', to: '/offers' },
+              { label: 'Wholesale', to: '/wholesale' },
             ]}
           />
           <FooterLinkColumn
@@ -149,9 +150,9 @@ export function Footer() {
             <p className="text-[11px] leading-snug text-white/50 sm:text-sm">
               © {year} {site.name}. {t('footer.copy')}
             </p>
-            <p className="mt-1 max-w-xl text-[11px] leading-snug text-white/40">{t('footer.rangeNote')}</p>
+            <p className="mt-1 max-w-xl text-[11px] leading-snug text-white/60">{t('footer.rangeNote')}</p>
           </div>
-          <p className="text-[11px] text-white/45 sm:text-right sm:text-xs">Berhampore · Murshidabad</p>
+          <p className="text-[11px] text-white/60 sm:text-right sm:text-xs">Berhampore · Murshidabad</p>
         </div>
       </div>
       <p className="container-px pb-3 text-center text-xs font-medium text-white/75">Biswajit Enterprises</p>

@@ -353,6 +353,13 @@ function buildRoutes(catalog, offers = []) {
     schema: 'crumbs',
   },
   {
+    path: '/wholesale',
+    title: 'Electric Scooter, Battery & Parts Wholesale | Biswajit Power Hub',
+    description: 'Enquire about wholesale electric scooters, batteries and spare parts at Biswajit Power Hub in Berhampore, Murshidabad. Contact the showroom for pricing and availability.',
+    h1: 'Wholesale Enquiries',
+    schema: 'crumbs',
+  },
+  {
     path: '/compare',
     title: 'Compare Electric Scooters | Biswajit Power Hub',
     description:
@@ -1274,10 +1281,16 @@ function pageH2s(catalog = SCOOTERS, offers = []) {
       p: 'Bought from our Chunakhali showroom? Your Google review helps other Berhampore and Murshidabad riders find Biswajit Power Hub. Search Biswajit Power Hub Berhampore on Google and leave a review after your visit, or share your story with Our Community on this page. We appreciate honest feedback about models, EMI, and after-sales support.',
     },
   ],
+  '/wholesale': [
+    {
+      h2: 'Electric scooters, batteries and spare parts',
+      p: 'Contact Biswajit Power Hub in Berhampore for wholesale prices, availability and order details. Share the product category, approximate quantity, relevant scooter model and your town or district.',
+    },
+  ],
   '/about': [
     {
       h2: 'Our Story',
-      p: 'Our story begins in Berhampore, Murshidabad — where rising petrol costs and complicated paperwork kept everyday families from switching to electric. Biswajit Power Hub opened at Chunakhali Bus Stand to make clean, low-cost mobility practical: low-speed electric scooters that need no driving licence and no RTO registration on eligible models. From day one we focused on showroom honesty — sit on the scooter, take a free test ride, and leave with clear EMI numbers.',
+      p: 'Established November 2025. GSTIN: 19AKFPH1283D1ZE. Our story begins in Berhampore, Murshidabad — where rising petrol costs and complicated paperwork kept everyday families from switching to electric. Biswajit Power Hub opened at Chunakhali Bus Stand to make clean, low-cost mobility practical: low-speed electric scooters that need no driving licence and no RTO registration on eligible models. From day one we focused on showroom honesty — sit on the scooter, take a free test ride, and leave with clear EMI numbers.',
     },
     {
       h2: 'Why We Started Biswajit Power Hub',
@@ -1407,7 +1420,7 @@ ${homeLcp}
     </div>
     <div>
       <p style="font-weight:700;font-size:0.875rem;color:#81C032;">Quick Links</p>
-      <p style="margin:0.5rem 0;"><a href="${BASE}/" style="color:#fff;">Home</a> · <a href="${BASE}/scooters" style="color:#fff;">Scooters</a> · <a href="${BASE}/best-electric-scooters-berhampore" style="color:#fff;">Best in Berhampore</a> · <a href="${BASE}/low-budget-electric-scooters-berhampore" style="color:#fff;">Low Budget</a> · <a href="${BASE}/no-licence-electric-scooters-west-bengal" style="color:#fff;">No Licence</a> · <a href="${BASE}/battery-upgrade-berhampore" style="color:#fff;">Battery Upgrade</a> · <a href="${BASE}/test-ride-berhampore" style="color:#fff;">Test Ride</a> · <a href="${BASE}/accessories" style="color:#fff;">Accessories</a> · <a href="${BASE}/compare" style="color:#fff;">Compare</a> · <a href="${BASE}/community" style="color:#fff;">Our Community</a> · <a href="${BASE}/offers" style="color:#fff;">Offers</a> · <a href="${BASE}/finance" style="color:#fff;">Finance</a> · <a href="${BASE}/service" style="color:#fff;">Service</a> · <a href="${BASE}/about" style="color:#fff;">About</a> · <a href="${BASE}/contact" style="color:#fff;">Contact</a></p>
+      <p style="margin:0.5rem 0;"><a href="${BASE}/" style="color:#fff;">Home</a> · <a href="${BASE}/scooters" style="color:#fff;">Scooters</a> · <a href="${BASE}/best-electric-scooters-berhampore" style="color:#fff;">Best in Berhampore</a> · <a href="${BASE}/low-budget-electric-scooters-berhampore" style="color:#fff;">Low Budget</a> · <a href="${BASE}/no-licence-electric-scooters-west-bengal" style="color:#fff;">No Licence</a> · <a href="${BASE}/battery-upgrade-berhampore" style="color:#fff;">Battery Upgrade</a> · <a href="${BASE}/test-ride-berhampore" style="color:#fff;">Test Ride</a> · <a href="${BASE}/accessories" style="color:#fff;">Accessories</a> · <a href="${BASE}/compare" style="color:#fff;">Compare</a> · <a href="${BASE}/community" style="color:#fff;">Our Community</a> · <a href="${BASE}/offers" style="color:#fff;">Offers</a> · <a href="${BASE}/wholesale" style="color:#fff;">Wholesale</a> · <a href="${BASE}/finance" style="color:#fff;">Finance</a> · <a href="${BASE}/service" style="color:#fff;">Service</a> · <a href="${BASE}/about" style="color:#fff;">About</a> · <a href="${BASE}/contact" style="color:#fff;">Contact</a></p>
     </div>
     <div>
       <p style="font-weight:700;font-size:0.875rem;color:#81C032;">Contact</p>
