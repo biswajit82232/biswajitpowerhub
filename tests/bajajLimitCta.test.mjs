@@ -20,3 +20,12 @@ test('English and Bengali CTA copy keeps eligibility with the lender and leaves 
   assert.match(finance, /<EMICalculator[\s\S]*id="bajaj-limit-note"/);
   assert.match(finance, /<ShowroomCtaRow/);
 });
+
+test('Bajaj artwork is local; Akasa routes a neutral enquiry via the configured showroom WhatsApp', () => {
+  assert.match(finance, /src="\/bajaj-finserv-logo\.png"/);
+  assert.match(finance, /href=\{whatsappUrl\(t\('fin.akasaMessage'\), site\)\}/);
+  assert.match(locales, /Akasa Finance decides eligibility and approval/);
+  for (const key of ['fin.bajajName', 'fin.akasaName', 'fin.akasaNote', 'fin.akasaAsk', 'fin.akasaMessage']) {
+    assert.equal(locales.split(`'${key}':`).length, 3);
+  }
+});
