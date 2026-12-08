@@ -7,6 +7,7 @@ export const SEO_READY_SCOOTER_IDS = ['activa', 'single-light', 'double-light', 
 /** Use the same criteria for the sitemap, built page and hydrated product details. */
 export function isScooterIndexable(scooter) {
   return Boolean(scooter?.id && (
+    scooter.publishedCatalog === true ||
     SEO_READY_SCOOTER_IDS.includes(scooter.id) ||
     String(scooter.description || '').trim().length >= 40
   ));

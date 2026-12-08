@@ -51,6 +51,7 @@ const ORDER = [
   'add_sale_price_technique.sql',
   'add_showroom_price_offer.sql',
   'add_offer_validity_dates.sql',
+  'add_private_catalog_workspace.sql',
 ];
 
 function getDatabaseUrl(env) {

@@ -10,6 +10,7 @@ Run **`supabase/schema.sql`** (hardened `is_admin()` RLS) and **`supabase/seed.s
 - `site_settings` JSON columns (`photos`, `content`) store CMS blobs, not 3NF tables.
 - Component pricing uses the existing `site_settings.content.componentPricing` JSON object at version 1. `packPrices` are battery-only selling prices; `models[id].basePrice` is the model price without a battery. A model is opted in only with `mode: "components"` and complete positive prices for every compatible enabled pack. Do not copy `scooters.price`, `scooters.variants[].price`, universal `defaultPrice`, or per-model `overrides.price` into these fields: those existing values are bundled all-in totals and remain the fallback until an explicit per-model opt-in.
 - Site settings writes compare the row's `updated_at` revision before updating. Concurrent Admin saves return a conflict so the latest content is not silently overwritten.
+- The Models/Batteries workspace draft is a separate, initially empty `catalog_admin_drafts` row with Admin-only reads and revision-checked RPC writes. `catalog_publications` stores immutable snapshots; anonymous reads see only the active snapshot. Its migration does not import or change legacy inventory or site settings. Publishing is an explicit owner-controlled cutover with snapshot/legacy rollback; see [`docs/inventory-two-tab-rollout.md`](../../docs/inventory-two-tab-rollout.md) before applying or publishing.
 
 Then apply migrations locally:
 
@@ -57,6 +58,7 @@ Or run each file manually in the **Supabase SQL editor** (skip any already appli
 | 31 | `add_sale_price_technique.sql` | Smart showroom price vs exact percent (`price_technique`) |
 | 32 | `add_showroom_price_offer.sql` | Rupee-off and typed showroom prices by model |
 | 33 | `add_offer_validity_dates.sql` | Optional inclusive India-local offer start and end dates |
+| 34 | `add_private_catalog_workspace.sql` | Empty private Models/Batteries draft, versioned public snapshots, Admin RPC save/publish/rollback |
 
 All migrations are idempotent (`if not exists` / `on conflict`) — safe to re-run.
 

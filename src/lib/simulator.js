@@ -9,6 +9,10 @@ import { DEFAULT_REAL_RANGE_FACTOR } from './rangeDefaults.js';
 export const CHARGE_EFFICIENCY = 0.9;
 const BASELINE_WEIGHT = 70;
 
+export function hasSimulatorInputs(scooter) {
+  return parseBatteryKwhOrNull(scooter?.batteryCapacity) != null && Number(scooter?.range) > 0;
+}
+
 export function simulate({
   scooter,
   dailyDistance,

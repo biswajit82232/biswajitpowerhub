@@ -10,7 +10,7 @@ import {
   defaultAccessoryFromVyapar,
   applyPriceToScooter,
 } from './vyaparMapping';
-import { getScooters, upsertScooter } from '@/features/scooters/scooterService';
+import { getLegacyScooters, upsertScooter } from '@/features/scooters/scooterService';
 import { getAccessories, upsertAccessory } from '@/features/accessories/accessoryService';
 import { withTimeout, FETCH_TIMEOUT_MS, MUTATION_TIMEOUT_MS } from '@/lib/utils';
 
@@ -373,7 +373,7 @@ function mergeRemoteIntoCached(remote, existing) {
 }
 
 async function applyLinkedUpdates(items, settings) {
-  const [scooters, accessories] = await Promise.all([getScooters(), getAccessories()]);
+  const [scooters, accessories] = await Promise.all([getLegacyScooters(), getAccessories()]);
   const scooterById = Object.fromEntries(scooters.map((s) => [s.id, s]));
   const accessoryById = Object.fromEntries(accessories.map((a) => [a.id, a]));
 
@@ -483,7 +483,7 @@ export async function syncFromVyapar() {
         'Vyapar stale upsert timed out',
       );
 
-      const scooters = await getScooters();
+      const scooters = await getLegacyScooters();
       const accessories = await getAccessories();
       for (const s of stale) {
         if (!s.linked || !s.mappedId) continue;
@@ -540,7 +540,7 @@ export async function syncFromVyapar() {
 export async function publishVyaparItem(item, { type } = {}) {
   await ensureConfigured();
   const targetType = type || item.mappedType || suggestMapping(item.categoryVyapar, item.name).mappedType;
-  const [scooters, accessories] = await Promise.all([getScooters(), getAccessories()]);
+  const [scooters, accessories] = await Promise.all([getLegacyScooters(), getAccessories()]);
   const existingIds = [
     ...scooters.map((s) => s.id),
     ...accessories.map((a) => a.id),
@@ -590,7 +590,7 @@ export async function linkVyaparItem(item, { type, id, pushName = false, pushCat
   }
 
   if (type === 'scooter') {
-    const scooters = await getScooters();
+    const scooters = await getLegacyScooters();
     const local = scooters.find((s) => s.id === id);
     if (!local) throw new Error('Scooter not found.');
     let next = { ...local };
@@ -640,7 +640,7 @@ export async function pushOverridesToLocal(item) {
   }
 
   if (item.mappedType === 'scooter') {
-    const scooters = await getScooters();
+    const scooters = await getLegacyScooters();
     const local = scooters.find((s) => s.id === item.mappedId);
     if (!local) throw new Error('Linked scooter missing — re-link or publish again.');
     let next = {
