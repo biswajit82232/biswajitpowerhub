@@ -123,18 +123,20 @@ export default function Home() {
         preloadImageSizes={heroPreload?.sizes}
       />
 
-      <HeroCarousel
-        heroImageUrl={heroSrc}
-        fromPrice={fromPrice}
-        startingEmi={startingEmi}
-        offers={heroOffers}
-      />
-      <HomeGrab />
-      <HomeModelPrices scooters={catalog} />
-      <HomeOwnership />
-      <GoogleReviewsWidget />
-      <HomeShowroom />
-      <DealerFaq faqs={faqs} />
+      <div className="powerhub-home">
+        <HeroCarousel
+          heroImageUrl={heroSrc}
+          fromPrice={fromPrice}
+          startingEmi={startingEmi}
+          offers={heroOffers}
+        />
+        <HomeGrab />
+        <HomeModelPrices scooters={catalog} />
+        <HomeOwnership />
+        <GoogleReviewsWidget />
+        <HomeShowroom />
+        <DealerFaq faqs={faqs} />
+      </div>
     </>
   );
 }

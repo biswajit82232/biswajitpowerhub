@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowUpRight, MapPin } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SiteImage } from '@/components/common/SiteImage';
@@ -11,6 +11,7 @@ import { useSaleOffers } from '@/context/SaleOffersContext';
 import { usePublicOffers } from '@/hooks/usePublicOffers';
 import { hasOfferDiscount, offerMotionLabel } from '@/lib/offerPresentation';
 import { formatINR } from '@/lib/utils';
+import './showroomHero.css';
 
 /** Editorial showroom opener: real owner media, clear actions, compact height. */
 export function HeroCarousel({ heroImageUrl, fromPrice, startingEmi, offers = [] }) {
@@ -27,11 +28,8 @@ export function HeroCarousel({ heroImageUrl, fromPrice, startingEmi, offers = []
   const alt = photos?.hero?.alt || `${site.name} electric scooter showroom at Chunakhali Bus Stand, Berhampore`;
 
   return (
-    <section className="showroom-hero" aria-label="Hero">
+    <section className="showroom-hero clean-showroom-hero" aria-label="Hero">
       <div className="showroom-hero-copy">
-        <p className="showroom-hero-brand">
-          Biswajit <span>Power Hub</span>
-        </p>
         <h1 className="showroom-hero-title" aria-label={typeHeadline ? headline : undefined}>
           {typeHeadline ? (
             <span aria-hidden="true">
@@ -44,102 +42,92 @@ export function HeroCarousel({ heroImageUrl, fromPrice, startingEmi, offers = []
           ) : headline}
         </h1>
         <p className="showroom-hero-tagline">{t('home.h1')}</p>
-        <div className="w-full min-w-0 text-center">
-          {fromPrice ? (
-            <div
-              className="mx-auto mt-4 grid w-full max-w-xs place-items-center gap-0.5 rounded-2xl border border-sky-200 bg-gradient-to-br from-white to-sky-50 px-3 pb-3 pt-2.5 text-center shadow-sm sm:mt-5 sm:px-4"
-              data-home-starting-price
-            >
-              <span className="text-xs font-semibold leading-snug text-sky-900 sm:text-sm">
-                {locale === 'bn' ? 'শুরুর দাম' : 'Starting from'}
-              </span>
-              <strong className="max-w-full break-words font-display text-[clamp(2.2rem,10.5vw,3.55rem)] font-extrabold leading-[1.1] tracking-tight text-sky-950 tabular-nums">
-                {fromPrice}
-              </strong>
-              <div className="mt-1 w-full border-t border-sky-200 pt-2 text-sky-950">
-                {startingEmi ? (
-                  <div data-home-emi>
-                    <p className="text-base font-bold leading-tight sm:text-lg">
-                      {t('home.emiFrom', { amount: formatINR(startingEmi.emi) })}
-                    </p>
-                    <p className="mt-1 text-xs leading-snug text-sky-900">
-                      {t('home.emiTerms', {
-                        down: formatINR(startingEmi.downPayment),
-                        months: startingEmi.tenureMonths,
-                        rate: startingEmi.annualRate,
-                      })}
-                    </p>
-                  </div>
-                ) : null}
-                <Link to="/finance#emi-calculator" className="inline-flex min-h-7 items-center rounded-sm px-1 text-xs font-semibold text-sky-900 underline decoration-sky-700/60 underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-800">
-                  {t('home.emiCalculator')}
-                </Link>
-                {startingEmi ? <p className="text-[11px] leading-snug text-sky-900">{t('home.emiApproval')}</p> : null}
+
+        {fromPrice ? (
+          <div className="clean-hero-price" data-home-starting-price>
+            <div className={`clean-hero-price-metrics${startingEmi ? ' has-emi' : ''}`}>
+              <div className="clean-hero-cash">
+                <span>{locale === 'bn' ? 'শুরুর দাম' : 'Starting from'}</span>
+                <strong>{fromPrice}</strong>
               </div>
+              {startingEmi ? (
+                <div className="clean-hero-monthly" data-home-emi>
+                  <p>{t('home.emiFrom', { amount: formatINR(startingEmi.emi) })}</p>
+                  <span>
+                    {t('home.emiTerms', {
+                      down: formatINR(startingEmi.downPayment),
+                      months: startingEmi.tenureMonths,
+                      rate: startingEmi.annualRate,
+                    })}
+                  </span>
+                </div>
+              ) : null}
             </div>
-          ) : null}
-          <div className="showroom-hero-actions !justify-center">
-            <Link to="/test-ride-berhampore" className="showroom-hero-primary">
-              {t('cta.bookRide')} <ArrowUpRight size={17} aria-hidden="true" />
-            </Link>
-            <Link to="/scooters" className="showroom-hero-secondary">
-              {t('home.ourModels')} <ArrowDownRight size={16} aria-hidden="true" />
-            </Link>
-            <Link to="/contact" className="showroom-hero-secondary">
-              {t('nav.contact')} <MapPin size={16} aria-hidden="true" />
-            </Link>
+            <div className="clean-hero-price-detail">
+              {startingEmi ? <p>{t('home.emiApproval')}</p> : null}
+              <Link to="/finance#emi-calculator">{t('home.emiCalculator')}</Link>
+            </div>
           </div>
-          <span className="showroom-hero-location">{site.address?.line || 'Chunakhali Bus Stand'} · Berhampore</span>
-        </div>
+        ) : null}
+
+        <nav className="showroom-hero-actions" aria-label={t('nav.showroom')}>
+          <Link to="/test-ride-berhampore" className="showroom-hero-primary">
+            {t('cta.testRideShort')} <ArrowUpRight size={15} aria-hidden="true" />
+          </Link>
+          <Link to="/scooters" className="showroom-hero-secondary">{t('home.ourModels')}</Link>
+          <Link to="/contact" className="showroom-hero-secondary">{t('nav.contact')}</Link>
+        </nav>
       </div>
 
-      <div className={src ? "showroom-hero-media has-photo" : "showroom-hero-media"}>
-        {src ? (
-          <SiteImage
-            key={src}
-            src={src}
-            alt={alt}
-            width={HERO_IMAGE.baseWidth}
-            height={HERO_IMAGE.baseHeight}
-            loading="eager"
-            fetchPriority="high"
-            optimize
-            quality={HERO_IMAGE.quality}
-            srcSetWidths={HERO_IMAGE.widths}
-            sizes={HERO_IMAGE.sizes}
-            preserveRatio
-            className="showroom-hero-image"
-          />
-        ) : (
-          <div className="showroom-hero-fallback" role="img" aria-label={site.name}>
-            <span className="showroom-hero-fallback-mark">BPH</span>
-            <span>{site.name}</span>
-            <small>{site.tagline}</small>
+      <div className="clean-hero-visual">
+        <div className={src ? 'showroom-hero-media has-photo' : 'showroom-hero-media'}>
+          {src ? (
+            <SiteImage
+              key={src}
+              src={src}
+              alt={alt}
+              width={HERO_IMAGE.baseWidth}
+              height={HERO_IMAGE.baseHeight}
+              loading="eager"
+              fetchPriority="high"
+              optimize
+              quality={HERO_IMAGE.quality}
+              srcSetWidths={HERO_IMAGE.widths}
+              sizes={HERO_IMAGE.sizes}
+              preserveRatio
+              className="showroom-hero-image"
+            />
+          ) : (
+            <div className="showroom-hero-fallback" role="img" aria-label={site.name}>
+              <span className="showroom-hero-fallback-mark">BPH</span>
+              <span>{site.name}</span>
+            </div>
+          )}
+        </div>
+
+        {current.length > 0 && (
+          <div className="showroom-hero-offers" aria-label={t('offers.title')} data-offer-motion={pauseMotion ? 'paused' : undefined}>
+            {highlights.length > 0 && <OfferSpotlight offers={highlights} layout="row" includeSales />}
+            {((current.length > highlights.length) || highlights.some(hasOfferDiscount)) && (
+              <div className="clean-hero-offer-actions">
+                {highlights.some(hasOfferDiscount) && (
+                  <button
+                    type="button"
+                    aria-pressed={pauseMotion}
+                    onClick={() => setPauseMotion((paused) => !paused)}
+                    className="motion-reduce:hidden forced-colors:hidden"
+                  >
+                    {offerMotionLabel(locale)}
+                  </button>
+                )}
+                {current.length > highlights.length && (
+                  <Link to="/offers#offers">{t('off.onEveryPage')} ({current.length})</Link>
+                )}
+              </div>
+            )}
           </div>
         )}
-        {!current.length && <span className="showroom-hero-photo-note">Chunakhali · Berhampore</span>}
       </div>
-
-      {current.length > 0 && (
-        <div className="showroom-hero-offers lg:!left-auto lg:!w-80" aria-label={t('offers.title')} data-offer-motion={pauseMotion ? 'paused' : undefined}>
-          {highlights.length > 0 && <OfferSpotlight offers={highlights} layout="row" includeSales />}
-          <div className="mt-1 flex flex-wrap items-center justify-end gap-x-2">
-            {highlights.some(hasOfferDiscount) && (
-              <button
-                type="button"
-                aria-pressed={pauseMotion}
-                onClick={() => setPauseMotion((paused) => !paused)}
-                className="min-h-11 rounded-full bg-white px-2.5 text-[11px] font-semibold text-heading motion-reduce:hidden forced-colors:hidden"
-              >
-                {offerMotionLabel(locale)}
-              </button>
-            )}
-            <Link to="/offers#offers" className="inline-flex min-h-11 items-center rounded-full bg-white px-3 text-xs font-semibold text-heading ring-1 ring-inset ring-line">
-              {t('off.onEveryPage')} ({current.length})
-            </Link>
-          </div>
-        </div>
-      )}
     </section>
   );
 }
