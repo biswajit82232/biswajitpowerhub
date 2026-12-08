@@ -21,11 +21,17 @@ test('hero preloads only uncropped, width-only responsive storage renditions', (
   assert.match(heroFunctions, /height:auto;object-fit:contain/);
   assert.doesNotMatch(heroFunctions, /16\/7|object-fit:cover|min-height/);
 });
-test('public layout uses the existing Suspense loader without a logo splash or timer', () => {
+test('public routes use accessible in-flow skeletons without a logo splash or timer', () => {
   const layout = read('src/components/layout/PublicLayout.jsx');
   assert.doesNotMatch(layout, /BootIntro|setTimeout/);
   assert.match(layout, /Suspense fallback={<RouteLoader/);
-  assert.match(read('src/components/ui/Loading.jsx'), /public-route-progress.*role="status"/);
+  const loading = read('src/components/ui/Loading.jsx');
+  assert.match(loading, /data-loading-skeleton/);
+  assert.match(loading, /role="status"/);
+  assert.match(loading, /aria-busy="true"/);
+  assert.doesNotMatch(loading, /setTimeout|PageLoader|public-route-progress/);
+  assert.match(read('src/pages/admin/AdminLayout.jsx'), /Suspense fallback={<RouteLoader/);
+  assert.match(read('src/index.css'), /prefers-reduced-motion: no-preference[^{}]*\{\s*\.bph-skeleton::before/);
 });
 test('review links and manual fallback controls survive removing non-review text', () => {
   const source = read('src/components/sections/GoogleReviewsWidget.jsx');

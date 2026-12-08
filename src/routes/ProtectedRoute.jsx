@@ -32,9 +32,7 @@ export function ProtectedRoute({ children }) {
 
   if (loading) {
     return (
-      <RouteLoader label="Checking access">
-        <div />
-      </RouteLoader>
+      <RouteLoader label="Checking access" />
     );
   }
 

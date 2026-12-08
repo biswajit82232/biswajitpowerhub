@@ -6,7 +6,7 @@ import {
   Banknote, BarChart3, LogOut, Menu, X, Tag, Settings, Home, Mail,
   RefreshCw, Wrench, MoreHorizontal, ClipboardList,
 } from 'lucide-react';
-import { PageLoader } from '@/components/ui/Loading';
+import { RouteLoader } from '@/components/ui/Loading';
 import { ErrorBoundary } from '@/components/common/ErrorBoundary';
 import { AdminPwaSetup } from '@/components/admin/AdminPwaSetup';
 import { AdminInstallBanner } from '@/components/admin/AdminInstallBanner';
@@ -281,7 +281,7 @@ export default function AdminLayout() {
       <main id="admin-main" tabIndex={-1} className="lg:pl-64 outline-none">
         <div className="mx-auto max-w-6xl px-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] py-4 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-7 lg:pb-8">
           <ErrorBoundary key={location.pathname}>
-            <Suspense fallback={<PageLoader />}>
+            <Suspense fallback={<RouteLoader label="Loading admin page" />}>
               <AdminInstallBanner />
               <Outlet />
             </Suspense>

@@ -1,3 +1,5 @@
+import { LoadingRegion } from '@/components/ui/Loading';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { useMemo, useRef, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
@@ -220,12 +222,17 @@ export function EVSimulator({ scooters = [], settings, loading = false }) {
     ? `Hi, I tried your EV savings calculator — I could save around ${formatINR(result.annualSavings)}/year on the ${simulationScooter.name}${simulationScooter.selectedVariant ? ` (${simulationScooter.selectedVariant.name})` : ''} (${dailyDistance} km/day). I'd like to know more!`
     : 'Hi, I\'d like to know more about your electric scooters.';
 
-  if (loading) {
+  if (loading || (simulatorScooters.length > 0 && !scooter)) {
     return (
-      <div className="mx-auto max-w-3xl border border-line bg-white p-10 text-center shadow-soft">
-        <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
-        <p className="text-sm text-muted">Loading simulator…</p>
-      </div>
+      <LoadingRegion label="Loading savings calculator" className="mx-auto max-w-3xl rounded-2xl border border-line bg-surface p-5 sm:p-7 lg:max-w-4xl">
+        <div className="space-y-4">
+          <Skeleton className="h-5 w-2/5" />
+          <Skeleton className="h-12 w-full" />
+          <div className="grid grid-cols-2 gap-3">
+            {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-12" />)}
+          </div>
+        </div>
+      </LoadingRegion>
     );
   }
 
@@ -235,15 +242,6 @@ export function EVSimulator({ scooters = [], settings, loading = false }) {
         <p className="text-sm text-muted">
           {scooters.length ? 'No currently available battery has both capacity and range details for a savings estimate. Please contact the showroom for help.' : 'Scooter data is unavailable right now. Please refresh the page or try again in a moment.'}
         </p>
-      </div>
-    );
-  }
-
-  if (!scooter) {
-    return (
-      <div className="mx-auto max-w-3xl border border-line bg-white p-10 text-center shadow-soft">
-        <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
-        <p className="text-sm text-muted">Preparing simulator…</p>
       </div>
     );
   }

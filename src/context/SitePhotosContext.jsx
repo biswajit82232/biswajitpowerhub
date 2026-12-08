@@ -21,6 +21,7 @@ export function SitePhotosProvider({ children }) {
       return DEFAULT_SITE_PHOTOS;
     }
   });
+  const [loading, setLoading] = useState(true);
   const photosRef = useRef(photos);
   const saveQueueRef = useRef(null);
   if (!saveQueueRef.current) {
@@ -50,6 +51,8 @@ export function SitePhotosProvider({ children }) {
         }
       } catch {
         /* keep cached / default photos */
+      } finally {
+        if (!cancelled) setLoading(false);
       }
     })();
     return () => {
@@ -62,6 +65,7 @@ export function SitePhotosProvider({ children }) {
   const value = useMemo(
     () => ({
       photos,
+      loading,
       savePhotos,
       refresh: async () => {
         const loaded = await loadSitePhotos();
@@ -69,7 +73,7 @@ export function SitePhotosProvider({ children }) {
         setPhotos(loaded);
       },
     }),
-    [photos, savePhotos],
+    [photos, loading, savePhotos],
   );
 
   return <SitePhotosContext.Provider value={value}>{children}</SitePhotosContext.Provider>;
@@ -80,6 +84,7 @@ export function useSitePhotos() {
   if (!ctx) {
     return {
       photos: DEFAULT_SITE_PHOTOS,
+      loading: false,
       savePhotos: async (p) => p,
       refresh: () => {},
     };

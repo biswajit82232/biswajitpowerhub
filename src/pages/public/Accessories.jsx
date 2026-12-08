@@ -1,3 +1,5 @@
+import { LoadingRegion } from '@/components/ui/Loading';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { SEO } from '@/components/common/SEO';
@@ -26,7 +28,7 @@ const SORT_OPTIONS = [
 ];
 
 export default function Accessories() {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const { data: accessories, loading } = useAsync(() => getAccessories(), []);
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('price-asc');
@@ -132,17 +134,19 @@ export default function Accessories() {
 
       <div className="container-px py-3 sm:py-5">
         {loading ? (
-          <div aria-hidden="true" className="divide-y divide-line rounded-2xl border border-line bg-surface p-1">
+          <LoadingRegion label={locale === 'bn' ? 'যন্ত্রাংশ লোড হচ্ছে…' : 'Loading parts and accessories'} className="rounded-2xl border border-line bg-surface p-1">
+            <div className="divide-y divide-line">
             {Array.from({ length: 5 }, (_, i) => (
               <div key={i} className="flex min-h-16 items-center gap-3 px-2 py-2 sm:px-3">
-                <div className="size-12 shrink-0 rounded-lg bg-surface-alt sm:size-14" />
+                <Skeleton className="size-12 shrink-0 rounded-lg sm:size-14" />
                 <div className="w-32 max-w-full space-y-2">
-                  <div className="h-3 rounded bg-surface-alt" />
-                  <div className="h-2 w-2/3 rounded bg-surface-alt" />
+                  <Skeleton className="h-3" />
+                  <Skeleton className="h-2 w-2/3" />
                 </div>
               </div>
             ))}
-          </div>
+            </div>
+          </LoadingRegion>
         ) : filtered.length === 0 ? (
           <EmptyState
             icon={Search}

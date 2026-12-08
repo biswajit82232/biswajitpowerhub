@@ -6,6 +6,7 @@ import { Reveal } from '@/components/common/Reveal';
 import Button from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { LoadingRegion } from '@/components/ui/Loading';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useAsync } from '@/hooks/useAsync';
 import { getScooters } from '@/features/scooters/scooterService';
@@ -377,16 +378,18 @@ export function PromotionalOffers({ compact = false, showEmpty = false }) {
     if (compact) {
       return (
         <section id="offers" className="py-3" aria-hidden>
-          <div className="h-[4.75rem] bg-surface-alt sm:mx-auto sm:h-20 sm:max-w-content sm:rounded-2xl" />
+          <Skeleton className="h-[4.75rem] sm:mx-auto sm:h-20 sm:max-w-content sm:rounded-2xl" />
         </section>
       );
     }
     return (
       <Section id="offers" className="py-8 sm:py-10">
-        <div className="space-y-2 sm:space-y-4">
+        <LoadingRegion label="Loading offers">
+          <div className="space-y-2 sm:space-y-4">
           <Skeleton className="h-14 w-full sm:h-24" />
-          {showEmpty ? <Skeleton className="h-14 w-full sm:h-24" /> : null}
-        </div>
+            {showEmpty ? <Skeleton className="h-14 w-full sm:h-24" /> : null}
+          </div>
+        </LoadingRegion>
       </Section>
     );
   }

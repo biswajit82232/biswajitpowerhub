@@ -1,3 +1,5 @@
+import { LoadingRegion } from '@/components/ui/Loading';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { useState } from 'react';
 import { Images } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -58,8 +60,8 @@ function CustomerHandoversSection({ items, t }) {
 }
 
 export default function Gallery() {
-  const { t } = useLocale();
-  const { photos } = useSitePhotos();
+  const { t, locale } = useLocale();
+  const { photos, loading } = useSitePhotos();
   const items = getSiteGalleryItems(photos);
   const handovers = getPublishedCustomerHandovers(photos?.customerHandovers);
 
@@ -105,6 +107,12 @@ export default function Gallery() {
                 </li>
               ))}
             </ul>
+          ) : loading ? (
+            <LoadingRegion label={locale === 'bn' ? 'শোরুমের ছবি লোড হচ্ছে…' : 'Loading showroom photos'} className="mt-8">
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {[0, 1, 2].map((i) => <Skeleton key={i} className="aspect-[4/3] w-full rounded-2xl" />)}
+              </div>
+            </LoadingRegion>
           ) : (
             <div className="mt-8 rounded-3xl bg-white p-5 shadow-[0_12px_32px_rgba(34,43,29,0.06)] ring-1 ring-[#e8ebe4] sm:p-8">
               <EmptyState icon={Images} title={t('gallery.emptyTitle')} description={t('gallery.emptyDesc')} />
