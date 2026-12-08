@@ -18,9 +18,9 @@ export const SITE_FAQS = [
     question: 'What is the price of electric scooters in Berhampore?',
     bnQuestion: 'বহরমপুরে ইলেকট্রিক স্কুটারের দাম কত?',
     answer:
-      'At Biswajit Power Hub, electric scooter prices depend on model and battery pack. Ask for today’s starting price and EMI at our Chunakhali showroom in Berhampore — we stock Activa, Zoom, Double Light, Single Light and more.',
+      'At Biswajit Power Hub, electric scooter prices depend on model and battery pack. Ask for today’s starting price and EMI at our Chunakhali showroom in Berhampore. Call or WhatsApp to confirm your preferred model is available before coming.',
     bnAnswer:
-      'বিশ্বজিৎ পাওয়ার হাবে দাম মডেল ও ব্যাটারি প্যাক অনুযায়ী। চুনাখালি শোরুমে আজকের স্টার্টিং দাম ও EMI জানুন — Activa, Zoom, Double Light, Single Light সহ আরও মডেল আছে।',
+      'বিশ্বজিৎ পাওয়ার হাবে দাম মডেল ও ব্যাটারি প্যাক অনুযায়ী। চুনাখালি শোরুমে আজকের স্টার্টিং দাম ও EMI জানুন। আসার আগে আপনার পছন্দের মডেল পাওয়া যাচ্ছে কি না ফোন বা WhatsApp-এ নিশ্চিত করুন।',
   },
   {
     question: 'What is the range per full charge?',

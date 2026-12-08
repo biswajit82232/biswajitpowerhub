@@ -88,6 +88,12 @@ for (const route of routes) {
     issues.push('missing-hours');
   }
   if (route === '/') {
+    if (/are stocked for quick test rides|stocks Activa, Zoom|stocks low-speed battery scooties/i.test(html)) {
+      issues.push('unconditional-model-availability-copy');
+    }
+    if (!/confirm your preferred model is available before coming/i.test(html)) {
+      issues.push('home-missing-model-availability-guidance');
+    }
     const blocks = [...html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
     const valid = blocks.some((m) => {
       try {

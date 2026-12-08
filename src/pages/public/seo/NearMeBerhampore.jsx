@@ -74,8 +74,9 @@ export default function NearMeBerhampore() {
       <h2>Your local electric scooter dealer in Berhampore</h2>
       <p>
         When people search <strong>electric scooter near me</strong> in Berhampore, they want a real
-        showroom — not only an online listing. {SITE.name} stocks Activa, Zoom, Single Light, and Double
-        Light low-speed models with no licence on eligible units, EMI guidance, and 3 free servicing
+        showroom — not only an online listing. Compare Activa, Zoom, Single Light, and Double Light at{' '}
+        {SITE.name}. Call or WhatsApp to confirm your preferred model is available before coming for a
+        free walk-in test ride. Eligible units are low-speed, with EMI guidance and 3 free servicing
         visits.
       </p>
       <ul>

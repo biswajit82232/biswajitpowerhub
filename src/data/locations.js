@@ -168,9 +168,9 @@ export const SERVICE_LOCATIONS = [
       'Electric scooters for Jiaganj riders. No licence EVs from Biswajit Power Hub, Berhampore. Test ride at Chunakhali. Call 096355 05436.',
     h1: 'Electric Scooters for Jiaganj — Visit Berhampore Showroom',
     intro:
-      'Looking for an electric scooter dealer serving Jiaganj? Biswajit Power Hub stocks Activa, Zoom, Single Light, and Double Light at Chunakhali, Berhampore — with free test rides and clear EMI.',
+      'Looking for an electric scooter dealer serving Jiaganj? Compare Activa, Zoom, Single Light, and Double Light at Biswajit Power Hub in Chunakhali, Berhampore. Call or WhatsApp to confirm your preferred model is available before coming for a free test ride, and ask about EMI.',
     localNote:
-      'Jiaganj customers often travel with family to compare colours and battery options in one visit — call 096355 05436 ahead so we keep your preferred model ready near the Azimganj corridor.',
+      'Jiaganj customers often travel with family to compare colours and battery options in one visit — call or WhatsApp 096355 05436 ahead to confirm your preferred model is available before travelling from the Azimganj corridor.',
     distanceHint: 'Convenient for Jiaganj families travelling to Berhampore',
     nearby: ['azimganj', 'lalbagh', 'berhampore', 'bhagawangola', 'lalgola'],
     faqs: [
@@ -322,7 +322,7 @@ export const SERVICE_LOCATIONS = [
     distanceHint: 'Serving Hariharpara customers travelling to Berhampore for purchase & service',
     nearby: ['beldanga', 'berhampore', 'domkal', 'raninagar', 'nabagram'],
     intro:
-      'Looking for electric scooters near Hariharpara? Biswajit Power Hub in Berhampore stocks Activa, Zoom, Single Light, and Double Light with clear pricing and EMI.',
+      'Looking for electric scooters near Hariharpara? Compare Activa, Zoom, Single Light, and Double Light at Biswajit Power Hub in Berhampore. Call or WhatsApp to confirm your preferred model is available before coming; ask us about current pricing and EMI.',
     localNote:
       'Hariharpara families usually want one scooter for local market days and Berhampore errands — we keep buying simple: test ride, on-road price, EMI talk, then handover at Chunakhali.',
     faqs: [

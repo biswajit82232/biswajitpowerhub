@@ -308,7 +308,7 @@ export function SmartAssist() {
         <NudgeCard
           icon={MapPin}
           title="Visit the showroom today"
-          body="Open all days 9 AM–8:30 PM at Chunakhali Bus Stand. Call before you leave so we keep your colour ready."
+          body="Open all days 9 AM–8:30 PM at Chunakhali Bus Stand. Call or WhatsApp before you leave to confirm your preferred model and colour are available."
           scooter={scooter}
           primaryLabel="WhatsApp before you visit"
           primaryHref={whatsappUrl(
