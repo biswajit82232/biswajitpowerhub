@@ -92,7 +92,11 @@ export function AccessoryImageUpload({ images = [], onChange, accessoryId }) {
         role="button"
         tabIndex={0}
         onClick={() => !uploading && inputRef.current?.click()}
-        onKeyDown={(e) => e.key === 'Enter' && !uploading && inputRef.current?.click()}
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          e.preventDefault();
+          if (!uploading) inputRef.current?.click();
+        }}
         onDrop={onDrop}
         onDragOver={onDragOver}
         onDragLeave={onDragLeave}
