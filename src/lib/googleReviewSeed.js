@@ -26,21 +26,36 @@ export const SELECTED_GOOGLE_REVIEWS = [
 ];
 
 export function buildGoogleReviewsWidgetDocument() {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;background:transparent;font:16px system-ui,sans-serif;color:#173449}body{min-height:100px}#rotf-root{width:100%;min-height:100px}</style></head><body><div id="rotf-root"></div><script>
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;background:transparent;font:16px system-ui,sans-serif;color:#173449}body{min-height:100px}#rotf-root{display:flow-root;width:100%;min-height:100px}</style></head><body><div id="rotf-root"></div><script>
     const root=document.getElementById('rotf-root');
-    let sent=false;
-    const signal=(type)=>{if(!sent){sent=true;parent.postMessage({source:'bph-reviews-widget',type},'*')}};
-    const hasWidget=()=>Boolean(root.textContent.trim()||[...root.children].some((node)=>node.tagName!=='SCRIPT'));
-    let observer=new MutationObserver(()=>{if(hasWidget())signal('ready')});
+    let lastHeight=0;
+    const signal=(type,height)=>parent.postMessage({source:'bph-reviews-widget',type,height},'*');
+    const prepareAndMeasure=()=>{
+      const container=[...root.children].find((node)=>node.tagName!=='SCRIPT');
+      const widget=container?.shadowRoot||container;
+      if(!widget?.querySelector('.rotf-rw-text'))return;
+      if(!widget.querySelector('[data-bph-review-flow]')){
+        const css=document.createElement('style'); css.setAttribute('data-bph-review-flow','');
+        css.textContent='.rotf-rw-list .rotf-rw-cards{overflow:visible;max-height:none}.rotf-rw-list .rotf-rw-text{display:block;overflow:visible;max-height:none;-webkit-line-clamp:unset;overflow-wrap:anywhere}';
+        widget.appendChild(css);
+      }
+      const available=document.documentElement.clientWidth;
+      const height=Math.ceil(Math.max(root.getBoundingClientRect().height,root.scrollHeight))+2;
+      if(root.scrollWidth>available+1||height>4000){signal('unfit');return}
+      if(height>=64&&height!==lastHeight){lastHeight=height;signal('ready',height)}
+    };
+    const observer=new MutationObserver(prepareAndMeasure);
     observer.observe(root,{childList:true,subtree:true,characterData:true});
+    if(typeof ResizeObserver!=='undefined')new ResizeObserver(prepareAndMeasure).observe(root);
+    window.addEventListener('resize',prepareAndMeasure);
     const script=document.createElement('script');
     script.src='https://www.replyonthefly.com/widget/reviews.js'; script.async=true;
-    script.setAttribute('data-place-id','${GOOGLE_REVIEWS_PLACE_ID}');
-    script.setAttribute('data-layout','slider'); script.setAttribute('data-theme','light');
-    script.setAttribute('data-min-rating','4'); script.setAttribute('data-size','3');
-    script.setAttribute('data-autoplay','0');
-    script.onload=()=>setTimeout(()=>{if(hasWidget())signal('ready');else signal('empty')},2500);
+    script.setAttribute('data-place-id','${GOOGLE_REVIEWS_PLACE_ID}'); script.setAttribute('data-theme','light');
+    script.setAttribute('data-layout','list'); script.setAttribute('data-min-rating','4');
+    script.setAttribute('data-size','3'); script.setAttribute('data-autoplay','0');
+    script.setAttribute('data-summary','none'); script.setAttribute('data-quotes','false');
+    script.onload=()=>setTimeout(prepareAndMeasure,2500);
     script.onerror=()=>signal('error'); root.appendChild(script);
-    setTimeout(()=>signal('timeout'),10000);
+    setTimeout(()=>{if(!lastHeight)signal('timeout')},10000);
   </script></body></html>`;
 }

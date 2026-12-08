@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, MapPin } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SiteImage } from '@/components/common/SiteImage';
@@ -74,6 +74,9 @@ export function HeroCarousel({ heroImageUrl, fromPrice, startingEmi, offers = []
             </Link>
             <Link to="/scooters" className="showroom-hero-secondary">
               {t('home.ourModels')} <ArrowDownRight size={16} aria-hidden="true" />
+            </Link>
+            <Link to="/contact" className="showroom-hero-secondary">
+              {t('nav.contact')} <MapPin size={16} aria-hidden="true" />
             </Link>
           </div>
           <span className="showroom-hero-location">{site.address?.line || 'Chunakhali Bus Stand'} · Berhampore</span>
