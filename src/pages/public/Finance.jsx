@@ -1,3 +1,4 @@
+import { ArrowUpRight } from 'lucide-react';
 import { SEO } from '@/components/common/SEO';
 import { DealerPageHero } from '@/components/common/DealerPageHero';
 import { ShowroomCtaRow } from '@/components/seo/SeoLandingLayout';
@@ -12,6 +13,9 @@ import { useLocale } from '@/context/LocaleContext';
 
 const FINANCE_WA =
   "Hi Biswajit Power Hub, I'd like to enquire about EMI / finance options for an electric scooter.";
+
+const BAJAJ_LIMIT_URL =
+  'https://www.bajajfinserv.in/qr-code-web-page?xc=lGtTDSzKYqFXZhMtJJEVnv3zi9F5Y7oM6absbAXUi5OE2sMQD0+7PZ0S48HVL63m&utm_source=ACMS';
 
 export default function FinancePage() {
   const { data: scooters, loading } = useAsync(() => getScooters(), []);
@@ -62,6 +66,24 @@ export default function FinancePage() {
               <EMICalculator scooters={list} settings={settings} />
               <p className="mt-3 text-xs leading-relaxed text-muted">{t('fin.disclaimer')}</p>
             </div>
+          </div>
+          <div className="mt-4 flex flex-col items-start gap-4 rounded-2xl border border-sky-200 bg-sky-50 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+            <div>
+              <p className="text-sm font-semibold text-heading">{t('fin.bajajShowroom')}</p>
+              <p id="bajaj-limit-note" className="mt-1 max-w-lg text-sm leading-relaxed text-body">
+                {t('fin.bajajNote')}
+              </p>
+            </div>
+            <a
+              href={BAJAJ_LIMIT_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-describedby="bajaj-limit-note"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-sky-300 bg-sky-100 px-4 py-2 text-center text-sm font-semibold leading-snug text-heading hover:bg-sky-200 sm:w-auto sm:shrink-0"
+            >
+              <span>{t('fin.bajajCheck')}</span>
+              <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </a>
           </div>
         </div>
       </section>
