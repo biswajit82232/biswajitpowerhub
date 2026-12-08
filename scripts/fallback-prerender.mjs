@@ -1319,12 +1319,12 @@ function pageH2s(catalog = SCOOTERS, offers = []) {
 
 const MODEL_H2S = [
   {
-    h2: 'Why riders in Berhampore choose this model',
-    p: 'This low-speed electric scooter at Biswajit Power Hub in Berhampore, Murshidabad needs no driving licence and no RTO registration on eligible units. Charge at home for roughly ₹0.30–₹0.50 per km, with 3 free servicing and 1 year motor and controller warranty. Visit Chunakhali Bus Stand for a free test ride, EMI guidance, and spare-parts support.',
+    h2: 'See this model at the showroom',
+    p: 'Visit Biswajit Power Hub at Chunakhali Bus Stand in Berhampore for a test ride. Ask the showroom to confirm current stock, colours, and model specifications.',
   },
   {
-    h2: 'Price, range & showroom support in Murshidabad',
-    p: 'On-road pricing depends on variant. Our team explains Standard vs Lithium Pro packs where available, fits genuine spare parts, and never rushes a decision. Open all days 9 AM–8:30 PM. Call 096355 05436 before you visit to confirm colour and stock across Murshidabad.',
+    h2: 'Battery options and pricing',
+    p: 'Ask the showroom which battery packs are available for this model. The on-road price and EMI depend on your selected pack and applicable finance terms.',
   },
 ];
 

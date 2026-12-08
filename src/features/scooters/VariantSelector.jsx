@@ -1,3 +1,4 @@
+import { knownDetailText, modelDetailCapacity, positiveDetailNumber } from '@/lib/modelDetailFacts';
 import { Check } from 'lucide-react';
 import { formatINR } from '@/lib/utils';
 import { getCheapestVariant, getScooterVariants, shouldShowVariantSelector } from '@/lib/scooterVariants';
@@ -7,14 +8,16 @@ import { hasVerifiedPackPrices } from '@/lib/verifiedPricing';
 
 export function VariantSelector({ scooter, selectedId, onChange, showPrices = hasVerifiedPackPrices(scooter) }) {
   const { quote } = useSaleOffers();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
+  const bn = locale === 'bn';
+  const number = new Intl.NumberFormat(bn ? 'bn-IN' : 'en-IN', { maximumFractionDigits: 2 });
   const variants = getScooterVariants(scooter);
   if (!shouldShowVariantSelector(scooter, selectedId)) return null;
 
   const cheapest = getCheapestVariant(scooter);
   const minPrice = cheapest?.price ?? null;
   const startingName = cheapest?.name || 'starting pack';
-  const ranges = variants.map((v) => v.range).filter((r) => typeof r === 'number');
+  const ranges = variants.map((v) => positiveDetailNumber(v.range)).filter((r) => r !== null);
   const maxRange = ranges.length ? Math.max(...ranges) : null;
   const many = variants.length > 2;
 
@@ -46,9 +49,11 @@ export function VariantSelector({ scooter, selectedId, onChange, showPrices = ha
             cheapestQuote && priced.sale > cheapestQuote.sale
               ? priced.sale - cheapestQuote.sale
               : null;
-          const isBestRange = maxRange != null && variant.range === maxRange;
+          const range = positiveDetailNumber(variant.range);
+          const isBestRange = maxRange != null && range === maxRange;
           const isStarting = cheapest && variant.id === cheapest.id;
-          const meta = [variant.batteryCapacity, variant.batteryType].filter(Boolean).join(' · ');
+          const capacity = modelDetailCapacity(variant);
+          const meta = [capacity != null ? `${number.format(capacity)} Ah` : null, knownDetailText(variant.batteryType)].filter(Boolean).join(' · ');
 
           return (
             <button
@@ -114,10 +119,10 @@ export function VariantSelector({ scooter, selectedId, onChange, showPrices = ha
                     </>
                   ) : <p className="max-w-36 text-xs font-semibold leading-snug text-muted">{t('pdp.priceUnavailable')}</p>}
                 </div>
-                {variant.range != null && (
+                {range != null && (
                   <p className="shrink-0 rounded-lg bg-white/80 px-2 py-1.5 text-right text-sm font-bold text-heading ring-1 ring-brand-100 sm:rounded-xl sm:px-2.5">
-                    {variant.range} km
-                    <span className="mt-0.5 block text-[10px] font-medium text-muted">per charge</span>
+                    {number.format(range)} {bn ? 'কিমি' : 'km'}
+                    <span className="mt-0.5 block text-[10px] font-medium text-muted">{bn ? 'প্রতি চার্জে' : 'per charge'}</span>
                   </p>
                 )}
               </div>
