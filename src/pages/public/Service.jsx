@@ -45,8 +45,8 @@ export default function Service() {
         subtitle={t('svc.pageSub')}
         breadcrumbs={[{ name: t('crumb.home'), to: '/' }, { name: t('nav.service') }]}
       >
-        <div className="mt-6">
-          <Button href="#book" variant="dealerPrimary">
+        <div className="flex justify-center">
+          <Button href="#book" target="_self" variant="dealerPrimary">
             {t('svc.bookOnlineCta')}
           </Button>
         </div>
@@ -121,7 +121,7 @@ export default function Service() {
               <Button to="/battery-upgrade-berhampore" variant="dealerPrimary">
                 {t('svc.learnMore')}
               </Button>
-              <Button href="#book" variant="dealerSecondary">
+              <Button href="#book" target="_self" variant="dealerSecondary">
                 {t('form.bookService')}
               </Button>
             </div>

@@ -13,9 +13,10 @@ import { useLocale } from '@/context/LocaleContext';
 export function ShowroomCtaRow({ from = 'seo-landing', whatsappMessage, testRideAnchor }) {
   const { site } = useSite();
   const { t } = useLocale();
+  const actionClass = '!h-auto min-h-[3.25rem] min-w-0 !whitespace-normal !px-1 py-2 text-xs leading-tight [&>svg]:shrink-0 max-[359px]:flex-col max-[359px]:gap-1 sm:min-h-12 sm:!px-3 sm:text-sm';
   const directionsNeededInline = from === 'contact' || from === '/test-ride-berhampore';
   return (
-    <div>
+    <div className="mx-auto w-full max-w-xl text-center">
       <nav className="grid w-full grid-cols-3 gap-2 sm:gap-3" aria-label={t('nav.showroom')}>
         <Button
           to={testRideAnchor ? undefined : "/test-ride-berhampore"}
@@ -25,7 +26,7 @@ export function ShowroomCtaRow({ from = 'seo-landing', whatsappMessage, testRide
           size="sm"
           icon={CalendarCheck}
           aria-label={t('cta.bookRide')}
-          className="!h-auto min-h-[3.5rem] min-w-0 !whitespace-normal !px-1 py-2 text-[0.65rem] leading-tight sm:min-h-12 sm:!px-3 sm:text-sm"
+          className={actionClass}
         >
           {t('cta.testRideShort')}
         </Button>
@@ -36,7 +37,7 @@ export function ShowroomCtaRow({ from = 'seo-landing', whatsappMessage, testRide
           size="sm"
           icon={Phone}
           aria-label={t('cta.callShowroom')}
-          className="!h-auto min-h-[3.5rem] min-w-0 !whitespace-normal !px-1 py-2 text-[0.65rem] leading-tight sm:min-h-12 sm:!px-3 sm:text-sm"
+          className={actionClass}
           onClick={() => trackEvent(EVENT.CALL_CLICK, { from })}
         >
           {t('cta.callShort')}
@@ -47,7 +48,7 @@ export function ShowroomCtaRow({ from = 'seo-landing', whatsappMessage, testRide
           size="sm"
           icon={MessageCircle}
           aria-label={t('cta.whatsapp')}
-          className="!h-auto min-h-[3.5rem] min-w-0 !rounded-dealer !whitespace-normal !px-1 py-2 text-[0.65rem] leading-tight sm:min-h-12 sm:!px-3 sm:text-sm"
+          className={`${actionClass} !rounded-dealer`}
           onClick={() => trackEvent(EVENT.WHATSAPP_CLICK, { from })}
         >
           {t('cta.whatsapp')}
@@ -121,12 +122,12 @@ export function SeoLandingLayout({
     <>
       <SEO title={title} description={description} path={path} jsonLd={jsonLd} titleTemplate={false} />
       <article>
-        <header className="relative isolate overflow-hidden border-b border-[#e5e1d9] bg-[#f4f2ed]">
-          <div className="pointer-events-none absolute -right-24 -top-28 -z-10 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(190,222,132,0.24),transparent_70%)]" aria-hidden />
+        <header className="relative isolate overflow-hidden border-b border-sky-100 bg-gradient-to-br from-sky-50 via-white to-teal-50">
+          <div className="pointer-events-none absolute -right-24 -top-28 -z-10 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(125,211,252,0.30),transparent_70%)]" aria-hidden />
           <div className="container-px pb-8 pt-6 sm:pb-12 sm:pt-9">
             <Breadcrumbs items={breadcrumbs} />
             <Reveal>
-              <h1 className="mt-4 max-w-4xl font-display text-[2.15rem] font-semibold leading-[0.98] tracking-[-0.045em] text-[#171d1a] sm:mt-5 sm:text-5xl lg:text-6xl">
+              <h1 className="mt-4 max-w-4xl text-balance font-display text-[2.15rem] font-semibold leading-[1.08] tracking-[-0.035em] text-ink sm:mt-5 sm:text-5xl lg:text-6xl">
                 {h1}
               </h1>
               {intro ? (
@@ -146,7 +147,7 @@ export function SeoLandingLayout({
             </div>
           </Reveal>
 
-          <div className="mx-auto mt-10 max-w-[800px] rounded-3xl border border-[#e7e4dc] bg-white p-5 shadow-[0_12px_32px_rgba(25,28,26,0.055)] sm:mt-12 sm:p-8">
+          <div className="mx-auto mt-10 max-w-[800px] rounded-3xl border border-sky-100 bg-white p-5 shadow-[0_12px_32px_rgba(25,28,26,0.055)] sm:mt-12 sm:p-8">
             <p className="font-display text-xl font-semibold tracking-tight text-ink sm:text-2xl">{t('seo.visit')}</p>
             <p className="mt-1 text-sm text-muted">
               {t('seo.visitBefore')}
