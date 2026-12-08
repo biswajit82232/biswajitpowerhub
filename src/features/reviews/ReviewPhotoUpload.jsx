@@ -77,7 +77,11 @@ export function ReviewPhotoUpload({ preview, onChange, disabled = false }) {
         role="button"
         tabIndex={disabled ? -1 : 0}
         onClick={() => !disabled && inputRef.current?.click()}
-        onKeyDown={(e) => e.key === 'Enter' && !disabled && inputRef.current?.click()}
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          e.preventDefault();
+          if (!disabled) inputRef.current?.click();
+        }}
         onDrop={(e) => {
           e.preventDefault();
           setDragging(false);

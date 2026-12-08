@@ -10,6 +10,7 @@ import { RouteLoader } from '@/components/ui/Loading';
 import { ErrorBoundary } from '@/components/common/ErrorBoundary';
 import { AdminPwaSetup } from '@/components/admin/AdminPwaSetup';
 import { AdminInstallBanner } from '@/components/admin/AdminInstallBanner';
+import { AdminPushBanner } from '@/components/admin/AdminPushBanner';
 import { useAuth } from '@/context/AuthContext';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { getInboxBadges } from '@/features/analytics/analyticsService';
@@ -283,6 +284,7 @@ export default function AdminLayout() {
           <ErrorBoundary key={location.pathname}>
             <Suspense fallback={<RouteLoader label="Loading admin page" />}>
               <AdminInstallBanner />
+              <AdminPushBanner />
               <Outlet />
             </Suspense>
           </ErrorBoundary>

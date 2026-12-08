@@ -10,10 +10,10 @@ Built to feel like a modern EV technology brand — bright, airy, mobile-first, 
 
 | Layer | Choice |
 |---|---|
-| Framework | **React 18** + **Vite 5** (JavaScript) |
+| Framework | **React 18** + **Vite 8** (JavaScript) |
 | Styling | **Tailwind CSS 3** |
 | Animation | **Framer Motion** |
-| Routing | **React Router 6** (lazy-loaded) |
+| Routing | **React Router 7** (lazy-loaded) |
 | Backend | **Supabase** (Postgres + Auth + RLS + Storage) |
 | Deploy | **Vercel** |
 

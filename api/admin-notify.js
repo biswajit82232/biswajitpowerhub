@@ -65,35 +65,9 @@ const EVENT_COPY = {
   },
 };
 
-const recentNotifies = new Map();
 const DEDUPE_MS = 15 * 60 * 1000;
 const PUSH_WINDOW_MS = 5 * 60 * 1000;
 const MAX_PUSH_BURSTS = 20;
-let recentPushBursts = [];
-
-function alreadyNotified(table, id) {
-  if (!table || !id) return false;
-  const key = `${table}:${id}`;
-  const now = Date.now();
-  const prev = recentNotifies.get(key);
-  if (prev && now - prev < DEDUPE_MS) return true;
-  recentNotifies.set(key, now);
-  if (recentNotifies.size > 200) {
-    for (const [k, ts] of recentNotifies) {
-      if (now - ts > DEDUPE_MS) recentNotifies.delete(k);
-    }
-  }
-  return false;
-}
-
-/** Caps webhook→push amplification when public forms are flooded. */
-function pushBurstAllowed() {
-  const now = Date.now();
-  recentPushBursts = recentPushBursts.filter((t) => now - t < PUSH_WINDOW_MS);
-  if (recentPushBursts.length >= MAX_PUSH_BURSTS) return false;
-  recentPushBursts.push(now);
-  return true;
-}
 
 function env(name, ...aliases) {
   for (const key of [name, ...aliases]) {
@@ -118,8 +92,8 @@ function buildPayload(table, record) {
   };
 }
 
-async function fetchSubscriptions(supabaseUrl, serviceKey) {
-  const res = await fetch(
+async function fetchSubscriptions(fetchImpl, supabaseUrl, serviceKey) {
+  const res = await fetchImpl(
     `${supabaseUrl}/rest/v1/rpc/list_admin_push_subscriptions`,
     {
       method: 'POST',
@@ -138,8 +112,8 @@ async function fetchSubscriptions(supabaseUrl, serviceKey) {
   return res.json();
 }
 
-async function deleteSubscription(supabaseUrl, serviceKey, id) {
-  await fetch(`${supabaseUrl}/rest/v1/admin_push_subscriptions?id=eq.${id}`, {
+async function deleteSubscription(fetchImpl, supabaseUrl, serviceKey, id) {
+  await fetchImpl(`${supabaseUrl}/rest/v1/admin_push_subscriptions?id=eq.${encodeURIComponent(id)}`, {
     method: 'DELETE',
     headers: {
       apikey: serviceKey,
@@ -148,82 +122,138 @@ async function deleteSubscription(supabaseUrl, serviceKey, id) {
   });
 }
 
-export default async function handler(req, res) {
-  if (req.method === 'OPTIONS') {
-    return res.status(204).end();
+/**
+ * One handler instance keeps its own dedupe map and push-burst window.
+ * A claim is released when delivery does not succeed, so a Supabase webhook
+ * retry is not swallowed as a duplicate after a failed lookup or a failed push.
+ * Expired subscriptions (404/410) keep the claim. The 15-minute dedupe and the
+ * 20-push / 5-minute burst cap stay in place.
+ */
+export function createAdminNotifyHandler({
+  fetchImpl = globalThis.fetch,
+  push = webpush,
+  now = () => Date.now(),
+} = {}) {
+  const recentNotifies = new Map();
+  let recentPushBursts = [];
+
+  function alreadyNotified(table, id) {
+    if (!table || !id) return false;
+    const key = `${table}:${id}`;
+    const at = now();
+    const prev = recentNotifies.get(key);
+    if (prev != null && at - prev < DEDUPE_MS) return true;
+    recentNotifies.set(key, at);
+    if (recentNotifies.size > 200) {
+      for (const [k, ts] of recentNotifies) {
+        if (at - ts > DEDUPE_MS) recentNotifies.delete(k);
+      }
+    }
+    return false;
   }
 
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
+  function releaseNotify(table, id) {
+    if (!table || !id) return;
+    recentNotifies.delete(`${table}:${id}`);
   }
 
-  const secret = env('ADMIN_NOTIFY_SECRET');
-  const auth = req.headers.authorization || '';
-  const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
-  if (!secret || !safeEqual(token, secret)) {
-    return unauthorized(res);
+  /** True when this isolate has already finished 20 pushes in the last 5 minutes. */
+  function burstAtCap() {
+    const at = now();
+    recentPushBursts = recentPushBursts.filter((t) => at - t < PUSH_WINDOW_MS);
+    return recentPushBursts.length >= MAX_PUSH_BURSTS;
   }
 
-  const vapidPublic = env('VAPID_PUBLIC_KEY', 'VITE_VAPID_PUBLIC_KEY');
-  const vapidPrivate = env('VAPID_PRIVATE_KEY');
-  const vapidSubject = env('VAPID_SUBJECT') || 'mailto:admin@biswajitpowerhub.in';
-  const supabaseUrl = env('SUPABASE_URL', 'VITE_SUPABASE_URL');
-  const serviceKey = env('SUPABASE_SERVICE_ROLE_KEY');
-
-  if (!vapidPublic || !vapidPrivate || !supabaseUrl || !serviceKey) {
-    return res.status(500).json({
-      error: 'Missing VAPID or Supabase service credentials on the server.',
-    });
+  /** Count a push only after it finishes. Retries of a 500/503 must not fill the cap. */
+  function recordBurst() {
+    recentPushBursts.push(now());
   }
 
-  webpush.setVapidDetails(vapidSubject, vapidPublic, vapidPrivate);
+  return async function handler(req, res) {
+    if (req.method === 'OPTIONS') {
+      return res.status(204).end();
+    }
 
-  let body = {};
-  try {
-    body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
-  } catch {
-    return res.status(400).json({ error: 'Invalid JSON body' });
-  }
-  const table = body.table || body.record?.table;
-  const type = (body.type || body.event || 'INSERT').toUpperCase();
-  const record = body.record || body.row || body.new || {};
+    if (req.method !== 'POST') {
+      return res.status(405).json({ error: 'Method not allowed' });
+    }
 
-  if (type && type !== 'INSERT') {
-    return res.status(200).json({ ok: true, skipped: true, reason: 'not_insert' });
-  }
+    const secret = env('ADMIN_NOTIFY_SECRET');
+    const auth = req.headers.authorization || '';
+    const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
+    if (!secret || !safeEqual(token, secret)) {
+      return unauthorized(res);
+    }
 
-  if (alreadyNotified(table, record.id)) {
-    return res.status(200).json({ ok: true, skipped: true, reason: 'duplicate' });
-  }
+    const vapidPublic = env('VAPID_PUBLIC_KEY', 'VITE_VAPID_PUBLIC_KEY');
+    const vapidPrivate = env('VAPID_PRIVATE_KEY');
+    const vapidSubject = env('VAPID_SUBJECT') || 'mailto:admin@biswajitpowerhub.in';
+    const supabaseUrl = env('SUPABASE_URL', 'VITE_SUPABASE_URL');
+    const serviceKey = env('SUPABASE_SERVICE_ROLE_KEY');
 
-  if (!pushBurstAllowed()) {
-    return res.status(200).json({ ok: true, skipped: true, reason: 'rate_limited' });
-  }
+    if (!vapidPublic || !vapidPrivate || !supabaseUrl || !serviceKey) {
+      return res.status(500).json({
+        error: 'Missing VAPID or Supabase service credentials on the server.',
+      });
+    }
 
-  const payload = buildPayload(table, record);
-  if (!payload) {
-    return res.status(200).json({ ok: true, skipped: true, reason: 'unknown_table', table });
-  }
+    push.setVapidDetails(vapidSubject, vapidPublic, vapidPrivate);
 
-  let subscriptions = [];
-  try {
-    subscriptions = await fetchSubscriptions(supabaseUrl, serviceKey);
-  } catch (err) {
-    return res.status(500).json({ error: err.message });
-  }
+    let body = {};
+    try {
+      body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+    } catch {
+      return res.status(400).json({ error: 'Invalid JSON body' });
+    }
+    const table = body.table || body.record?.table;
+    const type = (body.type || body.event || 'INSERT').toUpperCase();
+    const record = body.record || body.row || body.new || {};
 
-  if (!subscriptions.length) {
-    return res.status(200).json({ ok: true, sent: 0 });
-  }
+    if (type && type !== 'INSERT') {
+      return res.status(200).json({ ok: true, skipped: true, reason: 'not_insert' });
+    }
 
-  const json = JSON.stringify(payload);
-  let sent = 0;
-  let pruned = 0;
+    if (alreadyNotified(table, record.id)) {
+      return res.status(200).json({ ok: true, skipped: true, reason: 'duplicate' });
+    }
 
-  await Promise.all(
-    subscriptions.map(async (sub) => {
+    if (burstAtCap()) {
+      releaseNotify(table, record.id);
+      return res.status(200).json({ ok: true, skipped: true, reason: 'rate_limited' });
+    }
+
+    const payload = buildPayload(table, record);
+    if (!payload) {
+      return res.status(200).json({ ok: true, skipped: true, reason: 'unknown_table', table });
+    }
+
+    let subscriptions = [];
+    try {
+      subscriptions = await fetchSubscriptions(fetchImpl, supabaseUrl, serviceKey);
+    } catch (err) {
+      releaseNotify(table, record.id);
+      return res.status(500).json({ error: err.message });
+    }
+
+    if (!Array.isArray(subscriptions)) {
+      releaseNotify(table, record.id);
+      return res.status(500).json({ error: 'Subscription list was not an array' });
+    }
+
+    if (!subscriptions.length) {
+      return res.status(200).json({ ok: true, sent: 0 });
+    }
+
+    const json = JSON.stringify(payload);
+    let sent = 0;
+    let pruned = 0;
+    let transient = 0;
+
+    // Each device settles on its own. A failed prune must not cancel the other
+    // sends or let the handler read `sent` while a push is still in flight.
+    await Promise.all(subscriptions.map(async (sub) => {
       try {
-        await webpush.sendNotification(
+        await push.sendNotification(
           {
             endpoint: sub.endpoint,
             keys: { p256dh: sub.p256dh, auth: sub.auth },
@@ -235,12 +265,28 @@ export default async function handler(req, res) {
       } catch (err) {
         const status = err?.statusCode;
         if (status === 404 || status === 410) {
-          await deleteSubscription(supabaseUrl, serviceKey, sub.id);
+          try {
+            await deleteSubscription(fetchImpl, supabaseUrl, serviceKey, sub.id);
+          } catch {
+            // The device is already gone. Keep going so sibling sends finish.
+          }
           pruned += 1;
+        } else {
+          transient += 1;
         }
       }
-    }),
-  );
+    }));
 
-  return res.status(200).json({ ok: true, sent, pruned, table });
+    // Nothing was delivered and at least one device failed for a reason other
+    // than an expired subscription. Drop the claim so the webhook can retry.
+    if (sent === 0 && transient > 0) {
+      releaseNotify(table, record.id);
+      return res.status(503).json({ error: 'Push delivery failed', transient, pruned });
+    }
+
+    if (sent > 0 || pruned > 0) recordBurst();
+    return res.status(200).json({ ok: true, sent, pruned, table });
+  };
 }
+
+export default createAdminNotifyHandler();

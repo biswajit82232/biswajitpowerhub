@@ -44,7 +44,7 @@ export default defineConfig(({ mode }) => {
       open: true,
     },
     resolve: {
-      alias: { '@': path.resolve(__dirname, './src') },
+      alias: { '@': path.resolve(import.meta.dirname, './src') },
       dedupe: ['react', 'react-dom'],
     },
     build: {
