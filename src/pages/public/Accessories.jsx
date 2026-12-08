@@ -4,7 +4,6 @@ import { SEO } from '@/components/common/SEO';
 import { DealerPageHero } from '@/components/common/DealerPageHero';
 import { CatalogToolbar, CatalogSelect } from '@/components/catalog/CatalogToolbar';
 import { AccessoryCard } from '@/features/accessories/AccessoryCard';
-import { ScooterCardSkeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
 import Button from '@/components/ui/Button';
 import { useAsync } from '@/hooks/useAsync';
@@ -131,11 +130,17 @@ export default function Accessories() {
         </CatalogSelect>
       </CatalogToolbar>
 
-      <div className="container-px py-6 sm:py-8">
+      <div className="container-px py-3 sm:py-5">
         {loading ? (
-          <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <ScooterCardSkeleton key={i} />
+          <div aria-hidden="true" className="divide-y divide-line rounded-2xl border border-line bg-surface p-1">
+            {Array.from({ length: 5 }, (_, i) => (
+              <div key={i} className="flex min-h-16 items-center gap-3 px-2 py-2 sm:px-3">
+                <div className="size-12 shrink-0 rounded-lg bg-surface-alt sm:size-14" />
+                <div className="w-32 max-w-full space-y-2">
+                  <div className="h-3 rounded bg-surface-alt" />
+                  <div className="h-2 w-2/3 rounded bg-surface-alt" />
+                </div>
+              </div>
             ))}
           </div>
         ) : filtered.length === 0 ? (
@@ -150,11 +155,13 @@ export default function Accessories() {
             }
           />
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
-            {filtered.map((a, i) => (
-              <AccessoryCard key={a.id} accessory={a} index={i} />
+          <ul aria-label={t('acc.h1')} role="list" className="divide-y divide-line rounded-2xl border border-line bg-surface p-1">
+            {filtered.map((accessory) => (
+              <li key={accessory.id}>
+                <AccessoryCard accessory={accessory} />
+              </li>
             ))}
-          </div>
+          </ul>
         )}
       </div>
     </>

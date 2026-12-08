@@ -10,9 +10,8 @@ import { useSitePhotos } from '@/context/SitePhotosContext';
 import { breadcrumbList, postalAddressSchema, openingHoursSchema } from '@/lib/schemaHelpers';
 import { Breadcrumbs } from '@/components/common/Breadcrumbs';
 import { trackEvent, EVENT } from '@/lib/tracking';
+import { safeMapsEmbedUrl } from '@/lib/mapsEmbed';
 import { useMemo } from 'react';
-import { motion } from 'framer-motion';
-import { riseProps } from '@/lib/motion';
 import { useLocale } from '@/context/LocaleContext';
 
 const PERK_ICONS = [Wrench, ShieldCheck, BatteryCharging];
@@ -22,6 +21,8 @@ export default function About() {
   const { t } = useLocale();
   const { photos } = useSitePhotos();
   const aboutPhoto = photos?.about?.url || photos?.gallery?.[0]?.url || photos?.hero?.url || null;
+  const mapEmbed = safeMapsEmbedUrl(site.maps?.embed);
+  const mapLink = site.maps?.link || SITE.maps.link;
   const perks = site.perks?.length ? site.perks : [];
 
   const jsonLd = useMemo(
@@ -64,46 +65,49 @@ export default function About() {
         titleTemplate={false}
       />
 
-      <section className="relative isolate -mt-[var(--header-offset)] min-h-[70vh] overflow-hidden bg-[#071018] sm:min-h-[78vh]">
+      <section aria-labelledby="about-title" className="relative isolate overflow-hidden bg-[#071018] text-white">
         <SiteImage
           src={aboutPhoto}
           alt={
             photos?.about?.alt ||
             'Biswajit Power Hub team at Chunakhali showroom Berhampore Murshidabad'
           }
-          width={1600}
-          height={900}
+          width={1280}
+          height={640}
           loading="eager"
-          className="absolute inset-0 h-full w-full !aspect-auto bg-heading"
-          imgClassName="object-cover object-center"
+          preserveRatio
+          srcSetWidths={[480, 768, 1280]}
+          sizes="100vw"
+          className="aspect-[2/1] min-h-[140px] w-full lg:absolute lg:inset-0 lg:h-full lg:!aspect-auto lg:min-h-0"
+          imgClassName="!object-contain object-center lg:!object-cover"
           placeholderLabel="Team photo coming soon — meet us at the showroom"
         />
         <div
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-heading via-heading/60 to-heading/30"
-          aria-hidden
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 hidden lg:block lg:bg-[linear-gradient(90deg,rgba(7,16,24,.98)_0%,rgba(7,16,24,.94)_46%,rgba(7,16,24,.28)_100%)]"
         />
-        <div className="container-px relative flex flex-col justify-end pb-8 pt-24 sm:min-h-[78vh] sm:pb-16 sm:pt-28">
-          <Breadcrumbs
-            items={[{ name: t('crumb.home'), to: '/' }, { name: t('nav.about') }]}
-            className="mb-0 text-white/70 [&_a]:text-white/80 [&_a:hover]:text-white [&_[aria-current]]:text-white"
-          />
-          <Reveal>
-            <p className="mt-4 text-xs font-medium uppercase tracking-[0.22em] text-go">{t('about.eyebrow')}</p>
-            <motion.h1 className="mt-2 font-display text-3xl font-normal tracking-tight text-white sm:text-6xl" {...riseProps(0.08)}>
+        <div className="container-px relative pb-5 pt-3 sm:pb-7 sm:pt-4 lg:py-10">
+          <div className="max-w-xl">
+            <Breadcrumbs
+              items={[{ name: t('crumb.home'), to: '/' }, { name: t('nav.about') }]}
+              className="mb-2.5 text-white/75 [&_a]:text-white/85 [&_a:hover]:text-white [&_[aria-current]]:text-white"
+            />
+            <p className="text-xs font-medium uppercase tracking-[0.18em] text-[#c8ec82]">{t('about.eyebrow')}</p>
+            <h1 id="about-title" className="mt-1.5 font-display text-3xl font-normal leading-tight tracking-tight text-white sm:text-5xl">
               {t('about.h1')}
-            </motion.h1>
-            <p className="mt-3 max-w-xl text-base text-white/80">
+            </h1>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">
               {t('about.heroSub')}
             </p>
-            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium text-white">
+            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium text-white">
               <time dateTime="2025-11">{t('about.established')}</time>
               <span>{t('about.gstin')}: <bdi className="whitespace-nowrap font-mono">19AKFPH1283D1ZE</bdi></span>
             </div>
-          </Reveal>
+          </div>
         </div>
       </section>
 
-      <Section>
+      <Section tight>
         <div className="mx-auto max-w-3xl">
           <Reveal>
             <div className="space-y-10 text-base leading-relaxed text-body [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-normal [&_h2]:tracking-tight [&_h2]:text-ink">
@@ -173,24 +177,40 @@ export default function About() {
               })}
             </div>
 
-            <ul className="mt-10 space-y-3 border-t border-line pt-8 text-sm text-muted">
-              <li className="flex gap-3">
-                <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
-                <address className="not-italic">{site.address.full}</address>
-              </li>
-              <li className="flex gap-3">
-                <Phone className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
-                <a
-                  href={telUrl(undefined, site)}
-                  onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'about' })}
-                  className="font-medium text-heading transition hover:text-brand-600"
-                >
-                  {formatPhoneDisplay(site.phones[0])}
-                </a>
-              </li>
-            </ul>
+            <section aria-labelledby="about-location" className="mt-10 border-t border-line pt-7">
+              <h2 id="about-location" className="font-display text-2xl font-normal text-heading">{t('contact.findUs')}</h2>
+              <ul className="mt-3 space-y-3 text-sm text-muted">
+                <li className="flex gap-3">
+                  <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
+                  <address className="not-italic">{site.address.full}</address>
+                </li>
+                <li className="flex gap-3">
+                  <Phone className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
+                  <a
+                    href={telUrl(undefined, site)}
+                    onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'about' })}
+                    className="font-medium text-heading transition hover:text-brand-600"
+                  >
+                    {formatPhoneDisplay(site.phones[0])}
+                  </a>
+                </li>
+              </ul>
+              {mapEmbed && (
+                <iframe
+                  src={mapEmbed}
+                  title="Biswajit Power Hub location map — Chunakhali Bus Stand, Berhampore"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  className="mt-4 block h-48 w-full rounded-xl border border-line sm:h-64"
+                  allowFullScreen
+                />
+              )}
+              <a href={mapLink} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-brand-700 underline underline-offset-4">
+                {t('social.mapsCta')}
+              </a>
+            </section>
 
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-5 flex flex-wrap gap-3">
               <Button to="/scooters" variant="dealerPrimary" className="min-h-12">
                 {t('about.viewScooters')}
               </Button>

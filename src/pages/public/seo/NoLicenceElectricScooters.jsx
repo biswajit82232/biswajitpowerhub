@@ -7,7 +7,6 @@ import { SITE_URL } from '@/config/site';
 import { DEFAULT_HOURS_SUMMARY_SHORT } from '@/features/site/siteHours';
 import { useAsync } from '@/hooks/useAsync';
 import { getScooters } from '@/features/scooters/scooterService';
-import { SCOOTERS } from '@/data/scooters';
 import {
   BEST_FOR_BY_ID,
   buildSiteFaqs,
@@ -21,7 +20,7 @@ import { getVerifiedStartingPrice } from '@/lib/verifiedPricing';
 export default function NoLicenceElectricScooters() {
   const path = '/no-licence-electric-scooters-west-bengal';
   const { data: scooters } = useAsync(() => getScooters(), []);
-  const list = scooters?.length ? scooters : SCOOTERS;
+  const list = useMemo(() => scooters || [], [scooters]);
   const noLicence = useMemo(
     () => list.filter((s) => s.noLicence),
     [list],

@@ -19,7 +19,7 @@ import { useToast } from '@/components/ui/Toast';
 import { useAsync } from '@/hooks/useAsync';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { formatINR } from '@/lib/utils';
-import { getScooters } from '@/features/scooters/scooterService';
+import { getLegacyScooters } from '@/features/scooters/scooterService';
 import { getAccessories } from '@/features/accessories/accessoryService';
 import { STOCK_LABELS } from '@/data/scooters';
 import { VyaparItemEditor } from '@/features/vyapar/VyaparItemEditor';
@@ -60,7 +60,7 @@ export default function VyaparSync() {
     const [settings, items, scooters, accessories] = await Promise.all([
       getVyaparSettings(),
       getVyaparItems(),
-      getScooters(),
+      getLegacyScooters(),
       getAccessories(),
     ]);
     return { settings, items, scooters, accessories };

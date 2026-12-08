@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ArrowUpRight, Menu, Phone, X } from 'lucide-react';
+import { Bike, CalendarDays, Handshake, Images, Info, MapPin, Menu, MessageCircle, Phone, Tag, Wallet, Wrench, X } from 'lucide-react';
 import Button from '@/components/ui/Button';
-import { SITE, telUrl } from '@/config/site';
+import { SITE, telUrl, whatsappUrl } from '@/config/site';
 import { useSite } from '@/context/SiteSettingsContext';
 import { useLocale } from '@/context/LocaleContext';
 import { LanguageToggle } from '@/components/common/LanguageToggle';
@@ -19,13 +19,27 @@ const PILLS = [
 ];
 
 const MOBILE_LINKS = [
-  PILLS[0],
-  { to: '/offers', key: 'short.offers' },
-  PILLS[2],
-  PILLS[4],
-  PILLS[5],
-  PILLS[3],
+  { ...PILLS[0], icon: Bike },
+  { to: '/accessories', key: 'acc.h1', icon: Wrench },
+  { to: '/offers', key: 'short.offers', icon: Tag },
+  { ...PILLS[5], icon: Wallet },
+  { ...PILLS[4], icon: Wrench },
+  { to: '/wholesale', en: 'Wholesale', bn: 'পাইকারি', icon: Handshake },
+  { to: '/gallery', key: 'gallery.title', icon: Images },
+  { to: '/about', en: 'About Us', bn: 'আমাদের কথা', icon: Info },
 ];
+
+const MOBILE_ACTION_CLASS =
+  'flex min-h-11 min-w-0 items-center gap-2 rounded-xl border border-sky-200 bg-white px-2 py-2 text-sm font-semibold text-slate-900 hover:bg-sky-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 sm:px-3';
+
+function MobileAction({ icon: Icon, label, ...props }) {
+  return (
+    <a {...props} className={MOBILE_ACTION_CLASS}>
+      <Icon size={16} aria-hidden="true" className="shrink-0 text-sky-800" />
+      <span className="min-w-0 break-words">{label}</span>
+    </a>
+  );
+}
 
 /**
  * One solid top bar — brand left, links centre, call right.
@@ -36,6 +50,7 @@ export function Navbar() {
   const { t, locale } = useLocale();
   const [open, setOpen] = useState(false);
   const menuButton = useRef(null);
+  const mobileMenu = useRef(null);
   const bn = locale === 'bn';
   const location = useLocation();
 
@@ -47,14 +62,34 @@ export function Navbar() {
     if (!open) return undefined;
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const closeOnEscape = (event) => {
-      if (event.key !== 'Escape') return;
-      setOpen(false);
-      menuButton.current?.focus();
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const closeOnResize = () => {
+      if (desktop.matches) setOpen(false);
     };
-    window.addEventListener('keydown', closeOnEscape);
+    const handleKey = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setOpen(false);
+        menuButton.current?.focus();
+      }
+      if (event.key !== 'Tab') return;
+      const trigger = menuButton.current;
+      const items = mobileMenu.current?.querySelectorAll('a[href], button:not([disabled])');
+      if (!trigger || !items?.length) return;
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === trigger) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        trigger.focus();
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    desktop.addEventListener('change', closeOnResize);
     return () => {
-      window.removeEventListener('keydown', closeOnEscape);
+      window.removeEventListener('keydown', handleKey);
+      desktop.removeEventListener('change', closeOnResize);
       document.body.style.overflow = prev;
     };
   }, [open]);
@@ -127,41 +162,55 @@ export function Navbar() {
 
       <nav
         id="showroom-mobile-menu"
+        ref={mobileMenu}
         aria-label={bn ? 'মোবাইল নেভিগেশন' : 'Mobile navigation'}
         hidden={!open}
         className="mobile-menu-panel border-t border-sky-100 lg:hidden"
       >
-        <div className="container-px max-h-[calc(100dvh-4.5rem)] overflow-y-auto py-3 pb-4">
-          <div className="grid grid-cols-2 gap-2">
-            {MOBILE_LINKS.map((link) => (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                onClick={() => setOpen(false)}
-                className={({ isActive }) =>
-                  cn(
-                    'mobile-menu-link flex min-h-12 min-w-0 items-center justify-between gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold',
-                    isActive ? 'bg-sky-100 text-heading' : 'bg-white text-ink hover:bg-sky-50',
-                  )
-                }
-              >
-                <span className="hyphens-auto" style={{ overflowWrap: 'anywhere' }}>{t(link.key)}</span>
-                <ArrowUpRight size={14} aria-hidden="true" className="shrink-0 text-[#316a78]" />
-              </NavLink>
+        <div className="container-px max-h-[calc(100dvh-4rem-env(safe-area-inset-top))] overflow-y-auto overscroll-y-contain py-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <ul className="grid grid-cols-2 gap-2">
+            {MOBILE_LINKS.map(({ to, key, en, bn: bengali, icon: Icon }) => (
+              <li key={to} className="min-w-0">
+                <NavLink
+                  to={to}
+                  onClick={() => {
+                    setOpen(false);
+                    if (location.pathname === to) menuButton.current?.focus();
+                  }}
+                  className={({ isActive }) =>
+                    cn(
+                      'mobile-menu-link flex h-full min-h-12 min-w-0 items-center gap-2 rounded-xl px-2 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 sm:px-3',
+                      isActive ? 'bg-sky-100 text-heading' : 'bg-white text-ink hover:bg-sky-50',
+                    )
+                  }
+                >
+                  <Icon size={16} aria-hidden="true" className="shrink-0 text-sky-800" />
+                  <span className="min-w-0 break-words">{key ? t(key) : bn ? bengali : en}</span>
+                </NavLink>
+              </li>
             ))}
+          </ul>
+          <div className="mt-3 border-t border-sky-200 pt-3">
+            <p className="mb-2 text-xs font-semibold text-slate-700">
+              {bn ? 'শোরুমের সঙ্গে যোগাযোগ' : 'Showroom quick actions'}
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <MobileAction icon={Phone} label={t('cta.callShowroom')} href={telUrl(undefined, site)}
+                onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'mobile-menu' })} />
+              <MobileAction icon={MessageCircle} label={t('cta.whatsapp')} href={whatsappUrl(undefined, site)}
+                target="_blank" rel="noopener noreferrer"
+                onClick={() => trackEvent(EVENT.WHATSAPP_CLICK, { from: 'mobile-menu' })} />
+              <MobileAction icon={MapPin} label={bn ? 'দিকনির্দেশ' : 'Get Directions'} href={site.maps?.link || SITE.maps.link}
+                target="_blank" rel="noopener noreferrer"
+                onClick={() => trackEvent(EVENT.DIRECTIONS_CLICK, { from: 'mobile-menu' })} />
+              <Link to="/test-ride-berhampore" onClick={() => setOpen(false)} className={MOBILE_ACTION_CLASS}>
+                <CalendarDays size={16} aria-hidden="true" className="shrink-0 text-sky-800" />
+                <span className="min-w-0 break-words">{t('cta.testRide')}</span>
+              </Link>
+            </div>
           </div>
-          <div className="mt-3 flex items-center justify-between gap-3">
-            <LanguageToggle compact />
-            <Button
-              variant="dealerPrimary"
-              href={telUrl(undefined, site)}
-              target="_self"
-              icon={Phone}
-              className="flex-1"
-              onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'mobile-menu' })}
-            >
-              {t('cta.callUs')}
-            </Button>
+          <div className="mt-3 flex justify-end">
+            <LanguageToggle compact className="[&_button]:min-h-11 [&_button]:min-w-11" />
           </div>
         </div>
       </nav>

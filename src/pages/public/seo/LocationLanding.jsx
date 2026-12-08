@@ -6,7 +6,6 @@ import { breadcrumbList, faqPageSchema, postalAddressSchema } from '@/lib/schema
 import { SITE_URL, SITE } from '@/config/site';
 import { useAsync } from '@/hooks/useAsync';
 import { getScooters } from '@/features/scooters/scooterService';
-import { SCOOTERS } from '@/data/scooters';
 import { formatCatalogFromPrice } from '@/lib/catalogCopy';
 import { useSaleOffers } from '@/context/SaleOffersContext';
 import { SHOWROOM_PIN } from '@/config/businessFacts';
@@ -20,7 +19,7 @@ export default function LocationLanding({ location }) {
   const nearbyTowns = getNearbyLocations(location, 5);
   const { data: scooters } = useAsync(() => getScooters(), []);
   const { offers: saleOffers } = useSaleOffers();
-  const fromPrice = formatCatalogFromPrice(scooters?.length ? scooters : SCOOTERS, saleOffers);
+  const fromPrice = formatCatalogFromPrice(scooters || [], saleOffers);
   const seoDescription = fromPrice
     ? `${location.description.replace(/\.\s*$/, '')}. Starting from ${fromPrice}.`
     : location.description;
