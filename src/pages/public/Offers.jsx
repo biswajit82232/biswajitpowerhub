@@ -30,7 +30,7 @@ export default function Offers() {
         subtitle={t('off.sub')}
         breadcrumbs={[{ name: t('crumb.home'), to: '/' }, { name: t('footer.offers') }]}
       >
-        <div className="mt-6 max-w-md">
+        <div className="w-full">
           <ShowroomCtaRow from="offers-page" />
         </div>
       </DealerPageHero>

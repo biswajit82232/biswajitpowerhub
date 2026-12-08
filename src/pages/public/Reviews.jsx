@@ -61,7 +61,7 @@ export default function Reviews() {
         breadcrumbs={[{ name: t('crumb.home'), to: '/' }, { name: t('com.h1') }]}
       >
         {displayReviews.length > 0 ? (
-          <p className="mt-4 text-sm text-white/70">{t('com.stories', { n: displayReviews.length })}</p>
+          <p className="mt-4 text-sm text-body">{t('com.stories', { n: displayReviews.length })}</p>
         ) : null}
       </DealerPageHero>
 

@@ -33,20 +33,30 @@ export function HeroCarousel({ heroImageUrl, fromPrice, offers = [] }) {
           {site.tagline}
         </h1>
         <p className="showroom-hero-tagline">{t('home.h1')}</p>
-        {fromPrice ? (
-          <p className="showroom-hero-price">
-            {t('home.fromPrice', { price: fromPrice })}
-          </p>
-        ) : null}
-        <div className="showroom-hero-actions">
-          <Link to="/test-ride-berhampore" className="showroom-hero-primary">
-            {t('cta.bookRide')} <ArrowUpRight size={17} aria-hidden="true" />
-          </Link>
-          <Link to="/scooters" className="showroom-hero-secondary">
-            {t('home.ourModels')} <ArrowDownRight size={16} aria-hidden="true" />
-          </Link>
+        <div className="w-full min-w-0 text-center">
+          {fromPrice ? (
+            <p
+              className="mx-auto mt-4 grid w-full max-w-xs place-items-center gap-0.5 rounded-2xl border border-sky-200 bg-gradient-to-br from-white to-sky-50 px-3 pb-3 pt-2.5 text-center shadow-sm sm:mt-5 sm:px-4"
+              data-home-starting-price
+            >
+              <span className="text-xs font-semibold leading-snug text-sky-900 sm:text-sm">
+                {locale === 'bn' ? 'শুরুর দাম' : 'Starting from'}
+              </span>
+              <strong className="max-w-full break-words font-display text-[clamp(2.2rem,10.5vw,3.55rem)] font-extrabold leading-[1.1] tracking-tight text-sky-950 tabular-nums">
+                {fromPrice}
+              </strong>
+            </p>
+          ) : null}
+          <div className="showroom-hero-actions !justify-center">
+            <Link to="/test-ride-berhampore" className="showroom-hero-primary">
+              {t('cta.bookRide')} <ArrowUpRight size={17} aria-hidden="true" />
+            </Link>
+            <Link to="/scooters" className="showroom-hero-secondary">
+              {t('home.ourModels')} <ArrowDownRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+          <span className="showroom-hero-location">{site.address?.line || 'Chunakhali Bus Stand'} · Berhampore</span>
         </div>
-        <span className="showroom-hero-location">{site.address?.line || 'Chunakhali Bus Stand'} · Berhampore</span>
       </div>
 
       <div className={src ? "showroom-hero-media has-photo" : "showroom-hero-media"}>

@@ -73,7 +73,7 @@ export default function AreasWeServe() {
         }
         breadcrumbs={[{ name: t('crumb.home'), to: '/' }, { name: t('page.areas') }]}
       >
-        <div className="mt-6">
+        <div className="w-full">
           <ShowroomCtaRow from="areas-we-serve" />
         </div>
       </DealerPageHero>

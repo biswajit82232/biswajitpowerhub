@@ -29,7 +29,7 @@ export default function Wholesale() {
         subtitle={t('wholesale.subtitle')}
         breadcrumbs={[{ name: t('crumb.home'), to: '/' }, { name: t('footer.wholesale') }]}
       >
-        <div className="flex max-w-xl flex-wrap gap-2.5">
+        <div className="mx-auto flex max-w-xl flex-wrap justify-center gap-2.5">
           <a href={whatsappUrl(t('wholesale.message'), site)} target="_blank" rel="noopener noreferrer" className={`${cta} border-sky-200 bg-sky-100 text-slate-950 hover:bg-sky-200`}>
             <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{t('wholesale.whatsapp')}</span>

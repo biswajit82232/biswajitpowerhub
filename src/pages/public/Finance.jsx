@@ -47,7 +47,7 @@ export default function FinancePage() {
         subtitle={t('fin.sub')}
         breadcrumbs={[{ name: t('crumb.home'), to: '/' }, { name: t('nav.finance') }]}
       >
-          <div className="mt-6 max-w-md">
+          <div className="w-full">
             <ShowroomCtaRow from="finance-page" whatsappMessage={FINANCE_WA} />
           </div>
       </DealerPageHero>
