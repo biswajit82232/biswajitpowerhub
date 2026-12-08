@@ -13,6 +13,8 @@ test('harden review-photos migration closes anon uploads and admin-gates analyti
   assert.match(sql, /create policy "Admin upload review photos"/i);
   assert.match(sql, /raise exception 'not authorized'/i);
   assert.match(sql, /assert_review_photo_upload_rate/);
+  assert.match(sql, /pg_advisory_xact_lock\(872014351\)/);
+  assert.match(sql, /pg_advisory_xact_lock\(hashtext/);
   assert.match(sql, /global_cap := 12/);
   assert.match(sql, />= 12 then/);
 });

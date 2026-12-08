@@ -286,9 +286,14 @@ begin
     raise exception 'rate limited';
   end if;
 
+  -- Serialize count+insert so concurrent RPCs cannot all pass under the cap.
+  -- Fixed key for global quota; hash of ip for per-IP (always take global first).
+  perform pg_advisory_xact_lock(872014351);
+  perform pg_advisory_xact_lock(hashtext(trim(p_ip_hash)));
+
   select count(*) into recent_ip
   from public.review_photo_upload_log
-  where ip_hash = p_ip_hash
+  where ip_hash = trim(p_ip_hash)
     and created_at > now() - interval '10 minutes';
   if coalesce(recent_ip, 0) >= 4 then
     raise exception 'rate limited';
