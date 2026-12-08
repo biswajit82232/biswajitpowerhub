@@ -154,7 +154,7 @@ function buildScooterSeo(id, catalog, offers = []) {
   const short = (scooter.name || meta.name || 'Scooter').replace(/\s*Electric Scooter$/i, '');
   return {
     title: meta.title || `${short} Electric Scooter Berhampore — Price & Test Ride`,
-    description: `Buy ${short} at Biswajit Power Hub, Chunakhali, Berhampore.${price ? ` From ${price}.` : ''} Book test ride. Call 096355 05436.`,
+    description: `Buy ${short} at Biswajit Power Hub, Chunakhali, Berhampore.${price ? ` From ${price}.` : ''} Book test ride. Call the showroom.`,
     name: meta.name || `${short} Electric Scooter`,
     h1: meta.h1 || `${short} Electric Scooter in Berhampore — Price, Features & Test Ride`,
   };
@@ -212,11 +212,11 @@ function buildRoutes(catalog, offers = []) {
     path: '/',
     title: 'Best Electric Scooter Dealer Berhampore | Biswajit Power Hub',
     description:
-      `Biswajit Power Hub — best electric scooters in Berhampore, Murshidabad. No licence.${fromBit} Call 096355 05436 for test ride at Chunakhali.`,
+      `Biswajit Power Hub — best electric scooters in Berhampore, Murshidabad. No licence.${fromBit} Call the showroom for test ride at Chunakhali.`,
     h1: 'Biswajit Power Hub — Best Electric Scooter Dealer in Berhampore, Murshidabad',
     schema: 'local',
     crawlText:
-      `Best electric scooters in Berhampore at Biswajit Power Hub, Chunakhali Bus Stand, Murshidabad. Current models: ${modelNames} — no licence required on eligible units.${fromBit} Ask about free test rides, EMI, and compatible battery options. Call 096355 05436.`,
+      `Best electric scooters in Berhampore at Biswajit Power Hub, Chunakhali Bus Stand, Murshidabad. Current models: ${modelNames} — no licence required on eligible units.${fromBit} Ask about free test rides, EMI, and compatible battery options. Call the showroom.`,
   },
   {
     path: '/scooters',
@@ -252,7 +252,7 @@ function buildRoutes(catalog, offers = []) {
     path: '/best-electric-scooters-berhampore',
     title: 'Best Electric Scooters in Berhampore (2026) | Power Hub',
     description:
-      `Compare the best electric scooters in Berhampore${fromPrice ? ` from ${fromPrice}` : ''}. Live showroom prices. No licence. Test ride at Chunakhali. Call 096355 05436.`,
+      `Compare the best electric scooters in Berhampore${fromPrice ? ` from ${fromPrice}` : ''}. Live showroom prices. No licence. Test ride at Chunakhali. Call the showroom.`,
     h1: 'Best Electric Scooters in Berhampore (2026) — Top Models Compared',
     schema: 'crumbs',
     crawlText:
@@ -262,7 +262,7 @@ function buildRoutes(catalog, offers = []) {
     path: '/low-budget-electric-scooters-berhampore',
     title: `Low Budget Electric Scooters Berhampore${fromPrice ? ` | From ${fromPrice}` : ''}`,
     description:
-      `Affordable electric scooters in Berhampore${fromPrice ? ` from ${fromPrice}` : ''}. Low budget, no licence models. EMI available. Visit Biswajit Power Hub, Chunakhali. Call 096355 05436.`,
+      `Affordable electric scooters in Berhampore${fromPrice ? ` from ${fromPrice}` : ''}. Low budget, no licence models. EMI available. Visit Biswajit Power Hub, Chunakhali. Call the showroom.`,
     h1: `Low Budget Electric Scooters in Berhampore & Murshidabad${fromPrice ? ` — Starting ${fromPrice}` : ''}`,
     schema: 'crumbs',
     crawlText:
@@ -282,7 +282,7 @@ function buildRoutes(catalog, offers = []) {
     path: '/battery-upgrade-berhampore',
     title: 'Electric Scooter Battery Upgrade in Berhampore | Extra Range',
     description:
-      'Custom battery upgrades for electric scooters in Berhampore. Increase your range at Biswajit Power Hub, Chunakhali. Call 096355 05436.',
+      'Custom battery upgrades for electric scooters in Berhampore. Increase your range at Biswajit Power Hub, Chunakhali. Call the showroom.',
     h1: 'Electric Scooter Battery Upgrade in Berhampore — Extra Range',
     schema: 'crumbs',
     crawlText:
@@ -292,7 +292,7 @@ function buildRoutes(catalog, offers = []) {
     path: '/test-ride-berhampore',
     title: 'Free Test Ride Electric Scooter in Berhampore | Book Today',
     description:
-      'Free electric scooter test rides in Berhampore. No appointment needed at Biswajit Power Hub, Chunakhali. No licence models. Call 096355 05436.',
+      'Free electric scooter test rides in Berhampore. No appointment needed at Biswajit Power Hub, Chunakhali. No licence models. Call the showroom.',
     h1: 'Free Test Ride Electric Scooter in Berhampore — Book Today',
     schema: 'crumbs',
     crawlText:
@@ -302,27 +302,27 @@ function buildRoutes(catalog, offers = []) {
     path: '/electric-scooter-near-me-berhampore',
     title: 'Electric Scooter Near Me Berhampore | Biswajit Power Hub',
     description:
-      'Electric scooter near me in Berhampore? Visit Biswajit Power Hub at Chunakhali Bus Stand — no licence models, free test ride, EMI. Call 096355 05436.',
+      'Electric scooter near me in Berhampore? Visit Biswajit Power Hub at Chunakhali Bus Stand — no licence models, free test ride, EMI. Call the showroom.',
     h1: 'Electric Scooter Near Me in Berhampore — Local Dealer at Chunakhali',
     schema: 'near-me',
     crawlText:
-      'Looking for an electric scooter near me in Berhampore? Biswajit Power Hub is at Chunakhali Bus Stand, Nimtala. Free test rides, no licence on eligible models, EMI guidance. Call 096355 05436. Serving Murshidabad towns including Kandi, Jiaganj, Beldanga, Domkal and more.',
+      'Looking for an electric scooter near me in Berhampore? Biswajit Power Hub is at Chunakhali Bus Stand, Nimtala. Free test rides, no licence on eligible models, EMI guidance. Call the showroom. Serving Murshidabad towns including Kandi, Jiaganj, Beldanga, Domkal and more.',
   },
   {
     path: '/battery-scooty-berhampore',
     title: `Battery Scooty in Berhampore | E-Scooty${fromPrice ? ` From ${fromPrice}` : ''}`,
     description:
-      `Battery scooty / e-scooty showroom in Berhampore at Chunakhali Bus Stand${fromPrice ? ` — from ${fromPrice}` : ''}. No licence models, free test ride, EMI. Call 096355 05436.`,
+      `Battery scooty / e-scooty showroom in Berhampore at Chunakhali Bus Stand${fromPrice ? ` — from ${fromPrice}` : ''}. No licence models, free test ride, EMI. Call the showroom.`,
     h1: `Battery Scooty in Berhampore — Local E-Scooty Showroom at Chunakhali${fromPrice ? ` (From ${fromPrice})` : ''}`,
     schema: 'crumbs',
     crawlText:
-      `Searching battery scooty, e-scooty, or battery wali scooty near Berhampore? Compare ${modelNames} low-speed battery scooties at Biswajit Power Hub, Chunakhali Bus Stand.${fromBit} Call or WhatsApp to confirm your preferred model is available before coming for a free walk-in test ride. No licence on eligible models, EMI. Call 096355 05436. This is the buy-new page — battery upgrades for existing scooters are a separate service.`,
+      `Searching battery scooty, e-scooty, or battery wali scooty near Berhampore? Compare ${modelNames} low-speed battery scooties at Biswajit Power Hub, Chunakhali Bus Stand.${fromBit} Call or WhatsApp to confirm your preferred model is available before coming for a free walk-in test ride. No licence on eligible models, EMI. Call the showroom. This is the buy-new page — battery upgrades for existing scooters are a separate service.`,
   },
   {
     path: '/areas-we-serve',
     title: 'Areas We Serve in Murshidabad | Biswajit Power Hub',
     description:
-      'Biswajit Power Hub serves Berhampore, Cossimbazar, Lalbagh, Jiaganj, Kandi, Domkal, Lalgola and more. Visit Chunakhali showroom. Call 096355 05436.',
+      'Biswajit Power Hub serves Berhampore, Cossimbazar, Lalbagh, Jiaganj, Kandi, Domkal, Lalgola and more. Visit Chunakhali showroom. Call the showroom.',
     h1: 'Areas We Serve — Murshidabad',
     schema: 'areas',
     crawlText:
@@ -333,7 +333,7 @@ function buildRoutes(catalog, offers = []) {
     path: '/contact',
     title: 'Showroom Near Chunakhali, Berhampore | Biswajit Power Hub',
     description:
-      'Electric scooter showroom near Chunakhali Bus Stand, Berhampore. Serving Murshidabad towns — free test ride. Call 096355 05436 or WhatsApp us.',
+      'Electric scooter showroom near Chunakhali Bus Stand, Berhampore. Serving Murshidabad towns — free test ride. Call the showroom or WhatsApp us.',
     h1: 'Visit Our Showroom — Chunakhali, Berhampore | Biswajit Power Hub',
     schema: 'contact',
   },
@@ -454,7 +454,7 @@ function buildRoutes(catalog, offers = []) {
     schema: 'location',
     locationName: loc.name,
     locationFaqs: loc.faqs || [],
-    crawlText: `${loc.intro} ${loc.highlights.join(' ')} Showroom: Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad. Call 096355 05436.`,
+    crawlText: `${loc.intro} ${loc.highlights.join(' ')} Showroom: Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad. Call the showroom.`,
   })),
   {
     path: '/guides',
@@ -478,7 +478,7 @@ function buildRoutes(catalog, offers = []) {
     path: '/ad-landing',
     title: 'No Licence Electric Scooters in Berhampore — Test Ride Today',
     description:
-      'No licence electric scooters in Berhampore. Test ride at Biswajit Power Hub, Chunakhali. Call 096355 05436.',
+      'No licence electric scooters in Berhampore. Test ride at Biswajit Power Hub, Chunakhali. Call the showroom.',
     h1: 'No Licence Electric Scooters in Berhampore — Test Ride Today',
     schema: 'none',
     noindex: true,
@@ -715,7 +715,7 @@ async function buildNoindexCatalogRoutes(scooters) {
       title: `${name} | Biswajit Power Hub`,
       description:
         desc ||
-        `${name} spare parts and accessories at Biswajit Power Hub, Chunakhali, Berhampore. Call 096355 05436.`,
+        `${name} spare parts and accessories at Biswajit Power Hub, Chunakhali, Berhampore. Call the showroom.`,
       h1: name,
       schema: indexable ? 'crumbs' : 'none',
       noindex: !indexable,
@@ -793,7 +793,6 @@ function localBusinessSchema() {
     image: [`${BASE}/logo-512.png`, `${BASE}/og-image.png`],
     description:
       'Premium low-speed electric scooter dealer in Berhampore, West Bengal. No licence, no registration on eligible models.',
-    telephone: '+919635505436',
     priceRange: '₹₹',
     address: {
       '@type': 'PostalAddress',
@@ -874,7 +873,6 @@ function webPageAboutDealership({ name, url, description, areaServed }) {
       '@id': `${BASE}/#dealership`,
       name: 'Biswajit Power Hub',
       url: BASE,
-      telephone: '+919635505436',
       address: {
         '@type': 'PostalAddress',
         streetAddress: 'Chunakhali Bus Stand, Nimtala, Murshidabad',
@@ -1048,7 +1046,7 @@ function faqSchema(catalog = SCOOTERS, offers = []) {
         name: 'Do you provide EMI or financing?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Yes, EMI and financing options are available on all models. Contact us on WhatsApp at 096355 05436 or visit our showroom for details.',
+          text: 'Yes, EMI and financing options are available on all models. Contact us on WhatsApp or visit our showroom for details.',
         },
       },
       {
@@ -1088,7 +1086,7 @@ function schemasFor(route, enrichment = {}, reviews = [], saleOffers = []) {
       {
         question: 'Where is an electric scooter showroom near me in Berhampore?',
         answer:
-          `Biswajit Power Hub is at Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal ${SHOWROOM_PIN}. Search BISWAJIT POWER HUB on Google Maps or call 096355 05436.`,
+          `Biswajit Power Hub is at Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal ${SHOWROOM_PIN}. Search BISWAJIT POWER HUB on Google Maps or call the showroom.`,
       },
       {
         question: 'Do I need a licence for electric scooters near Berhampore?',
@@ -1207,7 +1205,7 @@ function pageH2s(catalog = SCOOTERS, offers = []) {
     },
     {
       h2: 'Frequently Asked Questions',
-      p: `Common questions cover licence rules for low-speed EVs in West Bengal, showroom prices${fromBit}, range per charge, free test rides in Berhampore, EMI financing, showroom location at Chunakhali, and spare parts plus battery upgrades. Call 096355 05436 for anything not listed here.`,
+      p: `Common questions cover licence rules for low-speed EVs in West Bengal, showroom prices${fromBit}, range per charge, free test rides in Berhampore, EMI financing, showroom location at Chunakhali, and spare parts plus battery upgrades. Call the showroom for anything not listed here.`,
     },
   ],
   '/best-electric-scooters-berhampore': [
@@ -1221,7 +1219,7 @@ function pageH2s(catalog = SCOOTERS, offers = []) {
     },
     {
       h2: 'Why Buy From Biswajit Power Hub?',
-      p: 'Unlike online-only sellers, we run a physical showroom at Chunakhali Bus Stand so you can check battery options, ask about battery upgrades, and leave with clear EMI numbers — not pressure selling. Customers across Berhampore and Murshidabad choose us for honest pricing, genuine spares, walk-in servicing, and plain-language explanations of Central Motor Vehicles rules for low-speed EVs. Ready to compare in person? Call 096355 05436 or visit any day, 9 AM to 8:30 PM.',
+      p: 'Unlike online-only sellers, we run a physical showroom at Chunakhali Bus Stand so you can check battery options, ask about battery upgrades, and leave with clear EMI numbers — not pressure selling. Customers across Berhampore and Murshidabad choose us for honest pricing, genuine spares, walk-in servicing, and plain-language explanations of Central Motor Vehicles rules for low-speed EVs. Ready to compare in person? Call the showroom or visit any day, 9 AM to 8:30 PM.',
     },
   ],
   '/low-budget-electric-scooters-berhampore': [
@@ -1235,7 +1233,7 @@ function pageH2s(catalog = SCOOTERS, offers = []) {
     },
     {
       h2: 'EMI Options Available',
-      p: 'Financing is available on all models — ask at the counter for current EMI slabs. Many Berhampore and Murshidabad families choose a low monthly payment while keeping cash free for accessories or a spare charger. Visit Open all days 9 AM–8:30 PM, or call 096355 05436 for today’s stock and EMI options. Free test rides — no appointment needed.',
+      p: 'Financing is available on all models — ask at the counter for current EMI slabs. Many Berhampore and Murshidabad families choose a low monthly payment while keeping cash free for accessories or a spare charger. Visit Open all days 9 AM–8:30 PM, or call the showroom for today’s stock and EMI options. Free test rides — no appointment needed.',
     },
   ],
   '/no-licence-electric-scooters-west-bengal': [
@@ -1251,7 +1249,7 @@ function pageH2s(catalog = SCOOTERS, offers = []) {
   '/battery-upgrade-berhampore': [
     {
       h2: "Increase Your Scooter's Range",
-      p: "Increase your scooter's range with a custom battery upgrade at Biswajit Power Hub in Berhampore. Many Murshidabad riders love their low-speed e-scooter but wish one charge covered Berhampore–Kandi or longer market days. A higher ampere-hour (AH) pack — or stepping up to Lithium Pro on eligible models — stretches kilometres between plugs. Range depends on model and pack — check live inventory or ask at the showroom. WhatsApp 096355 05436 with your scooter make and current AH for a quick estimate.",
+      p: "Increase your scooter's range with a custom battery upgrade at Biswajit Power Hub in Berhampore. Many Murshidabad riders love their low-speed e-scooter but wish one charge covered Berhampore–Kandi or longer market days. A higher ampere-hour (AH) pack — or stepping up to Lithium Pro on eligible models — stretches kilometres between plugs. Range depends on model and pack — check live inventory or ask at the showroom. WhatsApp the showroom with your scooter make and current AH for a quick estimate.",
     },
     {
       h2: 'Battery Upgrade Process',
@@ -1261,7 +1259,7 @@ function pageH2s(catalog = SCOOTERS, offers = []) {
   '/test-ride-berhampore': [
     {
       h2: 'How to Book a Free Test Ride',
-      p: `How to book a free test ride in Berhampore: walk into Biswajit Power Hub at Chunakhali Bus Stand any day between 9:00 AM and 8:30 PM. No appointment is required for our low-speed models. To try ${modelNames}, call or WhatsApp 096355 05436 to confirm your preferred model is available before coming. A driving licence is not required for our low-speed models. Ask about genuine spare parts and battery upgrades after the ride.`,
+      p: `How to book a free test ride in Berhampore: walk into Biswajit Power Hub at Chunakhali Bus Stand any day between 9:00 AM and 8:30 PM. No appointment is required for our low-speed models. To try ${modelNames}, call or WhatsApp the showroom to confirm your preferred model is available before coming. A driving licence is not required for our low-speed models. Ask about genuine spare parts and battery upgrades after the ride.`,
     },
     {
       h2: 'What to Expect at Our Showroom',
@@ -1271,7 +1269,7 @@ function pageH2s(catalog = SCOOTERS, offers = []) {
   '/community': [
     {
       h2: 'What Our Community Says',
-      p: 'Real stories from riders across Berhampore and Murshidabad who chose Activa, Zoom, Single Light, or Double Light at our Chunakhali showroom — no licence models, honest pricing, and walk-in support. Customers praise free test rides, clear EMI guidance, battery upgrade options, and the convenience of a showroom right at Chunakhali Bus Stand. Visit Open all days 9 AM–8:30 PM or call 096355 05436 to experience the same service that earned these testimonials across Murshidabad.',
+      p: 'Real stories from riders across Berhampore and Murshidabad who chose Activa, Zoom, Single Light, or Double Light at our Chunakhali showroom — no licence models, honest pricing, and walk-in support. Customers praise free test rides, clear EMI guidance, battery upgrade options, and the convenience of a showroom right at Chunakhali Bus Stand. Visit Open all days 9 AM–8:30 PM or call the showroom to experience the same service that earned these testimonials across Murshidabad.',
     },
     {
       h2: 'Join Our Community',
@@ -1301,7 +1299,7 @@ function pageH2s(catalog = SCOOTERS, offers = []) {
     },
     {
       h2: 'Contact Information',
-      p: 'Phone +91 96355 05436 · WhatsApp chat available · Hours Open all days 9:00 AM – 8:30 PM. Reach us from anywhere in Murshidabad district — we are right at the bus stand.',
+      p: 'Call or WhatsApp the showroom · Hours Open all days 9:00 AM – 8:30 PM. Reach us from anywhere in Murshidabad district — we are right at the bus stand.',
     },
   ],
   '/scooters': [
@@ -1311,7 +1309,7 @@ function pageH2s(catalog = SCOOTERS, offers = []) {
     },
     {
       h2: `Compare Prices${fromPrice ? ` Starting ${fromPrice}` : ''}`,
-      p: `${pricesPhrase ? `Current model prices: ${pricesPhrase}.` : 'Ask our team for current model and battery-pack pricing.'} Visit our showroom Open all days 9 AM–8:30 PM or call 096355 05436 for today’s stock and colours across Murshidabad.`,
+      p: `${pricesPhrase ? `Current model prices: ${pricesPhrase}.` : 'Ask our team for current model and battery-pack pricing.'} Visit our showroom Open all days 9 AM–8:30 PM or call the showroom for today’s stock and colours across Murshidabad.`,
     },
   ],
   };
@@ -1343,7 +1341,7 @@ function sectionsHtml(route) {
         h2: 'Biswajit Power Hub — Berhampore & Murshidabad',
         p:
           route.crawlText ||
-          'Visit Biswajit Power Hub at Chunakhali Bus Stand, Berhampore, Murshidabad for low-speed no-licence electric scooters, EMI, battery upgrades, and free test rides. Call 096355 05436. Open all days 9 AM–8:30 PM.',
+          'Visit Biswajit Power Hub at Chunakhali Bus Stand, Berhampore, Murshidabad for low-speed no-licence electric scooters, EMI, battery upgrades, and free test rides. Call the showroom. Open all days 9 AM–8:30 PM.',
       },
       {
         h2: 'Visit Our Showroom',
@@ -1387,8 +1385,7 @@ function crawlableBody(route, heroUrl = null) {
 <div id="seo-static">
 ${homeLcp}
 <nav aria-label="Showroom CTAs" style="display:flex;flex-wrap:wrap;gap:0.5rem;padding:0.75rem 1rem;background:#fff;border-bottom:1px solid #E5E7EE;">
-  <a href="tel:+919635505436" style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0.75rem 1.25rem;background:#DE0039;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;">Call: 096355 05436</a>
-  <a href="https://wa.me/919635505436" style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0.75rem 1.25rem;background:#0d8043;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;">WhatsApp</a>
+  <a href="/api/showroom-contact" style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0.75rem 1.25rem;background:#DE0039;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;">Call or WhatsApp the showroom</a>
   <a href="${MAPS_URL}" style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0.75rem 1rem;color:#00368F;font-weight:700;text-decoration:none;">Get Directions</a>
 </nav>
 <main data-seo-prerender="true" style="font-family:Inter,Montserrat,system-ui,sans-serif;max-width:800px;min-height:100vh;box-sizing:border-box;margin:0 auto;padding:20px 16px 48px;line-height:1.6;color:#212121;">
@@ -1416,8 +1413,7 @@ ${homeLcp}
         Berhampore, Murshidabad<br />
         West Bengal — ${SHOWROOM_PIN}
       </address>
-      <p style="margin:0.5rem 0;">Phone: <a href="tel:+919635505436" style="color:#fff;">+91 96355 05436</a></p>
-      <p style="margin:0.5rem 0;">WhatsApp: <a href="https://wa.me/919635505436" style="color:#fff;">Chat on WhatsApp</a></p>
+      <p style="margin:0.5rem 0;"><a href="/api/showroom-contact" style="color:#fff;">Current call and WhatsApp options</a></p>
       <p style="margin:0.5rem 0;color:rgba(255,255,255,0.65);">Hours: Open all days 9:00 AM – 8:30 PM</p>
       <p style="margin:0.75rem 0;"><a href="${MAPS_URL}" style="display:inline-flex;min-height:48px;align-items:center;padding:0.75rem 1.25rem;background:#81C032;color:#142006;font-weight:700;text-decoration:none;border-radius:999px;">Get Directions</a></p>
     </div>
@@ -1584,7 +1580,7 @@ const notFoundRoute = {
   schema: 'none',
   noindex: true,
   crawlText:
-    'Page not found. Browse electric scooters at Biswajit Power Hub, Chunakhali Bus Stand, Berhampore, or contact the showroom on 096355 05436.',
+    'Page not found. Browse electric scooters at Biswajit Power Hub, Chunakhali Bus Stand, Berhampore, or contact the showroom.',
 };
 writeFileSync(join(DIST, '404.html'), injectMeta(shell, notFoundRoute, { heroUrl: null }), 'utf8');
 console.log('[fallback-prerender] wrote /404.html');

@@ -32,7 +32,7 @@ export default function BatteryUpgrade() {
   return (
     <SeoLandingLayout
       title="Electric Scooter Battery Upgrade in Berhampore | Extra Range"
-      description="Custom battery upgrades for electric scooters in Berhampore. Increase your range at Biswajit Power Hub, Chunakhali. Call 096355 05436."
+      description="Custom battery upgrades for electric scooters in Berhampore. Increase your range at Biswajit Power Hub, Chunakhali. Call the showroom."
       path={path}
       h1="Electric Scooter Battery Upgrade in Berhampore — Extra Range"
       intro="Need more kilometres per charge? Biswajit Power Hub offers custom higher-AH battery upgrades and genuine spare batteries for electric scooters in Berhampore and Murshidabad."
@@ -50,7 +50,7 @@ export default function BatteryUpgrade() {
       <p>
         Typical stock range on our models sits around 60–80 km depending on load, road, and riding style.
         After an upgrade, customers often report noticeably longer daily usefulness for school, shop, and
-        office routes across Murshidabad. WhatsApp 096355 05436 with your scooter make and current AH for
+        office routes across Murshidabad. WhatsApp the showroom with your scooter make and current AH for
         a quick estimate, or walk into Chunakhali Bus Stand for an on-the-spot assessment.
       </p>
       <ul>

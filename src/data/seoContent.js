@@ -41,9 +41,9 @@ export const SITE_FAQS = [
     question: 'Do you provide EMI or financing?',
     bnQuestion: 'EMI বা ফিনান্স আছে?',
     answer:
-      'Yes, EMI and financing options are available on all models. Contact us on WhatsApp at 096355 05436 or visit our showroom for details.',
+      'Yes, EMI and financing options are available on all models. Contact us on WhatsApp or visit our showroom for details.',
     bnAnswer:
-      'হ্যাঁ, সব মডেলে EMI ও ফিনান্স আছে। হোয়াটসঅ্যাপে 096355 05436-এ যোগাযোগ করুন বা শোরুমে আসুন।',
+      'হ্যাঁ, সব মডেলে EMI ও ফিনান্স আছে। শোরুমে হোয়াটসঅ্যাপ করুন বা শোরুমে আসুন।',
   },
   {
     question: 'Where is your showroom located?',

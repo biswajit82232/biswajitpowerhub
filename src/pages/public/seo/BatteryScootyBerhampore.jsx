@@ -1,3 +1,4 @@
+import { useSite } from '@/context/SiteSettingsContext';
 import { Link } from 'react-router-dom';
 import { useMemo } from 'react';
 import { SeoLandingLayout } from '@/components/seo/SeoLandingLayout';
@@ -14,9 +15,9 @@ const path = '/battery-scooty-berhampore';
 const BATTERY_SCOOTY_FAQS = [
   {
     question: 'Where can I buy a battery scooty in Berhampore?',
-    answer: `${SITE.name} at ${GBP_NAP.address} is a walk-in battery scooty / e-scooty showroom. Call ${GBP_NAP.phoneDisplay} or search BISWAJIT POWER HUB on Google Maps.`,
+    answer: `${SITE.name} at ${GBP_NAP.address} is a walk-in battery scooty / e-scooty showroom. Call the showroom or search BISWAJIT POWER HUB on Google Maps.`,
     bnQuestion: 'বহরমপুরে ব্যাটারি স্কুটি কোথায় পাওয়া যায়?',
-    bnAnswer: `${SITE.name}, ${GBP_NAP.address} — ওয়াক-ইন ব্যাটারি স্কুটি শোরুম। কল ${GBP_NAP.phoneDisplay} অথবা গুগল ম্যাপে BISWAJIT POWER HUB খুঁজুন।`,
+    bnAnswer: `${SITE.name}, ${GBP_NAP.address} — ওয়াক-ইন ব্যাটারি স্কুটি শোরুম। শোরুমে ফোন করুন অথবা গুগল ম্যাপে BISWAJIT POWER HUB খুঁজুন।`,
   },
   {
     question: 'Is a battery scooty the same as an electric scooter?',
@@ -45,6 +46,7 @@ const BATTERY_SCOOTY_FAQS = [
 ];
 
 export default function BatteryScootyBerhampore() {
+  const { site, settingsVerified } = useSite();
   const priority = getPriorityLocations();
   const { data: scooters } = useAsync(() => getScooters(), []);
   const { offers: saleOffers } = useSaleOffers();
@@ -68,8 +70,8 @@ export default function BatteryScootyBerhampore() {
           '@type': 'LocalBusiness',
           '@id': `${SITE_URL}/#dealership`,
           name: SITE.name,
-          telephone: `+91${SITE.phones[0]}`,
           image: `${SITE_URL}/logo-512.png`,
+          ...(settingsVerified && site.phones?.[0] ? { telephone: `+91${site.phones[0]}` } : {}),
           address: postalAddressSchema(SITE.address),
           geo: {
             '@type': 'GeoCoordinates',
@@ -81,13 +83,13 @@ export default function BatteryScootyBerhampore() {
         },
       },
     ],
-    [],
+    [settingsVerified, site.phones],
   );
 
   return (
     <SeoLandingLayout
       title={`Battery Scooty in Berhampore | E-Scooty${fromPrice ? ` From ${fromPrice}` : ''}`}
-      description={`Battery scooty / e-scooty showroom in Berhampore at Chunakhali Bus Stand${fromPrice ? ` — from ${fromPrice}` : ''}. No licence models, free test ride, EMI. Call 096355 05436.`}
+      description={`Battery scooty / e-scooty showroom in Berhampore at Chunakhali Bus Stand${fromPrice ? ` — from ${fromPrice}` : ''}. No licence models, free test ride, EMI. Call the showroom.`}
       path={path}
       h1={`Battery Scooty in Berhampore — Local E-Scooty Showroom at Chunakhali${fromPrice ? ` (From ${fromPrice})` : ''}`}
       intro="Searching battery scooty, e-scooty, or battery wali scooty near Berhampore? This page is for that local search — a real walk-in showroom at Chunakhali Bus Stand, not an online-only listing."
@@ -105,7 +107,7 @@ export default function BatteryScootyBerhampore() {
       </p>
       <ul>
         <li>Showroom: {GBP_NAP.address}</li>
-        <li>Phone / WhatsApp: {GBP_NAP.phoneDisplay}</li>
+        <li><a href="/api/showroom-contact" className="underline underline-offset-2">Current phone and WhatsApp options</a></li>
         <li>Hours: {GBP_NAP.hoursSummary}</li>
         {fromPrice ? <li>Starting price today: {fromPrice} (confirm at the counter)</li> : null}
       </ul>

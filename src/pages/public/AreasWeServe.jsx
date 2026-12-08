@@ -1,3 +1,4 @@
+import { useSite } from '@/context/SiteSettingsContext';
 import { Link } from 'react-router-dom';
 import { useMemo } from 'react';
 import { MapPin } from 'lucide-react';
@@ -12,6 +13,7 @@ import { useLocale } from '@/context/LocaleContext';
 const path = '/areas-we-serve';
 
 export default function AreasWeServe() {
+  const { site, settingsVerified } = useSite();
   const { t } = useLocale();
   const jsonLd = useMemo(
     () => [
@@ -30,7 +32,7 @@ export default function AreasWeServe() {
           '@type': 'LocalBusiness',
           '@id': `${SITE_URL}/#dealership`,
           name: SITE.name,
-          telephone: `+91${SITE.phones[0]}`,
+          ...(settingsVerified && site.phones?.[0] ? { telephone: `+91${site.phones[0]}` } : {}),
           address: postalAddressSchema(SITE.address),
           areaServed: SERVICE_LOCATIONS.map((l) => ({
             '@type': 'City',
@@ -45,14 +47,14 @@ export default function AreasWeServe() {
         })),
       },
     ],
-    [],
+    [settingsVerified, site.phones],
   );
 
   return (
     <>
       <SEO
         title="Areas We Serve in Murshidabad | Biswajit Power Hub"
-        description="Biswajit Power Hub serves Berhampore, Cossimbazar, Lalbagh, Jiaganj, Kandi, Domkal, Lalgola and more. Visit Chunakhali showroom. Call 096355 05436."
+        description="Biswajit Power Hub serves Berhampore, Cossimbazar, Lalbagh, Jiaganj, Kandi, Domkal, Lalgola and more. Visit Chunakhali showroom. Call the showroom."
         path={path}
         jsonLd={jsonLd}
         titleTemplate={false}

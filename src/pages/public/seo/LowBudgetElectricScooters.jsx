@@ -48,7 +48,7 @@ export default function LowBudgetElectricScooters() {
   return (
     <SeoLandingLayout
       title={`Low Budget Electric Scooters Berhampore${fromPrice ? ` | From ${fromPrice}` : ''}`}
-      description={`Affordable electric scooters in Berhampore${fromPrice ? ` from ${fromPrice}` : ''}. Live showroom prices, no licence models, EMI. Visit Biswajit Power Hub, Chunakhali. Call 096355 05436.`}
+      description={`Affordable electric scooters in Berhampore${fromPrice ? ` from ${fromPrice}` : ''}. Live showroom prices, no licence models, EMI. Visit Biswajit Power Hub, Chunakhali. Call the showroom.`}
       path={path}
       h1={`Low Budget Electric Scooters in Berhampore & Murshidabad${fromPrice ? ` — Starting ${fromPrice}` : ''}`}
       intro={`Need a cheap electric scooter in Berhampore without compromising safety or showroom support? Biswajit Power Hub stocks low-budget, no-licence models${fromPrice ? ` starting at ${fromPrice}` : ''} — with EMI options. Prices below follow live inventory.`}
@@ -114,7 +114,7 @@ export default function LowBudgetElectricScooters() {
       <h2>EMI Options Available</h2>
       <p>
         Financing is available on all models — ask at the counter for current EMI slabs. Visit Biswajit
-        Power Hub in Berhampore ({DEFAULT_HOURS_SUMMARY_SHORT}), or call 096355 05436. Free{' '}
+        Power Hub in Berhampore ({DEFAULT_HOURS_SUMMARY_SHORT}), or call the showroom. Free{' '}
         <Link to="/test-ride-berhampore">test rides</Link> — no appointment needed.
       </p>
       <p className="text-xs text-muted">

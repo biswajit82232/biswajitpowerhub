@@ -28,7 +28,7 @@ function buildLocation({
     title: title || `Electric Scooters in ${label} | Biswajit Power Hub`,
     description:
       description ||
-      `Buy electric scooters near ${label}, Murshidabad. No licence models at current showroom prices. Free test ride at Biswajit Power Hub, Chunakhali, Berhampore. Call 096355 05436.`,
+      `Buy electric scooters near ${label}, Murshidabad. No licence models at current showroom prices. Free test ride at Biswajit Power Hub, Chunakhali, Berhampore. Call the showroom.`,
     h1: h1 || `Electric Scooters for ${label} — Showroom in Berhampore`,
     intro:
       intro ||
@@ -41,7 +41,7 @@ function buildLocation({
     faqs: faqs || [
       {
         question: `Do you serve customers from ${name}?`,
-        answer: `Yes — visit our showroom at Chunakhali Bus Stand, Berhampore for purchase, paperwork guidance, and handover. Call 096355 05436 to confirm stock before you travel from ${name}.`,
+        answer: `Yes — visit our showroom at Chunakhali Bus Stand, Berhampore for purchase, paperwork guidance, and handover. Call the showroom to confirm stock before you travel from ${name}.`,
       },
       {
         question: `Which scooter suits ${name} daily rides?`,
@@ -65,7 +65,7 @@ export const SERVICE_LOCATIONS = [
     name: 'Berhampore',
     title: 'Electric Scooters in Berhampore | Biswajit Power Hub',
     description:
-      'Buy electric scooters in Berhampore at Biswajit Power Hub, Chunakhali Bus Stand — no licence models, showroom prices, free test ride, EMI. Call 096355 05436.',
+      'Buy electric scooters in Berhampore at Biswajit Power Hub, Chunakhali Bus Stand — no licence models, showroom prices, free test ride, EMI. Call the showroom.',
     h1: 'Electric Scooters in Berhampore — Chunakhali Showroom',
     intro:
       'Biswajit Power Hub is the Berhampore electric scooter showroom at Chunakhali Bus Stand, Nimtala — Activa, Zoom, Single Light, and Double Light with free test rides, EMI, and walk-in service. For “near me” searches, also see our dedicated near-me hub.',
@@ -77,7 +77,7 @@ export const SERVICE_LOCATIONS = [
       {
         question: 'Where is the electric scooter showroom near me in Berhampore?',
         answer:
-          `Biswajit Power Hub is at Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad ${SHOWROOM_PIN}. Search BISWAJIT POWER HUB on Google Maps or call 096355 05436.`,
+          `Biswajit Power Hub is at Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad ${SHOWROOM_PIN}. Search BISWAJIT POWER HUB on Google Maps or call the showroom.`,
       },
       {
         question: 'Do I need a licence for your scooters in Berhampore?',
@@ -87,7 +87,7 @@ export const SERVICE_LOCATIONS = [
       {
         question: 'Can I get EMI and a free test ride today?',
         answer:
-          'Yes — free supervised test rides during showroom hours, and EMI guidance with transparent slabs. Call or WhatsApp 096355 05436 before you visit if you want a colour reserved.',
+          'Yes — free supervised test rides during showroom hours, and EMI guidance with transparent slabs. Call or WhatsApp the showroom before you visit if you want a colour reserved.',
       },
     ],
     highlights: [
@@ -101,7 +101,7 @@ export const SERVICE_LOCATIONS = [
     slug: 'cossimbazar',
     name: 'Cossimbazar',
     description:
-      'Electric scooters near Cossimbazar. No licence models, free test ride at Biswajit Power Hub, Chunakhali Berhampore. Call 096355 05436.',
+      'Electric scooters near Cossimbazar. No licence models, free test ride at Biswajit Power Hub, Chunakhali Berhampore. Call the showroom.',
     distanceHint: 'Short ride from Cossimbazar to Chunakhali Bus Stand, Berhampore',
     nearby: ['berhampore', 'chaltia-gora-bazar', 'lalbagh', 'daulatabad'],
     intro:
@@ -112,7 +112,7 @@ export const SERVICE_LOCATIONS = [
       {
         question: 'How far is Biswajit Power Hub from Cossimbazar?',
         answer:
-          'Usually under 15 minutes to Chunakhali Bus Stand, Nimtala, Berhampore via the main Berhampore road. Search BISWAJIT POWER HUB on Maps or call 096355 05436 for the quickest route from your lane.',
+          'Usually under 15 minutes to Chunakhali Bus Stand, Nimtala, Berhampore via the main Berhampore road. Search BISWAJIT POWER HUB on Maps or call the showroom for the quickest route from your lane.',
       },
       {
         question: 'Can Cossimbazar buyers get same-day test rides?',
@@ -133,7 +133,7 @@ export const SERVICE_LOCATIONS = [
     titleName: 'Murshidabad / Lalbagh',
     title: 'Electric Scooters in Lalbagh | Biswajit Power Hub',
     description:
-      'Electric scooters for Murshidabad town & Lalbagh riders. No licence models, free test ride at Biswajit Power Hub, Chunakhali Berhampore. Call 096355 05436.',
+      'Electric scooters for Murshidabad town & Lalbagh riders. No licence models, free test ride at Biswajit Power Hub, Chunakhali Berhampore. Call the showroom.',
     h1: 'Electric Scooters for Murshidabad (Lalbagh) — Visit Berhampore',
     intro:
       'Commuters around Murshidabad town and Lalbagh choose Biswajit Power Hub for Zoom and Activa daily rides, honest on-road pricing, and after-sales support you can walk into at Chunakhali.',
@@ -165,12 +165,12 @@ export const SERVICE_LOCATIONS = [
     name: 'Jiaganj',
     title: 'Electric Scooters in Jiaganj | Dealer Near Azimganj',
     description:
-      'Electric scooters for Jiaganj riders. No licence EVs from Biswajit Power Hub, Berhampore. Test ride at Chunakhali. Call 096355 05436.',
+      'Electric scooters for Jiaganj riders. No licence EVs from Biswajit Power Hub, Berhampore. Test ride at Chunakhali. Call the showroom.',
     h1: 'Electric Scooters for Jiaganj — Visit Berhampore Showroom',
     intro:
       'Looking for an electric scooter dealer serving Jiaganj? Compare Activa, Zoom, Single Light, and Double Light at Biswajit Power Hub in Chunakhali, Berhampore. Call or WhatsApp to confirm your preferred model is available before coming for a free test ride, and ask about EMI.',
     localNote:
-      'Jiaganj customers often travel with family to compare colours and battery options in one visit — call or WhatsApp 096355 05436 ahead to confirm your preferred model is available before travelling from the Azimganj corridor.',
+      'Jiaganj customers often travel with family to compare colours and battery options in one visit — call or WhatsApp the showroom ahead to confirm your preferred model is available before travelling from the Azimganj corridor.',
     distanceHint: 'Convenient for Jiaganj families travelling to Berhampore',
     nearby: ['azimganj', 'lalbagh', 'berhampore', 'bhagawangola', 'lalgola'],
     faqs: [
@@ -189,14 +189,14 @@ export const SERVICE_LOCATIONS = [
       'Trusted by riders across north Murshidabad',
       'Genuine spare parts & walk-in servicing',
       'Free supervised test rides — no appointment needed',
-      'WhatsApp 096355 05436 for stock before you travel',
+      'WhatsApp the showroom for stock before you travel',
     ],
   }),
   buildLocation({
     slug: 'azimganj',
     name: 'Azimganj',
     description:
-      'Electric scooters for Azimganj riders. No licence EVs at Biswajit Power Hub, Berhampore. Free test ride at Chunakhali. Call 096355 05436.',
+      'Electric scooters for Azimganj riders. No licence EVs at Biswajit Power Hub, Berhampore. Free test ride at Chunakhali. Call the showroom.',
     distanceHint: 'Convenient for Azimganj riders travelling via Jiaganj to Berhampore',
     nearby: ['jiaganj', 'lalbagh', 'berhampore', 'lalgola', 'bhagawangola'],
     intro:
@@ -207,7 +207,7 @@ export const SERVICE_LOCATIONS = [
       {
         question: 'Do you serve Azimganj customers?',
         answer:
-          'Yes. Plan a visit to Chunakhali Bus Stand, Berhampore — many Azimganj and Jiaganj families buy and service here. Call 096355 05436 before you travel.',
+          'Yes. Plan a visit to Chunakhali Bus Stand, Berhampore — many Azimganj and Jiaganj families buy and service here. Call the showroom before you travel.',
       },
       {
         question: 'Are battery upgrades available for Azimganj routes?',
@@ -226,7 +226,7 @@ export const SERVICE_LOCATIONS = [
     slug: 'raninagar',
     name: 'Raninagar',
     description:
-      'Electric scooters for Raninagar. No licence models at Biswajit Power Hub, Berhampore. Free test ride at Chunakhali. Call 096355 05436.',
+      'Electric scooters for Raninagar. No licence models at Biswajit Power Hub, Berhampore. Free test ride at Chunakhali. Call the showroom.',
     distanceHint: 'Serving Raninagar riders who prefer a verified Berhampore showroom',
     nearby: ['domkal', 'berhampore', 'beldanga', 'hariharpara', 'lalbagh'],
     intro:
@@ -237,7 +237,7 @@ export const SERVICE_LOCATIONS = [
       {
         question: 'Is it worth travelling from Raninagar to Berhampore?',
         answer:
-          'Yes if you want a physical test ride, transparent pricing, and after-sales at one place. Call 096355 05436 to confirm stock so the trip from Raninagar is worthwhile.',
+          'Yes if you want a physical test ride, transparent pricing, and after-sales at one place. Call the showroom to confirm stock so the trip from Raninagar is worthwhile.',
       },
       {
         question: 'What is a good starter scooter for Raninagar?',
@@ -257,7 +257,7 @@ export const SERVICE_LOCATIONS = [
     name: 'Beldanga',
     title: 'Electric Scooters in Beldanga | Biswajit Power Hub',
     description:
-      'Electric scooters near Beldanga, Murshidabad. Low-speed no-licence models at Biswajit Power Hub, Berhampore. Live showroom prices. Call 096355 05436.',
+      'Electric scooters near Beldanga, Murshidabad. Low-speed no-licence models at Biswajit Power Hub, Berhampore. Live showroom prices. Call the showroom.',
     h1: 'Electric Scooters for Beldanga — Low-Speed EVs from Berhampore',
     intro:
       'Beldanga riders switching from petrol visit Biswajit Power Hub for affordable electric scooters, home charging savings, and a real showroom experience at Chunakhali Bus Stand, Berhampore.',
@@ -288,7 +288,7 @@ export const SERVICE_LOCATIONS = [
     slug: 'nabagram',
     name: 'Nabagram',
     description:
-      'Electric scooters for Nabagram. No licence models at Biswajit Power Hub, Berhampore. Free test ride at Chunakhali. Call 096355 05436.',
+      'Electric scooters for Nabagram. No licence models at Biswajit Power Hub, Berhampore. Free test ride at Chunakhali. Call the showroom.',
     distanceHint: 'Easy road access from Nabagram to Chunakhali, Berhampore',
     nearby: ['berhampore', 'beldanga', 'kandi', 'hariharpara', 'daulatabad'],
     intro:
@@ -318,7 +318,7 @@ export const SERVICE_LOCATIONS = [
     slug: 'hariharpara',
     name: 'Hariharpara',
     description:
-      'Electric scooters near Hariharpara. No licence models at Biswajit Power Hub, Berhampore. Free test ride at Chunakhali. Call 096355 05436.',
+      'Electric scooters near Hariharpara. No licence models at Biswajit Power Hub, Berhampore. Free test ride at Chunakhali. Call the showroom.',
     distanceHint: 'Serving Hariharpara customers travelling to Berhampore for purchase & service',
     nearby: ['beldanga', 'berhampore', 'domkal', 'raninagar', 'nabagram'],
     intro:
@@ -329,7 +329,7 @@ export const SERVICE_LOCATIONS = [
       {
         question: 'How do I plan a visit from Hariharpara?',
         answer:
-          'Call or WhatsApp 096355 05436 to confirm colours and battery options, then navigate to Chunakhali Bus Stand, Berhampore (BISWAJIT POWER HUB on Maps) via the Beldanga–Berhampore road.',
+          'Call or WhatsApp the showroom to confirm colours and battery options, then navigate to Chunakhali Bus Stand, Berhampore (BISWAJIT POWER HUB on Maps) via the Beldanga–Berhampore road.',
       },
       {
         question: 'Do purchases include free servicing?',
@@ -350,7 +350,7 @@ export const SERVICE_LOCATIONS = [
     titleName: 'Chaltia / Gora Bazar',
     title: 'Electric Scooters in Chaltia & Gora Bazar | Power Hub',
     description:
-      'Electric scooters for Chaltia and Gora Bazar riders. No licence models at showroom prices at Biswajit Power Hub, Chunakhali, Berhampore. Call 096355 05436.',
+      'Electric scooters for Chaltia and Gora Bazar riders. No licence models at showroom prices at Biswajit Power Hub, Chunakhali, Berhampore. Call the showroom.',
     distanceHint: 'Very close to Berhampore town — quick visit to Chunakhali Bus Stand',
     nearby: ['berhampore', 'cossimbazar', 'lalbagh', 'daulatabad'],
     intro:
@@ -361,7 +361,7 @@ export const SERVICE_LOCATIONS = [
       {
         question: 'How far is the showroom from Gora Bazar / Chaltia?',
         answer:
-          'Chunakhali Bus Stand is a short local ride from Chaltia and Gora Bazar — often under 10 minutes depending on traffic. Search BISWAJIT POWER HUB on Maps or call 096355 05436.',
+          'Chunakhali Bus Stand is a short local ride from Chaltia and Gora Bazar — often under 10 minutes depending on traffic. Search BISWAJIT POWER HUB on Maps or call the showroom.',
       },
       {
         question: 'Can I walk in for a test ride?',
@@ -380,7 +380,7 @@ export const SERVICE_LOCATIONS = [
     slug: 'daulatabad',
     name: 'Daulatabad',
     description:
-      'Electric scooters for Daulatabad. No licence EVs at Biswajit Power Hub, Berhampore. Free test ride at Chunakhali. Call 096355 05436.',
+      'Electric scooters for Daulatabad. No licence EVs at Biswajit Power Hub, Berhampore. Free test ride at Chunakhali. Call the showroom.',
     distanceHint: 'Serving Daulatabad riders with showroom access in Berhampore',
     nearby: ['berhampore', 'cossimbazar', 'lalbagh', 'nabagram', 'beldanga'],
     intro:
@@ -411,7 +411,7 @@ export const SERVICE_LOCATIONS = [
     name: 'Domkal',
     title: 'Electric Scooters in Domkal | Biswajit Power Hub',
     description:
-      'Buy electric scooters serving Domkal, Murshidabad. No licence EVs at showroom prices at Biswajit Power Hub, Berhampore. Test ride today. Call 096355 05436.',
+      'Buy electric scooters serving Domkal, Murshidabad. No licence EVs at showroom prices at Biswajit Power Hub, Berhampore. Test ride today. Call the showroom.',
     h1: 'Electric Scooters for Domkal — Visit Our Berhampore Showroom',
     intro:
       'Domkal families looking for a trusted electric scooter dealer in Murshidabad can visit Biswajit Power Hub at Chunakhali, Berhampore for no-licence models, EMI, and free test rides.',
@@ -423,7 +423,7 @@ export const SERVICE_LOCATIONS = [
       {
         question: 'How do I reach the showroom from Domkal?',
         answer:
-          'Navigate to Chunakhali Bus Stand, Nimtala, Berhampore on Google Maps (BISWAJIT POWER HUB). Call ahead on 096355 05436 to confirm colours and battery options for Domkal–Berhampore range needs.',
+          'Navigate to Chunakhali Bus Stand, Nimtala, Berhampore on Google Maps (BISWAJIT POWER HUB). Call the showroom ahead to confirm colours and battery options for Domkal–Berhampore range needs.',
       },
       {
         question: 'Are spare parts available?',
@@ -442,7 +442,7 @@ export const SERVICE_LOCATIONS = [
     slug: 'lalgola',
     name: 'Lalgola',
     description:
-      'Electric scooters for Lalgola riders. No licence EVs at Biswajit Power Hub, Berhampore. Free test ride at Chunakhali. Call 096355 05436.',
+      'Electric scooters for Lalgola riders. No licence EVs at Biswajit Power Hub, Berhampore. Free test ride at Chunakhali. Call the showroom.',
     distanceHint: 'Serving Lalgola riders travelling to Berhampore for EV purchase & service',
     nearby: ['bhagawangola', 'jiaganj', 'azimganj', 'lalbagh', 'berhampore'],
     intro:
@@ -458,7 +458,7 @@ export const SERVICE_LOCATIONS = [
       {
         question: 'Should I call before travelling from Lalgola?',
         answer:
-          'Please do — WhatsApp or call 096355 05436 to confirm stock, colours, and battery options so your visit is worthwhile.',
+          'Please do — WhatsApp or call the showroom to confirm stock, colours, and battery options so your visit is worthwhile.',
       },
     ],
     highlights: [
@@ -473,7 +473,7 @@ export const SERVICE_LOCATIONS = [
     name: 'Kandi',
     title: 'Electric Scooters in Kandi | Biswajit Power Hub',
     description:
-      'Electric scooters near Kandi, Murshidabad. No licence models at Biswajit Power Hub, Berhampore. Free test ride. Call 096355 05436.',
+      'Electric scooters near Kandi, Murshidabad. No licence models at Biswajit Power Hub, Berhampore. Free test ride. Call the showroom.',
     h1: 'Electric Scooters for Kandi & Murshidabad — Showroom in Berhampore',
     intro:
       'Riders from Kandi choose Biswajit Power Hub in Berhampore for low-speed electric scooters with no licence, honest pricing, and free test rides at Chunakhali Bus Stand — about a short drive from Kandi town.',
@@ -485,7 +485,7 @@ export const SERVICE_LOCATIONS = [
       {
         question: 'Do you deliver electric scooters to Kandi?',
         answer:
-          'Purchase and handover are at Chunakhali Bus Stand, Berhampore. Call 096355 05436 to confirm stock and plan your drive from Kandi so colours and packs are ready.',
+          'Purchase and handover are at Chunakhali Bus Stand, Berhampore. Call the showroom to confirm stock and plan your drive from Kandi so colours and packs are ready.',
       },
       {
         question: 'Which scooter is best for Kandi–Berhampore trips?',
@@ -504,7 +504,7 @@ export const SERVICE_LOCATIONS = [
     slug: 'bhagawangola',
     name: 'Bhagawangola',
     description:
-      'Electric scooters for Bhagawangola. No licence models at Biswajit Power Hub, Berhampore. Free test ride at Chunakhali. Call 096355 05436.',
+      'Electric scooters for Bhagawangola. No licence models at Biswajit Power Hub, Berhampore. Free test ride at Chunakhali. Call the showroom.',
     distanceHint: 'Serving Bhagawangola riders with showroom access in Berhampore',
     nearby: ['lalgola', 'jiaganj', 'azimganj', 'lalbagh', 'berhampore'],
     intro:
@@ -515,7 +515,7 @@ export const SERVICE_LOCATIONS = [
       {
         question: 'Do you serve Bhagawangola for sales and service?',
         answer:
-          'Yes — purchase and servicing happen at Chunakhali Bus Stand, Berhampore. Call 096355 05436 to plan your visit from Bhagawangola via Lalgola or Jiaganj.',
+          'Yes — purchase and servicing happen at Chunakhali Bus Stand, Berhampore. Call the showroom to plan your visit from Bhagawangola via Lalgola or Jiaganj.',
       },
       {
         question: 'What warranty do I get?',

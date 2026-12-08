@@ -122,7 +122,7 @@ export function buildModelSeo(scooter, baseMeta = {}, offers) {
     title:
       baseMeta.title ||
       `${scooter.name} Electric Scooter Berhampore — Price & Test Ride`,
-    description: `Buy ${scooter.name} at Biswajit Power Hub, Chunakhali, Berhampore.${scooter.noLicence ? ' No licence required.' : ''}${verified ? ` From ${price}${saleNote}.` : ' Ask us for the current model and battery-pack price.'}${range ? ` Best estimated range: ${range}, per charge.` : ''}${packNote} Book test ride. Call 096355 05436.`,
+    description: `Buy ${scooter.name} at Biswajit Power Hub, Chunakhali, Berhampore.${scooter.noLicence ? ' No licence required.' : ''}${verified ? ` From ${price}${saleNote}.` : ' Ask us for the current model and battery-pack price.'}${range ? ` Best estimated range: ${range}, per charge.` : ''}${packNote} Book test ride. Call the showroom.`,
     h1:
       baseMeta.h1 ||
       `${scooter.name} Electric Scooter in Berhampore — Price, Features & Test Ride`,
