@@ -10,6 +10,7 @@ import { useSitePhotos } from '@/context/SitePhotosContext';
 import { breadcrumbList, postalAddressSchema, openingHoursSchema } from '@/lib/schemaHelpers';
 import { Breadcrumbs } from '@/components/common/Breadcrumbs';
 import { trackEvent, EVENT } from '@/lib/tracking';
+import { safeMapsEmbedUrl } from '@/lib/mapsEmbed';
 import { useMemo } from 'react';
 import { useLocale } from '@/context/LocaleContext';
 
@@ -20,6 +21,8 @@ export default function About() {
   const { t } = useLocale();
   const { photos } = useSitePhotos();
   const aboutPhoto = photos?.about?.url || photos?.gallery?.[0]?.url || photos?.hero?.url || null;
+  const mapEmbed = safeMapsEmbedUrl(site.maps?.embed);
+  const mapLink = site.maps?.link || SITE.maps.link;
   const perks = site.perks?.length ? site.perks : [];
 
   const jsonLd = useMemo(
@@ -62,42 +65,44 @@ export default function About() {
         titleTemplate={false}
       />
 
-      <section aria-labelledby="about-title" className="border-b border-line bg-surface-alt/40">
-        <div className="container-px py-5 sm:py-8">
-          <Breadcrumbs
-            items={[{ name: t('crumb.home'), to: '/' }, { name: t('nav.about') }]}
-            className="mb-4 sm:mb-5"
-          />
-          <div className="grid items-center gap-4 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-8">
-            <div className="min-w-0">
-              <p className="text-xs font-medium uppercase tracking-[0.18em] text-body">{t('about.eyebrow')}</p>
-              <h1 id="about-title" className="mt-1.5 font-display text-3xl font-normal leading-tight tracking-tight text-heading sm:text-5xl">
-                {t('about.h1')}
-              </h1>
-              <p className="mt-2 max-w-xl text-sm leading-relaxed text-body sm:text-base">
-                {t('about.heroSub')}
-              </p>
-              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium text-heading">
-                <time dateTime="2025-11">{t('about.established')}</time>
-                <span>{t('about.gstin')}: <bdi className="whitespace-nowrap font-mono">19AKFPH1283D1ZE</bdi></span>
-              </div>
-            </div>
-            <SiteImage
-              src={aboutPhoto}
-              alt={
-                photos?.about?.alt ||
-                'Biswajit Power Hub team at Chunakhali showroom Berhampore Murshidabad'
-              }
-              width={1280}
-              height={640}
-              loading="eager"
-              preserveRatio
-              srcSetWidths={[480, 768, 1280]}
-              sizes="(min-width: 1024px) 55vw, 100vw"
-              className="aspect-[2/1] min-h-[140px] max-h-[340px] w-full rounded-2xl border border-line bg-surface-alt"
-              imgClassName="!object-contain object-center"
-              placeholderLabel="Team photo coming soon — meet us at the showroom"
+      <section aria-labelledby="about-title" className="relative isolate overflow-hidden bg-[#071018] text-white">
+        <SiteImage
+          src={aboutPhoto}
+          alt={
+            photos?.about?.alt ||
+            'Biswajit Power Hub team at Chunakhali showroom Berhampore Murshidabad'
+          }
+          width={1280}
+          height={640}
+          loading="eager"
+          preserveRatio
+          srcSetWidths={[480, 768, 1280]}
+          sizes="100vw"
+          className="aspect-[2/1] min-h-[140px] w-full lg:absolute lg:inset-0 lg:h-full lg:!aspect-auto lg:min-h-0"
+          imgClassName="!object-contain object-center lg:!object-cover"
+          placeholderLabel="Team photo coming soon — meet us at the showroom"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 hidden lg:block lg:bg-[linear-gradient(90deg,rgba(7,16,24,.98)_0%,rgba(7,16,24,.94)_46%,rgba(7,16,24,.28)_100%)]"
+        />
+        <div className="container-px relative pb-5 pt-3 sm:pb-7 sm:pt-4 lg:py-10">
+          <div className="max-w-xl">
+            <Breadcrumbs
+              items={[{ name: t('crumb.home'), to: '/' }, { name: t('nav.about') }]}
+              className="mb-2.5 text-white/75 [&_a]:text-white/85 [&_a:hover]:text-white [&_[aria-current]]:text-white"
             />
+            <p className="text-xs font-medium uppercase tracking-[0.18em] text-[#c8ec82]">{t('about.eyebrow')}</p>
+            <h1 id="about-title" className="mt-1.5 font-display text-3xl font-normal leading-tight tracking-tight text-white sm:text-5xl">
+              {t('about.h1')}
+            </h1>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">
+              {t('about.heroSub')}
+            </p>
+            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium text-white">
+              <time dateTime="2025-11">{t('about.established')}</time>
+              <span>{t('about.gstin')}: <bdi className="whitespace-nowrap font-mono">19AKFPH1283D1ZE</bdi></span>
+            </div>
           </div>
         </div>
       </section>
@@ -172,24 +177,40 @@ export default function About() {
               })}
             </div>
 
-            <ul className="mt-10 space-y-3 border-t border-line pt-8 text-sm text-muted">
-              <li className="flex gap-3">
-                <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
-                <address className="not-italic">{site.address.full}</address>
-              </li>
-              <li className="flex gap-3">
-                <Phone className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
-                <a
-                  href={telUrl(undefined, site)}
-                  onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'about' })}
-                  className="font-medium text-heading transition hover:text-brand-600"
-                >
-                  {formatPhoneDisplay(site.phones[0])}
-                </a>
-              </li>
-            </ul>
+            <section aria-labelledby="about-location" className="mt-10 border-t border-line pt-7">
+              <h2 id="about-location" className="font-display text-2xl font-normal text-heading">{t('contact.findUs')}</h2>
+              <ul className="mt-3 space-y-3 text-sm text-muted">
+                <li className="flex gap-3">
+                  <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
+                  <address className="not-italic">{site.address.full}</address>
+                </li>
+                <li className="flex gap-3">
+                  <Phone className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
+                  <a
+                    href={telUrl(undefined, site)}
+                    onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'about' })}
+                    className="font-medium text-heading transition hover:text-brand-600"
+                  >
+                    {formatPhoneDisplay(site.phones[0])}
+                  </a>
+                </li>
+              </ul>
+              {mapEmbed && (
+                <iframe
+                  src={mapEmbed}
+                  title="Biswajit Power Hub location map — Chunakhali Bus Stand, Berhampore"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  className="mt-4 block h-48 w-full rounded-xl border border-line sm:h-64"
+                  allowFullScreen
+                />
+              )}
+              <a href={mapLink} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-brand-700 underline underline-offset-4">
+                {t('social.mapsCta')}
+              </a>
+            </section>
 
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-5 flex flex-wrap gap-3">
               <Button to="/scooters" variant="dealerPrimary" className="min-h-12">
                 {t('about.viewScooters')}
               </Button>
