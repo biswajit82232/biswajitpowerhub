@@ -212,7 +212,7 @@ export default function Contact() {
     <>
       <SEO
         title="Showroom Near Chunakhali, Berhampore | Biswajit Power Hub"
-        description="Electric scooter showroom near Chunakhali Bus Stand, Berhampore. Serving Murshidabad towns — free test ride. Call 096355 05436 or WhatsApp us."
+        description="Electric scooter showroom near Chunakhali Bus Stand, Berhampore. Serving Murshidabad towns — free test ride. Call or WhatsApp the showroom."
         path="/contact"
         jsonLd={contactJsonLd}
         titleTemplate={false}

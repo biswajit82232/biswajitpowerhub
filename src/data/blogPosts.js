@@ -31,7 +31,7 @@ export const BLOG_POSTS = [
       },
       {
         h2: 'Next step',
-        p: 'Visit Chunakhali Bus Stand, Nimtala, Berhampore (open all days 9 AM–8:30 PM) or call 096355 05436. Sit on the scooter, check the speed class with our team, and leave with clear ownership expectations — not brochure confusion.',
+        p: 'Visit Chunakhali Bus Stand, Nimtala, Berhampore (open all days 9 AM–8:30 PM) or call the showroom. Sit on the scooter, check the speed class with our team, and leave with clear ownership expectations — not brochure confusion.',
       },
     ],
     related: [
@@ -101,7 +101,7 @@ export const BLOG_POSTS = [
       },
       {
         h2: 'Book a quote',
-        p: 'WhatsApp 096355 05436 with your model and current AH, or walk in any day 9 AM–8:30 PM. Read our battery upgrade landing page for service-area details.',
+        p: 'WhatsApp the showroom with your model and current AH, or walk in any day 9 AM–8:30 PM. Read our battery upgrade landing page for service-area details.',
       },
     ],
     related: [
@@ -171,7 +171,7 @@ export const BLOG_POSTS = [
       },
       {
         h2: 'Pair EMI with running-cost savings',
-        p: 'Home charging is usually a fraction of petrol. Over a year, savings often offset a meaningful part of EMI for daily Berhampore riders. Visit our finance page or call 096355 05436.',
+        p: 'Home charging is usually a fraction of petrol. Over a year, savings often offset a meaningful part of EMI for daily Berhampore riders. Visit our finance page or call the showroom.',
       },
     ],
     related: [

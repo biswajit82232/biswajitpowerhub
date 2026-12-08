@@ -45,7 +45,7 @@ export default function TestRide() {
   return (
     <SeoLandingLayout
       title="Free Test Ride Electric Scooter in Berhampore | Book Today"
-      description="Free electric scooter test rides in Berhampore. No appointment needed at Biswajit Power Hub, Chunakhali. No licence models. Call 096355 05436."
+      description="Free electric scooter test rides in Berhampore. No appointment needed at Biswajit Power Hub, Chunakhali. No licence models. Call the showroom."
       path={path}
       h1="Free Test Ride Electric Scooter in Berhampore — Book Today"
       intro="Feel the ride before you buy. Free test rides are available at Biswajit Power Hub, Chunakhali Bus Stand, Berhampore — no appointment needed for low-speed, no-licence models."
@@ -69,7 +69,7 @@ export default function TestRide() {
       <p>
         How to book a free test ride in Berhampore: simply walk into Biswajit Power Hub at Chunakhali Bus
         Stand ({DEFAULT_HOURS_SUMMARY}). No appointment is required for
-        our low-speed models. Prefer a heads-up? Call or WhatsApp 096355 05436 and tell us which scooter
+        our low-speed models. Prefer a heads-up? Call or WhatsApp the showroom and tell us which scooter
         you want to try — <Link to="/scooters/activa">Activa</Link>,{' '}
         <Link to="/scooters/zoom">Zoom</Link>, <Link to="/scooters/double-light">Double Light</Link>, or{' '}
         <Link to="/scooters/single-light">Single Light</Link> — to confirm your preferred model before

@@ -1,3 +1,4 @@
+import { useSite } from '@/context/SiteSettingsContext';
 import { Link } from 'react-router-dom';
 import { useMemo } from 'react';
 import { SeoLandingLayout } from '@/components/seo/SeoLandingLayout';
@@ -10,7 +11,7 @@ const path = '/electric-scooter-near-me-berhampore';
 const NEAR_ME_FAQS = [
   {
     question: 'Where is an electric scooter showroom near me in Berhampore?',
-    answer: `${SITE.name} is at ${GBP_NAP.address}. Search BISWAJIT POWER HUB on Google Maps or call ${GBP_NAP.phoneDisplay}.`,
+    answer: `${SITE.name} is at ${GBP_NAP.address}. Search BISWAJIT POWER HUB on Google Maps or call the showroom.`,
   },
   {
     question: 'Do I need a licence for electric scooters near Berhampore?',
@@ -25,6 +26,7 @@ const NEAR_ME_FAQS = [
 ];
 
 export default function NearMeBerhampore() {
+  const { site, settingsVerified } = useSite();
   const priority = getPriorityLocations();
 
   const jsonLd = useMemo(
@@ -45,8 +47,8 @@ export default function NearMeBerhampore() {
           '@type': 'LocalBusiness',
           '@id': `${SITE_URL}/#dealership`,
           name: SITE.name,
-          telephone: `+91${SITE.phones[0]}`,
           image: `${SITE_URL}/logo-512.png`,
+          ...(settingsVerified && site.phones?.[0] ? { telephone: `+91${site.phones[0]}` } : {}),
           address: postalAddressSchema(SITE.address),
           geo: {
             '@type': 'GeoCoordinates',
@@ -58,13 +60,13 @@ export default function NearMeBerhampore() {
         },
       },
     ],
-    [],
+    [settingsVerified, site.phones],
   );
 
   return (
     <SeoLandingLayout
       title="Electric Scooter Near Me Berhampore | Biswajit Power Hub"
-      description="Electric scooter near me in Berhampore? Visit Biswajit Power Hub at Chunakhali Bus Stand — no licence models, free test ride, EMI. Call 096355 05436."
+      description="Electric scooter near me in Berhampore? Visit Biswajit Power Hub at Chunakhali Bus Stand — no licence models, free test ride, EMI. Call the showroom."
       path={path}
       h1="Electric Scooter Near Me in Berhampore — Local Dealer at Chunakhali"
       intro="Looking for an electric scooter near me in Berhampore or Murshidabad? This page is for map and “near me” intent — directions, hours, and walk-in test rides at our Chunakhali Bus Stand showroom."
@@ -81,7 +83,7 @@ export default function NearMeBerhampore() {
       </p>
       <ul>
         <li>Address: {GBP_NAP.address}</li>
-        <li>Phone / WhatsApp: {GBP_NAP.phoneDisplay}</li>
+        <li><a href="/api/showroom-contact" className="underline underline-offset-2">Current phone and WhatsApp options</a></li>
         <li>Hours: {GBP_NAP.hoursSummary}</li>
       </ul>
 

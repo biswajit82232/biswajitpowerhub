@@ -1,3 +1,4 @@
+import { useSite } from '@/context/SiteSettingsContext';
 import { Link } from 'react-router-dom';
 import { useMemo } from 'react';
 import { SeoLandingLayout } from '@/components/seo/SeoLandingLayout';
@@ -14,6 +15,7 @@ import { SHOWROOM_PIN } from '@/config/businessFacts';
  * Shared local service-area page — one town, one job: bring riders to Berhampore showroom.
  */
 export default function LocationLanding({ location }) {
+  const { site, settingsVerified } = useSite();
   const path = location.path;
   const faqs = useMemo(() => location.faqs || [], [location]);
   const nearbyTowns = getNearbyLocations(location, 5);
@@ -50,7 +52,7 @@ export default function LocationLanding({ location }) {
           '@id': `${SITE_URL}/#dealership`,
           name: SITE.name,
           url: SITE_URL,
-          telephone: `+91${SITE.phones[0]}`,
+          ...(settingsVerified && site.phones?.[0] ? { telephone: `+91${site.phones[0]}` } : {}),
           address: postalAddressSchema(SITE.address),
           geo: {
             '@type': 'GeoCoordinates',
@@ -75,7 +77,7 @@ export default function LocationLanding({ location }) {
         serviceType: 'Electric scooter sales, test rides, battery upgrades',
       },
     ],
-    [location, path, faqs, seoDescription],
+    [location, path, faqs, seoDescription, settingsVerified, site.phones],
   );
 
   return (
@@ -128,7 +130,7 @@ export default function LocationLanding({ location }) {
       <h2>Visit from {location.name}</h2>
       <p>
         Address: Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal {SHOWROOM_PIN}. Hours: open all
-        days 9:00 AM – 8:30 PM. Call 096355 05436 or book a{' '}
+        days 9:00 AM – 8:30 PM. Call the showroom or book a{' '}
         <Link to="/test-ride-berhampore">free test ride</Link> before you travel. Need more range for{' '}
         {location.name} routes? Ask about a{' '}
         <Link to="/battery-upgrade-berhampore">battery upgrade</Link>.

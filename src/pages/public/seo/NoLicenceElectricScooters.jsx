@@ -95,7 +95,7 @@ export default function NoLicenceElectricScooters() {
         <Link to="/test-ride-berhampore">test ride in Berhampore</Link> at Chunakhali Bus Stand —{' '}
         {DEFAULT_HOURS_SUMMARY_SHORT.toLowerCase()}. Compare also our{' '}
         <Link to="/best-electric-scooters-berhampore">best electric scooters in Berhampore</Link> guide
-        and <Link to="/low-budget-electric-scooters-berhampore">low budget options</Link>. Call 096355 05436
+        and <Link to="/low-budget-electric-scooters-berhampore">low budget options</Link>. Call the showroom
         for stock.
       </p>
     </SeoLandingLayout>

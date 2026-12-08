@@ -58,7 +58,7 @@ export default function BestElectricScooters() {
   return (
     <SeoLandingLayout
       title="Best Electric Scooters in Berhampore (2026) | Power Hub"
-      description={`Compare the best electric scooters in Berhampore${fromPrice ? ` from ${fromPrice}` : ''}. Live showroom prices. No licence models. Test ride at Chunakhali. Call 096355 05436.`}
+      description={`Compare the best electric scooters in Berhampore${fromPrice ? ` from ${fromPrice}` : ''}. Live showroom prices. No licence models. Test ride at Chunakhali. Call the showroom.`}
       path={path}
       h1="Best Electric Scooters in Berhampore (2026) — Top Models Compared"
       intro={`Compare models side-by-side (this page) for the best electric scooters in Berhampore — live prices and ranges from our showroom inventory${fromPrice ? ` (from ${fromPrice})` : ''}. For directions and “near me”, use our near-me hub; for town coverage see the Berhampore location page.`}
@@ -179,7 +179,7 @@ export default function BestElectricScooters() {
         Unlike online-only sellers, we run a physical showroom at Chunakhali Bus Stand so you can check
         battery options, ask about{' '}
         <Link to="/battery-upgrade-berhampore">battery upgrades</Link>, and leave with clear EMI numbers —
-        not pressure selling. Ready to compare in person? Call 096355 05436 or visit — {DEFAULT_HOURS_SUMMARY}.
+        not pressure selling. Ready to compare in person? Call the showroom or visit — {DEFAULT_HOURS_SUMMARY}.
       </p>
       <p>
         Also explore{' '}
