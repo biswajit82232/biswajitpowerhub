@@ -44,7 +44,7 @@ export default function Scooters() {
     <>
       <SEO
         title="Electric Scooters in Berhampore | Activa, Zoom & More"
-        description="Compare all low-speed electric scooters at Biswajit Power Hub. No licence required. Test rides available at Chunakhali, Berhampore."
+        description="Compare all low-speed electric scooters at Biswajit Power Hub. Confirm licence and registration requirements for your model. Test rides available at Chunakhali, Berhampore."
         path="/scooters"
         jsonLd={scootersJsonLd}
         titleTemplate={false}
