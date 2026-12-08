@@ -1,4 +1,5 @@
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SiteImage } from '@/components/common/SiteImage';
 import { useSitePhotos } from '@/context/SitePhotosContext';
@@ -6,12 +7,19 @@ import { useSite } from '@/context/SiteSettingsContext';
 import { HERO_IMAGE } from '@/lib/imageCdn';
 import { useLocale } from '@/context/LocaleContext';
 import { OfferSpotlight } from '@/components/offers/OfferSpotlight';
+import { useSaleOffers } from '@/context/SaleOffersContext';
+import { usePublicOffers } from '@/hooks/usePublicOffers';
+import { hasOfferDiscount, offerMotionLabel } from '@/lib/offerPresentation';
 
 /** Editorial showroom opener: real owner media, clear actions, compact height. */
 export function HeroCarousel({ heroImageUrl, fromPrice, offers = [] }) {
   const { site } = useSite();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const { photos } = useSitePhotos();
+  const { offers: publishedOffers } = useSaleOffers();
+  const current = usePublicOffers(publishedOffers);
+  const highlights = current.filter((offer) => offers.some((entry) => String(entry.id) === String(offer.id))).slice(0, 1);
+  const [pauseMotion, setPauseMotion] = useState(false);
   const src = photos?.hero?.url || heroImageUrl || null;
   const alt = photos?.hero?.alt || `${site.name} electric scooter showroom at Chunakhali Bus Stand, Berhampore`;
 
@@ -65,12 +73,27 @@ export function HeroCarousel({ heroImageUrl, fromPrice, offers = [] }) {
             <small>{site.tagline}</small>
           </div>
         )}
-        {!offers.length && <span className="showroom-hero-photo-note">Chunakhali · Berhampore</span>}
+        {!current.length && <span className="showroom-hero-photo-note">Chunakhali · Berhampore</span>}
       </div>
 
-      {offers.length > 0 && (
-        <div className="showroom-hero-offers" aria-label={t('offers.title')}>
-          <OfferSpotlight offers={offers} layout="row" includeSales />
+      {current.length > 0 && (
+        <div className="showroom-hero-offers lg:!left-auto lg:!w-80" aria-label={t('offers.title')} data-offer-motion={pauseMotion ? 'paused' : undefined}>
+          {highlights.length > 0 && <OfferSpotlight offers={highlights} layout="row" includeSales />}
+          <div className="mt-1 flex flex-wrap items-center justify-end gap-x-2">
+            {highlights.some(hasOfferDiscount) && (
+              <button
+                type="button"
+                aria-pressed={pauseMotion}
+                onClick={() => setPauseMotion((paused) => !paused)}
+                className="min-h-11 rounded-full bg-white px-2.5 text-[11px] font-semibold text-heading motion-reduce:hidden forced-colors:hidden"
+              >
+                {offerMotionLabel(locale)}
+              </button>
+            )}
+            <Link to="/offers#offers" className="inline-flex min-h-11 items-center rounded-full bg-white px-3 text-xs font-semibold text-heading ring-1 ring-inset ring-line">
+              {t('off.onEveryPage')} ({current.length})
+            </Link>
+          </div>
         </div>
       )}
     </section>

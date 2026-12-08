@@ -3,11 +3,14 @@ import { useLocale } from '@/context/LocaleContext';
 import { offerHeadline, offerLook, offerSupport, presentOffers } from '@/components/offers/offerLook';
 import { cn } from '@/lib/utils';
 import { OfferPhoto } from '@/components/offers/OfferPhoto';
+import { OfferRibbon } from '@/components/offers/OfferRibbon';
+import { usePublicOffers } from '@/hooks/usePublicOffers';
 
 /** Every active offer, side by side. Nothing is hidden behind a rotator. */
 export function OfferSpotlight({ offers, layout = 'row', includeSales = false }) {
   const { t } = useLocale();
-  const list = presentOffers(offers, { includeSales });
+  const active = usePublicOffers(offers);
+  const list = presentOffers(active, { includeSales });
   if (!list.length) return null;
 
   return (
@@ -34,11 +37,12 @@ export function OfferSpotlight({ offers, layout = 'row', includeSales = false })
             <Link
               to={`/offers?offer=${encodeURIComponent(offer.id)}`}
               className={cn(
-                'flex h-full min-h-[7.5rem] flex-col justify-between rounded-lg p-3.5 transition hover:ring-navy/30',
+                'flex h-full min-h-0 flex-col justify-between overflow-hidden rounded-lg p-2.5 transition hover:ring-navy/30 sm:p-3',
                 look.card,
               )}
             >
-              <span className="flex items-start justify-between gap-2">
+              <span className="flex flex-wrap items-start justify-between gap-2">
+                <OfferRibbon offer={offer} className="w-full rounded-md" />
                 <span className="text-[10px] font-semibold tracking-wide text-muted">
                   {look.eyebrow}
                 </span>
@@ -48,7 +52,7 @@ export function OfferSpotlight({ offers, layout = 'row', includeSales = false })
                   </span>
                 ) : null}
               </span>
-              <span className="mt-3 flex min-w-0 items-end gap-2">
+              <span className="mt-2 flex min-w-0 items-center gap-2">
                 <OfferPhoto
                   url={offer.imageUrl}
                   Icon={Icon}
@@ -57,7 +61,7 @@ export function OfferSpotlight({ offers, layout = 'row', includeSales = false })
                   iconClassName="h-5 w-5"
                 />
                 <span className="min-w-0">
-                  <span className="block font-display text-lg font-black leading-tight">{headline}</span>
+                  <span className="block font-display text-base font-bold leading-tight [overflow-wrap:anywhere]">{headline}</span>
                   {title ? (
                     <span className="mt-0.5 line-clamp-2 block text-xs font-semibold text-body">{title}</span>
                   ) : null}

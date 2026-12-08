@@ -5,13 +5,14 @@ import { useSaleOffers } from '@/context/SaleOffersContext';
 import { SalePriceStack } from '@/components/common/SaleMark';
 import { buildVerifiedOfferRows } from '@/lib/catalogCopy';
 import { useLocale } from '@/context/LocaleContext';
+import { usePublicOffers } from '@/hooks/usePublicOffers';
 
 /** Models whose website price is coming from a showroom offer. */
 export function ShowroomPriceBoard() {
   const { t } = useLocale();
   const { offers } = useSaleOffers();
   const { data: scooters } = useAsync(() => getScooters(), []);
-  const rows = buildVerifiedOfferRows(scooters || [], offers);
+  const rows = buildVerifiedOfferRows(scooters || [], usePublicOffers(offers));
 
   if (!rows.length) return null;
 

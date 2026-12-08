@@ -1,0 +1,47 @@
+.public-discount-ribbon {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  overflow: hidden;
+  background: #971b30;
+  color: #fff;
+  padding: 0.36rem 0.75rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.public-discount-ribbon::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  inset-inline-start: 0;
+  height: 2px;
+  width: 28%;
+  background: linear-gradient(90deg, transparent, #ffd3db, transparent);
+  pointer-events: none;
+  animation: public-discount-sweep 3.8s linear infinite;
+}
+
+@keyframes public-discount-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(460%); }
+}
+
+.public-discount-ribbon:hover::after,
+:focus-within > .public-discount-ribbon::after,
+[data-offer-motion="paused"] .public-discount-ribbon::after {
+  animation-play-state: paused;
+}
+
+.public-discount-static::after { display: none; }
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .public-discount-ribbon::after { display: none; }
+}
+
+body:has([aria-modal="true"]) .public-offer-pill,
+body:has(dialog[open]) .public-offer-pill,
+body:has(main form :focus) .public-offer-pill {
+  display: none;
+}

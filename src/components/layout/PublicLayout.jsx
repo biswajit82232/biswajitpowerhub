@@ -21,6 +21,12 @@ const SmartAssistDesktopHint = lazy(() =>
   })),
 );
 
+const ActiveOfferPill = lazy(() =>
+  import('@/components/offers/ActiveOfferPill').then((m) => ({
+    default: m.ActiveOfferPill,
+  })),
+);
+
 function FadeOutlet() {
   const location = useLocation();
   const isFirst = useRef(true);
@@ -74,6 +80,11 @@ export function PublicLayout() {
       </main>
       <SoftBoundary>
         <Footer />
+      </SoftBoundary>
+      <SoftBoundary>
+        <Suspense fallback={null}>
+          <ActiveOfferPill />
+        </Suspense>
       </SoftBoundary>
       <SoftBoundary>
         <Suspense fallback={null}>
