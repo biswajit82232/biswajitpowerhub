@@ -15,6 +15,7 @@ import { buildShowroomGuides, sortByShowroomPrice } from '@/lib/shopperGuide';
 import { lowestAvailableBundle, selectableBundlePacks } from '@/lib/bundlePresentation';
 import { BestBundleRange, BundleEntryLabel } from '@/features/scooters/BundleSummary';
 import { formatINR } from '@/lib/utils';
+import { HomeSketchArrow, HomeSketchLine } from './HomeSketch';
 
 const PREFERRED_PACKS = ['standard', 'lithium-pro'];
 
@@ -167,9 +168,10 @@ export function HomeModelPrices({ scooters = [], loading = false }) {
           <div>
             <p className="eyebrow">{t('home.modelTheme')}</p>
             <h2 id="models-heading" className="dealer-section-title mt-2">{t('home.family')}</h2>
+            <HomeSketchLine />
           </div>
           <Link to="/scooters" className="model-showcase-all hover:underline">
-            {t('home.ourModels')} <ArrowUpRight size={16} aria-hidden="true" />
+            {t('home.ourModels')} <HomeSketchArrow />
           </Link>
         </div>
         {!hasModels && loading && (

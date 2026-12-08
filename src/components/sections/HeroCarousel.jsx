@@ -1,4 +1,3 @@
-import { ArrowUpRight } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SiteImage } from '@/components/common/SiteImage';
@@ -11,14 +10,25 @@ import { useSaleOffers } from '@/context/SaleOffersContext';
 import { usePublicOffers } from '@/hooks/usePublicOffers';
 import { hasOfferDiscount, offerMotionLabel } from '@/lib/offerPresentation';
 import { formatINR } from '@/lib/utils';
+import { HomeSketchArrow, HomeSketchLine } from './HomeSketch';
 import './showroomHero.css';
+
+function typedLetters(text, offset = 0) {
+  return [...text].map((character, index) => character === ' ' ? ' ' : (
+    <span key={index} className="home-hero-typed-char" style={{ '--bph-type-index': index + offset }}>
+      {character}
+    </span>
+  ));
+}
 
 /** Editorial showroom opener: real owner media, clear actions, compact height. */
 export function HeroCarousel({ heroImageUrl, fromPrice, startingEmi, offers = [] }) {
   const { site } = useSite();
   const { t, locale } = useLocale();
   const headline = site.tagline;
-  const typeHeadline = typeof headline === 'string' && headline.trim().toLowerCase() === 'powering every ride';
+  const tagline = typeof headline === 'string' ? headline.trim() : '';
+  const typeHeadline = tagline.toLowerCase() === 'powering every ride';
+  const accentStart = typeHeadline ? tagline.indexOf(' ') + 1 : 0;
   const { photos } = useSitePhotos();
   const { offers: publishedOffers } = useSaleOffers();
   const current = usePublicOffers(publishedOffers);
@@ -33,11 +43,11 @@ export function HeroCarousel({ heroImageUrl, fromPrice, startingEmi, offers = []
         <h1 className="showroom-hero-title" aria-label={typeHeadline ? headline : undefined}>
           {typeHeadline ? (
             <span aria-hidden="true">
-              {[...headline.trim()].map((character, index) => character === ' ' ? ' ' : (
-                <span key={index} className="home-hero-typed-char" style={{ '--bph-type-index': index }}>
-                  {character}
-                </span>
-              ))}
+              {typedLetters(tagline.slice(0, accentStart))}
+              <span className="home-sketch-emphasis">
+                {typedLetters(tagline.slice(accentStart), accentStart)}
+                <HomeSketchLine className="home-sketch-line-hero" />
+              </span>
             </span>
           ) : headline}
         </h1>
@@ -72,7 +82,7 @@ export function HeroCarousel({ heroImageUrl, fromPrice, startingEmi, offers = []
 
         <nav className="showroom-hero-actions" aria-label={t('nav.showroom')}>
           <Link to="/test-ride-berhampore" className="showroom-hero-primary">
-            {t('cta.testRideShort')} <ArrowUpRight size={15} aria-hidden="true" />
+            {t('cta.testRideShort')} <HomeSketchArrow />
           </Link>
           <Link to="/scooters" className="showroom-hero-secondary">{t('home.ourModels')}</Link>
           <Link to="/contact" className="showroom-hero-secondary">{t('nav.contact')}</Link>

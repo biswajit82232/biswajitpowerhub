@@ -1,3 +1,4 @@
+import { HomeSketchLine } from './HomeSketch';
 import { ArrowUpRight, Landmark, Wrench } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useLocale } from '@/context/LocaleContext';
@@ -11,6 +12,7 @@ export function HomeOwnership() {
         <div className="ownership-heading">
           <p className="eyebrow">{bn ? 'সহজ মালিকানা' : 'A considered ownership journey'}</p>
           <h2 className="dealer-section-title mt-2">{bn ? 'আপনার রাইডের প্রতিটি ধাপে পাশে' : 'Support at every step of the ride'}</h2>
+          <HomeSketchLine />
         </div>
         <div className="ownership-grid">
           <Link to="/finance" className="ownership-panel ownership-panel-finance">
