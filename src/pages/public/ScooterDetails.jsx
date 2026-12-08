@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link, Navigate, useSearchParams } from 'react-router-dom';
 import {
-  BatteryCharging, Palette, Check, MessageCircle, CalendarCheck, ChevronLeft, Sparkles, Phone,
+  BatteryCharging, Palette, Check, MessageCircle, CalendarCheck, Sparkles, Phone,
 } from 'lucide-react';
 import { SEO } from '@/components/common/SEO';
 import { Reveal } from '@/components/common/Reveal';
@@ -178,7 +178,7 @@ function ScooterDetailsPage({ id, initialVariantId }) {
         noindex={!isScooterIndexable(scooter)}
       />
 
-      <div className="container-px min-w-0 pb-36 pt-5 sm:pb-14 sm:pt-10 lg:pb-14">
+      <div className="container-px min-w-0 pb-12 pt-4 sm:pb-14 sm:pt-8">
         <Breadcrumbs
           items={[
             { name: t('crumb.home'), to: '/' },
@@ -186,11 +186,8 @@ function ScooterDetailsPage({ id, initialVariantId }) {
             { name: scooter.name },
           ]}
         />
-        <Link to="/scooters" className="inline-flex items-center gap-1 text-sm font-semibold text-muted transition hover:text-brand-700">
-          <ChevronLeft className="h-4 w-4 shrink-0" /> {t('pdp.allScooters')}
-        </Link>
 
-        <div className="mt-5 grid min-w-0 gap-7 sm:mt-6 sm:gap-8 lg:grid-cols-2 lg:gap-12">
+        <div className="grid min-w-0 gap-4 sm:gap-6 lg:grid-cols-2 lg:gap-10">
           {/* Gallery */}
           <Reveal className="min-w-0">
             <div className="relative">
@@ -201,7 +198,12 @@ function ScooterDetailsPage({ id, initialVariantId }) {
           {/* Summary */}
           <Reveal delay={0.05} className="min-w-0">
             <div className="product-buy-box">
-            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <h1 className="font-display text-[clamp(1.75rem,8vw,2.25rem)] font-normal leading-[1.1] tracking-tight text-ink sm:text-5xl">
+              {scooter.name}
+            </h1>
+            {scooter.tagline && <p className="mt-2 max-w-md text-sm leading-relaxed text-body sm:text-base">{scooter.tagline}</p>}
+
+            <div className="mt-3 flex flex-wrap items-center gap-1.5 sm:mt-4 sm:gap-2">
               <Badge tone={stock.tone}>{t(`stock.${scooter.stock}`)}</Badge>
               {scooter.noLicence && <Badge tone="brand">{t('card.noLicence')}*</Badge>}
               {/* Keep first viewport lean on phones: hide secondary badges until sm */}
@@ -221,12 +223,8 @@ function ScooterDetailsPage({ id, initialVariantId }) {
                 <Badge tone="hot">{t('card.bestDeal')}</Badge>
               ) : null}
             </div>
-            <h1 className="mt-4 font-display text-4xl font-normal tracking-tight text-ink sm:text-6xl">
-              {scooter.name}
-            </h1>
-            <p className="mt-3 max-w-md text-base text-body">{scooter.tagline}</p>
 
-            <div className="mt-5">
+            <div className="mt-4 sm:mt-5">
               {pricingVerified ? priceQuote.onSale ? (
                 <SalePriceStack quote={priceQuote} size="xl" />
               ) : (
