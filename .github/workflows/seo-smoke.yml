@@ -27,6 +27,7 @@ jobs:
         env:
           VITE_SITE_URL: https://biswajitpowerhub.in
       - run: npm run qa:seo
+      - run: npm run qa:perf
       - name: Live curl matrix (production)
         run: |
           set -e

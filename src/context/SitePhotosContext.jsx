@@ -37,13 +37,17 @@ export function SitePhotosProvider({ children }) {
     (async () => {
       try {
         const loaded = await loadSitePhotos();
-        try {
-          const finance = await getFinanceSettings();
-          if (finance?.heroImageUrl && !loaded.hero?.url) {
-            loaded.hero = { ...loaded.hero, url: finance.heroImageUrl };
+        // The legacy finance hero is only a fallback; don't wait for it
+        // when the showroom photo is already configured.
+        if (!loaded.hero?.url) {
+          try {
+            const finance = await getFinanceSettings();
+            if (finance?.heroImageUrl) {
+              loaded.hero = { ...loaded.hero, url: finance.heroImageUrl };
+            }
+          } catch {
+            /* keep the photo settings */
           }
-        } catch {
-          /* ignore */
         }
         if (!cancelled) {
           photosRef.current = loaded;

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SiteImage } from '@/components/common/SiteImage';
+import { LoadingRegion } from '@/components/ui/Loading';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { useSitePhotos } from '@/context/SitePhotosContext';
 import { useSite } from '@/context/SiteSettingsContext';
 import { HERO_IMAGE } from '@/lib/imageCdn';
@@ -22,7 +24,7 @@ function typedLetters(text, offset = 0) {
 }
 
 /** Editorial showroom opener: real owner media, clear actions, compact height. */
-export function HeroCarousel({ heroImageUrl, fromPrice, startingEmi, offers = [] }) {
+export function HeroCarousel({ heroImageUrl, fromPrice, pricePending = false, emiPending = false, startingEmi, offers = [] }) {
   const { site } = useSite();
   const { t, locale } = useLocale();
   const headline = site.tagline;
@@ -54,8 +56,8 @@ export function HeroCarousel({ heroImageUrl, fromPrice, startingEmi, offers = []
         <p className="showroom-hero-tagline">{t('home.h1')}</p>
 
         {fromPrice ? (
-          <div className="clean-hero-price" data-home-starting-price>
-            <div className={`clean-hero-price-metrics${startingEmi ? ' has-emi' : ''}`}>
+          <div className={`clean-hero-price${startingEmi || emiPending ? ' clean-hero-price-with-finance' : ''}`} data-home-starting-price>
+            <div className={`clean-hero-price-metrics${startingEmi || emiPending ? ' has-emi' : ''}`}>
               <div className="clean-hero-cash">
                 <span>{locale === 'bn' ? 'শুরুর দাম' : 'Starting from'}</span>
                 <strong>{fromPrice}</strong>
@@ -71,6 +73,11 @@ export function HeroCarousel({ heroImageUrl, fromPrice, startingEmi, offers = []
                     })}
                   </span>
                 </div>
+              ) : emiPending ? (
+                <div className="clean-hero-monthly space-y-1.5">
+                  <Skeleton className="h-4 w-4/5" />
+                  <Skeleton className="h-2 w-full" />
+                </div>
               ) : null}
             </div>
             <div className="clean-hero-price-detail">
@@ -78,6 +85,14 @@ export function HeroCarousel({ heroImageUrl, fromPrice, startingEmi, offers = []
               <Link to="/finance#emi-calculator">{t('home.emiCalculator')}</Link>
             </div>
           </div>
+        ) : pricePending ? (
+          <LoadingRegion label={locale === 'bn' ? 'দাম লোড হচ্ছে…' : 'Loading showroom prices'} className="clean-hero-price clean-hero-price-with-finance">
+            <div className="grid grid-cols-2 gap-3 px-2 pt-2">
+              <Skeleton className="h-14 w-full" />
+              <Skeleton className="h-14 w-full" />
+            </div>
+            <Skeleton className="mx-auto mt-2 h-2 w-2/5" />
+          </LoadingRegion>
         ) : null}
 
         <nav className="showroom-hero-actions" aria-label={t('nav.showroom')}>
@@ -107,37 +122,4 @@ export function HeroCarousel({ heroImageUrl, fromPrice, startingEmi, offers = []
               preserveRatio
               className="showroom-hero-image"
             />
-          ) : (
-            <div className="showroom-hero-fallback" role="img" aria-label={site.name}>
-              <span className="showroom-hero-fallback-mark">BPH</span>
-              <span>{site.name}</span>
-            </div>
-          )}
-        </div>
-
-        {current.length > 0 && (
-          <div className="showroom-hero-offers" aria-label={t('offers.title')} data-offer-motion={pauseMotion ? 'paused' : undefined}>
-            {highlights.length > 0 && <OfferSpotlight offers={highlights} layout="row" includeSales />}
-            {((current.length > highlights.length) || highlights.some(hasOfferDiscount)) && (
-              <div className="clean-hero-offer-actions">
-                {highlights.some(hasOfferDiscount) && (
-                  <button
-                    type="button"
-                    aria-pressed={pauseMotion}
-                    onClick={() => setPauseMotion((paused) => !paused)}
-                    className="motion-reduce:hidden forced-colors:hidden"
-                  >
-                    {offerMotionLabel(locale)}
-                  </button>
-                )}
-                {current.length > highlights.length && (
-                  <Link to="/offers#offers">{t('off.onEveryPage')} ({current.length})</Link>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-    </section>
-  );
-}
+     

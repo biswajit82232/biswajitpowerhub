@@ -49,6 +49,7 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       target: 'es2018',
+      manifest: true,
       cssCodeSplit: true,
       chunkSizeWarningLimit: 600,
       rollupOptions: {
