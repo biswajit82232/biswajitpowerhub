@@ -498,7 +498,7 @@
 .footer-link-group > summary::after { content: '+'; padding-right: 0.2rem; color: rgba(255,255,255,0.55); font-size: 1.1rem; }
 .footer-link-group[open] > summary::after { content: '−'; }
 .finance-stage-wrap { padding: clamp(2.5rem, 6vw, 5rem) 0; background: #f3f1e9; }
-.finance-stage { display: grid; grid-template-columns: minmax(15rem, 0.72fr) minmax(0, 1.28fr); gap: 1rem; overflow: hidden; border-radius: 1.75rem; background: #253426; padding: 1rem; color: white; }
+.finance-stage { display: grid; grid-template-columns: minmax(0, 1.28fr) minmax(15rem, 0.72fr); gap: 1rem; overflow: hidden; border-radius: 1.75rem; background: #253426; padding: 1rem; color: white; }
 .finance-stage-story { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: clamp(1rem, 3vw, 2.5rem); }
 .finance-stage-story h2 { color: inherit; }
 .finance-stage-story .eyebrow { color: #c9dda8; }

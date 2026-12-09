@@ -37,7 +37,7 @@
   color: #173947;
   padding-block: 0.25rem;
 }
-.clean-hero-price-with-finance { min-height: 6.65rem; }
+.clean-hero-price-with-finance { min-height: 4.4rem; }
 .clean-hero-price-metrics {
   display: grid;
   align-items: center;
@@ -83,17 +83,6 @@
   font-size: .8rem;
   line-height: 1.35;
 }
-.clean-hero-price-detail {
-  display: grid;
-  justify-items: center;
-  margin: 0.6rem auto 0;
-  max-width: 30rem;
-  color: #3c5863;
-  font-size: 0.87rem;
-  line-height: 1.42;
-  text-wrap: pretty;
-}
-.clean-hero-price-detail a,
 .clean-hero-offer-actions > :is(a,button) {
   display: inline-flex;
   min-height: 1.75rem;
@@ -103,8 +92,6 @@
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
-.clean-hero-price-detail a { min-height: 44px; margin-block-end: -0.35rem; }
-.clean-hero-price-detail a:focus-visible,
 .clean-hero-offer-actions > :focus-visible,
 .clean-showroom-hero .showroom-hero-actions a:focus-visible {
   outline: 2px solid #17657a;
@@ -188,7 +175,6 @@
   }
   .clean-showroom-hero .showroom-hero-title { font-size: clamp(2.55rem, 5.2vw, 4.9rem); }
   .clean-hero-cash > span, .clean-hero-monthly > span { font-size: 0.84rem; }
-  .clean-hero-price-detail { font-size: 0.91rem; }
   .clean-showroom-hero .showroom-hero-actions { gap: 0.55rem; }
   .clean-showroom-hero .showroom-hero-actions a { min-height: 46px; padding-inline: 0.85rem; }
 }

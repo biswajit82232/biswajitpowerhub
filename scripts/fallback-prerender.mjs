@@ -1482,6 +1482,7 @@ ${homeLcp}
   ${route.path === EXCHANGE_PATH ? `<img src="/exchange-petrol-to-electric.svg" alt="" width="720" height="388" style="display:block;width:100%;height:auto;border-radius:1.25rem;" decoding="async">` : ''}
   ${['/terms', '/sales-terms', '/test-ride-berhampore', '/ad-landing'].includes(route.path) ? `<p>${escapeHtml(LICENCE_ANSWER_EN)}</p>` : ''}
   ${route.path === '/service/battery' ? '<p>Follow your battery and charger manuals. If a battery is damaged, wet, swollen or unusually hot, do not use or charge it. Call the showroom for advice before transporting it.</p>' : ''}
+  ${route.path === '/finance' ? '<section id="emi-calculator"><h2>EMI calculator</h2><p>Enable JavaScript to use the interactive calculator. Estimates are not loan offers. The lender decides approval and terms.</p><a href="/finance-terms">Finance &amp; EMI terms</a></section>' : ''}
   ${sectionsHtml(route)}
   ${fallbackLinkGroup(route)}
   ${showCards ? `<h2 style="font-size:1.35rem;color:#1a1a1a;margin-top:2rem;">Popular Models: Activa, Zoom, Single Light &amp; Double Light</h2>${modelCardsHtml(catalog, route._offers || [])}` : ''}

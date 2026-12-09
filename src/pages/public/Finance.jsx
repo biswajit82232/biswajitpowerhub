@@ -63,11 +63,13 @@ export default function FinancePage() {
           </div>
       </DealerPageHero>
 
-      <div className="container-px flex justify-center py-3"><ExchangeLink /></div>
-
       <section className="finance-stage-wrap">
         <div className="container-px">
           <div className="finance-stage">
+            <div id="emi-calculator" tabIndex={-1} className="finance-calculator-panel scroll-mt-[calc(var(--header-offset)+1rem)]">
+              <p className="eyebrow">{t('fin.emiHint')}</p>
+              <EMICalculator scooters={list} settings={settings} />
+            </div>
             <div className="finance-stage-story">
               <p className="eyebrow">{t('fin.eyebrow')}</p>
               <h2 className="mt-3 font-display text-3xl font-medium leading-tight tracking-tight sm:text-4xl">{t('fin.emi')}</h2>
@@ -76,10 +78,6 @@ export default function FinancePage() {
                 <li>{t('fin.sub')}</li>
                 <li>{t('home.factEmi')}</li>
               </ul>
-            </div>
-            <div id="emi-calculator" tabIndex={-1} className="finance-calculator-panel scroll-mt-[calc(var(--header-offset)+1rem)]">
-              <p className="eyebrow">{t('fin.emiHint')}</p>
-              <EMICalculator scooters={list} settings={settings} />
             </div>
           </div>
           <section
@@ -150,6 +148,8 @@ export default function FinancePage() {
           </div>
         </div>
       </section>
+
+      <div className="container-px flex justify-center py-3"><ExchangeLink /></div>
 
       <LocateUs />
     </>

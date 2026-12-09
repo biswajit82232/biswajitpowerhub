@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link, Navigate, useSearchParams } from 'react-router-dom';
 import {
-  BatteryCharging, Gauge, MapPin, MessageCircle, CalendarCheck, Phone,
+  MessageCircle, CalendarCheck, Phone,
 } from 'lucide-react';
 import { SEO } from '@/components/common/SEO';
 import { Reveal } from '@/components/common/Reveal';
@@ -46,14 +46,11 @@ import { useSaleOffers } from '@/context/SaleOffersContext';
 import { SalePriceStack } from '@/components/common/SaleMark';
 import { getVerifiedStartingPrice, hasVerifiedPackPrices } from '@/lib/verifiedPricing';
 
-function Spec({ label, value, icon: Icon }) {
+function Spec({ label, value }) {
   return (
-    <div className="flex min-w-0 flex-col gap-2 rounded-xl border border-sky-100 bg-white p-3 sm:p-4">
-      <dt className="flex min-w-0 items-center gap-2 text-xs font-semibold leading-snug text-slate-700">
-        <Icon size={16} aria-hidden="true" className="shrink-0 text-sky-800" />
-        <span>{label}</span>
-      </dt>
-      <dd className="break-words font-display text-lg font-medium leading-tight text-slate-950 sm:text-xl">{value}</dd>
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-baseline gap-x-4 py-2.5">
+      <dt className="min-w-0 break-words text-sm text-slate-700">{label}</dt>
+      <dd className="min-w-0 break-words text-right text-sm font-semibold text-slate-950 sm:text-base">{value}</dd>
     </div>
   );
 }
@@ -144,9 +141,9 @@ function ScooterDetailsPage({ id, initialVariantId }) {
   const estimate = !display.invalidVariantSelection && scooter.stock !== 'out_of_stock' && (!selectedPack || selectableBundlePacks(scooter).some((pack) => pack.id === selectedPack.id))
     ? packEstimatedRange(selectedPack || (facts.range ? { range: facts.range } : null)) : null;
   const specs = [
-    { id: 'range', value: formatPackEstimate(estimate, locale), label: bn ? 'আনুমানিক রেঞ্জ' : 'Estimated range', icon: MapPin },
-    { id: 'speed', value: facts.topSpeed, unit: bn ? 'কিমি/ঘণ্টা' : 'km/h', label: t('pdp.topSpeed'), icon: Gauge },
-    { id: 'capacity', value: facts.capacity, unit: 'Ah', label: t('pdp.batteryCapacity'), icon: BatteryCharging },
+    { id: 'range', value: formatPackEstimate(estimate, locale), label: bn ? 'আনুমানিক রেঞ্জ' : 'Estimated range' },
+    { id: 'speed', value: facts.topSpeed, unit: bn ? 'কিমি/ঘণ্টা' : 'km/h', label: t('pdp.topSpeed') },
+    { id: 'capacity', value: facts.capacity, unit: 'Ah', label: t('pdp.batteryCapacity') },
   ].filter(({ value }) => value !== null);
   const colours = [...new Set((Array.isArray(scooter.colors) ? scooter.colors : []).map(knownDetailText).filter(Boolean))];
   const description = isUnverifiedExemptionCopy(scooter.description) ? null : knownDetailText(scooter.description);
@@ -306,9 +303,9 @@ function ScooterDetailsPage({ id, initialVariantId }) {
                   {t('pdp.specs')}
                 </h2>
                 {specs.length > 0 && (
-                  <dl className="mt-3 grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,6.75rem),1fr))] gap-2">
-                    {specs.map(({ id, label, value, unit, icon }) => (
-                      <Spec key={id} label={label} value={unit ? `${number.format(value)} ${unit}` : value} icon={icon} />
+                  <dl className="mt-2 min-w-0 divide-y divide-sky-200 border-y border-sky-200">
+                    {specs.map(({ id, label, value, unit }) => (
+                      <Spec key={id} label={label} value={unit ? `${number.format(value)} ${unit}` : value} />
                     ))}
                   </dl>
                 )}
@@ -316,9 +313,9 @@ function ScooterDetailsPage({ id, initialVariantId }) {
                 {colours.length > 0 && (
                   <div className="mt-3">
                     <h3 className="text-xs font-semibold text-slate-700">{t('pdp.colours')}</h3>
-                    <ul className="mt-2 flex flex-wrap gap-1.5" role="list">
+                    <ul className="mt-2 list-disc space-y-1.5 ps-5 text-sm text-slate-800">
                       {colours.map((colour) => (
-                        <li key={colour} className="break-words rounded-full border border-sky-100 bg-white px-2.5 py-1 text-xs font-medium text-slate-800">
+                        <li key={colour} className="break-words">
                           {colour}
                         </li>
                       ))}
