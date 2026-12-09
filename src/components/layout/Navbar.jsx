@@ -104,10 +104,10 @@ export function Navbar() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-black/5 bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur-md">
-      <div className="container-px flex h-[3.75rem] items-center justify-between gap-3 sm:h-16">
+      <div className="container-px flex h-[3.75rem] items-center justify-between gap-1 sm:h-16 sm:gap-3">
         <Link
           to="/"
-          className="inline-flex min-w-0 items-center gap-2.5 text-ink"
+          className="inline-flex min-w-0 items-center gap-1.5 text-ink sm:gap-2.5"
           aria-label={SITE.name}
         >
           {/* Crop only the blank margins of the owner’s original square artwork. */}
@@ -141,15 +141,44 @@ export function Navbar() {
           ))}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-0.5 sm:gap-2">
           <LanguageToggle compact className="hidden border-0 bg-transparent sm:inline-flex" />
+          <div className="flex items-center lg:hidden">
+            <a
+              href={telUrl(undefined, site)}
+              aria-label={t('cta.callShowroom')}
+              data-mobile-header-contact="call"
+              className="grid h-11 w-10 shrink-0 place-items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700"
+              onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'mobile-header' })}
+            >
+              <span className="grid size-8 place-items-center rounded-full bg-sky-100 text-sky-900">
+                <Phone size={16} aria-hidden="true" />
+              </span>
+            </a>
+            <a
+              href={whatsappUrl(undefined, site)}
+              aria-label={t('contact.chatWa')}
+              data-mobile-header-contact="whatsapp"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="grid h-11 w-10 shrink-0 place-items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700"
+              onClick={() => trackEvent(EVENT.WHATSAPP_CLICK, { from: 'mobile-header' })}
+            >
+              <span className="grid size-8 place-items-center rounded-full bg-emerald-100 text-emerald-900">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false">
+                  <path d="M8.6 7.8c-.22 0-.57.09-.87.42-.3.33-1.14 1.12-1.14 2.73 0 1.62 1.17 3.18 1.33 3.4.16.22 2.3 3.51 5.57 4.93.78.34 1.39.55 1.87.7.78.25 1.49.22 2.05.13.63-.1 1.93-.79 2.2-1.56.27-.76.27-1.42.19-1.56-.08-.14-.3-.22-.63-.38-.33-.17-1.93-.95-2.23-1.06-.3-.11-.52-.17-.74.16-.22.33-.85 1.07-1.04 1.29-.19.22-.38.25-.71.08-.33-.16-1.38-.51-2.63-1.63-.98-.87-1.64-1.95-1.83-2.28-.19-.33-.02-.51.14-.67.15-.15.33-.38.49-.57.17-.19.22-.33.33-.55.11-.22.06-.41-.03-.57-.08-.16-.74-1.79-1.01-2.45-.27-.64-.54-.55-.74-.56H8.6Z" transform="translate(2.5 2.1) scale(.74)"/>
+                  <path d="M12 2a10 10 0 0 0-8.68 14.96L2 22l5.2-1.3A10 10 0 1 0 12 2Zm0 1.8a8.2 8.2 0 1 1-4.2 15.25l-.32-.19-2.93.73.77-2.86-.21-.34A8.2 8.2 0 0 1 12 3.8Z"/>
+                </svg>
+              </span>
+            </a>
+          </div>
           <Button
             variant="dealerPrimary"
             size="sm"
             href={telUrl(undefined, site)}
             target="_self"
             icon={Phone}
-            className="hidden !h-10 sm:inline-flex"
+            className="hidden !h-10 lg:inline-flex"
             onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'navbar' })}
           >
             {t('cta.call')}
