@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createSubmissionAttempt, isDuplicateSubmission } from '../src/features/leads/submissionAttempt.js';
+import { createSubmissionId, createSubmissionAttempt, isDuplicateSubmission } from '../src/features/leads/submissionAttempt.js';
 
 test('in-flight double submit is ignored; retry reuses the same row ID', async () => {
   let created = 0;
@@ -28,4 +28,9 @@ test('edited data gets a new attempt and unrelated conflict is still an error', 
   assert.equal(isDuplicateSubmission(duplicate, 'test_rides', 'row-2'), true);
   assert.equal(isDuplicateSubmission(duplicate, 'callbacks', 'row-2'), false);
   assert.equal(isDuplicateSubmission(duplicate, 'test_rides'), false);
+});
+
+test('UUID generation works without randomUUID on HTTP or older browsers', () => {
+  const id = createSubmissionId({ getRandomValues(bytes) { return bytes.fill(255); } });
+  assert.equal(id, 'ffffffff-ffff-4fff-bfff-ffffffffffff');
 });

@@ -108,7 +108,6 @@ async function upsertLead({ name, phone, source, scooter }) {
 export async function submitCallback({ name, phone, interest }, id) {
   const cleanName = String(name || '').trim();
   const cleanPhone = normalizeIndianMobile(phone);
-  let retry = false;
   return runCallbackSubmission({
     persist: async () => {
       if (isSupabaseConfigured && supabase) {
@@ -119,8 +118,7 @@ export async function submitCallback({ name, phone, interest }, id) {
           visitor_id: getVisitorId(),
           attribution: attributionPayload(),
         });
-        retry = isDuplicateSubmission(error, 'callbacks', id);
-        if (error && !retry) throw error;
+        if (error && !isDuplicateSubmission(error, 'callbacks', id)) throw error;
         return true;
       }
       requirePersistence('Callback');
@@ -128,9 +126,9 @@ export async function submitCallback({ name, phone, interest }, id) {
       return true;
     },
     track: () => {
-      if (!retry) void trackEvent(EVENT.CALLBACK_REQUEST, callbackAnalyticsMetadata({ interest })).catch(() => {});
+      void trackEvent(EVENT.CALLBACK_REQUEST, callbackAnalyticsMetadata({ interest })).catch(() => {});
     },
-    updateLead: () => retry ? undefined : upsertLead({
+    updateLead: () => upsertLead({
       name: cleanName,
       phone: cleanPhone,
       source: 'callback',
@@ -154,8 +152,7 @@ export async function submitTestRide({ name, phone, date, time, scooter, scooter
       visitor_id: getVisitorId(),
       attribution: attributionPayload(),
     });
-    if (isDuplicateSubmission(error, 'test_rides', id)) return { ok: true };
-    if (error) throw error;
+    if (error && !isDuplicateSubmission(error, 'test_rides', id)) throw error;
   } else {
     requirePersistence('Test ride');
     await new Promise((r) => setTimeout(r, 600));
@@ -191,8 +188,7 @@ export async function submitServiceBooking({
       visitor_id: getVisitorId(),
       attribution: attributionPayload(),
     });
-    if (isDuplicateSubmission(error, 'service_bookings', id)) return { ok: true };
-    if (error) throw error;
+    if (error && !isDuplicateSubmission(error, 'service_bookings', id)) throw error;
   } else {
     requirePersistence('Service booking');
     await new Promise((r) => setTimeout(r, 600));
@@ -226,8 +222,7 @@ export async function submitContact({ name, phone, email, message, from = 'conta
       visitor_id: getVisitorId(),
       attribution: attributionPayload(),
     });
-    if (isDuplicateSubmission(error, 'contact_messages', id)) return { ok: true };
-    if (error) throw error;
+    if (error && !isDuplicateSubmission(error, 'contact_messages', id)) throw error;
   } else {
     requirePersistence('Message');
     await new Promise((r) => setTimeout(r, 600));
