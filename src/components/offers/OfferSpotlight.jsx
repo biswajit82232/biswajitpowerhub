@@ -57,7 +57,7 @@ export function OfferSpotlight({ offers, layout = 'row', includeSales = false })
                   url={offer.imageUrl}
                   Icon={Icon}
                   label={look.isFree ? 'Free gift photo' : 'Offer image'}
-                  className="h-12 w-12 rounded-lg ring-1 ring-black/5"
+                  className="rounded-lg ring-1 ring-black/5"
                   iconClassName="h-5 w-5"
                 />
                 <span className="min-w-0">

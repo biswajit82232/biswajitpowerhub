@@ -20,7 +20,8 @@ export function AccessoryCard({ accessory }) {
           hue={accessory.hue}
           width={128}
           height={128}
-          className="aspect-square w-full rounded-lg bg-surface-alt [&>div]:p-2"
+          naturalFrame
+          className={`w-full rounded-lg bg-surface-alt [&>div]:p-2${accessory.images?.[0] ? '' : ' aspect-square'}`}
         />
       </div>
       <div className="min-w-0 break-words [overflow-wrap:anywhere]">

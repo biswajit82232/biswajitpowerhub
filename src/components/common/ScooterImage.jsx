@@ -18,6 +18,8 @@ export function ScooterImage({
   loading = 'lazy',
   width,
   height,
+  naturalFrame = false,
+  thumbnail = false,
 }) {
   // Fallback chain: optimized CDN variant -> original URL -> placeholder.
   const [failure, setFailure] = useState(null);
@@ -33,7 +35,7 @@ export function ScooterImage({
   const showImage = Boolean(src) && !exhausted;
 
   return (
-    <div className={cn('relative isolate overflow-hidden', className)}>
+    <div className={cn('relative isolate overflow-hidden', thumbnail && 'grid place-items-center', className)}>
       {showImage ? (
         <img
           src={resolvedSrc}
@@ -43,8 +45,19 @@ export function ScooterImage({
           loading={loading}
           decoding="async"
           onError={() => setFailure((previous) => ({ src, stage: imageLoadStage(previous, src) + 1 }))}
-          className="h-full w-full object-contain object-center"
+          className={cn('block object-contain object-center', thumbnail
+            ? 'h-auto w-auto max-h-[var(--photo-thumb,3rem)] max-w-full'
+            : naturalFrame ? 'h-auto w-full' : 'h-full w-full')}
         />
+      ) : thumbnail ? (
+        <div
+          className="grid h-[var(--photo-thumb,3rem)] w-[var(--photo-thumb,3rem)] max-w-full place-items-center rounded-lg bg-[#edf0e8] text-[#45603a]"
+          aria-label={alt || undefined}
+          aria-hidden={alt ? undefined : true}
+          role={alt ? 'img' : undefined}
+        >
+          <Bike className="h-1/2 w-1/2" strokeWidth={1.4} aria-hidden="true" />
+        </div>
       ) : (
         <div
           data-model-hue={hue}

@@ -50,7 +50,8 @@ export function DealerProductCard({ scooter, imageOverride, tags = [], className
           width={600}
           height={450}
           loading="lazy"
-          className="mx-auto aspect-[4/3] w-full max-w-full bg-surface-alt"
+          naturalFrame
+          className={`mx-auto w-full max-w-full bg-surface-alt${imgSrc ? '' : ' aspect-[4/3]'}`}
         />
       </Link>
       {showBadges && (

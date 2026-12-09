@@ -53,6 +53,7 @@ export function ShowroomDirections({ from, showExistingPhoto = false, className 
             height={800}
             srcSetWidths={[480, 800, 1200]}
             sizes="(min-width: 1024px) 45vw, 100vw"
+            naturalFrame
             className="w-full rounded-xl bg-sky-100/70"
             placeholderLabel={heading}
           />

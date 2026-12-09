@@ -105,7 +105,8 @@ function CompactSlot({ scooter, options, onChange, onRemove, canRemove, offers }
         hue={scooter.hue}
         name={scooter.name}
         alt={`${scooter.name} electric scooter`}
-        className="h-11 w-14 shrink-0 rounded-lg sm:h-12 sm:w-[3.25rem]"
+        thumbnail
+        className="w-14 shrink-0 rounded-lg [--photo-thumb:2.75rem] sm:w-[3.25rem]"
       />
       <div className="min-w-0 flex-1">
         <Select

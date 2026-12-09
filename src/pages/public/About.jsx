@@ -76,10 +76,10 @@ export default function About() {
             width={1280}
             height={640}
             loading="eager"
-            preserveRatio
+            naturalFrame
             srcSetWidths={[480, 768, 1280]}
             sizes="(min-width: 1024px) 45vw, 100vw"
-            className="aspect-[2/1] min-h-[140px] w-full rounded-xl border border-white/15 !bg-[#10212b] lg:order-2"
+            className="w-full rounded-xl border border-white/15 !bg-[#10212b] lg:order-2"
             placeholderLabel="Team photo coming soon — meet us at the showroom"
           />
           <div className="max-w-xl">

@@ -39,7 +39,7 @@ export default function Gallery() {
           </div>
 
           {items.length ? (
-            <ul className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+            <ul className="mt-8 grid grid-cols-1 items-start gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
               {items.map((photo, index) => (
                 <li key={photo.url} className="group overflow-hidden rounded-2xl bg-white shadow-[0_12px_32px_rgba(34,43,29,0.08)] ring-1 ring-[#e8ebe4]">
                   <figure>
@@ -50,8 +50,8 @@ export default function Gallery() {
                       height={675}
                       loading={index < 2 ? 'eager' : 'lazy'}
                       optimize
-                      className="aspect-[4/3] w-full bg-[#edf0e9]"
-                      imgClassName="h-full w-full"
+                      naturalFrame
+                      className="w-full bg-[#edf0e9]"
                     />
                     <figcaption className="px-4 py-3 text-xs leading-relaxed text-[#697064]">{photo.alt}</figcaption>
                   </figure>

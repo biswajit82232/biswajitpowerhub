@@ -67,7 +67,9 @@ function OfferDetailsModal({ offer, site, open, onClose }) {
             url={offer.imageUrl}
             Icon={isSale ? Star : isFree ? Gift : Tag}
             label={isFree ? 'Free gift photo' : 'Offer image'}
-            className="mx-auto h-32 w-full rounded-2xl ring-1 ring-line sm:h-44"
+            className="mx-auto rounded-2xl ring-1 ring-line"
+            photoClassName="max-h-[56vh] max-w-full"
+            placeholderClassName="h-32 w-full sm:h-44"
             iconClassName="h-9 w-9"
           />
         ) : null}
@@ -185,7 +187,7 @@ function OfferBanner({ offer, site, onOpen }) {
           url={offer.imageUrl}
           Icon={Icon}
           label={look.isFree ? 'Free gift photo' : 'Offer image'}
-          className="h-12 w-12 rounded-lg ring-1 ring-line"
+          className="rounded-lg ring-1 ring-line"
           iconClassName="h-5 w-5"
         />
         <span className="min-w-0 flex-1">
@@ -273,7 +275,9 @@ function OfferStrip({ offer, site, onOpen }) {
             url={offer.imageUrl}
             Icon={Icon}
             label={look.isFree ? 'Free gift photo' : 'Offer image'}
-            className="h-16 w-16 rounded-lg sm:h-20 sm:w-20"
+            className="rounded-lg"
+            photoClassName="max-h-16 max-w-16 sm:max-h-20 sm:max-w-20"
+            placeholderClassName="h-16 w-16 sm:h-20 sm:w-20"
             iconClassName="h-6 w-6"
           />
           <span className="min-w-0">

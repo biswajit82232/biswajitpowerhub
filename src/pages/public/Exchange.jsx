@@ -48,7 +48,7 @@ export default function Exchange() {
             </div>
             <div className="min-w-0">
               {photo?.url ? (
-                <SiteImage key={photo.url} src={photo.url} alt={photo.alt} width={1200} height={800} optimize={false} preserveRatio className="rounded-[1.75rem] border border-sky-200 bg-white/70 shadow-sm" imgClassName="!h-auto" />
+                <SiteImage key={photo.url} src={photo.url} alt={photo.alt} width={1200} height={800} optimize={false} naturalFrame className="rounded-[1.75rem] border border-sky-200 bg-white/70 shadow-sm" />
               ) : (
                 <figure className="overflow-hidden rounded-[1.75rem] border border-sky-200 bg-white shadow-sm">
                   <img src="/exchange-petrol-to-electric.svg" alt="" width={720} height={388} className="block h-auto w-full" decoding="async" />

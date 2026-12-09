@@ -16,28 +16,22 @@ const schema = breadcrumbList([{ name: 'Home', path: '/' }, { name: 'Customer Ha
 
 function HandoverCard({ item, t, first }) {
   const model = item.modelName || item.modelId;
-  // Preserve the full portrait or landscape photo in a predictable space.
+  // Use the uploaded dimensions when known; otherwise let the photo determine the height.
   const hasSize = item.width > 1 && item.height > 1;
-  const ratio = hasSize ? Math.max(0.75, Math.min(1.5, item.width / item.height)) : 4 / 3;
   return (
     <li className="min-w-0 overflow-hidden rounded-2xl bg-surface ring-1 ring-line shadow-soft">
       <figure>
-        <div className="relative overflow-hidden bg-sky-50 p-2" style={{ aspectRatio: ratio }}>
-          <div className="absolute inset-2">
-            <SiteImage
-              src={item.imageUrl}
-              alt={`${model} ${t('handover.publicAlt')}`}
-              width={hasSize ? item.width : 800}
-              height={hasSize ? item.height : 600}
-              loading={first ? 'eager' : 'lazy'}
-              optimize={false}
-              preserveRatio
-              className="h-full w-full rounded-xl"
-              imgClassName="!object-contain"
-              placeholderLabel={t('handover.imageUnavailable')}
-            />
-          </div>
-        </div>
+        <SiteImage
+          src={item.imageUrl}
+          alt={`${model} ${t('handover.publicAlt')}`}
+          width={hasSize ? item.width : 800}
+          height={hasSize ? item.height : 600}
+          loading={first ? 'eager' : 'lazy'}
+          optimize={false}
+          naturalFrame
+          className="w-full bg-sky-50"
+          placeholderLabel={t('handover.imageUnavailable')}
+        />
         <figcaption className="px-4 py-3 text-sm leading-relaxed text-body">
           <span className="font-semibold text-heading">{model}</span>
           {item.caption && <span className="mt-1 block break-words">{item.caption}</span>}
