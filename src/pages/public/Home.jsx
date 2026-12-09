@@ -1,3 +1,4 @@
+import { MissionLink } from '@/features/ev/MissionLink';
 import { useMemo } from 'react';
 import { SEO } from '@/components/common/SEO';
 import { HeroCarousel } from '@/components/sections/HeroCarousel';
@@ -134,6 +135,7 @@ export default function Home() {
         />
         <HomeGrab />
         <HomeModelPrices scooters={catalog} loading={catalogLoading} />
+        <MissionLink />
         <HomeOwnership />
         <GoogleReviewsWidget />
         <HomeShowroom />

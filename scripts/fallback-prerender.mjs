@@ -6,6 +6,7 @@
  * Only ROUTES below get indexable SEO HTML. Extra Supabase catalog URLs get noindex stubs
  * so crawlers never see the homepage shell as duplicate content.
  */
+import { EV_MISSION_PATH, EV_MISSION_TITLE, EV_MISSION_DESCRIPTION, EV_MISSION_ART, EV_MISSION_SOURCES, evMissionCopy } from '../src/data/evMission.js';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
@@ -365,6 +366,7 @@ function buildRoutes(catalog, offers = []) {
     h1: PRICE_COMPARISON.heading,
     description: PRICE_COMPARISON.description,
   },
+  { path: EV_MISSION_PATH, title: EV_MISSION_TITLE, description: EV_MISSION_DESCRIPTION, h1: 'Join the Save the Environment Mission: Switch to EV', schema: 'crumb', crawlText: evMissionCopy('en').intro },
   { path: EXCHANGE_PATH, title: EXCHANGE_TITLE, description: EXCHANGE_DESCRIPTION, h1: 'Petrol Bike & Scooty Exchange in Berhampore', schema: 'crumb', crawlText: exchangeCopy('en').intro },
   {
     path: '/wholesale',
@@ -1307,6 +1309,7 @@ function pageH2s(catalog = SCOOTERS, offers = []) {
     },
   ],
   [FINANCE_TERMS_PATH]: FINANCE_TERMS_SECTIONS.map(({ en: [h2, p] }) => ({ h2, p })),
+  [EV_MISSION_PATH]: [...evMissionCopy('en').facts, [evMissionCopy('en').planTitle, evMissionCopy('en').comparison]].map(([h2, p]) => ({ h2, p })),
   [EXCHANGE_PATH]: [...exchangeCopy('en').steps, [exchangeCopy('en').value, exchangeCopy('en').valueBody], [exchangeCopy('en').electric, exchangeCopy('en').electricBody], ...exchangeCopy('en').faqs].map(([h2, p]) => ({ h2, p })),
   '/wholesale': [
     {
@@ -1479,6 +1482,8 @@ ${homeLcp}
   <p>${desc}</p>
   ${['/contact', '/test-ride-berhampore'].includes(route.path) ? `<section id="how-to-find-us" style="scroll-margin-top:4.5rem;"><h2>How to find us</h2><p>Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal ${SHOWROOM_PIN}. <a href="${MAPS_URL}">Get directions on Google Maps</a>.</p></section>` : ''}
   ${['/', '/scooters', '/contact', '/finance', '/offers'].includes(route.path) ? `<p><a href="${EXCHANGE_PATH}">Bring your old ride. Go electric. Explore petrol bike and scooty exchange.</a></p>` : ''}
+  ${['/', EXCHANGE_PATH].includes(route.path) ? `<p><a href="${EV_MISSION_PATH}">Join the Save the Environment Mission: Switch to EV</a></p>` : ''}
+  ${route.path === EV_MISSION_PATH ? `<img src="${EV_MISSION_ART}" alt="" width="720" height="450" style="max-width:100%;height:auto"><p><a href="/scooters">Explore scooters</a> · <a href="/test-ride-berhampore">Book a free test ride</a> · <a href="${EXCHANGE_PATH}">Petrol exchange</a> · <a href="/service/battery">Battery service</a></p><h2>Research and sources</h2><ul>${EV_MISSION_SOURCES.map(({ title, href }) => `<li><a href="${escapeHtml(href)}">${escapeHtml(title)}</a></li>`).join('')}</ul>` : ''}
   ${route.path === EXCHANGE_PATH ? `<img src="/exchange-petrol-to-electric.svg" alt="" width="720" height="388" style="display:block;width:100%;height:auto;border-radius:1.25rem;" decoding="async">` : ''}
   ${['/terms', '/sales-terms', '/test-ride-berhampore', '/ad-landing'].includes(route.path) ? `<p>${escapeHtml(LICENCE_ANSWER_EN)}</p>` : ''}
   ${route.path === '/service/battery' ? '<p>Follow your battery and charger manuals. If a battery is damaged, wet, swollen or unusually hot, do not use or charge it. Call the showroom for advice before transporting it.</p>' : ''}
@@ -1497,7 +1502,7 @@ ${homeLcp}
     </div>
     <div>
       <p style="font-weight:700;font-size:0.875rem;color:#81C032;">Quick Links</p>
-      <p style="margin:0.5rem 0;"><a href="${BASE}/" style="color:#fff;">Home</a> · <a href="${BASE}/scooters" style="color:#fff;">Scooters</a> · <a href="${BASE}/best-electric-scooters-berhampore" style="color:#fff;">Best in Berhampore</a> · <a href="${BASE}/low-budget-electric-scooters-berhampore" style="color:#fff;">Low Budget</a> · <a href="${BASE}/no-licence-electric-scooters-west-bengal" style="color:#fff;">Riding rules</a> · <a href="${BASE}/battery-upgrade-berhampore" style="color:#fff;">Battery Upgrade</a> · <a href="${BASE}/test-ride-berhampore" style="color:#fff;">Test Ride</a> · <a href="${BASE}/accessories" style="color:#fff;">Accessories</a> · <a href="${BASE}/compare" style="color:#fff;">Compare</a> · <a href="${BASE}/community" style="color:#fff;">Our Community</a> · <a href="${BASE}/offers" style="color:#fff;">Offers</a> · <a href="${BASE}${PRICE_COMPARISON.path}" style="color:#fff;">${PRICE_COMPARISON.linkLabel}</a> · <a href="${BASE}${CUSTOMER_HANDOVER_PAGE.path}" style="color:#fff;">Customer Handovers</a> · <a href="${BASE}${EXCHANGE_PATH}" style="color:#fff;">Petrol bike &amp; scooty exchange</a> · <a href="${BASE}/wholesale" style="color:#fff;">Wholesale</a> · <a href="${BASE}/finance" style="color:#fff;">Finance</a> · <a href="${BASE}${FINANCE_TERMS_PATH}" style="color:#fff;">Finance &amp; EMI terms</a> · <a href="${BASE}/service" style="color:#fff;">Service</a> · <a href="${BASE}/service/battery" style="color:#fff;">Battery warranty check</a> · <a href="${BASE}/about" style="color:#fff;">About</a> · <a href="${BASE}/contact" style="color:#fff;">Contact</a> · <a href="${BASE}/contact#how-to-find-us" style="color:#fff;">How to find us</a></p>
+      <p style="margin:0.5rem 0;"><a href="${BASE}/" style="color:#fff;">Home</a> · <a href="${BASE}/scooters" style="color:#fff;">Scooters</a> · <a href="${BASE}/best-electric-scooters-berhampore" style="color:#fff;">Best in Berhampore</a> · <a href="${BASE}/low-budget-electric-scooters-berhampore" style="color:#fff;">Low Budget</a> · <a href="${BASE}/no-licence-electric-scooters-west-bengal" style="color:#fff;">Riding rules</a> · <a href="${BASE}/battery-upgrade-berhampore" style="color:#fff;">Battery Upgrade</a> · <a href="${BASE}/test-ride-berhampore" style="color:#fff;">Test Ride</a> · <a href="${BASE}/accessories" style="color:#fff;">Accessories</a> · <a href="${BASE}/compare" style="color:#fff;">Compare</a> · <a href="${BASE}/community" style="color:#fff;">Our Community</a> · <a href="${BASE}/offers" style="color:#fff;">Offers</a> · <a href="${BASE}${PRICE_COMPARISON.path}" style="color:#fff;">${PRICE_COMPARISON.linkLabel}</a> · <a href="${BASE}${CUSTOMER_HANDOVER_PAGE.path}" style="color:#fff;">Customer Handovers</a> · <a href="${BASE}${EXCHANGE_PATH}" style="color:#fff;">Petrol bike &amp; scooty exchange</a> · <a href="${BASE}${EV_MISSION_PATH}" style="color:#fff;">Switch to EV mission</a> · <a href="${BASE}/wholesale" style="color:#fff;">Wholesale</a> · <a href="${BASE}/finance" style="color:#fff;">Finance</a> · <a href="${BASE}${FINANCE_TERMS_PATH}" style="color:#fff;">Finance &amp; EMI terms</a> · <a href="${BASE}/service" style="color:#fff;">Service</a> · <a href="${BASE}/service/battery" style="color:#fff;">Battery warranty check</a> · <a href="${BASE}/about" style="color:#fff;">About</a> · <a href="${BASE}/contact" style="color:#fff;">Contact</a> · <a href="${BASE}/contact#how-to-find-us" style="color:#fff;">How to find us</a></p>
     </div>
     <div>
       <p style="font-weight:700;font-size:0.875rem;color:#81C032;">Contact</p>
