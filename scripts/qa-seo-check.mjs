@@ -1,3 +1,4 @@
+import { EV_MISSION_PATH } from '../src/data/evMission.js';
 import { EXCHANGE_PATH } from '../src/data/exchangePage.js';
 import { CUSTOMER_HANDOVER_PAGE } from '../src/data/customerHandoverPage.js';
 import { PRICE_COMPARISON, PRICE_EXAMPLES } from '../src/data/priceComparison.js';
@@ -39,6 +40,7 @@ const routes = [
   '/about',
   PRICE_COMPARISON.path,
   EXCHANGE_PATH,
+  EV_MISSION_PATH,
   '/wholesale',
   '/service',
   '/warranty-service-help',
@@ -304,6 +306,10 @@ const agents = robotPolicy.filter((line) => /^user-agent:/i.test(line)).map((lin
 const exclusions = robotPolicy.filter((line) => /^disallow:/i.test(line)).map((line) => line.slice('Disallow:'.length).trim()).filter(Boolean);
 if (agents.length !== 1 || agents[0] !== '*' || !robotPolicy.includes(`Sitemap: ${crawlOrigin}/sitemap.xml`)) {
   log('FAIL crawler policy must apply the same public access rules to all crawlers and advertise the production sitemap');
+  fail += 1;
+}
+if (!crawlTargets.has(EV_MISSION_PATH)) {
+  log('FAIL Switch to EV mission page is missing from the sitemap');
   fail += 1;
 }
 if (!crawlTargets.has(EXCHANGE_PATH)) {

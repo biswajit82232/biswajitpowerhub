@@ -1,3 +1,4 @@
+import { EV_MISSION_PATH, evMissionLinks } from '@/data/evMissionLinks';
 import { EXCHANGE_PATH, exchangeCopy } from '@/data/exchangePage';
 import { CUSTOMER_HANDOVER_PAGE } from '@/data/customerHandoverPage';
 import { PRICE_COMPARISON } from '@/data/priceComparison';
@@ -115,6 +116,7 @@ export function Footer() {
               { label: 'Test ride', to: '/test-ride-berhampore' },
               { label: 'Offers', to: '/offers' },
               { label: exchangeCopy(locale).label, to: EXCHANGE_PATH },
+              { label: evMissionLinks(locale).link, to: EV_MISSION_PATH },
               { label: PRICE_COMPARISON.linkLabel, to: PRICE_COMPARISON.path },
               { label: 'Wholesale', to: '/wholesale' },
             ]}

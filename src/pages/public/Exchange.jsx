@@ -1,3 +1,4 @@
+import { MissionLink } from '@/features/ev/MissionLink';
 import { ArrowRight, ClipboardCheck, MapPin, MessageCircle, Phone, Zap } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Breadcrumbs } from '@/components/common/Breadcrumbs';
@@ -62,6 +63,7 @@ export default function Exchange() {
           </div>
         </div>
       </section>
+      <MissionLink />
       <section className="container-px py-10 sm:py-14" aria-labelledby="exchange-steps">
         <h2 id="exchange-steps" className="font-display text-3xl font-semibold text-heading sm:text-4xl">{copy.process}</h2>
         <ol className="mt-6 grid gap-5 md:grid-cols-3">
