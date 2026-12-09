@@ -116,7 +116,7 @@ function ReviewPhotoAdmin({ review, onUpdated }) {
         className="sr-only"
         onChange={(e) => upload(e.target.files?.[0])}
       />
-      <ImageUploadGuidance dimensions="1000 × 1000 px max" ratio="any source; public review frame crops to 4:3" formats="JPEG / PNG / WebP / GIF" size="4 MB per original; under 300 KB is practical" destination="Public review card only after the review is approved" saveAction="Upload or Remove Photo saves immediately; review approval is a separate moderation step" />
+      <ImageUploadGuidance dimensions="1000 × 1000 px max" ratio="any source; the public review frame fits the whole photo" formats="JPEG / PNG / WebP / GIF" size="4 MB per original; under 300 KB is practical" destination="Public review card only after the review is approved" saveAction="Upload or Remove Photo saves immediately; review approval is a separate moderation step" />
     </div>
   );
 }

@@ -25,6 +25,8 @@ export function SiteImage({
   srcSetWidths,
   /** Let the caller supply the frame dimensions without an inline aspect-ratio. */
   preserveRatio = false,
+  /** Let full-size editorial photos set their own frame height. */
+  naturalFrame = false,
 }) {
   // Fallback chain: optimized CDN variant -> original URL -> placeholder.
   const [failure, setFailure] = useState(null);
@@ -50,7 +52,7 @@ export function SiteImage({
   return (
     <div
       className={cn('relative isolate overflow-hidden', fill ? 'bg-transparent' : 'bg-brand-50', className)}
-      style={fill || preserveRatio || !(width && height) ? undefined : { aspectRatio: `${width} / ${height}` }}
+      style={fill || preserveRatio || (naturalFrame && show) || !(width && height) ? undefined : { aspectRatio: `${width} / ${height}` }}
     >
       {show ? (
         <img
@@ -64,7 +66,7 @@ export function SiteImage({
           decoding="async"
           fetchPriority={fetchPriority}
           onError={() => setFailure((previous) => ({ src, stage: imageLoadStage(previous, src) + 1 }))}
-          className={cn('h-full w-full max-w-full object-contain object-center', imgClassName)}
+          className={cn('block w-full max-w-full object-contain object-center', naturalFrame ? 'h-auto' : 'h-full', imgClassName)}
         />
       ) : (
         <div

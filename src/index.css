@@ -535,7 +535,7 @@
   .showroom-hero-offers > ul a > span:first-child { gap: 0.35rem; }
   .showroom-hero-offers > ul a > span:first-child span:first-child { font-size: 0.56rem; }
   .showroom-hero-offers > ul a > span:last-child { margin-top: 0.45rem; gap: 0.55rem; }
-  .showroom-hero-offers > ul a > span:last-child > span:first-child { width: 2.25rem; height: 2.25rem; flex: 0 0 2.25rem; }
+  .showroom-hero-offers > ul a > span:last-child > span:first-child:not(.offer-auto-photo) { width: 2.25rem; height: 2.25rem; flex: 0 0 2.25rem; }
   .showroom-hero-offers > ul a > span:last-child > span:last-child > span:first-child { font-size: 0.9rem; overflow-wrap: anywhere; }
   .showroom-hero-offers > ul a > span:last-child > span:last-child > span:last-child { font-size: 0.68rem; }
   .showroom-hero-photo-note { right: 0.8rem; bottom: 0.75rem; font-size: 0.55rem; }

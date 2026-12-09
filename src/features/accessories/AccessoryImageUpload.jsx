@@ -145,7 +145,7 @@ export function AccessoryImageUpload({ images = [], onChange, accessoryId }) {
           First photo is the cover. Hover a photo and tap ⠿ to promote it.
         </p>
       )}
-      <ImageUploadGuidance dimensions="1200 × 900 px max" ratio="any ratio; upload preserves it" formats="JPEG / PNG / WebP" size="8 MB per original; under 400 KB is practical" destination="Accessories catalog cards and the matching accessory detail page" saveAction="After upload, click Save Accessory" crop="catalog cards display a 4:3 cover crop" />
+      <ImageUploadGuidance dimensions="1200 × 900 px max" ratio="any ratio; upload preserves it" formats="JPEG / PNG / WebP" size="8 MB per original; under 400 KB is practical" destination="Accessories catalog cards and the matching accessory detail page" saveAction="After upload, click Save Accessory" crop="catalog cards fit the whole photo without cropping" />
     </div>
   );
 }

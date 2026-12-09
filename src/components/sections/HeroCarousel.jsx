@@ -62,7 +62,7 @@ export function HeroCarousel({ heroImageUrl, fromPrice, pricePending = false, em
             <div className={`clean-hero-price-metrics${startingEmi || emiPending ? ' has-emi' : ''}`}>
               <div className="clean-hero-cash">
                 <span>{locale === 'bn' ? 'শুরুর দাম' : 'Starting from'}</span>
-                <strong><span className="home-sketch-encircled">{fromPrice}<HomeSketchCircle /></span></strong>
+                <strong>{fromPrice}</strong>
               </div>
               {startingEmi ? (
                 <div className="clean-hero-monthly" data-home-emi>
@@ -95,13 +95,7 @@ export function HeroCarousel({ heroImageUrl, fromPrice, pricePending = false, em
           <Link to="/scooters" className="showroom-hero-secondary">{t('home.ourModels')}</Link>
           <Link to="/contact" className="showroom-hero-secondary">{t('nav.contact')}</Link>
         </nav>
-        <Link to={EXCHANGE_PATH} className="showroom-exchange-link">
-          <span className="showroom-exchange-copy">
-            <span className="showroom-exchange-kicker">{exchange.label}</span>
-            <span className="showroom-exchange-heading">{exchange.lead} <span className="home-sketch-encircled">{exchange.accent}<HomeSketchCircle /></span><HomeSketchArrow /></span>
-            <span className="showroom-exchange-note">{exchange.heroNote}</span>
-          </span>
-        </Link>
+
       </div>
 
       <div className="clean-hero-visual">
@@ -153,6 +147,13 @@ export function HeroCarousel({ heroImageUrl, fromPrice, pricePending = false, em
           </div>
         )}
       </div>
+      <Link to={EXCHANGE_PATH} className="showroom-exchange-link">
+        <span className="showroom-exchange-copy">
+          <span className="showroom-exchange-kicker">{exchange.label}</span>
+          <span className="showroom-exchange-heading">{exchange.lead} <span className="home-sketch-encircled">{exchange.accent}<HomeSketchCircle /></span><HomeSketchArrow /></span>
+          <span className="showroom-exchange-note">{exchange.heroNote}</span>
+        </span>
+      </Link>
     </section>
   );
 }

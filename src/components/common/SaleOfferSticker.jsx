@@ -17,7 +17,7 @@ export function SaleOfferSticker({ offer, to, className }) {
   const isSale = offer.kind === 'scooter_sale';
   const thumb = offer.imageUrl
     ? isSupabaseStorageUrl(offer.imageUrl)
-      ? optimizedImageUrl(offer.imageUrl, 200, 82, { height: 200, resize: 'cover' })
+      ? optimizedImageUrl(offer.imageUrl, 200, 82)
       : offer.imageUrl
     : null;
 
