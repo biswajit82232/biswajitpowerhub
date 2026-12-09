@@ -7,7 +7,7 @@ export const HERO_IMAGE = {
   baseWidth: 960,
   baseHeight: 480,
   quality: 58,
-  sizes: '(min-width: 768px) 58vw, 100vw',
+  sizes: '(min-width: 1536px) 46rem, (min-width: 820px) 48vw, 93vw',
   /** Default preload / first candidate — mobile-first for Slow 4G LCP. */
   primaryWidth: 480,
 };
@@ -30,10 +30,9 @@ export function optimizedImageUrl(src, width = 800, quality = 75, opts = {}) {
   params.set('width', String(Math.round(width)));
   params.set('quality', String(quality));
   if (opts.height) params.set('height', String(Math.round(opts.height)));
-  // When both dimensions are known, cover fills the frame (no letterbox padding
-  // baked into the CDN file). Width-only keeps original aspect ratio.
-  if (opts.resize) params.set('resize', opts.resize);
-  else if (opts.height) params.set('resize', 'cover');
+  // Supabase otherwise defaults width-only requests to cover, which can clip
+  // the original to a narrow rectangle rather than scaling both dimensions.
+  params.set('resize', opts.resize || (opts.height ? 'cover' : 'contain'));
   const sep = url.includes('?') ? '&' : '?';
   return `${url}${sep}${params.toString()}`;
 }

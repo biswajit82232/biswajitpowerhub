@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { heroImageSources } from '../src/lib/imageCdn.js';
+import { heroImageSources, optimizedImageUrl } from '../src/lib/imageCdn.js';
 
 const read = (file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 
@@ -12,8 +12,11 @@ test('hero preloads only uncropped, width-only responsive storage renditions', (
   for (const item of [sources.href, ...sources.srcSet.split(', ').map((item) => item.split(' ')[0])]) {
     const params = new URL(item).searchParams;
     assert.ok(params.has('width'));
-    assert.ok(!params.has('height') && !params.has('resize'));
+    assert.ok(!params.has('height'));
+    assert.equal(params.get('resize'), 'contain');
   }
+  assert.equal(new URL(optimizedImageUrl(image, 240, 75, { height: 120 })).searchParams.get('resize'), 'cover');
+  assert.equal(new URL(optimizedImageUrl(image, 240, 75, { resize: 'fill' })).searchParams.get('resize'), 'fill');
   assert.match(read('src/components/sections/HeroCarousel.jsx'), /\bpreserveRatio\b/);
   const staticRenderer = read('scripts/fallback-prerender.mjs');
   const heroFunctions = staticRenderer.split('function heroResponsiveAttrs')[1].split('async function buildNoindexCatalogRoutes')[0];

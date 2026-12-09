@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, useEffect } from 'react';
+import { useId, useMemo, useRef, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { RangeSlider } from '@/components/ui/RangeSlider';
@@ -23,6 +23,7 @@ function Amount({ value, className }) {
  * Pass a fixed `price` (+ optional `scooterId`) when the model is already chosen (PDP).
  */
 export function EMICalculator({ price: priceProp, settings, scooterId: scooterIdProp, scooters }) {
+  const fieldId = useId();
   const { t } = useLocale();
   const { quote, batteryRevision } = useSaleOffers();
   const catalogueOptions = useMemo(
@@ -94,10 +95,10 @@ export function EMICalculator({ price: priceProp, settings, scooterId: scooterId
         {showPicker && (
           <div className="grid gap-4 sm:grid-cols-2">
             <div className={variants.length > 1 ? '' : 'sm:col-span-2'}>
-              <label className="mb-1.5 block text-xs font-semibold text-muted">
+              <label htmlFor={`${fieldId}-model`} className="mb-1.5 block text-xs font-semibold text-muted">
                 {t('fin.model')}
               </label>
-              <Select
+              <Select id={`${fieldId}-model`}
                 value={scooter?.id || ''}
                 className="h-11"
                 onChange={(e) => {
@@ -115,10 +116,10 @@ export function EMICalculator({ price: priceProp, settings, scooterId: scooterId
             </div>
             {variants.length > 1 && (
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-muted">
+                <label htmlFor={`${fieldId}-battery`} className="mb-1.5 block text-xs font-semibold text-muted">
                   {t('fin.variant')}
                 </label>
-                <Select
+                <Select id={`${fieldId}-battery`}
                   value={selectedVariant?.id || ''}
                   className="h-11"
                   onChange={(e) => {

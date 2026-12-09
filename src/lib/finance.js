@@ -85,3 +85,25 @@ export function lowestHomepageEmi(price, settings) {
     return best;
   }, null);
 }
+
+export function validateFinanceSettings(settings) {
+  const { interestRate, downPaymentPct, defaultTenure, tenureOptions,
+    minDownPaymentPct, maxDownPaymentPct, fileCharges,
+    petrolPricePerLitre, petrolMileageKmPerLitre, electricityRatePerUnit } = settings;
+  const nonnegative = (v) => Number.isFinite(v) && v >= 0;
+  if (!nonnegative(interestRate) || !nonnegative(fileCharges)) {
+    throw new Error('Interest and processing charges must be zero or greater.');
+  }
+  if (![minDownPaymentPct, downPaymentPct, maxDownPaymentPct].every(nonnegative)
+    || minDownPaymentPct > downPaymentPct || downPaymentPct > maxDownPaymentPct || maxDownPaymentPct >= 100) {
+    throw new Error('Down payments must be below 100%, with minimum ≤ default ≤ maximum.');
+  }
+  if (!Array.isArray(tenureOptions) || !tenureOptions.length
+    || !tenureOptions.every((v) => Number.isSafeInteger(v) && v > 0)
+    || !tenureOptions.includes(defaultTenure) || new Set(tenureOptions).size !== tenureOptions.length) {
+    throw new Error('Enter distinct positive whole months and include the default tenure.');
+  }
+  if (![petrolPricePerLitre, petrolMileageKmPerLitre, electricityRatePerUnit].every((v) => nonnegative(v) && v > 0)) {
+    throw new Error('Petrol price, mileage and electricity rate must be greater than zero.');
+  }
+}

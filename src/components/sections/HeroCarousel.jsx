@@ -111,6 +111,7 @@ export function HeroCarousel({ heroImageUrl, fromPrice, pricePending = false, em
               fetchPriority="high"
               optimize
               quality={HERO_IMAGE.quality}
+              preferredSrcWidth={HERO_IMAGE.primaryWidth}
               srcSetWidths={HERO_IMAGE.widths}
               sizes={HERO_IMAGE.sizes}
               preserveRatio

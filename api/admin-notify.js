@@ -15,58 +15,15 @@
  * HTTP Header: Authorization: Bearer <ADMIN_NOTIFY_SECRET>
  */
 import webpush from 'web-push';
-import { describeServiceBooking } from '../src/features/leads/batteryServiceBooking.js';
 import { safeEqual } from '../src/lib/safeEqual.js';
 
-function maskPhone(phone) {
-  const digits = String(phone || '').replace(/\D/g, '');
-  if (digits.length < 4) return '';
-  return `····${digits.slice(-4)}`;
-}
-
-const EVENT_COPY = {
-  callbacks: {
-    title: 'New callback request',
-    path: '/admin/callbacks',
-    tag: 'bph-callback',
-    body: (r) => [r.name, maskPhone(r.phone)].filter(Boolean).join(' · ') || 'Someone requested a callback.',
-  },
-  test_rides: {
-    title: 'New test ride booking',
-    path: '/admin/test-rides',
-    tag: 'bph-testride',
-    body: (r) => {
-      const bits = [r.name, maskPhone(r.phone), r.scooter_name || r.scooter || r.model].filter(Boolean);
-      return bits.join(' · ') || 'A test ride was booked.';
-    },
-  },
-  service_bookings: {
-    title: 'New service booking',
-    path: '/admin/service-bookings',
-    tag: 'bph-service',
-    body: (r) => describeServiceBooking(r).kind === 'battery'
-      ? 'A battery warranty check was requested.'
-      : [r.name, maskPhone(r.phone), r.scooter_name || r.model].filter(Boolean).join(' · ') || 'A service booking arrived.',
-  },
-  contact_messages: {
-    title: 'New contact message',
-    path: '/admin/messages',
-    tag: 'bph-message',
-    body: (r) => {
-      const preview = (r.message || r.subject || '').toString().trim().slice(0, 80);
-      return [r.name, preview].filter(Boolean).join(' — ') || 'You have a new message.';
-    },
-  },
-  reviews: {
-    title: 'New review pending',
-    path: '/admin/reviews',
-    tag: 'bph-review',
-    body: (r) => {
-      const rating = r.rating != null ? `${r.rating}★` : null;
-      return [r.name, rating].filter(Boolean).join(' · ') || 'A review is waiting for approval.';
-    },
-  },
-};
+const EVENT_COPY = new Map([
+  ['callbacks', { title: 'New callback request', path: '/admin/callbacks', tag: 'bph-callback' }],
+  ['test_rides', { title: 'New test ride booking', path: '/admin/test-rides', tag: 'bph-testride' }],
+  ['service_bookings', { title: 'New service booking', path: '/admin/service-bookings', tag: 'bph-service' }],
+  ['contact_messages', { title: 'New contact message', path: '/admin/messages', tag: 'bph-message' }],
+  ['reviews', { title: 'New review pending', path: '/admin/reviews', tag: 'bph-review' }],
+]);
 
 const recentNotifies = new Map();
 const DEDUPE_MS = 15 * 60 * 1000;
@@ -110,12 +67,12 @@ function unauthorized(res, message = 'Unauthorized') {
   return res.status(401).json({ error: message });
 }
 
-function buildPayload(table, record) {
-  const conf = EVENT_COPY[table];
+export function buildPayload(table) {
+  const conf = EVENT_COPY.get(table);
   if (!conf) return null;
   return {
     title: conf.title,
-    body: conf.body(record || {}),
+    body: 'Sign in to Power Hub Admin to view the details.',
     url: conf.path,
     tag: conf.tag,
   };
@@ -203,7 +160,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true, skipped: true, reason: 'rate_limited' });
   }
 
-  const payload = buildPayload(table, record);
+  const payload = buildPayload(table);
   if (!payload) {
     return res.status(200).json({ ok: true, skipped: true, reason: 'unknown_table', table });
   }

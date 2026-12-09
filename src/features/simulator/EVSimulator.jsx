@@ -1,6 +1,6 @@
 import { LoadingRegion } from '@/components/ui/Loading';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { useMemo, useRef, useState, useEffect } from 'react';
+import { useId, useMemo, useRef, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
   ChevronDown,
@@ -145,6 +145,7 @@ const MATCH_STYLES = {
 };
 
 export function EVSimulator({ scooters = [], settings, loading = false }) {
+  const fieldId = useId();
   const { site } = useSite();
   const petrolPrice = settings?.petrolPricePerLitre ?? FINANCE_DEFAULTS.petrolPricePerLitre;
   const petrolMileage = settings?.petrolMileageKmPerLitre ?? FINANCE_DEFAULTS.petrolMileageKmPerLitre;
@@ -253,10 +254,10 @@ export function EVSimulator({ scooters = [], settings, loading = false }) {
         <div className="border-b border-line bg-surface-alt px-4 py-4 sm:px-6 sm:py-5">
           <div className="grid gap-4 sm:grid-cols-2" onPointerDown={onInteract}>
             <div className={hasMultipleVariants(scooter) ? '' : 'sm:col-span-2'}>
-              <label className="mb-1.5 block text-xs font-semibold text-muted">
+              <label htmlFor={`${fieldId}-model`} className="mb-1.5 block text-xs font-semibold text-muted">
                 Scooter model
               </label>
-              <Select
+              <Select id={`${fieldId}-model`}
                 value={scooterId}
                 className="h-11"
                 onChange={(e) => {
@@ -273,10 +274,10 @@ export function EVSimulator({ scooters = [], settings, loading = false }) {
             </div>
             {hasMultipleVariants(scooter) && (
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-muted">
+                <label htmlFor={`${fieldId}-battery`} className="mb-1.5 block text-xs font-semibold text-muted">
                   Battery variant
                 </label>
-                <Select
+                <Select id={`${fieldId}-battery`}
                   value={variantId}
                   className="h-11"
                   onChange={(e) => {

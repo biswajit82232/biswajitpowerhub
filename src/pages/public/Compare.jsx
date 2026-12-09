@@ -120,9 +120,9 @@ function CompactSlot({ scooter, options, onChange, onRemove, canRemove, offers }
             </option>
           ))}
         </Select>
-        <p className="mt-0.5 break-words text-[11px] font-bold text-heading sm:text-xs">
+        <div className="mt-0.5 break-words text-[11px] font-bold text-heading sm:text-xs">
           <ComparePrice scooter={scooter} offers={offers} />
-        </p>
+        </div>
       </div>
       {canRemove && (
         <button
