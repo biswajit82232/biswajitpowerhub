@@ -14,9 +14,9 @@ const SECTIONS = [
       ['The original invoice should be kept safe, as it is required for any warranty claim.', 'মূল ইনভয়েস সংরক্ষণ করা উচিত, কারণ যেকোনো ওয়ারেন্টি দাবির জন্য এটি আবশ্যক।'],
       ['Warranty claims are processed through the manufacturer / authorised service centre; Biswajit Power Hub is happy to assist and guide through this process.', 'ওয়ারেন্টি দাবি প্রস্তুতকারক / অনুমোদিত সার্ভিস সেন্টারের মাধ্যমে নিষ্পত্তি করা হয়; বিশ্বজিৎ পাওয়ার হাব এই প্রক্রিয়ায় সহায়তা এবং নির্দেশনা দিতে প্রস্তুত।'],
       ['Warranty does not extend to issues arising from misuse, improper handling, accidents, unauthorised tampering, or repairs done outside authorised service points.', 'অপব্যবহার, অসাবধান পরিচালনা, দুর্ঘটনা, অনুমোদন ছাড়া হস্তক্ষেপ, অথবা অনুমোদিত সার্ভিস সেন্টারের বাইরে করা মেরামতের ফলে সৃষ্ট সমস্যার ক্ষেত্রে ওয়ারেন্টি প্রযোজ্য নয়।'],
-      ['Burn, fire, water or moisture damage, and battery problems caused by overcharging, are not covered under the manufacturer’s warranty.', 'পোড়া, আগুন, জল বা আর্দ্রতার ক্ষতি, এবং অতিরিক্ত চার্জের কারণে ব্যাটারির সমস্যা প্রস্তুতকারকের ওয়ারেন্টির আওতাভুক্ত নয়।'],
+      ['Coverage for heat, fire, water or charging-related damage depends on the written warranty for the exact product and applicable law. Report any safety incident so it can be assessed.', 'তাপ, আগুন, জল বা চার্জিং-সংক্রান্ত ক্ষতির ওয়ারেন্টি নির্দিষ্ট পণ্যের লিখিত শর্ত ও প্রযোজ্য আইনের ওপর নির্ভর করে। নিরাপত্তাজনিত সমস্যা জানালে তা পরীক্ষা করা যাবে।'],
       ['Wear-and-tear parts (tyres, brakes, bulbs, fuses) are not covered, as is standard practice.', 'নিয়মিত ব্যবহারের ক্ষয়প্রবণ অংশ (টায়ার, ব্রেক, বাল্ব, ফিউজ) — যা সাধারণ নিয়ম — ওয়ারেন্টির আওতাভুক্ত নয়।'],
-      ['A gradual reduction in battery range over time and usage is a normal characteristic of all EV batteries, not a defect.', 'সময়ের সাথে এবং ব্যবহারের ফলে ব্যাটারির রেঞ্জের ধীরে ধীরে হ্রাস সকল ইভি ব্যাটারির একটি স্বাভাবিক বৈশিষ্ট্য, এটি কোনো ত্রুটি নয়।'],
+      ['Range can fall gradually with use. Report sudden or unusual range loss for assessment; this clause does not rule out a defect.', 'ব্যবহারের সঙ্গে রেঞ্জ ধীরে কমতে পারে। হঠাৎ বা অস্বাভাবিকভাবে রেঞ্জ কমলে পরীক্ষার জন্য জানান। এই শর্তে ত্রুটির সম্ভাবনা বাতিল হয় না।'],
     ],
   },
   {
@@ -32,9 +32,9 @@ const SECTIONS = [
     clauses: [
       ['We kindly request customers to inspect the vehicle at delivery and notify us immediately if anything requires correction.', 'গ্রাহকদের অনুরোধ করা হলো যে, ডেলিভারির সময় যানবাহন পরীক্ষা করুন এবং কোনো সংশোধনের প্রয়োজন হলে আমাদের তাৎক্ষণিকভাবে জানান।'],
       ['As a shop policy, goods once sold are not exchanged or refunded, except where applicable law requires or we agree in writing.', 'দোকানের নীতি অনুযায়ী একবার বিক্রিত পণ্য বিনিময় বা মূল্য ফেরত দেওয়া হয় না, যদি না প্রযোজ্য আইনে তা আবশ্যক হয় অথবা লিখিতভাবে সম্মত হওয়া যায়।'],
-      ['These products are sold as low-speed electric scooters / batteries. Eligible units typically do not require RTO registration; if registration is required for a particular unit, that is the customer’s responsibility.', 'এই পণ্যগুলি লো-স্পিড ইলেকট্রিক স্কুটি / ব্যাটারি হিসেবে বিক্রি করা হয়। যোগ্য ইউনিটের ক্ষেত্রে সাধারণত আরটিও নিবন্ধন লাগে না; কোনো নির্দিষ্ট ইউনিটের জন্য নিবন্ধন আবশ্যক হলে সেই দায়িত্ব গ্রাহকের।'],
-      ['Only written Terms & Conditions are binding; verbal information is informal guidance only.', 'শুধুমাত্র লিখিত শর্তাবলী বাধ্যতামূলক; মৌখিক তথ্য আনুষ্ঠানিক নয়, কেবল নির্দেশনা।'],
-      ['These Terms may be updated from time to time. The latest version available at Biswajit Power Hub is valid and applies, including to this sale.', 'এই শর্তাবলী সময় সময় হালনাগাদ করা হতে পারে। বিশ্বজিৎ পাওয়ার হাবে প্রাপ্ত সর্বশেষ সংস্করণ বৈধ এবং এই বিক্রয়সহ প্রযোজ্য।'],
+      ['Before riding on public roads, the customer must check the exact scooter and meet applicable licence, registration, insurance and road-use requirements. A speed rating alone does not prove exemption. The showroom’s responsibilities under applicable law are unaffected.', 'পাবলিক রাস্তায় চালানোর আগে নির্দিষ্ট স্কুটির জন্য প্রযোজ্য লাইসেন্স, রেজিস্ট্রেশন, বীমা ও সড়ক ব্যবহারের নিয়ম যাচাই ও পালন করা গ্রাহকের দায়িত্ব। শুধু গতির উল্লেখ ছাড়ের প্রমাণ নয়। প্রযোজ্য আইনে শোরুমের দায়িত্ব অপরিবর্তিত।'],
+      ['Ask us to record the agreed model, battery, price, warranty and benefits in writing. Nothing here limits your rights under applicable law.', 'সম্মত মডেল, ব্যাটারি, দাম, ওয়ারেন্টি ও সুবিধা লিখিতভাবে নিন। প্রযোজ্য আইনের অধিকার এতে সীমিত হয় না।'],
+      ['Website updates do not change an earlier sale agreement. The written terms agreed for the sale apply, subject to applicable law.', 'ওয়েবসাইটের হালনাগাদ আগের বিক্রয় চুক্তি বদলায় না। প্রযোজ্য আইন সাপেক্ষে সংশ্লিষ্ট বিক্রয়ের সময় লিখিতভাবে সম্মত শর্ত প্রযোজ্য।'],
       ['Any dispute will be handled through the courts of Berhampore, Murshidabad, West Bengal, without affecting the customer’s right to approach the competent consumer commission.', 'যেকোনো বিরোধ পশ্চিমবঙ্গের মুর্শিদাবাদ জেলার বহরমপুর আদালতের অধিকারে নিষ্পত্তি করা হবে; গ্রাহকের উপযুক্ত ভোক্তা কমিশনে যাওয়ার অধিকার ক্ষুণ্ণ হবে না।'],
     ],
   },
@@ -75,7 +75,7 @@ export default function SalesTerms() {
           <p className="mt-1 text-sm text-white/75">E-Scooty | Battery</p>
           <div className="mt-6 flex flex-wrap items-end justify-between gap-4 border-t border-white/20 pt-4">
             <h1 className="font-display text-xl font-semibold text-white sm:text-2xl">{t('salesTerms.title')}</h1>
-            <p className="text-xs font-medium text-white/75">T&amp;C v17 · Aug 2026</p>
+            <p className="text-xs font-medium text-white/75">T&amp;C v18 · Dec 2026</p>
           </div>
         </header>
 
@@ -116,7 +116,7 @@ export default function SalesTerms() {
         </div>
 
         <footer className="break-inside-avoid mt-6 rounded-2xl bg-[#253122] p-4 text-xs leading-relaxed text-white/85 sm:p-5">
-          <p>Biswajit Power Hub | Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal {SHOWROOM_PIN} | +91 96355 05436 | T&amp;C v17 · Aug 2026</p>
+          <p>Biswajit Power Hub | Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal {SHOWROOM_PIN} | +91 96355 05436 | T&amp;C v18 · Dec 2026</p>
         </footer>
       </article>
     </>

@@ -24,6 +24,7 @@ const About = lazy(() => import('@/pages/public/About'));
 const Service = lazy(() => import('@/pages/public/Service'));
 const BatteryService = lazy(() => import('@/pages/public/BatteryService'));
 const FinancePage = lazy(() => import('@/pages/public/Finance'));
+const FinanceTerms = lazy(() => import('@/pages/public/FinanceTerms'));
 const OffersPage = lazy(() => import('@/pages/public/Offers'));
 const Terms = lazy(() => import('@/pages/public/Terms'));
 const Privacy = lazy(() => import('@/pages/public/Privacy'));
@@ -91,6 +92,7 @@ export default function App() {
         <Route path="service" element={<Service />} />
         <Route path={BATTERY_SERVICE_PATH} element={<BatteryService />} />
         <Route path="finance" element={<FinancePage />} />
+        <Route path="finance-terms" element={<FinanceTerms />} />
         <Route path="offers" element={<OffersPage />} />
         <Route path="gallery" element={<Gallery />} />
         <Route path={CUSTOMER_HANDOVER_PAGE.path} element={<CustomerHandovers />} />

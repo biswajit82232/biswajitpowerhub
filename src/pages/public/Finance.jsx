@@ -80,7 +80,6 @@ export default function FinancePage() {
             <div id="emi-calculator" tabIndex={-1} className="finance-calculator-panel scroll-mt-[calc(var(--header-offset)+1rem)]">
               <p className="eyebrow">{t('fin.emiHint')}</p>
               <EMICalculator scooters={list} settings={settings} />
-              <p className="mt-3 text-xs leading-relaxed text-muted">{t('fin.disclaimer')}</p>
             </div>
           </div>
           <section

@@ -41,6 +41,11 @@ export default function Home() {
   const startingPrice = catalogMinPrice(allScooters || [], saleOffers);
   const fromPrice = startingPrice == null ? '' : formatINR(startingPrice);
   const startingEmi = lowestHomepageEmi(startingPrice, financeSettings);
+  const estimateTenure = startingEmi?.tenureMonths;
+  const calculatorSettings = useMemo(() => estimateTenure == null ? financeSettings : {
+    ...financeSettings,
+    defaultTenure: estimateTenure,
+  }, [financeSettings, estimateTenure]);
   const faqs = buildSiteFaqs(site.faqs?.length ? site.faqs : SITE_FAQS, catalog, saleOffers);
 
   const heroSrc = photos?.hero?.url || financeSettings?.heroImageUrl || photos?.gallery?.find((photo) => photo?.url)?.url || null;
@@ -130,6 +135,8 @@ export default function Home() {
           pricePending={catalogLoading}
           emiPending={financeLoading}
           startingEmi={startingEmi}
+          calculatorPrice={startingPrice}
+          calculatorSettings={calculatorSettings}
           offers={heroOffers}
         />
         <HomeGrab />

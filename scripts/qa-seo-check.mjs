@@ -43,6 +43,7 @@ const routes = [
   '/service',
   '/warranty-service-help',
   '/finance',
+  '/finance-terms',
   '/offers',
   '/gallery',
   CUSTOMER_HANDOVER_PAGE.path,

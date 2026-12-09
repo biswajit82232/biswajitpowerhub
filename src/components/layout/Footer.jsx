@@ -110,6 +110,7 @@ export function Footer() {
             t={t}
             links={[
               { label: 'Finance', to: '/finance' },
+              { label: 'Finance & EMI terms', to: '/finance-terms' },
               { label: 'Compare', to: '/compare' },
               { label: 'Test ride', to: '/test-ride-berhampore' },
               { label: 'Offers', to: '/offers' },

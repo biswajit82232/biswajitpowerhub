@@ -78,6 +78,7 @@ const STATIC_PAGES = [
   { path: '/service', priority: '0.7', changefreq: 'monthly' },
   { path: '/warranty-service-help', priority: '0.65', changefreq: 'monthly' },
   { path: '/finance', priority: '0.75', changefreq: 'monthly' },
+  { path: '/finance-terms', priority: '0.55', changefreq: 'monthly' },
   { path: '/offers', priority: '0.7', changefreq: 'weekly' },
   { path: CUSTOMER_HANDOVER_PAGE.path, priority: '0.55', changefreq: 'weekly' },
   { path: '/gallery', priority: '0.55', changefreq: 'monthly' },

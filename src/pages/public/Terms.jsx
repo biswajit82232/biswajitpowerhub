@@ -66,11 +66,11 @@ export default function Terms() {
 
           <LegalSection title="2. Products & eligibility">
             <p>
-              We sell low-speed electric scooters and related accessories. Certain models may not
-              require a driving licence or registration under applicable Indian motor vehicle rules
-              — eligibility depends on the specific model, speed rating, and local regulations. We
-              will explain requirements at the time of purchase; you are responsible for complying
-              with applicable law after sale.
+              We sell low-speed electric scooters and accessories. Customers are responsible for
+              checking the exact model and meeting all applicable licence, registration, insurance
+              and road-use requirements before riding on public roads. A quoted top speed is not
+              proof of exemption. Ask us for the model documents and check with the transport
+              authority if unsure. This does not limit the showroom’s duties under applicable law.
             </p>
             <p>
               Product images, specifications, range figures, charging times, and prices on this
@@ -125,7 +125,7 @@ export default function Terms() {
           <LegalSection title="5. No return, exchange & cancellation">
             <p>
               <strong>
-                All sales of scooters, batteries, chargers, and accessories are final.
+                Change-of-mind returns are not accepted unless agreed in writing. Statutory remedies are unaffected.
               </strong>{' '}
               Once a purchase is completed and the product is delivered / taken from the showroom,
               we do not accept returns, exchanges, or refunds for change of mind, colour
@@ -138,8 +138,7 @@ export default function Terms() {
                 consent.
               </li>
               <li>
-                Wrong-item or manufacturing-defect claims, if any, are handled only under the
-                manufacturer warranty / applicable consumer law — not as a free return policy.
+                Wrong-item or manufacturing-defect claims, if any, can be raised with us. Manufacturer warranty and applicable consumer-law remedies are separate.
               </li>
               <li>
                 Custom battery upgrades or modifications, once fitted at your request, are
@@ -159,12 +158,11 @@ export default function Terms() {
             </p>
             <ul className="list-disc space-y-1 pl-5">
               <li>
-                You will follow staff instructions, wear available safety gear if provided, and ride
+                You will follow staff instructions, wear a properly fitted helmet, and ride
                 only in the designated area at a safe speed.
               </li>
               <li>
-                You are responsible for your own safety and for any damage caused by reckless use
-                during the ride (to the extent permitted by law).
+                Ride safely and take reasonable care of the scooter. Each party remains responsible for its own conduct under applicable law.
               </li>
               <li>
                 Test rides do not create an obligation to sell or reserve a specific colour /

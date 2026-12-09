@@ -119,8 +119,7 @@ export default function LocationLanding({ location }) {
         Compare{' '}
         <Link to="/scooters/activa">Activa</Link>, <Link to="/scooters/zoom">Zoom</Link>,{' '}
         <Link to="/scooters/double-light">Double Light</Link>, and{' '}
-        <Link to="/scooters/single-light">Single Light</Link> — all low-speed options with no licence on
-        eligible units. Start from the{' '}
+        <Link to="/scooters/single-light">Single Light</Link> — low-speed options to compare. Ask for the exact model documents before riding. Start from the{' '}
         <Link to="/scooters">full scooters catalogue</Link>, our{' '}
         <Link to="/best-electric-scooters-berhampore">best electric scooters in Berhampore</Link> guide,{' '}
         <Link to="/battery-scooty-berhampore">battery scooty in Berhampore</Link>, or{' '}

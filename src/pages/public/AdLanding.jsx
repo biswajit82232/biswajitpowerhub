@@ -29,8 +29,8 @@ export default function AdLanding() {
   return (
     <div className="relative min-h-screen bg-white text-body">
       <SEO
-        title="No Licence Electric Scooters in Berhampore — Test Ride Today"
-        description={`No licence electric scooters in Berhampore. Test ride at ${site.name}, Chunakhali. See showroom contact options.`}
+        title="Low-Speed Electric Scooters in Berhampore — Test Ride"
+        description={`Low-speed electric scooters in Berhampore. Test ride at ${site.name}, Chunakhali. See showroom contact options.`}
         path="/ad-landing"
         noindex
         titleTemplate={false}

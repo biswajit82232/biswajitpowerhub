@@ -59,7 +59,7 @@ export default function About() {
     <>
       <SEO
         title="About Biswajit Power Hub — EV Dealer, Berhampore"
-        description="Trusted electric scooter showroom in Berhampore, Murshidabad. No licence EVs, battery upgrades, test rides at Chunakhali Bus Stand."
+        description="Trusted electric scooter showroom in Berhampore, Murshidabad. Low-speed EVs, battery upgrades, test rides at Chunakhali Bus Stand."
         path="/about"
         jsonLd={jsonLd}
         titleTemplate={false}
@@ -129,7 +129,7 @@ export default function About() {
                   Our story begins in Berhampore, Murshidabad — where rising petrol costs and complicated
                   paperwork kept everyday families from switching to electric. Biswajit Power Hub opened at
                   Chunakhali Bus Stand to make clean, low-cost mobility practical: low-speed electric scooters
-                  that need no driving licence and no RTO registration on eligible models. From day one we
+                  for everyday riding. From day one we
                   focused on showroom honesty — sit on the scooter, take a free test ride, and leave with clear
                   EMI numbers instead of brochure pressure.
                 </p>

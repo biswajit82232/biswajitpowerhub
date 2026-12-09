@@ -12,6 +12,7 @@ import { RouteLoader } from '@/components/ui/Loading';
 import { ScooterDetailsSkeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ScooterGallery } from '@/features/scooters/ScooterGallery';
+import { isUnverifiedExemptionCopy, LICENCE_ANSWER_BN, LICENCE_ANSWER_EN } from '@/lib/catalogLicence';
 import { EMICalculator } from '@/features/emi/EMICalculator';
 import { TestRideForm } from '@/features/leads/TestRideForm';
 import { VariantSelector } from '@/features/scooters/VariantSelector';
@@ -148,7 +149,7 @@ function ScooterDetailsPage({ id, initialVariantId }) {
     { id: 'capacity', value: facts.capacity, unit: 'Ah', label: t('pdp.batteryCapacity'), icon: BatteryCharging },
   ].filter(({ value }) => value !== null);
   const colours = [...new Set((Array.isArray(scooter.colors) ? scooter.colors : []).map(knownDetailText).filter(Boolean))];
-  const description = knownDetailText(scooter.description);
+  const description = isUnverifiedExemptionCopy(scooter.description) ? null : knownDetailText(scooter.description);
   const priceQuote = quote(display.price, scooter.id);
   const pricingVerified = display.invalidVariantSelection || scooter.stock === 'out_of_stock' || (selectedPack && !selectableBundlePacks(scooter).some((pack) => pack.id === selectedPack.id)) ? false : display.selectedVariant
     ? hasVerifiedPackPrices(scooter) && Number(display.price) > 0
@@ -165,7 +166,7 @@ function ScooterDetailsPage({ id, initialVariantId }) {
   const quotedPrice = priceForMessage ? ` (${priceForMessage})` : '';
   const waMessage = `Hi BISWAJIT POWER HUB, I'm interested in the ${scooter.name}${packLabel}${quotedPrice}. Please share more details.`;
 
-  const productSchema = buildScooterProductSchema(scooter, { reviews, site, offers: saleOffers });
+  const productSchema = buildScooterProductSchema({ ...scooter, description: description || undefined }, { reviews, site, offers: saleOffers });
   const detailSeo = buildModelSeo(scooter, SCOOTER_SEO[scooter.id] || {
     title: `${scooter.name} Electric Scooter | Biswajit Power Hub, Berhampore`,
     description: scooter.description,
@@ -218,11 +219,7 @@ function ScooterDetailsPage({ id, initialVariantId }) {
 
             <div className="mt-3 flex flex-wrap items-center gap-1.5 sm:mt-4 sm:gap-2">
               <Badge tone={stock.tone}>{t(`stock.${scooter.stock}`)}</Badge>
-              {scooter.noLicence && <Badge tone="brand">{t('card.noLicence')}*</Badge>}
               {/* Keep first viewport lean on phones: hide secondary badges until sm */}
-              {scooter.noRegistration && (
-                <Badge tone="accent" className="hidden sm:inline-flex">{t('card.noRegistration')}*</Badge>
-              )}
               {popularityTags.slice(0, 1).map((b) => (
                 <Badge key={b.label} tone={b.tone} className="hidden sm:inline-flex">{b.label}</Badge>
               ))}
@@ -315,6 +312,7 @@ function ScooterDetailsPage({ id, initialVariantId }) {
                     ))}
                   </dl>
                 )}
+                {estimate && <p className="mt-2 text-sm leading-relaxed text-body">{bn ? 'রেঞ্জ নির্বাচিত ব্যাটারির আনুমানিক হিসাব। বোঝা, রাস্তা, গতি ও ব্যাটারির অবস্থার সঙ্গে বদলাতে পারে।' : 'Estimated range is for the selected battery. Actual range varies with load, route, speed and battery condition.'}</p>}
                 {colours.length > 0 && (
                   <div className="mt-3">
                     <h3 className="text-xs font-semibold text-slate-700">{t('pdp.colours')}</h3>
@@ -332,6 +330,7 @@ function ScooterDetailsPage({ id, initialVariantId }) {
 
             <div className="mt-6 border-t border-line pt-4 text-sm leading-relaxed text-body">
               {description && <p className="mb-3 break-words">{description}</p>}
+              <p className="mt-2 text-sm leading-relaxed text-body">{bn ? LICENCE_ANSWER_BN : LICENCE_ANSWER_EN}</p>
               <div className="flex flex-wrap gap-x-4 gap-y-1">
                 <Link to="/scooters" className="inline-flex min-h-11 items-center font-semibold text-brand-800 underline underline-offset-4">
                   {t('nav.scooters')}

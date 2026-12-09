@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Wrench, CheckCircle2 } from 'lucide-react';
@@ -245,6 +246,7 @@ export function ServiceBookingForm({ scooters = [], defaultKind = 'free_1', onSu
         />
       </Field>
 
+      <p className="text-xs leading-relaxed text-muted">{t('safety.requestPrivacy')}{' '}<Link to="/privacy" className="underline">{t('footer.privacy')}</Link>.</p>
       <Button type="submit" variant="primary" fullWidth size="lg" loading={loading} icon={Wrench}>
         {t('form.bookService')}
       </Button>

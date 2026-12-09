@@ -6,7 +6,7 @@ import { SERVICE_LOCATIONS } from '../src/data/locations.js';
 const pages = new Map([
   ['/', 'Home'], ['/scooters', 'Scooters'], ['/accessories', 'Accessories'],
   ['/compare', 'Compare'], ['/community', 'Reviews'], ['/about', 'About'],
-  ['/wholesale', 'Wholesale'], ['/service', 'Service'], ['/finance', 'Finance'],
+  ['/wholesale', 'Wholesale'], ['/service', 'Service'], ['/finance', 'Finance'], ['/finance-terms', 'FinanceTerms'],
   ['/offers', 'Offers'], ['/gallery', 'Gallery'], ['/sales-terms', 'SalesTerms'],
   ['/warranty-service-help', 'WarrantyServiceHelp'], ['/contact', 'Contact'],
   ['/guides', 'Guides'], ['/terms', 'Terms'], ['/privacy', 'Privacy'], ['/social', 'Social'],

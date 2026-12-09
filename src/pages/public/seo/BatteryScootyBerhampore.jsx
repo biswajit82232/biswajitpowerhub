@@ -30,7 +30,7 @@ const BATTERY_SCOOTY_FAQS = [
   {
     question: 'Do I need a licence for a battery scooty in West Bengal?',
     answer:
-      'Eligible low-speed models (≤25 km/h) generally need no driving licence and no RTO registration. Confirm the exact class at our Chunakhali showroom before you buy.',
+      'Customers are responsible for checking the requirements for the exact scooter and meeting all applicable licence, registration, insurance and road-use requirements before riding on public roads. A quoted top speed is not proof of exemption. Ask the showroom for the model documents and confirm with the transport authority if unsure.',
     bnQuestion: 'পশ্চিমবঙ্গে ব্যাটারি স্কুটিতে লাইসেন্স লাগে?',
     bnAnswer:
       'যোগ্য লো-স্পিড মডেলে (≤২৫ কিমি/ঘণ্টা) সাধারণত ড্রাইভিং লাইসেন্স ও RTO রেজিস্ট্রেশন লাগে না। কেনার আগে চুনাখালি শোরুমে ক্লাস নিশ্চিত করুন।',
@@ -89,7 +89,7 @@ export default function BatteryScootyBerhampore() {
   return (
     <SeoLandingLayout
       title={`Battery Scooty in Berhampore | E-Scooty${fromPrice ? ` From ${fromPrice}` : ''}`}
-      description={`Battery scooty / e-scooty showroom in Berhampore at Chunakhali Bus Stand${fromPrice ? ` — from ${fromPrice}` : ''}. No licence models, free test ride, EMI. Call the showroom.`}
+      description={`Battery scooty / e-scooty showroom in Berhampore at Chunakhali Bus Stand${fromPrice ? ` — from ${fromPrice}` : ''}. Low-speed models, free test ride, EMI. Call the showroom.`}
       path={path}
       h1={`Battery Scooty in Berhampore — Local E-Scooty Showroom at Chunakhali${fromPrice ? ` (From ${fromPrice})` : ''}`}
       intro="Searching battery scooty, e-scooty, or battery wali scooty near Berhampore? This page is for that local search — a real walk-in showroom at Chunakhali Bus Stand, not an online-only listing."
@@ -102,8 +102,7 @@ export default function BatteryScootyBerhampore() {
         In Murshidabad, most families search <strong>battery scooty</strong> or <strong>e-scooty</strong>{' '}
         — not “electric scooter”. {SITE.name} helps you compare low-speed battery scooties you can sit
         on, charge at home, and ride around Berhampore town without petrol. Call or WhatsApp to confirm
-        your preferred model is available before coming for a free walk-in test ride. Eligible models
-        need no licence and no RTO registration.
+        your preferred model is available before coming for a free walk-in test ride. Check the exact model documents before riding.
       </p>
       <ul>
         <li>Showroom: {GBP_NAP.address}</li>
@@ -124,7 +123,7 @@ export default function BatteryScootyBerhampore() {
       </p>
       <ul>
         <li>No petrol — plug in at home after school, market, or office trips</li>
-        <li>No licence on eligible ≤25 km/h models</li>
+        <li>Check model documents before riding</li>
         <li>EMI guidance at the Chunakhali finance desk</li>
         <li>3 free servicing visits with eligible purchases</li>
       </ul>

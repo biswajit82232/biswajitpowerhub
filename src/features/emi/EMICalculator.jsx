@@ -1,11 +1,12 @@
 import { useMemo, useRef, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import { RangeSlider } from '@/components/ui/RangeSlider';
 import { Select } from '@/components/ui/Input';
 import { useCountUp } from '@/hooks/useCountUp';
 import { calculateEMI } from '@/lib/finance';
 import { formatINR } from '@/lib/utils';
-import { EMI_DISCLAIMER, EMI_DISCLAIMER_NOTE, FINANCE_DEFAULTS } from '@/config/finance';
+import { FINANCE_DEFAULTS } from '@/config/finance';
 import { trackEvent, EVENT } from '@/lib/tracking';
 import {
   getScooterVariants,
@@ -252,8 +253,8 @@ export function EMICalculator({ price: priceProp, settings, scooterId: scooterId
         </div>
       </motion.div>
 
-      <p className="mt-4 text-xs text-muted">{EMI_DISCLAIMER}</p>
-      <p className="mt-1 text-[11px] text-muted">{EMI_DISCLAIMER_NOTE}</p>
+      <p className="mt-4 text-sm leading-relaxed text-muted">{t('fin.disclaimer')}</p>
+      <Link className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-sky-800 underline underline-offset-4" to="/finance-terms">{t('fin.termsLink')}</Link>
     </div>
   );
 }

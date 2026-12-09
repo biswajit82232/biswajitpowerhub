@@ -18,7 +18,7 @@ const title = 'Book a Battery Warranty Check in Berhampore | Biswajit Power Hub'
 const description = 'Request a warranty check for a battery bought at Biswajit Power Hub, Chunakhali. Ask about a compatible temporary battery while we inspect yours.';
 
 export default function BatteryService() {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const label = (key) => t(`batteryService.${key}`);
   const [input, setInput] = useState(EMPTY);
   const [errors, setErrors] = useState({});
@@ -135,6 +135,10 @@ export default function BatteryService() {
           <ol className="mt-3 list-decimal space-y-3 pl-5 text-sm leading-relaxed text-body">
             {steps.map((step) => <li key={step}>{label(step)}</li>)}
           </ol>
+          <section className="mt-4 border-t border-sky-200 pt-4" aria-label={locale === 'bn' ? 'ব্যাটারি নিরাপত্তা' : 'Battery safety'}>
+            <p className="text-sm leading-relaxed text-body">{t('safety.battery')}</p>
+            <p className="mt-2 text-sm leading-relaxed text-body">{locale === 'bn' ? 'পুরনো ব্যাটারি গৃহস্থালির আবর্জনায় ফেলবেন না। অনুমোদিত সংগ্রহের ব্যবস্থা সম্পর্কে জিজ্ঞাসা করুন।' : 'Do not put old batteries in household rubbish. Ask us about an authorised collection option.'}</p>
+          </section>
           <Link to="/service#book" className="mt-4 inline-flex min-h-11 items-center font-semibold text-sky-800 underline underline-offset-4">{label('general')}</Link>
         </aside>
       </div>

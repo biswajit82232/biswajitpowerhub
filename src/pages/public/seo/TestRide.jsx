@@ -46,10 +46,10 @@ export default function TestRide() {
   return (
     <SeoLandingLayout
       title="Free Test Ride Electric Scooter in Berhampore | Book Today"
-      description="Free electric scooter test rides in Berhampore. No appointment needed at Biswajit Power Hub, Chunakhali. No licence models. Call the showroom."
+      description="Free electric scooter test rides in Berhampore. No appointment needed at Biswajit Power Hub, Chunakhali.  Call the showroom."
       path={path}
       h1="Free Test Ride Electric Scooter in Berhampore — Book Today"
-      intro="Feel the ride before you buy. Free test rides are available at Biswajit Power Hub, Chunakhali Bus Stand, Berhampore — no appointment needed for low-speed, no-licence models."
+      intro="Feel the ride before you buy. Free test rides are available at Biswajit Power Hub, Chunakhali Bus Stand, Berhampore — no appointment needed for low-speed, low-speed models."
       breadcrumbs={[{ name: t('crumb.home'), to: '/' }, { name: t('page.testRide') }]}
       jsonLd={jsonLd}
       testRideAnchor="#book-test-ride"

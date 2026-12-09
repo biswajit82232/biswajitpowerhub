@@ -68,13 +68,13 @@ export const PREMIUM_PERKS = [
   {
     id: 'servicing',
     title: '3 Free Servicing',
-    desc: 'Complimentary service visits at our showroom.',
+    desc: 'Ask which purchases qualify and which visits, labour and parts are included.',
     highlight: '3×',
   },
   {
     id: 'warranty',
     title: '1 Year Motor & Controller Warranty',
-    desc: 'Full-year motor & controller coverage.',
+    desc: 'Ask for the manufacturer’s written coverage and exclusions for your model.',
     highlight: '1 Yr',
   },
   {
@@ -138,7 +138,7 @@ export const SITE = {
   tagline: 'Powering Every Ride',
   type: 'EV Dealership & Showroom',
   description:
-    'Visit Biswajit Power Hub showroom in Berhampore for premium low-speed electric scooters. Call for a test ride — no licence, no registration for eligible models.',
+    'Visit Biswajit Power Hub showroom in Berhampore for premium low-speed electric scooters. Call for a test ride.',
 
   ...CONTACT_DEFAULTS,
   hours: toLegacyHours(CONTACT_DEFAULTS.hours),

@@ -48,10 +48,10 @@ export default function LowBudgetElectricScooters() {
   return (
     <SeoLandingLayout
       title={`Low Budget Electric Scooters Berhampore${fromPrice ? ` | From ${fromPrice}` : ''}`}
-      description={`Affordable electric scooters in Berhampore${fromPrice ? ` from ${fromPrice}` : ''}. Live showroom prices, no licence models, EMI. Visit Biswajit Power Hub, Chunakhali. Call the showroom.`}
+      description={`Affordable electric scooters in Berhampore${fromPrice ? ` from ${fromPrice}` : ''}. Live showroom prices, low-speed options, EMI. Visit Biswajit Power Hub, Chunakhali. Call the showroom.`}
       path={path}
       h1={`Low Budget Electric Scooters in Berhampore & Murshidabad${fromPrice ? ` — Starting ${fromPrice}` : ''}`}
-      intro={`Need a cheap electric scooter in Berhampore without compromising safety or showroom support? Biswajit Power Hub stocks low-budget, no-licence models${fromPrice ? ` starting at ${fromPrice}` : ''} — with EMI options. Prices below follow live inventory.`}
+      intro={`Need a cheap electric scooter in Berhampore without compromising safety or showroom support? Biswajit Power Hub stocks low-budget, low-speed models${fromPrice ? ` starting at ${fromPrice}` : ''} — with EMI options. Prices below follow live inventory.`}
       breadcrumbs={[
         { name: 'Home', to: '/' },
         { name: 'Low Budget Electric Scooters' },
@@ -68,8 +68,7 @@ export default function LowBudgetElectricScooters() {
             with the <Link to={`/scooters/${entry.slug}`}>{entry.model}</Link> from {entry.price}
           </>
         ) : null}
-        . Like all our low-speed EVs, eligible units need no driving licence and no RTO registration — so
-        your total cost stays close to the showroom price.
+        . Ask for the final price and check the licensing and registration requirements for the exact model.
       </p>
       {rows.length > 1 && (
         <p>
@@ -86,7 +85,7 @@ export default function LowBudgetElectricScooters() {
       )}
       <ul>
         <li>
-          Entry price{fromPrice ? ` from ${fromPrice}` : ''} with no licence hassle on eligible models
+          Entry price{fromPrice ? ` from ${fromPrice}` : ''} for the lowest-priced available configuration
         </li>
         <li>Home charging instead of weekly petrol bills across Murshidabad</li>
         <li>3 free servicing + 1 year motor &amp; controller warranty</li>

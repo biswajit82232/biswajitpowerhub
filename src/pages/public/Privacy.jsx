@@ -60,7 +60,7 @@ export default function Privacy() {
               <li>Scooter preferences, review content, and photos you choose to submit</li>
               <li>Promo codes or offer details when you enquire about a promotion</li>
               <li>
-                Anonymous or aggregated website usage data (pages visited, calculator usage) to
+                Website usage data (including browser identifiers, pages visited and calculator use) to
                 improve our service
               </li>
               <li>Invoice / purchase details needed for after-sales and warranty coordination</li>
@@ -97,8 +97,7 @@ export default function Privacy() {
               enquiry and is personal data. You can clear site data through your browser settings.
             </p>
             <p>
-              Submitting a callback, test ride, service, contact, or review form is your consent for
-              us to contact you about that request by phone, WhatsApp, or email.
+              When you submit a callback, test ride, service, contact or review form, we use the contact details you provide to respond about that request. A booking or enquiry is not an opt-in to promotional messages.
             </p>
             <p>
               If you install our admin web app, your browser may also store session data and a Web

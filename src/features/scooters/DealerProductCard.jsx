@@ -32,7 +32,6 @@ export function DealerProductCard({ scooter, imageOverride, tags = [], className
 
   const mobileTags = tags.slice(0, 1);
   const showBadges =
-    scooter.noLicence ||
     scooter.stock === 'out_of_stock' ||
     scooter.stock === 'low_stock' ||
     (pricingVerified && priceQuote.onSale && isBestDeal(scooter.id)) ||
@@ -59,7 +58,6 @@ export function DealerProductCard({ scooter, imageOverride, tags = [], className
           {(scooter.stock === 'out_of_stock' || scooter.stock === 'low_stock') && (
             <Badge tone={stock.tone}>{t(`stock.${scooter.stock}`)}</Badge>
           )}
-          {scooter.noLicence && <Badge tone="success">{t('card.noLicence')}</Badge>}
           {pricingVerified && priceQuote.onSale && isBestDeal(scooter.id) ? (
             <Badge tone="hot" className="hidden sm:inline-flex">{t('card.bestDeal')}</Badge>
           ) : null}

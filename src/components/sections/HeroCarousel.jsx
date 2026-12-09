@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SiteImage } from '@/components/common/SiteImage';
 import { LoadingRegion } from '@/components/ui/Loading';
@@ -16,6 +16,9 @@ import { EXCHANGE_PATH, exchangeCopy } from '@/data/exchangePage';
 import { HomeSketchArrow, HomeSketchCircle, HomeSketchLine } from './HomeSketch';
 import './showroomHero.css';
 
+const HomeEmiCalculator = lazy(() => import('@/features/emi/EMICalculator')
+  .then((module) => ({ default: module.EMICalculator })));
+
 function typedLetters(text, offset = 0) {
   return [...text].map((character, index) => character === ' ' ? ' ' : (
     <span key={index} className="home-hero-typed-char" style={{ '--bph-type-index': index + offset }}>
@@ -25,7 +28,7 @@ function typedLetters(text, offset = 0) {
 }
 
 /** Editorial showroom opener: real owner media, clear actions, compact height. */
-export function HeroCarousel({ heroImageUrl, fromPrice, pricePending = false, emiPending = false, startingEmi, offers = [] }) {
+export function HeroCarousel({ heroImageUrl, fromPrice, pricePending = false, emiPending = false, startingEmi, calculatorPrice, calculatorSettings, offers = [] }) {
   const { site } = useSite();
   const { t, locale } = useLocale();
   const exchange = exchangeCopy(locale);
@@ -38,6 +41,7 @@ export function HeroCarousel({ heroImageUrl, fromPrice, pricePending = false, em
   const current = usePublicOffers(publishedOffers);
   const highlights = current.filter((offer) => offers.some((entry) => String(entry.id) === String(offer.id))).slice(0, 1);
   const [pauseMotion, setPauseMotion] = useState(false);
+  const [calculatorOpened, setCalculatorOpened] = useState(false);
   const src = photos?.hero?.url || heroImageUrl || null;
   const alt = photos?.hero?.alt || `${site.name} electric scooter showroom at Chunakhali Bus Stand, Berhampore`;
 
@@ -78,7 +82,24 @@ export function HeroCarousel({ heroImageUrl, fromPrice, pricePending = false, em
               ) : null}
             </div>
             <div className="clean-hero-price-detail">
-              <Link to="/finance#emi-calculator">{t('home.emiCalculator')}</Link>
+              {startingEmi && calculatorPrice > 0 ? (
+                <details className="w-full" onToggle={(event) => {
+                  if (event.currentTarget.open) setCalculatorOpened(true);
+                }}>
+                  <summary className="mx-auto flex min-h-11 w-fit cursor-pointer items-center gap-1.5 font-bold text-[#155c72] underline underline-offset-4">
+                    {t('home.emiCalculator')}<span aria-hidden="true">⌄</span>
+                  </summary>
+                  {calculatorOpened && (
+                    <div className="mt-2 min-w-0 text-start">
+                      <Suspense fallback={<LoadingRegion label={t('home.emiCalculatorLoading')} className="p-3"><Skeleton className="h-20 w-full" /></LoadingRegion>}>
+                        <HomeEmiCalculator price={calculatorPrice} settings={calculatorSettings} />
+                      </Suspense>
+                    </div>
+                  )}
+                </details>
+              ) : (
+                <Link to="/finance#emi-calculator">{t('home.emiCalculator')}</Link>
+              )}
             </div>
           </div>
         ) : pricePending ? (

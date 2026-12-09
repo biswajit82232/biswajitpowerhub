@@ -56,7 +56,6 @@ export function ScooterCard({ scooter, index = 0, valueBadges = [], popularityTa
         />
         <div className="absolute left-3 top-3 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-1">
           <Badge tone={stock.tone}>{t(`stock.${scooter.stock}`)}</Badge>
-          {scooter.noLicence && <Badge tone="success">{t('card.noLicence')}*</Badge>}
           {pricingVerified && priceQuote.onSale && isBestDeal(scooter.id) ? (
             <Badge tone="hot" className="hidden sm:inline-flex">{t('card.bestDeal')}</Badge>
           ) : null}

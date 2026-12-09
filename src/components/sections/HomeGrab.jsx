@@ -14,7 +14,7 @@ export function HomeGrab() {
   const benefits = [
     {
       id: 'licence', Icon: BadgeCheck, title: t('home.factLicence'),
-      note: bn ? 'যোগ্য লো-স্পিড মডেলে' : 'For eligible low-speed models',
+      note: bn ? 'মডেলের নথি যাচাই করুন' : 'Check the documents for your chosen model',
     },
     {
       id: 'emi', Icon: CreditCard, title: t('home.factEmi'),
@@ -23,7 +23,7 @@ export function HomeGrab() {
     {
       id: 'servicing', Icon: Wrench,
       title: bn && service.title === PREMIUM_PERKS[0].title ? '৩ বার বিনামূল্যে সার্ভিসিং' : service.title,
-      note: bn ? 'আমাদের শোরুমে' : 'At our showroom',
+      note: bn ? 'যোগ্য কেনাকাটায়; সময়সীমা জেনে নিন' : 'On eligible purchases; confirm the service schedule',
     },
     {
       id: 'warranty', Icon: ShieldCheck,
