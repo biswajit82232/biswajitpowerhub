@@ -66,14 +66,8 @@ export function HeroCarousel({ heroImageUrl, fromPrice, pricePending = false, em
               </div>
               {startingEmi ? (
                 <div className="clean-hero-monthly" data-home-emi>
-                  <p>{t('home.emiFrom', { amount: formatINR(startingEmi.emi) })}</p>
-                  <span>
-                    {t('home.emiTerms', {
-                      down: formatINR(startingEmi.downPayment),
-                      months: startingEmi.tenureMonths,
-                      rate: startingEmi.annualRate,
-                    })}
-                  </span>
+                  <span>{t('home.emiEstimateLabel')}</span>
+                  <strong>{t('home.emiMonthlyAmount', { amount: formatINR(startingEmi.emi) })}</strong>
                 </div>
               ) : emiPending ? (
                 <div className="clean-hero-monthly space-y-1.5">
@@ -83,7 +77,16 @@ export function HeroCarousel({ heroImageUrl, fromPrice, pricePending = false, em
               ) : null}
             </div>
             <div className="clean-hero-price-detail">
-              {startingEmi ? <p>{t('home.emiApproval')}</p> : null}
+              {startingEmi ? (
+                <p>
+                  {t('home.emiTerms', {
+                    down: formatINR(startingEmi.downPayment),
+                    months: startingEmi.tenureMonths,
+                    rate: startingEmi.annualRate,
+                  })}
+                  {' · '}{t('home.emiApproval')}
+                </p>
+              ) : null}
               <Link to="/finance#emi-calculator">{t('home.emiCalculator')}</Link>
             </div>
           </div>
@@ -107,10 +110,9 @@ export function HeroCarousel({ heroImageUrl, fromPrice, pricePending = false, em
         <Link to={EXCHANGE_PATH} className="showroom-exchange-link">
           <span className="showroom-exchange-copy">
             <span className="showroom-exchange-kicker">{exchange.label}</span>
-            <span className="showroom-exchange-heading">{exchange.lead} <span className="showroom-exchange-underline">{exchange.accent}<HomeSketchLine /></span></span>
+            <span className="showroom-exchange-heading">{exchange.lead} <span className="showroom-exchange-underline">{exchange.accent}<HomeSketchLine /></span><HomeSketchArrow /></span>
             <span className="showroom-exchange-note">{exchange.heroNote}</span>
           </span>
-          <HomeSketchArrow />
         </Link>
       </div>
 
