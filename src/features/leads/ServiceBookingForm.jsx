@@ -10,7 +10,7 @@ import { isValidPhone, isValidName, isHoneypotFilled, normalizeIndianMobile, cle
 import { HoneypotField } from './HoneypotField';
 import { useLocale } from '@/context/LocaleContext';
 
-const TIME_SLOTS = ['10:00 AM', '11:30 AM', '1:00 PM', '3:00 PM', '4:30 PM', '6:00 PM'];
+import { initialShowroomSlot, isShowroomBookingDate, showroomBookingDate, showroomBookingTimes } from './showroomBookingTime';
 
 /**
  * Book free (1st/2nd/3rd) or paid scooter service at the showroom.
@@ -19,20 +19,21 @@ const TIME_SLOTS = ['10:00 AM', '11:30 AM', '1:00 PM', '3:00 PM', '4:30 PM', '6:
 export function ServiceBookingForm({ scooters = [], defaultKind = 'free_1', onSuccess }) {
   const { toast } = useToast();
   const { t } = useLocale();
-  const today = new Date().toISOString().split('T')[0];
+  const today = showroomBookingDate();
   const [modelId, setModelId] = useState('');
-  const [form, setForm] = useState({
+  const [form, setForm] = useState(() => ({
     name: '',
     phone: '',
     serviceKind: defaultKind,
     details: '',
-    date: today,
-    time: TIME_SLOTS[0],
+    ...initialShowroomSlot(),
     website: '',
-  });
+  }));
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
+  const availableTimes = showroomBookingTimes(form.date);
+  const selectedTime = availableTimes.includes(form.time) ? form.time : '';
 
   const selectedKind = getServiceKind(form.serviceKind);
   const isPaid = form.serviceKind === 'paid';
@@ -51,7 +52,9 @@ export function ServiceBookingForm({ scooters = [], defaultKind = 'free_1', onSu
     if (!isValidName(form.name)) e.name = t('form.errName');
     if (!isValidPhone(form.phone)) e.phone = t('form.errPhone');
     if (!form.serviceKind) e.serviceKind = t('form.errService');
-    if (!form.date) e.date = t('form.errDate');
+    const now = new Date();
+    if (!isShowroomBookingDate(form.date, now)) e.date = t('form.errFutureDate');
+    else if (!showroomBookingTimes(form.date, now).includes(form.time)) e.time = t('form.errFutureTime');
     if (isPaid && !form.details.trim()) e.details = t('form.errDetails');
     setErrors(e);
     if (Object.keys(e).length) {
@@ -195,21 +198,27 @@ export function ServiceBookingForm({ scooters = [], defaultKind = 'free_1', onSu
             value={form.date}
             error={errors.date}
             onChange={(e) => {
-              setForm({ ...form, date: e.target.value });
+              const date = e.target.value;
+              const times = showroomBookingTimes(date);
+              setForm({ ...form, date, time: times.includes(form.time) ? form.time : times[0] || '' });
               clearFieldError(setErrors, 'date');
+              clearFieldError(setErrors, 'time');
             }}
           />
         </Field>
-        <Field label={t('form.preferredTime')} htmlFor="svc-time">
+        <Field label={t('form.preferredTime')} htmlFor="svc-time" required error={errors.time}>
           <Select
             id="svc-time"
-            value={form.time}
-            onChange={(e) => setForm({ ...form, time: e.target.value })}
+            name="time"
+            value={selectedTime}
+            onChange={(e) => {
+              setForm({ ...form, time: e.target.value });
+              clearFieldError(setErrors, 'time');
+            }}
           >
-            {TIME_SLOTS.map((slot) => (
-              <option key={slot} value={slot}>
-                {slot}
-              </option>
+            {!selectedTime && <option value="">{t('form.pickTime')}</option>}
+            {availableTimes.map((slot) => (
+              <option key={slot} value={slot}>{slot}</option>
             ))}
           </Select>
         </Field>

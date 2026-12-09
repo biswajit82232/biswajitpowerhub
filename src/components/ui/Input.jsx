@@ -13,7 +13,7 @@ export function Label({ children, htmlFor, required, className }) {
       className={cn('mb-1.5 block text-sm font-semibold text-heading', className)}
     >
       {children}
-      {required && <span className="ml-0.5 text-brand-700">*</span>}
+      {required && <span aria-hidden="true" className="ml-0.5 text-brand-700">*</span>}
     </label>
   );
 }
@@ -37,6 +37,8 @@ export function Field({ label, htmlFor, required, error, hint, children, classNa
       )}
       {control ? cloneElement(children, {
         id: controlId,
+        // Keep the form's localized validation; expose this requirement to assistive technology.
+        ...(required ? { 'aria-required': true } : {}),
         ...(descriptions ? { 'aria-describedby': descriptions } : {}),
         ...(error ? { 'aria-invalid': true } : {}),
       }) : children}

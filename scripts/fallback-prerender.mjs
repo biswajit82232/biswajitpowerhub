@@ -28,6 +28,7 @@ import { getComponentTotals, normalizeComponentPricing } from '../src/lib/compon
 import { publishedCatalogToScooters } from '../src/lib/catalogWorkspace.js';
 import { LICENCE_ANSWER_EN, LICENCE_GUIDE_DESCRIPTION } from '../src/lib/catalogLicence.js';
 import { HERO_IMAGE, heroImageSources } from '../src/lib/imageCdn.js';
+import { publishedScooterDescription } from '../src/lib/publishedScooterDescription.js';
 
 const loadedEnv = loadEnv();
 for (const [k, v] of Object.entries(loadedEnv)) {
@@ -244,12 +245,12 @@ function buildRoutes(catalog, offers = []) {
   ...catalog.filter((scooter) => !SCOOTER_SEO_META[scooter.id] && isScooterIndexable(scooter)).map((scooter) => ({
     path: `/scooters/${scooter.id}`,
     title: `${scooter.name} Electric Scooter in Berhampore | Biswajit Power Hub`,
-    description: `${String(scooter.description).trim().slice(0, 145)}${String(scooter.description).trim().length > 145 ? '…' : ''}`,
+    description: publishedScooterDescription(scooter),
     h1: `${scooter.name} at Biswajit Power Hub`,
     schema: 'product',
     productName: scooter.name,
     productId: scooter.id,
-    crawlText: `${String(scooter.description).trim()} Ask the showroom to confirm the current battery package, price, range, and stock for this model.`,
+    crawlText: `${String(scooter.description ?? '').trim()} Ask the showroom to confirm the current battery package, price, range, and stock for this model.`,
   })),
   {
     path: '/best-electric-scooters-berhampore',

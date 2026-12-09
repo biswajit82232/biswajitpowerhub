@@ -294,6 +294,15 @@ const crawlOrigin = 'https://biswajitpowerhub.in';
 const crawlTargets = new Set(
   [...buildSitemap.matchAll(/<loc>([^<]+)<\/loc>/gi)].map(([, loc]) => new URL(loc).pathname),
 );
+for (const path of crawlTargets) {
+  if (!existsSync(htmlPath(path))) continue;
+  const html = readFileSync(htmlPath(path), 'utf8');
+  const description = html.match(/<meta\s+name="description"\s+content="([^"]*)"/i)?.[1]?.trim();
+  if (!description || /^(?:undefined|null|&nbsp;|—|-)$/i.test(description)) {
+    log(`FAIL missing meaningful sitemap page description: ${path}`);
+    fail += 1;
+  }
+}
 const reached = new Set();
 const remaining = ['/'];
 while (remaining.length) {
