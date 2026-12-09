@@ -5,7 +5,10 @@ import { PublicLayout } from '@/components/layout/PublicLayout';
 import { BareAdsLayout } from '@/components/layout/BareAdsLayout';
 import { ProtectedRoute } from '@/routes/ProtectedRoute';
 import { RouteLoader } from '@/components/ui/Loading';
+import { CUSTOMER_HANDOVER_PAGE } from '@/data/customerHandoverPage';
+import { EXCHANGE_PATH } from '@/data/exchangePage';
 import { PRICE_COMPARISON } from '@/data/priceComparison';
+import { BATTERY_SERVICE_PATH } from '@/features/leads/batteryServiceBooking';
 import { SERVICE_LOCATIONS } from '@/data/locations';
 
 // Public pages (lazy for code-splitting)
@@ -19,7 +22,9 @@ const Reviews = lazy(() => import('@/pages/public/Reviews'));
 const Contact = lazy(() => import('@/pages/public/Contact'));
 const About = lazy(() => import('@/pages/public/About'));
 const Service = lazy(() => import('@/pages/public/Service'));
+const BatteryService = lazy(() => import('@/pages/public/BatteryService'));
 const FinancePage = lazy(() => import('@/pages/public/Finance'));
+const FinanceTerms = lazy(() => import('@/pages/public/FinanceTerms'));
 const OffersPage = lazy(() => import('@/pages/public/Offers'));
 const Terms = lazy(() => import('@/pages/public/Terms'));
 const Privacy = lazy(() => import('@/pages/public/Privacy'));
@@ -38,8 +43,10 @@ const BatteryScootyBerhampore = lazy(() => import('@/pages/public/seo/BatterySco
 const AreasWeServe = lazy(() => import('@/pages/public/AreasWeServe'));
 const Social = lazy(() => import('@/pages/public/Social'));
 const Gallery = lazy(() => import('@/pages/public/Gallery'));
+const CustomerHandovers = lazy(() => import('@/pages/public/CustomerHandovers'));
 const SalesTerms = lazy(() => import('@/pages/public/SalesTerms'));
 const PriceComparison = lazy(() => import('@/pages/public/PriceComparison'));
+const Exchange = lazy(() => import('@/pages/public/Exchange'));
 const Wholesale = lazy(() => import('@/pages/public/Wholesale'));
 const WarrantyServiceHelp = lazy(() => import('@/pages/public/WarrantyServiceHelp'));
 
@@ -80,11 +87,15 @@ export default function App() {
         <Route path="reviews" element={<Navigate to="/community" replace />} />
         <Route path="about" element={<About />} />
         <Route path={PRICE_COMPARISON.path} element={<PriceComparison />} />
+        <Route path={EXCHANGE_PATH} element={<Exchange />} />
         <Route path="wholesale" element={<Wholesale />} />
         <Route path="service" element={<Service />} />
+        <Route path={BATTERY_SERVICE_PATH} element={<BatteryService />} />
         <Route path="finance" element={<FinancePage />} />
+        <Route path="finance-terms" element={<FinanceTerms />} />
         <Route path="offers" element={<OffersPage />} />
         <Route path="gallery" element={<Gallery />} />
+        <Route path={CUSTOMER_HANDOVER_PAGE.path} element={<CustomerHandovers />} />
         <Route path="sales-terms" element={<SalesTerms />} />
         <Route path="warranty-service-help" element={<WarrantyServiceHelp />} />
         <Route path="contact" element={<Contact />} />

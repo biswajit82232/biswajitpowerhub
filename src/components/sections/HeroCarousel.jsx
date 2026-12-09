@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SiteImage } from '@/components/common/SiteImage';
+import { LoadingRegion } from '@/components/ui/Loading';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { useSitePhotos } from '@/context/SitePhotosContext';
 import { useSite } from '@/context/SiteSettingsContext';
 import { HERO_IMAGE } from '@/lib/imageCdn';
@@ -10,7 +12,8 @@ import { useSaleOffers } from '@/context/SaleOffersContext';
 import { usePublicOffers } from '@/hooks/usePublicOffers';
 import { hasOfferDiscount, offerMotionLabel } from '@/lib/offerPresentation';
 import { formatINR } from '@/lib/utils';
-import { HomeSketchArrow, HomeSketchLine } from './HomeSketch';
+import { EXCHANGE_PATH, exchangeCopy } from '@/data/exchangePage';
+import { HomeSketchArrow, HomeSketchCircle, HomeSketchLine } from './HomeSketch';
 import './showroomHero.css';
 
 function typedLetters(text, offset = 0) {
@@ -22,9 +25,10 @@ function typedLetters(text, offset = 0) {
 }
 
 /** Editorial showroom opener: real owner media, clear actions, compact height. */
-export function HeroCarousel({ heroImageUrl, fromPrice, startingEmi, offers = [] }) {
+export function HeroCarousel({ heroImageUrl, fromPrice, pricePending = false, emiPending = false, startingEmi, offers = [] }) {
   const { site } = useSite();
   const { t, locale } = useLocale();
+  const exchange = exchangeCopy(locale);
   const headline = site.tagline;
   const tagline = typeof headline === 'string' ? headline.trim() : '';
   const typeHeadline = tagline.toLowerCase() === 'powering every ride';
@@ -54,30 +58,34 @@ export function HeroCarousel({ heroImageUrl, fromPrice, startingEmi, offers = []
         <p className="showroom-hero-tagline">{t('home.h1')}</p>
 
         {fromPrice ? (
-          <div className="clean-hero-price" data-home-starting-price>
-            <div className={`clean-hero-price-metrics${startingEmi ? ' has-emi' : ''}`}>
+          <div className={`clean-hero-price${startingEmi || emiPending ? ' clean-hero-price-with-finance' : ''}`} data-home-starting-price>
+            <div className={`clean-hero-price-metrics${startingEmi || emiPending ? ' has-emi' : ''}`}>
               <div className="clean-hero-cash">
                 <span>{locale === 'bn' ? 'শুরুর দাম' : 'Starting from'}</span>
-                <strong>{fromPrice}</strong>
+                <strong><span className="home-sketch-encircled">{fromPrice}<HomeSketchCircle /></span></strong>
               </div>
               {startingEmi ? (
                 <div className="clean-hero-monthly" data-home-emi>
-                  <p>{t('home.emiFrom', { amount: formatINR(startingEmi.emi) })}</p>
-                  <span>
-                    {t('home.emiTerms', {
-                      down: formatINR(startingEmi.downPayment),
-                      months: startingEmi.tenureMonths,
-                      rate: startingEmi.annualRate,
-                    })}
-                  </span>
+                  <span>{t('home.emiEstimateLabel')}</span>
+                  <strong>{t('home.emiMonthlyAmount', { amount: formatINR(startingEmi.emi) })}</strong>
+                  <small>{t('home.emiDownPayment', { down: formatINR(startingEmi.downPayment) })}</small>
+                </div>
+              ) : emiPending ? (
+                <div className="clean-hero-monthly space-y-1.5">
+                  <Skeleton className="h-4 w-4/5" />
+                  <Skeleton className="h-2 w-full" />
                 </div>
               ) : null}
             </div>
-            <div className="clean-hero-price-detail">
-              {startingEmi ? <p>{t('home.emiApproval')}</p> : null}
-              <Link to="/finance#emi-calculator">{t('home.emiCalculator')}</Link>
-            </div>
           </div>
+        ) : pricePending ? (
+          <LoadingRegion label={locale === 'bn' ? 'দাম লোড হচ্ছে…' : 'Loading showroom prices'} className="clean-hero-price clean-hero-price-with-finance">
+            <div className="grid grid-cols-2 gap-3 px-2 pt-2">
+              <Skeleton className="h-14 w-full" />
+              <Skeleton className="h-14 w-full" />
+            </div>
+            <Skeleton className="mx-auto mt-2 h-2 w-2/5" />
+          </LoadingRegion>
         ) : null}
 
         <nav className="showroom-hero-actions" aria-label={t('nav.showroom')}>
@@ -87,6 +95,13 @@ export function HeroCarousel({ heroImageUrl, fromPrice, startingEmi, offers = []
           <Link to="/scooters" className="showroom-hero-secondary">{t('home.ourModels')}</Link>
           <Link to="/contact" className="showroom-hero-secondary">{t('nav.contact')}</Link>
         </nav>
+        <Link to={EXCHANGE_PATH} className="showroom-exchange-link">
+          <span className="showroom-exchange-copy">
+            <span className="showroom-exchange-kicker">{exchange.label}</span>
+            <span className="showroom-exchange-heading">{exchange.lead} <span className="home-sketch-encircled">{exchange.accent}<HomeSketchCircle /></span><HomeSketchArrow /></span>
+            <span className="showroom-exchange-note">{exchange.heroNote}</span>
+          </span>
+        </Link>
       </div>
 
       <div className="clean-hero-visual">

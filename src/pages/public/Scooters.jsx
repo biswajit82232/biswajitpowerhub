@@ -1,3 +1,4 @@
+import { ExchangeLink } from '@/components/common/ExchangeLink';
 import { useMemo } from 'react';
 import { SEO } from '@/components/common/SEO';
 import { ExploreRange } from '@/components/sections/ExploreRange';
@@ -56,6 +57,8 @@ export default function Scooters() {
         subtitle={t('page.scootersSub')}
         breadcrumbs={[{ name: t('crumb.home'), to: '/' }, { name: t('nav.scooters') }]}
       />
+
+      <div className="container-px flex justify-center py-3"><ExchangeLink /></div>
 
       <ExploreRange scooters={list} loading={loading} title={t('home.allModels')} />
       <DealerFaq faqs={SCOOTER_FAQS} />

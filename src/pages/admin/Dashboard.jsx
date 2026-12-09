@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useOutletContext } from 'react-router-dom';
 import { Inbox, Phone, Check } from 'lucide-react';
 import { AdminSEO } from '@/components/admin/AdminSEO';
 import { AdminHeader } from '@/components/admin/AdminHeader';
@@ -12,14 +12,12 @@ import Button from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import { useAsync } from '@/hooks/useAsync';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
-import { getInboxBadges } from '@/features/analytics/analyticsService';
 import {
   getTodayQueue,
   resolveInboxItem,
   QUEUE_KIND_LABEL,
   QUEUE_KIND_FILTERS,
 } from '@/features/admin/inboxService';
-import { invalidateAdminBadges } from '@/lib/adminBadges';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { telUrl } from '@/config/site';
 import { WhatsAppQuoteMenu } from '@/components/admin/WhatsAppQuoteMenu';
@@ -34,7 +32,7 @@ function matchesSearch(item, q) {
 export default function Dashboard() {
   const { toast } = useToast();
   const { data: queue, loading, error, refetch } = useAsync(() => getTodayQueue(80), []);
-  const { data: badges, refetch: refetchBadges } = useAsync(() => getInboxBadges(), []);
+  const { badges, refreshBadges } = useOutletContext();
   const [kind, setKind] = useState('all');
   const [search, setSearch] = useState('');
   const [busyId, setBusyId] = useState(null);
@@ -42,9 +40,8 @@ export default function Dashboard() {
   const refreshAll = async () => {
     await Promise.all([
       refetch().catch(() => null),
-      refetchBadges().catch(() => null),
+      refreshBadges(),
     ]);
-    invalidateAdminBadges();
   };
 
   const { pullPx, refreshing, threshold } = usePullToRefresh(refreshAll);
@@ -77,7 +74,7 @@ export default function Dashboard() {
         <AdminSEO title="Inbox" />
         <AdminHeader
           title="Inbox"
-          subtitle="Open work across callbacks, rides, service, messages, and reviews."
+          subtitle="Customer requests that need your attention."
         />
 
         <AsyncError error={error} onRetry={refreshAll} />
@@ -161,16 +158,18 @@ export default function Dashboard() {
                           >
                             <Phone className="h-4 w-4" />
                           </a>
-                          <WhatsAppQuoteMenu
-                            compact
-                            phone={item.phone}
-                            name={item.title}
-                            kind={item.kind}
-                            scooterName={item.scooter}
-                            date={item.date}
-                            time={item.time}
-                            serviceKind={item.serviceKind}
-                          />
+                          {!item.privateBatteryBooking && (
+                            <WhatsAppQuoteMenu
+                              compact
+                              phone={item.phone}
+                              name={item.title}
+                              kind={item.kind}
+                              scooterName={item.scooter}
+                              date={item.date}
+                              time={item.time}
+                              serviceKind={item.serviceKind}
+                            />
+                          )}
                         </>
                       )}
                       <Button

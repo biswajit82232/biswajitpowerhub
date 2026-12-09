@@ -15,7 +15,7 @@ export function useAsync(asyncFn, deps = []) {
   const run = useCallback(() => {
     const gen = ++genRef.current;
     setState((s) => ({ ...s, loading: true, error: null }));
-    return Promise.resolve()
+    const task = Promise.resolve()
       .then(() => asyncFnRef.current())
       .then((data) => {
         if (gen !== genRef.current) return data;
@@ -27,12 +27,19 @@ export function useAsync(asyncFn, deps = []) {
         setState((s) => ({ data: s.data, loading: false, error }));
         throw error;
       });
+    // Event handlers can fire-and-forget refetch while awaited callers
+    // must still receive a rejected promise on failure.
+    task.catch(() => {});
+    return task;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 
+  const invalidate = useCallback(() => { genRef.current += 1; }, []);
+
   useEffect(() => {
-    run().catch(() => {});
-  }, [run]);
+    run();
+    return invalidate;
+  }, [run, invalidate]);
 
   return { ...state, refetch: run };
 }

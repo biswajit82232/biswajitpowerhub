@@ -12,7 +12,9 @@ test('Google review widget uses the approved listing and isolated flow-layout se
   assert.match(source, /data-size','3/);
   assert.match(source, /data-autoplay','0/);
   assert.match(source, /ResizeObserver/);
-  assert.match(source, /line-clamp:unset/);
+  assert.match(source, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(source, /grid-auto-columns:47%/);
+  assert.match(source, /scrollbar-width:none/);
   assert.match(source, /height>4000/);
 });
 

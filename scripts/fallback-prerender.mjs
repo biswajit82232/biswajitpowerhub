@@ -10,6 +10,9 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { isAccessoryIndexable, isScooterIndexable } from '../src/data/seoReady.js';
+import { EXCHANGE_PATH, EXCHANGE_TITLE, EXCHANGE_DESCRIPTION, exchangeCopy } from '../src/data/exchangePage.js';
+import { FINANCE_TERMS_PATH, FINANCE_TERMS_TITLE, FINANCE_TERMS_DESCRIPTION, FINANCE_TERMS_SECTIONS } from '../src/data/financeTerms.js';
+import { CUSTOMER_HANDOVER_PAGE } from '../src/data/customerHandoverPage.js';
 import { PRICE_COMPARISON, PRICE_EXAMPLES, PRICE_CHECKLIST, priceGap } from '../src/data/priceComparison.js';
 import { SCOOTERS } from '../src/data/scooters.js';
 import { SERVICE_LOCATIONS } from '../src/data/locations.js';
@@ -22,10 +25,12 @@ import { quotePrice, saleForScooter } from '../src/lib/salePrice.js';
 import { filterCurrentOffers } from '../src/lib/offerValidity.js';
 import { resolveVerifiedListPrices } from '../src/lib/verifiedPricing.js';
 import { loadEnv } from './load-env.mjs';
+import { addPublicRoutePreload, stripPublicRoutePreloads } from './public-route-preloads.mjs';
 import { getComponentTotals, normalizeComponentPricing } from '../src/lib/componentPricing.js';
 import { publishedCatalogToScooters } from '../src/lib/catalogWorkspace.js';
-import { LICENCE_ANSWER_EN, LICENCE_GUIDE_DESCRIPTION } from '../src/lib/catalogLicence.js';
+import { LICENCE_ANSWER_EN, LICENCE_GUIDE_DESCRIPTION, isUnverifiedExemptionCopy } from '../src/lib/catalogLicence.js';
 import { HERO_IMAGE, heroImageSources } from '../src/lib/imageCdn.js';
+import { publishedScooterDescription } from '../src/lib/publishedScooterDescription.js';
 
 const loadedEnv = loadEnv();
 for (const [k, v] of Object.entries(loadedEnv)) {
@@ -213,11 +218,11 @@ function buildRoutes(catalog, offers = []) {
     path: '/',
     title: 'Best Electric Scooter Dealer Berhampore | Biswajit Power Hub',
     description:
-      `Biswajit Power Hub — best electric scooters in Berhampore, Murshidabad. No licence.${fromBit} Call the showroom for test ride at Chunakhali.`,
+      `Biswajit Power Hub — best electric scooters in Berhampore, Murshidabad.${fromBit} Call the showroom for test ride at Chunakhali.`,
     h1: 'Biswajit Power Hub — Best Electric Scooter Dealer in Berhampore, Murshidabad',
     schema: 'local',
     crawlText:
-      `Best electric scooters in Berhampore at Biswajit Power Hub, Chunakhali Bus Stand, Murshidabad. Current models: ${modelNames} — no licence required on eligible units.${fromBit} Ask about free test rides, EMI, and compatible battery options. Call the showroom.`,
+      `Best electric scooters in Berhampore at Biswajit Power Hub, Chunakhali Bus Stand, Murshidabad. Current models: ${modelNames}.${fromBit} Ask about free test rides, EMI, and compatible battery options. Call the showroom.`,
   },
   {
     path: '/scooters',
@@ -242,28 +247,28 @@ function buildRoutes(catalog, offers = []) {
   ...catalog.filter((scooter) => !SCOOTER_SEO_META[scooter.id] && isScooterIndexable(scooter)).map((scooter) => ({
     path: `/scooters/${scooter.id}`,
     title: `${scooter.name} Electric Scooter in Berhampore | Biswajit Power Hub`,
-    description: `${String(scooter.description).trim().slice(0, 145)}${String(scooter.description).trim().length > 145 ? '…' : ''}`,
+    description: publishedScooterDescription(scooter),
     h1: `${scooter.name} at Biswajit Power Hub`,
     schema: 'product',
     productName: scooter.name,
     productId: scooter.id,
-    crawlText: `${String(scooter.description).trim()} Ask the showroom to confirm the current battery package, price, range, and stock for this model.`,
+    crawlText: `${isUnverifiedExemptionCopy(scooter.description) ? '' : String(scooter.description ?? '').trim()} Ask the showroom to confirm the current battery package, price, range, and stock for this model.`,
   })),
   {
     path: '/best-electric-scooters-berhampore',
     title: 'Best Electric Scooters in Berhampore (2026) | Power Hub',
     description:
-      `Compare the best electric scooters in Berhampore${fromPrice ? ` from ${fromPrice}` : ''}. Live showroom prices. No licence. Test ride at Chunakhali. Call the showroom.`,
+      `Compare the best electric scooters in Berhampore${fromPrice ? ` from ${fromPrice}` : ''}. Live showroom prices. Test ride at Chunakhali. Call the showroom.`,
     h1: 'Best Electric Scooters in Berhampore (2026) — Top Models Compared',
     schema: 'crumbs',
     crawlText:
-      `Compare ${modelNames} at Biswajit Power Hub in Berhampore and Murshidabad. Eligible low-speed models need no licence or RTO registration.${fromBit} ${pricesPhrase ? `Current starting prices: ${pricesPhrase}.` : 'Ask our team for today’s model and battery-pack prices.'} Call or WhatsApp to confirm your preferred model before coming for a free walk-in test ride.`,
+      `Compare ${modelNames} at Biswajit Power Hub in Berhampore and Murshidabad. Check requirements for the exact model before riding.${fromBit} ${pricesPhrase ? `Current starting prices: ${pricesPhrase}.` : 'Ask our team for today’s model and battery-pack prices.'} Call or WhatsApp to confirm your preferred model before coming for a free walk-in test ride.`,
   },
   {
     path: '/low-budget-electric-scooters-berhampore',
     title: `Low Budget Electric Scooters Berhampore${fromPrice ? ` | From ${fromPrice}` : ''}`,
     description:
-      `Affordable electric scooters in Berhampore${fromPrice ? ` from ${fromPrice}` : ''}. Low budget, no licence models. EMI available. Visit Biswajit Power Hub, Chunakhali. Call the showroom.`,
+      `Affordable electric scooters in Berhampore${fromPrice ? ` from ${fromPrice}` : ''}. Low-speed electric scooters. EMI available. Visit Biswajit Power Hub, Chunakhali. Call the showroom.`,
     h1: `Low Budget Electric Scooters in Berhampore & Murshidabad${fromPrice ? ` — Starting ${fromPrice}` : ''}`,
     schema: 'crumbs',
     crawlText:
@@ -271,10 +276,10 @@ function buildRoutes(catalog, offers = []) {
   },
   {
     path: '/no-licence-electric-scooters-west-bengal',
-    title: 'No Licence Electric Scooters in West Bengal (2026) Guide',
+    title: 'Electric Scooter Licence & Registration Guide for West Bengal',
     description:
       LICENCE_GUIDE_DESCRIPTION,
-    h1: 'No Licence Electric Scooters in West Bengal (2026) — Complete Guide',
+    h1: 'Electric Scooter Licence & Registration Guide for West Bengal',
     schema: 'crumbs',
     crawlText:
       LICENCE_ANSWER_EN,
@@ -293,31 +298,31 @@ function buildRoutes(catalog, offers = []) {
     path: '/test-ride-berhampore',
     title: 'Free Test Ride Electric Scooter in Berhampore | Book Today',
     description:
-      'Free electric scooter test rides in Berhampore. No appointment needed at Biswajit Power Hub, Chunakhali. No licence models. Call the showroom.',
+      'Free electric scooter test rides in Berhampore. No appointment needed at Biswajit Power Hub, Chunakhali. Call the showroom.',
     h1: 'Free Test Ride Electric Scooter in Berhampore — Book Today',
     schema: 'crumbs',
     crawlText:
-      'Free supervised walk-in test rides are available at Biswajit Power Hub, Chunakhali Bus Stand, Berhampore. No appointment needed any day 9 AM to 8:30 PM. A driving licence is not required for our low-speed models. Call or WhatsApp to confirm your preferred model is available before coming.',
+      'Free supervised walk-in test rides are available at Biswajit Power Hub, Chunakhali Bus Stand, Berhampore. No appointment needed any day 9 AM to 8:30 PM. Check the exact model’s applicable requirements before riding and follow showroom staff instructions. Call or WhatsApp to confirm your preferred model is available before coming.',
   },
   {
     path: '/electric-scooter-near-me-berhampore',
     title: 'Electric Scooter Near Me Berhampore | Biswajit Power Hub',
     description:
-      'Electric scooter near me in Berhampore? Visit Biswajit Power Hub at Chunakhali Bus Stand — no licence models, free test ride, EMI. Call the showroom.',
+      'Electric scooter near me in Berhampore? Visit Biswajit Power Hub at Chunakhali Bus Stand — low-speed options, free test ride, EMI. Call the showroom.',
     h1: 'Electric Scooter Near Me in Berhampore — Local Dealer at Chunakhali',
     schema: 'near-me',
     crawlText:
-      'Looking for an electric scooter near me in Berhampore? Biswajit Power Hub is at Chunakhali Bus Stand, Nimtala. Free test rides, no licence on eligible models, EMI guidance. Call the showroom. Serving Murshidabad towns including Kandi, Jiaganj, Beldanga, Domkal and more.',
+      'Looking for an electric scooter near me in Berhampore? Biswajit Power Hub is at Chunakhali Bus Stand, Nimtala. Free test rides, model-document guidance, EMI guidance. Call the showroom. Serving Murshidabad towns including Kandi, Jiaganj, Beldanga, Domkal and more.',
   },
   {
     path: '/battery-scooty-berhampore',
     title: `Battery Scooty in Berhampore | E-Scooty${fromPrice ? ` From ${fromPrice}` : ''}`,
     description:
-      `Battery scooty / e-scooty showroom in Berhampore at Chunakhali Bus Stand${fromPrice ? ` — from ${fromPrice}` : ''}. No licence models, free test ride, EMI. Call the showroom.`,
+      `Battery scooty / e-scooty showroom in Berhampore at Chunakhali Bus Stand${fromPrice ? ` — from ${fromPrice}` : ''}. Low-speed models, free test ride, EMI. Call the showroom.`,
     h1: `Battery Scooty in Berhampore — Local E-Scooty Showroom at Chunakhali${fromPrice ? ` (From ${fromPrice})` : ''}`,
     schema: 'crumbs',
     crawlText:
-      `Searching battery scooty, e-scooty, or battery wali scooty near Berhampore? Compare ${modelNames} low-speed battery scooties at Biswajit Power Hub, Chunakhali Bus Stand.${fromBit} Call or WhatsApp to confirm your preferred model is available before coming for a free walk-in test ride. No licence on eligible models, EMI. Call the showroom. This is the buy-new page — battery upgrades for existing scooters are a separate service.`,
+      `Searching battery scooty, e-scooty, or battery wali scooty near Berhampore? Compare ${modelNames} low-speed battery scooties at Biswajit Power Hub, Chunakhali Bus Stand.${fromBit} Call or WhatsApp to confirm your preferred model is available before coming for a free walk-in test ride. Check model documents before riding, EMI. Call the showroom. This is the buy-new page — battery upgrades for existing scooters are a separate service.`,
   },
   {
     path: '/areas-we-serve',
@@ -350,7 +355,7 @@ function buildRoutes(catalog, offers = []) {
     path: '/about',
     title: 'About Biswajit Power Hub — EV Dealer, Berhampore',
     description:
-      'Trusted electric scooter showroom in Berhampore, Murshidabad. No licence EVs, battery upgrades, test rides at Chunakhali Bus Stand.',
+      'Trusted electric scooter showroom in Berhampore, Murshidabad. Low-speed EVs, battery upgrades, test rides at Chunakhali Bus Stand.',
     h1: 'About Biswajit Power Hub — Trusted EV Dealer in Berhampore, Murshidabad',
     schema: 'crumbs',
   },
@@ -360,6 +365,7 @@ function buildRoutes(catalog, offers = []) {
     h1: PRICE_COMPARISON.heading,
     description: PRICE_COMPARISON.description,
   },
+  { path: EXCHANGE_PATH, title: EXCHANGE_TITLE, description: EXCHANGE_DESCRIPTION, h1: 'Petrol Bike & Scooty Exchange in Berhampore', schema: 'crumb', crawlText: exchangeCopy('en').intro },
   {
     path: '/wholesale',
     title: 'Electric Scooter, Battery & Parts Wholesale | Biswajit Power Hub',
@@ -384,6 +390,14 @@ function buildRoutes(catalog, offers = []) {
     schema: 'crumbs',
   },
   {
+    path: '/service/battery',
+    title: 'Book a Battery Warranty Check in Berhampore | Biswajit Power Hub',
+    description: 'Request a warranty check for a battery bought at Biswajit Power Hub, Chunakhali. Ask about a compatible temporary battery while we inspect yours.',
+    h1: 'Book a battery warranty check',
+    schema: 'crumbs',
+    crawlText: 'For batteries purchased from Biswajit Power Hub. Book a workshop check for issues such as reduced range, and bring your original invoice or proof of purchase. Booking ahead gives the team time to check availability of a compatible temporary battery during inspection. Your appointment, any temporary battery and warranty eligibility are not guaranteed by this request.',
+  },
+  {
     path: '/warranty-service-help',
     title: 'Warranty & Service Help | Biswajit Power Hub',
     description: 'What to bring and where to start for manufacturer warranty claims or scooter service at Biswajit Power Hub, Berhampore.',
@@ -391,6 +405,7 @@ function buildRoutes(catalog, offers = []) {
     schema: 'crumbs',
     crawlText: 'Manufacturer warranties follow the manufacturer’s terms, and claims are handled by the manufacturer or an authorised service centre. Biswajit Power Hub can guide you through the process. Bring your original purchase invoice, scooter model information, and a short description of the issue. Do not upload your invoice. Use the Service booking form for service or repair. See Sales Terms & Warranty or contact the showroom.',
   },
+  { path: FINANCE_TERMS_PATH, title: FINANCE_TERMS_TITLE, description: FINANCE_TERMS_DESCRIPTION, h1: 'Finance & EMI Terms', schema: 'crumbs' },
   {
     path: '/finance',
     title: 'Finance & EMI | Biswajit Power Hub Berhampore',
@@ -405,6 +420,14 @@ function buildRoutes(catalog, offers = []) {
     description:
       'Current offers and deals on electric scooters at Biswajit Power Hub, Chunakhali, Berhampore.',
     h1: 'Offers & Promotions',
+    schema: 'crumbs',
+  },
+  {
+    path: CUSTOMER_HANDOVER_PAGE.path,
+    title: CUSTOMER_HANDOVER_PAGE.title,
+    description: CUSTOMER_HANDOVER_PAGE.description,
+    h1: 'Customer Handovers',
+    crawlText: 'Customer scooter delivery photos from Biswajit Power Hub, Chunakhali, Berhampore. Only published handovers are shown, with the most recent posts first.',
     schema: 'crumbs',
   },
   {
@@ -483,10 +506,10 @@ function buildRoutes(catalog, offers = []) {
   })),
   {
     path: '/ad-landing',
-    title: 'No Licence Electric Scooters in Berhampore — Test Ride Today',
+    title: 'Low-Speed Electric Scooters in Berhampore — Test Ride',
     description:
-      'No licence electric scooters in Berhampore. Test ride at Biswajit Power Hub, Chunakhali. Call the showroom.',
-    h1: 'No Licence Electric Scooters in Berhampore — Test Ride Today',
+      'Low-speed electric scooters in Berhampore. Test ride at Biswajit Power Hub, Chunakhali. Call the showroom.',
+    h1: 'Low-Speed Electric Scooters in Berhampore — Test Ride',
     schema: 'none',
     noindex: true,
   },
@@ -799,7 +822,7 @@ function localBusinessSchema() {
     logo: `${BASE}/logo-512.png`,
     image: [`${BASE}/logo-512.png`, `${BASE}/og-image.png`],
     description:
-      'Premium low-speed electric scooter dealer in Berhampore, West Bengal. No licence, no registration on eligible models.',
+      'Premium low-speed electric scooter dealer in Berhampore, West Bengal.',
     priceRange: '₹₹',
     address: {
       '@type': 'PostalAddress',
@@ -997,7 +1020,7 @@ function productSchema(route, enrichment = {}, reviews = [], saleOffers = []) {
     description:
       live.description || (live.publishedCatalog
         ? `Current ${name} model details and compatible battery prices. Call the showroom to confirm availability before visiting.`
-        : seed.description || `Low-speed ${name} model at Biswajit Power Hub, Berhampore. Call or WhatsApp to confirm current availability before visiting. No licence required for eligible models.`),
+        : seed.description || `Low-speed ${name} model at Biswajit Power Hub, Berhampore. Call or WhatsApp to confirm current availability before visiting.`),
     brand: { '@type': 'Brand', name: seed.brand || 'PowerHub' },
     ...(rating ? { aggregateRating: rating } : {}),
     ...(review ? { review } : {}),
@@ -1098,7 +1121,7 @@ function schemasFor(route, enrichment = {}, reviews = [], saleOffers = []) {
       {
         question: 'Do I need a licence for electric scooters near Berhampore?',
         answer:
-          'Eligible low-speed models (≤25 km/h) generally need no driving licence and no RTO registration in West Bengal. Confirm the class for your model at our Chunakhali showroom.',
+          'Customers are responsible for checking the requirements for the exact scooter and meeting all applicable licence, registration, insurance and road-use requirements before riding on public roads. A quoted top speed is not proof of exemption. Ask the showroom for the model documents and confirm with the transport authority if unsure.',
       },
       {
         question: 'Can I test ride today near Chunakhali?',
@@ -1190,7 +1213,7 @@ function pageH2s(catalog = SCOOTERS, offers = []) {
   '/': [
     {
       h2: 'Best Electric Scooters in Berhampore',
-      p: `If you are searching for the best electric scooters in Berhampore, Biswajit Power Hub is the local showroom built for Murshidabad families who want clean mobility without licence paperwork. Every model we sell is a low-speed electric scooter (≤25 km/h) — no driving licence and no RTO registration for eligible units — so your on-road cost stays close to the showroom price. From school runs in Berhampore town to weekly markets across Murshidabad, riders choose us for clear pricing, free test rides at Chunakhali Bus Stand, and after-sales support you can walk into. ${pricesPhrase ? `Current starting prices: ${pricesPhrase}.` : 'Ask our team for today’s model and battery-pack prices.'} Typical home charging depends on usage and the local tariff, with servicing and warranty terms confirmed for each model.`,
+      p: `If you are searching for the best electric scooters in Berhampore, Biswajit Power Hub is the local showroom built for Murshidabad families who want clean mobility for everyday trips. Check model documents before riding, and ask the showroom for a written price and battery configuration. From school runs in Berhampore town to weekly markets across Murshidabad, riders choose us for clear pricing, free test rides at Chunakhali Bus Stand, and after-sales support you can walk into. ${pricesPhrase ? `Current starting prices: ${pricesPhrase}.` : 'Ask our team for today’s model and battery-pack prices.'} Typical home charging depends on usage and the local tariff, with servicing and warranty terms confirmed for each model.`,
     },
     {
       h2: publishedCatalog ? 'Current Scooter Models' : 'Popular Models: Activa, Zoom, Single Light & Double Light',
@@ -1218,7 +1241,7 @@ function pageH2s(catalog = SCOOTERS, offers = []) {
   '/best-electric-scooters-berhampore': [
     {
       h2: 'Top Electric Scooters Compared',
-      p: `Shoppers searching for the best electric scooters in Berhampore usually want three things: a fair on-road price, zero licence paperwork, and a showroom they can trust in Murshidabad. Biswajit Power Hub specialises in low-speed electric scooters that meet those needs. ${pricesPhrase ? `Current starting prices: ${pricesPhrase}.` : 'Ask our team for current model and battery-pack pricing.'} Every eligible model is built for no-licence use across West Bengal.`,
+      p: `Shoppers searching for the best electric scooters in Berhampore usually want three things: a clear price, confidence in model documentation, and a showroom they can trust in Murshidabad. Biswajit Power Hub specialises in low-speed electric scooters that meet those needs. ${pricesPhrase ? `Current starting prices: ${pricesPhrase}.` : 'Ask our team for current model and battery-pack pricing.'} Every eligible model is built for no-licence use across West Bengal.`,
     },
     {
       h2: 'Which Model is Best for You?',
@@ -1232,7 +1255,7 @@ function pageH2s(catalog = SCOOTERS, offers = []) {
   '/low-budget-electric-scooters-berhampore': [
     {
       h2: 'Most Affordable Electric Scooters in Murshidabad',
-      p: `Explore the showroom lineup at Biswajit Power Hub, including ${entryLine}. These models suit school drops, market runs, and short Berhampore town trips. Eligible low-speed units need no driving licence and no RTO registration. ${pricesPhrase ? `Current lineup starting prices: ${pricesPhrase}.` : 'Ask our team for current model and battery-pack pricing.'} Visit Chunakhali Bus Stand for warranty and servicing guidance.`,
+      p: `Explore the showroom lineup at Biswajit Power Hub, including ${entryLine}. These models suit school drops, market runs, and short Berhampore town trips. Check licence and registration for the exact unit before riding. ${pricesPhrase ? `Current lineup starting prices: ${pricesPhrase}.` : 'Ask our team for current model and battery-pack pricing.'} Visit Chunakhali Bus Stand for warranty and servicing guidance.`,
     },
     {
       h2: 'Save Money With Low Running Costs',
@@ -1266,7 +1289,7 @@ function pageH2s(catalog = SCOOTERS, offers = []) {
   '/test-ride-berhampore': [
     {
       h2: 'How to Book a Free Test Ride',
-      p: `How to book a free test ride in Berhampore: walk into Biswajit Power Hub at Chunakhali Bus Stand any day between 9:00 AM and 8:30 PM. No appointment is required for our low-speed models. To try ${modelNames}, call or WhatsApp the showroom to confirm your preferred model is available before coming. A driving licence is not required for our low-speed models. Ask about genuine spare parts and battery upgrades after the ride.`,
+      p: `How to book a free test ride in Berhampore: walk into Biswajit Power Hub at Chunakhali Bus Stand any day between 9:00 AM and 8:30 PM. No appointment is required for our low-speed models. To try ${modelNames}, call or WhatsApp the showroom to confirm your preferred model is available before coming. Check the exact model’s applicable requirements before riding and follow showroom staff instructions. Ask about genuine spare parts and battery upgrades after the ride.`,
     },
     {
       h2: 'What to Expect at Our Showroom',
@@ -1276,13 +1299,15 @@ function pageH2s(catalog = SCOOTERS, offers = []) {
   '/community': [
     {
       h2: 'What Our Community Says',
-      p: 'Real stories from riders across Berhampore and Murshidabad who chose Activa, Zoom, Single Light, or Double Light at our Chunakhali showroom — no licence models, honest pricing, and walk-in support. Customers praise free test rides, clear EMI guidance, battery upgrade options, and the convenience of a showroom right at Chunakhali Bus Stand. Visit Open all days 9 AM–8:30 PM or call the showroom to experience the same service that earned these testimonials across Murshidabad.',
+      p: 'Real stories from riders across Berhampore and Murshidabad who chose Activa, Zoom, Single Light, or Double Light at our Chunakhali showroom — low-speed options, honest pricing, and walk-in support. Customers praise free test rides, clear EMI guidance, battery upgrade options, and the convenience of a showroom right at Chunakhali Bus Stand. Visit Open all days 9 AM–8:30 PM or call the showroom to experience the same service that earned these testimonials across Murshidabad.',
     },
     {
       h2: 'Join Our Community',
       p: 'Bought from our Chunakhali showroom? Your Google review helps other Berhampore and Murshidabad riders find Biswajit Power Hub. Search Biswajit Power Hub Berhampore on Google and leave a review after your visit, or share your story with Our Community on this page. We appreciate honest feedback about models, EMI, and after-sales support.',
     },
   ],
+  [FINANCE_TERMS_PATH]: FINANCE_TERMS_SECTIONS.map(({ en: [h2, p] }) => ({ h2, p })),
+  [EXCHANGE_PATH]: [...exchangeCopy('en').steps, [exchangeCopy('en').value, exchangeCopy('en').valueBody], [exchangeCopy('en').electric, exchangeCopy('en').electricBody], ...exchangeCopy('en').faqs].map(([h2, p]) => ({ h2, p })),
   '/wholesale': [
     {
       h2: 'Electric scooters, batteries and spare parts',
@@ -1292,7 +1317,7 @@ function pageH2s(catalog = SCOOTERS, offers = []) {
   '/about': [
     {
       h2: 'Our Story',
-      p: 'Established November 2025. GSTIN: 19AKFPH1283D1ZE. Our story begins in Berhampore, Murshidabad — where rising petrol costs and complicated paperwork kept everyday families from switching to electric. Biswajit Power Hub opened at Chunakhali Bus Stand to make clean, low-cost mobility practical: low-speed electric scooters that need no driving licence and no RTO registration on eligible models. From day one we focused on showroom honesty — sit on the scooter, take a free test ride, and leave with clear EMI numbers.',
+      p: 'Established November 2025. GSTIN: 19AKFPH1283D1ZE. Our story begins in Berhampore, Murshidabad — where rising petrol costs and complicated paperwork kept everyday families from switching to electric. Biswajit Power Hub opened at Chunakhali Bus Stand to make clean, low-cost mobility practical: low-speed electric scooters for everyday riding. From day one we focused on showroom honesty — sit on the scooter, take a free test ride, and leave with clear EMI numbers.',
     },
     {
       h2: 'Why We Started Biswajit Power Hub',
@@ -1311,8 +1336,8 @@ function pageH2s(catalog = SCOOTERS, offers = []) {
   ],
   '/scooters': [
     {
-      h2: 'Electric Scooters with No Licence Required',
-      p: 'Browse Activa, Zoom, Single Light, and Double Light at Biswajit Power Hub in Berhampore. Every eligible model is a low-speed electric scooter with No Licence Required for West Bengal riders, home charging, EMI options, and free test rides at Chunakhali Bus Stand, Murshidabad.',
+      h2: 'Low-Speed Electric Scooters',
+      p: 'Browse Activa, Zoom, Single Light, and Double Light at Biswajit Power Hub in Berhampore. Ask about model documents, home charging, EMI options and free test rides at Chunakhali Bus Stand, Murshidabad.',
     },
     {
       h2: `Compare Prices${fromPrice ? ` Starting ${fromPrice}` : ''}`,
@@ -1366,7 +1391,7 @@ function sectionsHtml(route) {
         h2: 'Biswajit Power Hub — Berhampore & Murshidabad',
         p:
           route.crawlText ||
-          'Visit Biswajit Power Hub at Chunakhali Bus Stand, Berhampore, Murshidabad for low-speed no-licence electric scooters, EMI, battery upgrades, and free test rides. Call the showroom. Open all days 9 AM–8:30 PM.',
+          'Visit Biswajit Power Hub at Chunakhali Bus Stand, Berhampore, Murshidabad for low-speed electric scooters, EMI, battery upgrades, and free test rides. Call the showroom. Open all days 9 AM–8:30 PM.',
       },
       {
         h2: 'Visit Our Showroom',
@@ -1399,6 +1424,42 @@ function modelCardsHtml(catalog = SCOOTERS, offers = []) {
     .join('')}</div>`;
 }
 
+const FALLBACK_LINK_GROUPS = {
+  '/': {
+    title: 'Explore the showroom',
+    links: [
+      { path: '/guides', label: 'Electric scooter guides' },
+      { path: '/areas-we-serve', label: 'Areas we serve' },
+      { path: '/warranty-service-help', label: 'Warranty and service help' },
+      { path: '/battery-scooty-berhampore', label: 'Battery scooty in Berhampore' },
+      { path: '/electric-scooter-near-me-berhampore', label: 'Find a showroom near Berhampore' },
+    ],
+  },
+  '/guides': {
+    title: 'Read our guides',
+    links: BLOG_POSTS.map(({ path, title }) => ({ path, label: title })),
+  },
+  '/areas-we-serve': {
+    title: 'Explore areas we serve',
+    links: SERVICE_LOCATIONS.map(({ path, name }) => ({ path, label: name })),
+  },
+  '/service': {
+    title: 'After-sales support',
+    links: [{ path: '/warranty-service-help', label: 'Warranty and service help' }],
+  },
+};
+
+function fallbackLinkGroup(route) {
+  const group = route.path === '/accessories'
+    ? { title: 'Browse parts and accessories', links: route._accessoryLinks || [] }
+    : (Object.hasOwn(FALLBACK_LINK_GROUPS, route.path) ? FALLBACK_LINK_GROUPS[route.path] : null);
+  if (!group?.links.length) return '';
+  const links = group.links.map(({ path, label }) =>
+    `<li><a href="${escapeHtml(path)}">${escapeHtml(label)}</a></li>`,
+  ).join('');
+  return `<nav aria-labelledby="seo-related-pages" style="margin-top:2rem;"><h2 id="seo-related-pages">${escapeHtml(group.title)}</h2><ul>${links}</ul></nav>`;
+}
+
 function crawlableBody(route, heroUrl = null) {
   const h1 = escapeHtml(route.h1 || route.title);
   const desc = escapeHtml(route.description);
@@ -1416,7 +1477,14 @@ ${homeLcp}
 <main data-seo-prerender="true" style="font-family:Inter,Montserrat,system-ui,sans-serif;max-width:800px;min-height:100vh;box-sizing:border-box;margin:0 auto;padding:20px 16px 48px;line-height:1.6;color:#212121;">
   <h1 style="color:#212121;font-size:2rem;font-weight:400;line-height:1.1;letter-spacing:-0.03em;">${h1}</h1>
   <p>${desc}</p>
+  ${['/contact', '/test-ride-berhampore'].includes(route.path) ? `<section id="how-to-find-us" style="scroll-margin-top:4.5rem;"><h2>How to find us</h2><p>Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal ${SHOWROOM_PIN}. <a href="${MAPS_URL}">Get directions on Google Maps</a>.</p></section>` : ''}
+  ${['/', '/scooters', '/contact', '/finance', '/offers'].includes(route.path) ? `<p><a href="${EXCHANGE_PATH}">Bring your old ride. Go electric. Explore petrol bike and scooty exchange.</a></p>` : ''}
+  ${route.path === EXCHANGE_PATH ? `<img src="/exchange-petrol-to-electric.svg" alt="" width="720" height="388" style="display:block;width:100%;height:auto;border-radius:1.25rem;" decoding="async">` : ''}
+  ${['/terms', '/sales-terms', '/test-ride-berhampore', '/ad-landing'].includes(route.path) ? `<p>${escapeHtml(LICENCE_ANSWER_EN)}</p>` : ''}
+  ${route.path === '/service/battery' ? '<p>Follow your battery and charger manuals. If a battery is damaged, wet, swollen or unusually hot, do not use or charge it. Call the showroom for advice before transporting it.</p>' : ''}
+  ${route.path === '/finance' ? '<section id="emi-calculator"><h2>EMI calculator</h2><p>Enable JavaScript to use the interactive calculator. Estimates are not loan offers. The lender decides approval and terms.</p><a href="/finance-terms">Finance &amp; EMI terms</a></section>' : ''}
   ${sectionsHtml(route)}
+  ${fallbackLinkGroup(route)}
   ${showCards ? `<h2 style="font-size:1.35rem;color:#1a1a1a;margin-top:2rem;">Popular Models: Activa, Zoom, Single Light &amp; Double Light</h2>${modelCardsHtml(catalog, route._offers || [])}` : ''}
   <p style="margin-top:2rem;"><a href="${BASE}/scooters">Electric scooters in Berhampore</a> · <a href="${BASE}/best-electric-scooters-berhampore">Best electric scooters Berhampore</a> · <a href="${BASE}/contact">Visit showroom</a> · <a href="${BASE}/test-ride-berhampore">Free test ride</a></p>
 </main>
@@ -1429,7 +1497,7 @@ ${homeLcp}
     </div>
     <div>
       <p style="font-weight:700;font-size:0.875rem;color:#81C032;">Quick Links</p>
-      <p style="margin:0.5rem 0;"><a href="${BASE}/" style="color:#fff;">Home</a> · <a href="${BASE}/scooters" style="color:#fff;">Scooters</a> · <a href="${BASE}/best-electric-scooters-berhampore" style="color:#fff;">Best in Berhampore</a> · <a href="${BASE}/low-budget-electric-scooters-berhampore" style="color:#fff;">Low Budget</a> · <a href="${BASE}/no-licence-electric-scooters-west-bengal" style="color:#fff;">No Licence</a> · <a href="${BASE}/battery-upgrade-berhampore" style="color:#fff;">Battery Upgrade</a> · <a href="${BASE}/test-ride-berhampore" style="color:#fff;">Test Ride</a> · <a href="${BASE}/accessories" style="color:#fff;">Accessories</a> · <a href="${BASE}/compare" style="color:#fff;">Compare</a> · <a href="${BASE}/community" style="color:#fff;">Our Community</a> · <a href="${BASE}/offers" style="color:#fff;">Offers</a> · <a href="${BASE}${PRICE_COMPARISON.path}" style="color:#fff;">${PRICE_COMPARISON.linkLabel}</a> · <a href="${BASE}/wholesale" style="color:#fff;">Wholesale</a> · <a href="${BASE}/finance" style="color:#fff;">Finance</a> · <a href="${BASE}/service" style="color:#fff;">Service</a> · <a href="${BASE}/about" style="color:#fff;">About</a> · <a href="${BASE}/contact" style="color:#fff;">Contact</a></p>
+      <p style="margin:0.5rem 0;"><a href="${BASE}/" style="color:#fff;">Home</a> · <a href="${BASE}/scooters" style="color:#fff;">Scooters</a> · <a href="${BASE}/best-electric-scooters-berhampore" style="color:#fff;">Best in Berhampore</a> · <a href="${BASE}/low-budget-electric-scooters-berhampore" style="color:#fff;">Low Budget</a> · <a href="${BASE}/no-licence-electric-scooters-west-bengal" style="color:#fff;">Riding rules</a> · <a href="${BASE}/battery-upgrade-berhampore" style="color:#fff;">Battery Upgrade</a> · <a href="${BASE}/test-ride-berhampore" style="color:#fff;">Test Ride</a> · <a href="${BASE}/accessories" style="color:#fff;">Accessories</a> · <a href="${BASE}/compare" style="color:#fff;">Compare</a> · <a href="${BASE}/community" style="color:#fff;">Our Community</a> · <a href="${BASE}/offers" style="color:#fff;">Offers</a> · <a href="${BASE}${PRICE_COMPARISON.path}" style="color:#fff;">${PRICE_COMPARISON.linkLabel}</a> · <a href="${BASE}${CUSTOMER_HANDOVER_PAGE.path}" style="color:#fff;">Customer Handovers</a> · <a href="${BASE}${EXCHANGE_PATH}" style="color:#fff;">Petrol bike &amp; scooty exchange</a> · <a href="${BASE}/wholesale" style="color:#fff;">Wholesale</a> · <a href="${BASE}/finance" style="color:#fff;">Finance</a> · <a href="${BASE}${FINANCE_TERMS_PATH}" style="color:#fff;">Finance &amp; EMI terms</a> · <a href="${BASE}/service" style="color:#fff;">Service</a> · <a href="${BASE}/service/battery" style="color:#fff;">Battery warranty check</a> · <a href="${BASE}/about" style="color:#fff;">About</a> · <a href="${BASE}/contact" style="color:#fff;">Contact</a> · <a href="${BASE}/contact#how-to-find-us" style="color:#fff;">How to find us</a></p>
     </div>
     <div>
       <p style="font-weight:700;font-size:0.875rem;color:#81C032;">Contact</p>
@@ -1548,7 +1616,9 @@ if (!existsSync(shellPath)) {
   process.exit(1);
 }
 
-const shell = readFileSync(shellPath, 'utf8');
+const shell = stripPublicRoutePreloads(readFileSync(shellPath, 'utf8'));
+const manifestPath = join(DIST, '.vite', 'manifest.json');
+const routeManifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : {};
 const appShell = shell
   .replace(/<div id="root">[\s\S]*?(?=<\/body>)/i, `<div id="root"></div>
     <noscript><p>JavaScript is required for this page. <a href="/">Visit the public website</a>.</p></noscript>
@@ -1577,6 +1647,10 @@ const allRoutes = [
   ...buildRoutes(liveCatalog, activeSales).map((r) => ({
     ...r,
     _catalog: liveCatalog,
+    ...(r.path === '/accessories' ? {
+      _accessoryLinks: catalogNoindex.filter((entry) => entry.path.startsWith('/accessories/'))
+        .map(({ path, h1 }) => ({ path, label: h1 })),
+    } : {}),
     ...(r.schema === 'product' ? { _enrichment: publicEnrichment } : {}),
     _offers: activeSales,
     _reviews: liveReviews,
@@ -1587,7 +1661,7 @@ const allRoutes = [
 let count = 0;
 let noindexCount = 0;
 for (const route of allRoutes) {
-  const html = injectMeta(shell, route, { heroUrl });
+  const html = addPublicRoutePreload(injectMeta(shell, route, { heroUrl }), route.path, routeManifest);
   const out = outPathFor(route.path);
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, html, 'utf8');
@@ -1596,19 +1670,8 @@ for (const route of allRoutes) {
   console.log(`[fallback-prerender] ${route.path}${route.noindex ? ' (noindex)' : ''}`);
 }
 
-/** True HTTP 404 document for unknown URLs (Vercel serves with 404 when no SPA catch-all). */
-const notFoundRoute = {
-  path: '/404',
-  title: 'Page Not Found | Biswajit Power Hub',
-  description: 'This page does not exist. Browse electric scooters or visit our Berhampore showroom.',
-  h1: 'Page Not Found',
-  schema: 'none',
-  noindex: true,
-  crawlText:
-    'Page not found. Browse electric scooters at Biswajit Power Hub, Chunakhali Bus Stand, Berhampore, or contact the showroom.',
-};
-writeFileSync(join(DIST, '404.html'), injectMeta(shell, notFoundRoute, { heroUrl: null }), 'utf8');
-console.log('[fallback-prerender] wrote /404.html');
+// Vite copies public/404.html as a standalone, no-JavaScript error document.
+console.log('[fallback-prerender] kept standalone /404.html');
 
 console.log(
   `[fallback-prerender] wrote ${count} routes for ${BASE} (${noindexCount} noindex stubs)`,

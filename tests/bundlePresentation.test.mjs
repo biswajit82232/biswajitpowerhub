@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { bestBundleEstimate, formatPackEstimate, lowestAvailableBundle, packEstimatedRange, packWarrantyText } from '../src/lib/bundlePresentation.js';
+import { bestBundleEstimate, formatPackEstimate, lowestAvailableBundle, packEstimatedRange, packWarrantyText, sortScootersByDisplayedPrice } from '../src/lib/bundlePresentation.js';
 import { buildComparisonRows, buildModelSeo, catalogMinPrice } from '../src/lib/catalogCopy.js';
 
 const acid = { id:'acid',name:'Acid',price:56999,range:50,stockStatus:'in_stock',batteryWarranty:'1-year battery warranty. Estimated range: 50–60 km per charge.' };
@@ -54,4 +54,16 @@ test('SEO comparison ordering uses the same lowest payable quote as displayed', 
     { id: 'unavailable-model', priceValue: null },
   ]);
   assert.equal(rows[0].priceValue, catalogMinPrice([regular, unavailable, discounted], offers));
+});
+
+
+test('scooter catalogue sorts by displayed sale prices, with unpriced and sold-out rows last', () => {
+  const standard = {...activa,id:'standard',variants:[{...acid,price:43000},out]};
+  const premium = {...activa,id:'premium',variants:[{...long,price:60000}]};
+  const soldOut = {...standard,id:'sold-out',stock:'out_of_stock'};
+  const unpriced = {...standard,id:'unpriced',variants:[out]};
+  const models = [soldOut, premium, unpriced, standard];
+  assert.deepEqual(sortScootersByDisplayedPrice(models,quote).map(({id})=>id),['standard','premium','unpriced','sold-out']);
+  assert.deepEqual(sortScootersByDisplayedPrice(models,(price,id)=>quote(id==='premium' ? 39000 : price)).map(({id})=>id),['premium','standard','unpriced','sold-out']);
+  assert.equal(models[0].id,'sold-out');
 });

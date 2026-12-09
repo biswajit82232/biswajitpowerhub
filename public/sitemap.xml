@@ -41,6 +41,11 @@
     <priority>0.85</priority>
   </url>
   <url>
+    <loc>https://biswajitpowerhub.in/service/battery</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://biswajitpowerhub.in/battery-upgrade-berhampore</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -204,6 +209,11 @@
     <loc>https://biswajitpowerhub.in/offers</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://biswajitpowerhub.in/customer-handovers</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.55</priority>
   </url>
   <url>
     <loc>https://biswajitpowerhub.in/gallery</loc>

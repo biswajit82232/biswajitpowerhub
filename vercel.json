@@ -25,7 +25,7 @@
     },
     {
       "source": "/exchange-old-scooter-berhampore",
-      "destination": "/scooters",
+      "destination": "/petrol-bike-scooty-exchange",
       "permanent": true
     },
     {

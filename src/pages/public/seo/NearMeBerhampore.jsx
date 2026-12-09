@@ -16,7 +16,7 @@ const NEAR_ME_FAQS = [
   {
     question: 'Do I need a licence for electric scooters near Berhampore?',
     answer:
-      'Eligible low-speed models (≤25 km/h) generally need no driving licence and no RTO registration in West Bengal. Confirm the class for your model at our Chunakhali showroom.',
+      'Customers are responsible for checking the requirements for the exact scooter and meeting all applicable licence, registration, insurance and road-use requirements before riding on public roads. A quoted top speed is not proof of exemption. Ask the showroom for the model documents and confirm with the transport authority if unsure.',
   },
   {
     question: 'Can I test ride today near Chunakhali?',
@@ -66,7 +66,7 @@ export default function NearMeBerhampore() {
   return (
     <SeoLandingLayout
       title="Electric Scooter Near Me Berhampore | Biswajit Power Hub"
-      description="Electric scooter near me in Berhampore? Visit Biswajit Power Hub at Chunakhali Bus Stand — no licence models, free test ride, EMI. Call the showroom."
+      description="Electric scooter near me in Berhampore? Visit Biswajit Power Hub at Chunakhali Bus Stand — low-speed options, free test ride, EMI. Call the showroom."
       path={path}
       h1="Electric Scooter Near Me in Berhampore — Local Dealer at Chunakhali"
       intro="Looking for an electric scooter near me in Berhampore or Murshidabad? This page is for map and “near me” intent — directions, hours, and walk-in test rides at our Chunakhali Bus Stand showroom."

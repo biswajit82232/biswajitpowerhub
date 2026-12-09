@@ -24,7 +24,7 @@ test('hero preloads only uncropped, width-only responsive storage renditions', (
 test('public routes use accessible in-flow skeletons without a logo splash or timer', () => {
   const layout = read('src/components/layout/PublicLayout.jsx');
   assert.doesNotMatch(layout, /BootIntro|setTimeout/);
-  assert.match(layout, /Suspense fallback={<RouteLoader/);
+  assert.match(layout, /Suspense fallback={<PublicMain><RouteLoader/);
   const loading = read('src/components/ui/Loading.jsx');
   assert.match(loading, /data-loading-skeleton/);
   assert.match(loading, /role="status"/);

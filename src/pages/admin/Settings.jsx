@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
-  Save, Plus, Trash2, Clock, Phone, MapPin, RotateCcw, Sparkles, HelpCircle, LayoutGrid, Building2,
+  Save, Plus, Trash2, Clock, Phone, MapPin, RefreshCw, RotateCcw, Sparkles, HelpCircle, LayoutGrid, Building2,
 } from 'lucide-react';
 import { AdminSEO } from '@/components/admin/AdminSEO';
 import { AdminHeader } from '@/components/admin/AdminHeader';
@@ -87,10 +87,16 @@ export default function Settings() {
   const { data, loading, error, refetch } = useAsync(() => getSiteSettings(), []);
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [reloading, setReloading] = useState(false);
+  const savedForm = useRef(null);
   const [panel, setPanel] = useState('contact');
 
   useEffect(() => {
-    if (data) setForm(formFromSite(data));
+    if (data) {
+      const loaded = formFromSite(data);
+      savedForm.current = loaded;
+      setForm(loaded);
+    }
   }, [data]);
 
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
@@ -113,9 +119,23 @@ export default function Settings() {
   }));
 
   const retrySettingsLoad = async () => {
-    const refreshed = await refreshSiteSettings();
-    if (!isSupabaseConfigured || (refreshed?._source === 'supabase' && refreshed?._updatedAt)) {
-      setForm(formFromSite(refreshed));
+    if (reloading || saving) return;
+    if (savedForm.current && JSON.stringify(form) !== JSON.stringify(savedForm.current)
+      && !window.confirm('Reload settings and discard your unsaved changes?')) return;
+    setReloading(true);
+    try {
+      const refreshed = await refreshSiteSettings();
+      if (!refreshed || (isSupabaseConfigured && (refreshed._source !== 'supabase' || !refreshed._updatedAt))) {
+        throw new Error('Could not verify the latest cloud settings. The values on this screen were kept.');
+      }
+      const loaded = formFromSite(refreshed);
+      savedForm.current = loaded;
+      setForm(loaded);
+      toast('Settings refreshed.', 'success');
+    } catch (err) {
+      toast(err.message || 'Could not refresh settings. The values on this screen were kept.', 'error');
+    } finally {
+      setReloading(false);
     }
   };
 
@@ -129,9 +149,9 @@ export default function Settings() {
 
   const onSave = async (e) => {
     e.preventDefault();
+    if (saving || reloading) return;
     if (isSupabaseConfigured && (!settingsVerified || !form?._updatedAt)) {
       toast('Latest cloud settings are not verified yet. Refresh settings before saving.', 'error');
-      refreshSiteSettings();
       return;
     }
     const phones = form.phones.map((p) => p.replace(/\D/g, '')).filter(Boolean);
@@ -186,7 +206,9 @@ export default function Settings() {
         componentPricing: form.componentPricing,
         _updatedAt: form._updatedAt,
       });
-      setForm((current) => ({ ...current, _updatedAt: saved?._updatedAt || current?._updatedAt }));
+      const committed = formFromSite(saved);
+      savedForm.current = committed;
+      setForm(committed);
       toast('Site settings saved.', 'success');
     } catch (err) {
       toast(err.message || 'Save failed.', 'error');
@@ -210,6 +232,7 @@ export default function Settings() {
       <AdminHeader
         title="Site Control"
         subtitle="Contact, branding, notifications, perks, FAQs, and Explore Range tabs."
+        action={isSupabaseConfigured && <Button type="button" variant="secondary" icon={RefreshCw} loading={reloading} disabled={saving} onClick={retrySettingsLoad}>{reloading ? 'Refreshing…' : 'Refresh settings'}</Button>}
       />
 
       <div className="mb-5 max-w-3xl space-y-3 sm:mb-6">
@@ -234,7 +257,6 @@ export default function Settings() {
       {isSupabaseConfigured && (!settingsVerified || !form?._updatedAt) && (
         <div role="status" className="mb-5 max-w-3xl rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
           Cloud settings are not verified yet. Saving is disabled until the latest settings and revision load.
-          <button type="button" className="ml-2 font-semibold underline" onClick={retrySettingsLoad}>Retry</button>
         </div>
       )}
 
@@ -243,6 +265,7 @@ export default function Settings() {
           <button
             key={t.id}
             type="button"
+            aria-pressed={panel === t.id}
             onClick={() => setPanel(t.id)}
             className={cn(
               'inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition sm:text-sm',
@@ -257,7 +280,8 @@ export default function Settings() {
         ))}
       </div>
 
-      <form onSubmit={onSave} className="max-w-3xl space-y-4 pb-24 sm:space-y-6">
+      <form onSubmit={onSave} className="max-w-3xl pb-24" aria-busy={reloading || saving}>
+        <fieldset disabled={reloading || saving} className="min-w-0 space-y-4 sm:space-y-6">
         {panel === 'contact' && (
           <>
             <section className="rounded-xl bg-surface p-4 ring-1 ring-line shadow-soft sm:rounded-2xl sm:p-6">
@@ -652,6 +676,7 @@ export default function Settings() {
             </Button>
           </div>
         </div>
+        </fieldset>
       </form>
     </>
   );

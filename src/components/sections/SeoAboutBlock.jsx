@@ -43,8 +43,7 @@ export function SeoAboutBlock() {
           <p>
             On this website you can look through specifications and features, compare models, access
             finance options, and enquire about service, battery upgrades, and genuine accessories.
-            Popular models include Activa, Zoom, Single Light, and Double Light — many with no
-            licence and no registration for eligible low-speed variants. Book a free test ride at
+            Popular models include Activa, Zoom, Single Light, and Double Light — ask us for the documents for the model you are considering. Book a free test ride at
             our showroom and experience the ride yourself.
           </p>
           <p>

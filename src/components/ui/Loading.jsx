@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { useLocale } from '@/context/LocaleContext';
 import { Skeleton, ScooterCardSkeleton, ScooterDetailsSkeleton } from './Skeleton';
+import './storefrontLoading.css';
 
 export function Spinner({ className, size = 22 }) {
   return <Loader2 style={{ width: size, height: size }} className={cn('animate-spin text-brand-500', className)} />;
@@ -56,7 +57,7 @@ function RouteShape({ path }) {
             {[0, 1, 2].map((i) => <Skeleton key={i} className="h-11 rounded-full" />)}
           </div>
         </div>
-        <Skeleton className="aspect-[2/1] rounded-3xl" />
+        <Skeleton className="aspect-square rounded-3xl sm:aspect-[4/3]" />
       </div>
     );
   }
@@ -100,11 +101,13 @@ function RouteShape({ path }) {
 export function RouteLoader({ children, className, label = 'Loading page' }) {
   const { pathname } = useLocation();
   const { locale } = useLocale();
-  const status = locale === 'bn' && !/^\/admin(?:\/|$)/.test(pathname)
+  const storefront = !/^\/admin(?:\/|$)/.test(pathname);
+  const status = locale === 'bn' && storefront
     ? 'পৃষ্ঠা লোড হচ্ছে…'
     : label;
   return (
-    <LoadingRegion label={status} className={cn('min-h-[55vh] w-full min-w-0', className)}>
+    <LoadingRegion label={status} className={cn('min-h-[55vh] w-full min-w-0', storefront && 'storefront-route-loader', className)}>
+      {storefront && <div className="storefront-route-progress" aria-hidden="true" />}
       {children || <RouteShape path={pathname} />}
     </LoadingRegion>
   );

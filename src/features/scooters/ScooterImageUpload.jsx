@@ -64,7 +64,7 @@ export function ScooterImageUpload({ images = [], onChange, scooterId }) {
               <img
                 src={url}
                 alt={`Photo ${idx + 1}`}
-                className="h-20 w-20 rounded-xl object-cover ring-2 ring-line shadow-soft"
+                className="h-20 w-20 rounded-xl object-contain ring-2 ring-line shadow-soft"
               />
               {/* Badge: first = cover */}
               {idx === 0 && (

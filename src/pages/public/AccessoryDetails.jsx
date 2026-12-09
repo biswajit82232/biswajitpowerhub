@@ -131,7 +131,7 @@ export default function AccessoryDetails() {
                 width={800}
                 height={800}
                 className="aspect-square w-full bg-surface-alt"
-                fit="cover"
+
               />
               {accessory.images?.length > 1 && (
                 <div className="flex gap-2 overflow-x-auto border-t border-line bg-surface-alt/50 p-3">
@@ -147,7 +147,7 @@ export default function AccessoryDetails() {
                       onError={(e) => {
                         if (e.currentTarget.src !== url) e.currentTarget.src = url;
                       }}
-                      className="h-16 w-16 shrink-0 border border-line object-cover"
+                      className="h-16 w-16 shrink-0 border border-line object-contain"
                     />
                   ))}
                 </div>

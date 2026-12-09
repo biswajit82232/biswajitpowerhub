@@ -1,3 +1,5 @@
+import { EXCHANGE_PATH, exchangeCopy } from '@/data/exchangePage';
+import { CUSTOMER_HANDOVER_PAGE } from '@/data/customerHandoverPage';
 import { PRICE_COMPARISON } from '@/data/priceComparison';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -43,7 +45,7 @@ function FooterLinkColumn({ title, links, extra, t }) {
 export function Footer() {
   const year = new Date().getFullYear();
   const { site } = useSite();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const phones = showroomPhones(site.phones);
   const addressLine = formatShowroomAddress(site.address);
 
@@ -108,9 +110,11 @@ export function Footer() {
             t={t}
             links={[
               { label: 'Finance', to: '/finance' },
+              { label: 'Finance & EMI terms', to: '/finance-terms' },
               { label: 'Compare', to: '/compare' },
               { label: 'Test ride', to: '/test-ride-berhampore' },
               { label: 'Offers', to: '/offers' },
+              { label: exchangeCopy(locale).label, to: EXCHANGE_PATH },
               { label: PRICE_COMPARISON.linkLabel, to: PRICE_COMPARISON.path },
               { label: 'Wholesale', to: '/wholesale' },
             ]}
@@ -120,6 +124,7 @@ export function Footer() {
             t={t}
             links={[
               { label: 'Service', to: '/service' },
+              { label: 'Battery warranty check', to: '/service/battery' },
               { label: 'Warranty & Service Help', to: '/warranty-service-help' },
               { label: 'Battery upgrade', to: '/battery-upgrade-berhampore' },
               { label: 'Battery guide', to: '/guides/battery-upgrade-guide-berhampore' },
@@ -132,6 +137,7 @@ export function Footer() {
             t={t}
             links={[
               { label: 'About', to: '/about' },
+              { label: locale === 'bn' ? 'আমাদের শোরুমের ঠিকানা' : 'How to find us', to: '/contact#how-to-find-us' },
               { label: 'Our Community', to: '/community' },
               { label: 'Social', to: '/social' },
             ]}
@@ -153,6 +159,7 @@ export function Footer() {
             t={t}
             links={[
               { label: 'Gallery', to: '/gallery' },
+              { label: t('handover.link'), to: CUSTOMER_HANDOVER_PAGE.path },
               { label: 'Sales Terms & Warranty', to: '/sales-terms' },
               { label: 'Terms & Conditions', to: '/terms' },
               { label: 'Privacy Policy', to: '/privacy' },

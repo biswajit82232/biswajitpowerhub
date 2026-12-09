@@ -1,33 +1,46 @@
-import { motion } from 'framer-motion';
-import { riseProps } from '@/lib/motion';
+import { BadgeCheck, CreditCard, ShieldCheck, Wrench } from 'lucide-react';
 import { useLocale } from '@/context/LocaleContext';
 import { useSite } from '@/context/SiteSettingsContext';
 import { PREMIUM_PERKS } from '@/config/site';
 
-/**
- * Compact trust line under the hero — no card clutter.
- */
+/** The four headline benefits, just below the hero. */
 export function HomeGrab() {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const { site } = useSite();
-  const perks = (site.perks?.length ? site.perks : PREMIUM_PERKS).slice(0, 2);
-  const hooks = [
-    t('home.factLicence'),
-    t('home.factEmi'),
-    ...perks.map((perk) => perk.title).filter(Boolean),
-  ].slice(0, 4);
+  const bn = locale === 'bn';
+  const perks = site.perks?.length ? site.perks : PREMIUM_PERKS;
+  const service = perks.find((perk) => perk.id === 'servicing') || PREMIUM_PERKS[0];
+  const warranty = perks.find((perk) => perk.id === 'warranty') || PREMIUM_PERKS[1];
+  const benefits = [
+    {
+      id: 'licence', Icon: BadgeCheck, title: t('home.factLicence'),
+      note: bn ? 'মডেলের নথি যাচাই করুন' : 'Check the documents for your chosen model',
+    },
+    {
+      id: 'emi', Icon: CreditCard, title: t('home.factEmi'),
+      note: bn ? 'ঋণদাতার অনুমোদন সাপেক্ষে' : 'Subject to lender approval',
+    },
+    {
+      id: 'servicing', Icon: Wrench,
+      title: bn && service.title === PREMIUM_PERKS[0].title ? '৩ বার বিনামূল্যে সার্ভিসিং' : service.title,
+      note: bn ? 'যোগ্য কেনাকাটায়; সময়সীমা জেনে নিন' : 'On eligible purchases; confirm the service schedule',
+    },
+    {
+      id: 'warranty', Icon: ShieldCheck,
+      title: bn && warranty.title === PREMIUM_PERKS[1].title ? 'মোটর ও কন্ট্রোলারে ১ বছরের ওয়ারেন্টি' : warranty.title,
+      note: bn ? 'প্রস্তুতকারকের শর্ত প্রযোজ্য' : 'Manufacturer terms apply',
+    },
+  ];
 
   return (
     <section className="border-b border-line bg-white" aria-label={t('home.grabLabel')}>
-      <ul className="container-px flex flex-wrap items-center justify-center gap-x-6 gap-y-2 py-5 text-center sm:justify-between sm:py-6">
-        {hooks.map((label, index) => (
-          <motion.li
-            key={`${label}-${index}`}
-            className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink/80 sm:text-xs"
-            {...riseProps(index * 0.04)}
-          >
-            {label}
-          </motion.li>
+      <ul className="container-px flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 py-4 sm:gap-x-8 sm:py-5" role="list">
+        {benefits.map(({ id, Icon, title, note }) => (
+          <li key={id} data-home-benefit={id} className="inline-flex min-w-0 max-w-full items-center gap-1.5 text-sm font-bold leading-snug text-[#174b60] sm:gap-2 sm:text-[15px]" title={note}>
+            <Icon className="size-4 shrink-0 text-[#20748a]" aria-hidden="true" />
+            <span className="min-w-0 break-words">{title}</span>
+            <span className="sr-only">. {note}</span>
+          </li>
         ))}
       </ul>
     </section>

@@ -61,7 +61,7 @@ export function SaleOfferSticker({ offer, to, className }) {
                 alt=""
                 width={64}
                 height={64}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-contain"
                 loading="lazy"
                 decoding="async"
               />

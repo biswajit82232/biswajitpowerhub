@@ -25,6 +25,7 @@ const ROUTES = [
   '/low-budget-electric-scooters-berhampore',
   '/no-licence-electric-scooters-west-bengal',
   '/battery-upgrade-berhampore',
+  '/service/battery',
   '/test-ride-berhampore',
   '/service',
   '/warranty-service-help',

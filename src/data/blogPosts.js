@@ -7,10 +7,10 @@ export const BLOG_POSTS = [
   {
     slug: 'no-licence-electric-scooter-rules-west-bengal',
     path: '/guides/no-licence-electric-scooter-rules-west-bengal',
-    title: 'No Licence EV Rules, West Bengal (2026)',
+    title: 'Electric Scooter Licence & Registration Rules in West Bengal',
     description:
-      'Clear guide to no licence, no registration electric scooters in West Bengal. Low-speed EV rules explained for Berhampore & Murshidabad buyers.',
-    h1: 'No Licence Electric Scooter Rules in West Bengal (2026)',
+      'How to check licence and registration requirements for low-speed electric scooters in West Bengal.',
+    h1: 'Electric Scooter Licence & Registration Rules in West Bengal',
     datePublished: '2026-08-01',
     dateModified: '2026-08-11',
     category: 'Rules & Legal',
@@ -27,7 +27,7 @@ export const BLOG_POSTS = [
       },
       {
         h2: 'Models we stock for this category',
-        p: 'Activa, Zoom, Single Light, and Double Light at Biswajit Power Hub are built as low-speed electric scooters for everyday Berhampore use. Check the scooters catalogue for today’s starting prices. Pair this guide with our dedicated no-licence landing page for a side-by-side comparison before your free test ride.',
+        p: 'Activa, Zoom, Single Light, and Double Light at Biswajit Power Hub are built as low-speed electric scooters for everyday Berhampore use. Check the scooters catalogue for today’s starting prices. Pair this guide with our licence and registration guide for the checks to make before your free test ride.',
       },
       {
         h2: 'Next step',
@@ -35,7 +35,7 @@ export const BLOG_POSTS = [
       },
     ],
     related: [
-      { label: 'No licence scooters West Bengal', to: '/no-licence-electric-scooters-west-bengal' },
+      { label: 'West Bengal riding requirements', to: '/no-licence-electric-scooters-west-bengal' },
       { label: 'Book a free test ride', to: '/test-ride-berhampore' },
     ],
   },

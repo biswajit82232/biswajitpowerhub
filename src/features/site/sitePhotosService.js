@@ -7,7 +7,8 @@
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { saveHeroImage } from '@/features/finance/financeService';
 import { resizeImageFile } from '@/lib/resizeImage';
-import { withTimeout, FETCH_TIMEOUT_MS, MUTATION_TIMEOUT_MS, UPLOAD_TIMEOUT_MS } from '@/lib/utils';
+import { withTimeout, MUTATION_TIMEOUT_MS, UPLOAD_TIMEOUT_MS } from '@/lib/utils';
+import { readSiteSettingsRow, invalidateSiteSettingsRead } from './siteSettingsRead';
 import { DEFAULT_SITE_PHOTOS, buildSitePhotosUpdatePayload, normalizeSitePhotos } from '@/lib/sitePhotos';
 import { commitSitePhotos } from '@/lib/sitePhotosPersistence';
 import { customerHandoverImagePath } from '@/lib/customerHandovers';
@@ -43,11 +44,7 @@ export async function loadSitePhotos() {
   if (!isSupabaseConfigured || !supabase) return local;
 
   try {
-    const { data, error } = await withTimeout(
-      supabase.from('site_settings').select('photos').eq('id', SETTINGS_ROW_ID).maybeSingle(),
-      FETCH_TIMEOUT_MS,
-      'Site photos fetch timed out',
-    );
+    const { data, error } = await readSiteSettingsRow();
 
     if (error) {
       // Column may not exist until migration is applied — keep local quietly.
@@ -73,7 +70,7 @@ export async function uploadSitePhotoFile(file, folder = 'site') {
   try {
     // Hero: compress for LCP (CDN also serves resized variants on the public site).
     if (folder === 'hero') uploadFile = await resizeImageFile(file, 1280, 720);
-    else if (folder.startsWith('gallery') || folder === 'about')
+    else if (folder.startsWith('gallery') || ['about', 'entrance', 'exchange'].includes(folder))
       uploadFile = await resizeImageFile(file, 1200, 800);
     else if (folder.startsWith('model')) uploadFile = await resizeImageFile(file, 800, 600);
   } catch {
@@ -158,6 +155,7 @@ export async function saveSitePhotos(photos) {
         );
         if (insertError) throw new Error(insertError.message || 'Could not save photos to cloud.');
       }
+      invalidateSiteSettingsRead();
     } : null,
     syncHero: isSupabaseConfigured ? (url) => saveHeroImage(url) : null,
     writeLocal: writeSitePhotos,

@@ -28,11 +28,11 @@ function buildLocation({
     title: title || `Electric Scooters in ${label} | Biswajit Power Hub`,
     description:
       description ||
-      `Buy electric scooters near ${label}, Murshidabad. No licence models at current showroom prices. Free test ride at Biswajit Power Hub, Chunakhali, Berhampore. Call the showroom.`,
+      `Buy electric scooters near ${label}, Murshidabad. Low-speed models at current showroom prices. Free test ride at Biswajit Power Hub, Chunakhali, Berhampore. Call the showroom.`,
     h1: h1 || `Electric Scooters for ${label} — Showroom in Berhampore`,
     intro:
       intro ||
-      `Riders from ${name} choose Biswajit Power Hub in Berhampore for low-speed electric scooters with no licence, honest pricing, and free test rides at Chunakhali Bus Stand.`,
+      `Riders from ${name} choose Biswajit Power Hub in Berhampore for low-speed electric scooters, honest pricing, and free test rides at Chunakhali Bus Stand.`,
     localNote:
       localNote ||
       `${name} customers visit our physical showroom at Chunakhali Bus Stand for supervised test rides, EMI guidance, and battery upgrade advice — then leave with clear ownership paperwork expectations.`,
@@ -50,7 +50,7 @@ function buildLocation({
       },
     ],
     highlights: highlights || [
-      'No licence / no RTO on eligible low-speed models',
+      'Ask about model documents before riding',
       'Current showroom prices with EMI options',
       'Custom battery upgrades for longer Murshidabad routes',
       '3 free servicing + 1 year motor & controller warranty',
@@ -65,7 +65,7 @@ export const SERVICE_LOCATIONS = [
     name: 'Berhampore',
     title: 'Electric Scooters in Berhampore | Biswajit Power Hub',
     description:
-      'Buy electric scooters in Berhampore at Biswajit Power Hub, Chunakhali Bus Stand — no licence models, showroom prices, free test ride, EMI. Call the showroom.',
+      'Buy electric scooters in Berhampore at Biswajit Power Hub, Chunakhali Bus Stand — low-speed options, showroom prices, free test ride, EMI. Call the showroom.',
     h1: 'Electric Scooters in Berhampore — Chunakhali Showroom',
     intro:
       'Biswajit Power Hub is the Berhampore electric scooter showroom at Chunakhali Bus Stand, Nimtala — Activa, Zoom, Single Light, and Double Light with free test rides, EMI, and walk-in service. For “near me” searches, also see our dedicated near-me hub.',
@@ -82,7 +82,7 @@ export const SERVICE_LOCATIONS = [
       {
         question: 'Do I need a licence for your scooters in Berhampore?',
         answer:
-          'Eligible low-speed models (≤25 km/h) generally need no driving licence and no RTO registration in West Bengal. Our team confirms the class for each model at the counter.',
+          'Customers are responsible for checking the requirements for the exact scooter and meeting all applicable licence, registration, insurance and road-use requirements before riding on public roads. A quoted top speed is not proof of exemption. Ask the showroom for the model documents and confirm with the transport authority if unsure.',
       },
       {
         question: 'Can I get EMI and a free test ride today?',
@@ -92,7 +92,7 @@ export const SERVICE_LOCATIONS = [
     ],
     highlights: [
       'Electric scooter dealer near you in Berhampore',
-      'No licence / no RTO on eligible low-speed models',
+      'Ask about model documents before riding',
       'Free supervised test rides daily',
       'EMI, battery upgrades, and 3 free services',
     ],
@@ -101,11 +101,11 @@ export const SERVICE_LOCATIONS = [
     slug: 'cossimbazar',
     name: 'Cossimbazar',
     description:
-      'Electric scooters near Cossimbazar. No licence models, free test ride at Biswajit Power Hub, Chunakhali Berhampore. Call the showroom.',
+      'Electric scooters near Cossimbazar. Low-speed models, free test ride at Biswajit Power Hub, Chunakhali Berhampore. Call the showroom.',
     distanceHint: 'Short ride from Cossimbazar to Chunakhali Bus Stand, Berhampore',
     nearby: ['berhampore', 'chaltia-gora-bazar', 'lalbagh', 'daulatabad'],
     intro:
-      'Families in Cossimbazar choose Biswajit Power Hub for affordable no-licence electric scooters, clear EMI, and a real showroom at Chunakhali, Berhampore — minutes away for a free test ride.',
+      'Families in Cossimbazar choose Biswajit Power Hub for affordable low-speed electric scooters, clear EMI, and a real showroom at Chunakhali, Berhampore — minutes away for a free test ride.',
     localNote:
       'Cossimbazar riders often use the scooter for bazaar runs and quick Berhampore hops — Single Light or Double Light for short hops, Activa when the family needs more everyday range.',
     faqs: [
@@ -122,7 +122,7 @@ export const SERVICE_LOCATIONS = [
     ],
     highlights: [
       'Close to Berhampore showroom — easy visit',
-      'No licence models at current showroom prices',
+      'Low-speed models at current showroom prices',
       'EMI guidance at the counter',
       'Battery upgrades for extra Murshidabad range',
     ],
@@ -133,7 +133,7 @@ export const SERVICE_LOCATIONS = [
     titleName: 'Murshidabad / Lalbagh',
     title: 'Electric Scooters in Lalbagh | Biswajit Power Hub',
     description:
-      'Electric scooters for Murshidabad town & Lalbagh riders. No licence models, free test ride at Biswajit Power Hub, Chunakhali Berhampore. Call the showroom.',
+      'Electric scooters for Murshidabad town & Lalbagh riders. Low-speed models, free test ride at Biswajit Power Hub, Chunakhali Berhampore. Call the showroom.',
     h1: 'Electric Scooters for Murshidabad (Lalbagh) — Visit Berhampore',
     intro:
       'Commuters around Murshidabad town and Lalbagh choose Biswajit Power Hub for Zoom and Activa daily rides, honest on-road pricing, and after-sales support you can walk into at Chunakhali.',
@@ -165,7 +165,7 @@ export const SERVICE_LOCATIONS = [
     name: 'Jiaganj',
     title: 'Electric Scooters in Jiaganj | Dealer Near Azimganj',
     description:
-      'Electric scooters for Jiaganj riders. No licence EVs from Biswajit Power Hub, Berhampore. Test ride at Chunakhali. Call the showroom.',
+      'Electric scooters for Jiaganj riders. Low-speed EVs from Biswajit Power Hub, Berhampore. Test ride at Chunakhali. Call the showroom.',
     h1: 'Electric Scooters for Jiaganj — Visit Berhampore Showroom',
     intro:
       'Looking for an electric scooter dealer serving Jiaganj? Compare Activa, Zoom, Single Light, and Double Light at Biswajit Power Hub in Chunakhali, Berhampore. Call or WhatsApp to confirm your preferred model is available before coming for a free test ride, and ask about EMI.',
@@ -182,7 +182,7 @@ export const SERVICE_LOCATIONS = [
       {
         question: 'Can I ride without a licence from Jiaganj?',
         answer:
-          'Eligible low-speed models (≤25 km/h) generally need no driving licence and no RTO registration in West Bengal. Our team explains the rules in plain language.',
+          'Customers are responsible for checking the requirements for the exact scooter and meeting all applicable licence, registration, insurance and road-use requirements before riding on public roads. A quoted top speed is not proof of exemption. Ask the showroom for the model documents and confirm with the transport authority if unsure.',
       },
     ],
     highlights: [
@@ -196,11 +196,11 @@ export const SERVICE_LOCATIONS = [
     slug: 'azimganj',
     name: 'Azimganj',
     description:
-      'Electric scooters for Azimganj riders. No licence EVs at Biswajit Power Hub, Berhampore. Free test ride at Chunakhali. Call the showroom.',
+      'Electric scooters for Azimganj riders. Low-speed EVs at Biswajit Power Hub, Berhampore. Free test ride at Chunakhali. Call the showroom.',
     distanceHint: 'Convenient for Azimganj riders travelling via Jiaganj to Berhampore',
     nearby: ['jiaganj', 'lalbagh', 'berhampore', 'lalgola', 'bhagawangola'],
     intro:
-      'Azimganj buyers looking for a trusted electric scooter dealer visit Biswajit Power Hub at Chunakhali, Berhampore for no-licence models, EMI options, and free test rides.',
+      'Azimganj buyers looking for a trusted electric scooter dealer visit Biswajit Power Hub at Chunakhali, Berhampore for low-speed models, EMI options, and free test rides.',
     localNote:
       'Azimganj–Jiaganj corridor riders often need more range than short town hops — ask about higher-AH packs or Lithium Pro so one charge covers your usual weekly loop.',
     faqs: [
@@ -218,7 +218,7 @@ export const SERVICE_LOCATIONS = [
     highlights: [
       'Serving Azimganj & Jiaganj corridor',
       'Range-focused battery advice',
-      'No licence on eligible low-speed models',
+      'Check model documents before riding',
       'Showroom support after purchase',
     ],
   }),
@@ -226,7 +226,7 @@ export const SERVICE_LOCATIONS = [
     slug: 'raninagar',
     name: 'Raninagar',
     description:
-      'Electric scooters for Raninagar. No licence models at Biswajit Power Hub, Berhampore. Free test ride at Chunakhali. Call the showroom.',
+      'Electric scooters for Raninagar. Low-speed models at Biswajit Power Hub, Berhampore. Free test ride at Chunakhali. Call the showroom.',
     distanceHint: 'Serving Raninagar riders who prefer a verified Berhampore showroom',
     nearby: ['domkal', 'berhampore', 'beldanga', 'hariharpara', 'lalbagh'],
     intro:
@@ -257,7 +257,7 @@ export const SERVICE_LOCATIONS = [
     name: 'Beldanga',
     title: 'Electric Scooters in Beldanga | Biswajit Power Hub',
     description:
-      'Electric scooters near Beldanga, Murshidabad. Low-speed no-licence models at Biswajit Power Hub, Berhampore. Live showroom prices. Call the showroom.',
+      'Electric scooters near Beldanga, Murshidabad. Low-speed low-speed models at Biswajit Power Hub, Berhampore. Live showroom prices. Call the showroom.',
     h1: 'Electric Scooters for Beldanga — Low-Speed EVs from Berhampore',
     intro:
       'Beldanga riders switching from petrol visit Biswajit Power Hub for affordable electric scooters, home charging savings, and a real showroom experience at Chunakhali Bus Stand, Berhampore.',
@@ -279,7 +279,7 @@ export const SERVICE_LOCATIONS = [
     ],
     highlights: [
       'Home charging ~₹0.30–₹0.50 per km vs petrol',
-      'No licence paperwork on eligible models',
+      'Check model documents before riding',
       'Showroom at Chunakhali Bus Stand, Berhampore',
       'Open all days 9:00 AM – 8:30 PM',
     ],
@@ -288,11 +288,11 @@ export const SERVICE_LOCATIONS = [
     slug: 'nabagram',
     name: 'Nabagram',
     description:
-      'Electric scooters for Nabagram. No licence models at Biswajit Power Hub, Berhampore. Free test ride at Chunakhali. Call the showroom.',
+      'Electric scooters for Nabagram. Low-speed models at Biswajit Power Hub, Berhampore. Free test ride at Chunakhali. Call the showroom.',
     distanceHint: 'Easy road access from Nabagram to Chunakhali, Berhampore',
     nearby: ['berhampore', 'beldanga', 'kandi', 'hariharpara', 'daulatabad'],
     intro:
-      'Nabagram riders choose Biswajit Power Hub for no-licence electric scooters, free test rides, and walk-in support at Chunakhali Bus Stand, Berhampore.',
+      'Nabagram riders choose Biswajit Power Hub for low-speed electric scooters, free test rides, and walk-in support at Chunakhali Bus Stand, Berhampore.',
     localNote:
       'Nabagram customers often combine a showroom visit with battery and accessory questions in one trip — WhatsApp photos of your scooter if you plan a pack upgrade later.',
     faqs: [
@@ -308,7 +308,7 @@ export const SERVICE_LOCATIONS = [
       },
     ],
     highlights: [
-      'No licence ownership on eligible models',
+      'Check model documents before riding',
       'Walk-in servicing after purchase',
       'Accessories & genuine spares',
       'Free test rides at Chunakhali',
@@ -318,7 +318,7 @@ export const SERVICE_LOCATIONS = [
     slug: 'hariharpara',
     name: 'Hariharpara',
     description:
-      'Electric scooters near Hariharpara. No licence models at Biswajit Power Hub, Berhampore. Free test ride at Chunakhali. Call the showroom.',
+      'Electric scooters near Hariharpara. Low-speed models at Biswajit Power Hub, Berhampore. Free test ride at Chunakhali. Call the showroom.',
     distanceHint: 'Serving Hariharpara customers travelling to Berhampore for purchase & service',
     nearby: ['beldanga', 'berhampore', 'domkal', 'raninagar', 'nabagram'],
     intro:
@@ -350,11 +350,11 @@ export const SERVICE_LOCATIONS = [
     titleName: 'Chaltia / Gora Bazar',
     title: 'Electric Scooters in Chaltia & Gora Bazar | Power Hub',
     description:
-      'Electric scooters for Chaltia and Gora Bazar riders. No licence models at showroom prices at Biswajit Power Hub, Chunakhali, Berhampore. Call the showroom.',
+      'Electric scooters for Chaltia and Gora Bazar riders. Low-speed models at showroom prices at Biswajit Power Hub, Chunakhali, Berhampore. Call the showroom.',
     distanceHint: 'Very close to Berhampore town — quick visit to Chunakhali Bus Stand',
     nearby: ['berhampore', 'cossimbazar', 'lalbagh', 'daulatabad'],
     intro:
-      'Riders from Chaltia and Gora Bazar are just a short hop from Biswajit Power Hub at Chunakhali. Free test rides, no-licence models, and same-day guidance on EMI and batteries.',
+      'Riders from Chaltia and Gora Bazar are just a short hop from Biswajit Power Hub at Chunakhali. Free test rides, model comparisons, and same-day guidance on EMI and batteries.',
     localNote:
       'Living near Gora Bazar or Chaltia means you can visit, compare models, and return for service without a long trip — many customers walk in after work before 8:30 PM.',
     faqs: [
@@ -372,7 +372,7 @@ export const SERVICE_LOCATIONS = [
     highlights: [
       'Closest neighbourhoods to the showroom',
       'Same-day test ride & quote',
-      'No licence on eligible models',
+      'Check model documents before riding',
       'Evening visit friendly (open till 8:30 PM)',
     ],
   }),
@@ -380,11 +380,11 @@ export const SERVICE_LOCATIONS = [
     slug: 'daulatabad',
     name: 'Daulatabad',
     description:
-      'Electric scooters for Daulatabad. No licence EVs at Biswajit Power Hub, Berhampore. Free test ride at Chunakhali. Call the showroom.',
+      'Electric scooters for Daulatabad. Low-speed EVs at Biswajit Power Hub, Berhampore. Free test ride at Chunakhali. Call the showroom.',
     distanceHint: 'Serving Daulatabad riders with showroom access in Berhampore',
     nearby: ['berhampore', 'cossimbazar', 'lalbagh', 'nabagram', 'beldanga'],
     intro:
-      'Daulatabad families buy low-speed electric scooters from Biswajit Power Hub for daily Murshidabad use — no licence on eligible models, EMI, and free test rides at Chunakhali.',
+      'Daulatabad families buy low-speed electric scooters from Biswajit Power Hub for daily Murshidabad use — model-document guidance, EMI, and free test rides at Chunakhali.',
     localNote:
       'Daulatabad buyers often compare running cost to petrol first — home charging typically lands around ₹0.30–₹0.50 per km depending on pack, and we walk that through before you decide.',
     faqs: [
@@ -411,10 +411,10 @@ export const SERVICE_LOCATIONS = [
     name: 'Domkal',
     title: 'Electric Scooters in Domkal | Biswajit Power Hub',
     description:
-      'Buy electric scooters serving Domkal, Murshidabad. No licence EVs at showroom prices at Biswajit Power Hub, Berhampore. Test ride today. Call the showroom.',
+      'Buy electric scooters serving Domkal, Murshidabad. Low-speed EVs at showroom prices at Biswajit Power Hub, Berhampore. Test ride today. Call the showroom.',
     h1: 'Electric Scooters for Domkal — Visit Our Berhampore Showroom',
     intro:
-      'Domkal families looking for a trusted electric scooter dealer in Murshidabad can visit Biswajit Power Hub at Chunakhali, Berhampore for no-licence models, EMI, and free test rides.',
+      'Domkal families looking for a trusted electric scooter dealer in Murshidabad can visit Biswajit Power Hub at Chunakhali, Berhampore for low-speed models, EMI, and free test rides.',
     localNote:
       'Domkal routes often stretch farther than short town rides — ask about battery upgrades so your pack matches Domkal–Berhampore travel, not just brochure claims.',
     distanceHint: 'Serving Domkal riders who prefer a verified Berhampore showroom',
@@ -433,7 +433,7 @@ export const SERVICE_LOCATIONS = [
     ],
     highlights: [
       'Four hero models with Standard and upgrade battery packs',
-      'No licence / no registration on eligible units',
+      'Check licence and registration before riding',
       'Custom battery upgrades for longer Domkal routes',
       'WhatsApp support before you travel',
     ],
@@ -442,11 +442,11 @@ export const SERVICE_LOCATIONS = [
     slug: 'lalgola',
     name: 'Lalgola',
     description:
-      'Electric scooters for Lalgola riders. No licence EVs at Biswajit Power Hub, Berhampore. Free test ride at Chunakhali. Call the showroom.',
+      'Electric scooters for Lalgola riders. Low-speed EVs at Biswajit Power Hub, Berhampore. Free test ride at Chunakhali. Call the showroom.',
     distanceHint: 'Serving Lalgola riders travelling to Berhampore for EV purchase & service',
     nearby: ['bhagawangola', 'jiaganj', 'azimganj', 'lalbagh', 'berhampore'],
     intro:
-      'Lalgola buyers looking for a trusted Murshidabad EV dealer visit Biswajit Power Hub at Chunakhali, Berhampore for no-licence scooters, battery upgrades, and free test rides.',
+      'Lalgola buyers looking for a trusted Murshidabad EV dealer visit Biswajit Power Hub at Chunakhali, Berhampore for low-speed scooters, battery upgrades, and free test rides.',
     localNote:
       'Lalgola is farther from the showroom, so call ahead — we confirm stock, colours, and battery options so one Berhampore visit covers test ride and purchase decisions.',
     faqs: [
@@ -464,7 +464,7 @@ export const SERVICE_LOCATIONS = [
     highlights: [
       'Call-ahead stock confirmation',
       'Range-focused battery options',
-      'No licence on eligible models',
+      'Check model documents before riding',
       'Full showroom after-sales',
     ],
   }),
@@ -473,10 +473,10 @@ export const SERVICE_LOCATIONS = [
     name: 'Kandi',
     title: 'Electric Scooters in Kandi | Biswajit Power Hub',
     description:
-      'Electric scooters near Kandi, Murshidabad. No licence models at Biswajit Power Hub, Berhampore. Free test ride. Call the showroom.',
+      'Electric scooters near Kandi, Murshidabad. Low-speed models at Biswajit Power Hub, Berhampore. Free test ride. Call the showroom.',
     h1: 'Electric Scooters for Kandi & Murshidabad — Showroom in Berhampore',
     intro:
-      'Riders from Kandi choose Biswajit Power Hub in Berhampore for low-speed electric scooters with no licence, honest pricing, and free test rides at Chunakhali Bus Stand — about a short drive from Kandi town.',
+      'Riders from Kandi choose Biswajit Power Hub in Berhampore for low-speed electric scooters, honest pricing, and free test rides at Chunakhali Bus Stand — about a short drive from Kandi town.',
     localNote:
       'Kandi–Berhampore highway trips favour Activa and Zoom for many riders; shorter Kandi town runs often suit Single Light or Double Light — test both styles when you visit.',
     distanceHint: 'Easy road access from Kandi to our Chunakhali showroom in Berhampore',
@@ -494,7 +494,7 @@ export const SERVICE_LOCATIONS = [
       },
     ],
     highlights: [
-      'No licence / no RTO on eligible low-speed models',
+      'Ask about model documents before riding',
       'Current showroom prices with EMI options',
       'Custom battery upgrades for Kandi–Berhampore range needs',
       '3 free servicing + 1 year motor & controller warranty',
@@ -504,11 +504,11 @@ export const SERVICE_LOCATIONS = [
     slug: 'bhagawangola',
     name: 'Bhagawangola',
     description:
-      'Electric scooters for Bhagawangola. No licence models at Biswajit Power Hub, Berhampore. Free test ride at Chunakhali. Call the showroom.',
+      'Electric scooters for Bhagawangola. Low-speed models at Biswajit Power Hub, Berhampore. Free test ride at Chunakhali. Call the showroom.',
     distanceHint: 'Serving Bhagawangola riders with showroom access in Berhampore',
     nearby: ['lalgola', 'jiaganj', 'azimganj', 'lalbagh', 'berhampore'],
     intro:
-      'Bhagawangola families choose Biswajit Power Hub for affordable electric scooters, no-licence ownership on eligible models, and after-sales support at Chunakhali, Berhampore.',
+      'Bhagawangola families choose Biswajit Power Hub for affordable electric scooters, model-document guidance, and after-sales support at Chunakhali, Berhampore.',
     localNote:
       'Bhagawangola families usually want a dependable home-charge scooter for school and market runs — we explain eligible low-speed ownership and book the free service visits after purchase.',
     faqs: [
@@ -525,7 +525,7 @@ export const SERVICE_LOCATIONS = [
     ],
     highlights: [
       'Family-friendly EV options',
-      'No licence on eligible models',
+      'Check model documents before riding',
       'Warranty + 3 free services',
       'WhatsApp support before travel',
     ],

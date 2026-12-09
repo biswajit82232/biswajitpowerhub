@@ -64,8 +64,8 @@ const TPL = {
         : `${greet} ${model} on-road is ${formatINR(price)}. EMI from ${formatINR(emi)}/mo*. ${stock}. Visit us for a free test ride.\n${TPL.en.sign}`,
     emi: ({ greet, model, price, list, onSale, emi }) =>
       onSale
-        ? `${greet} EMI for ${model} at ${formatINR(price)} (was ${formatINR(list)}) starts at about ${formatINR(emi)}/mo*. Final terms at the showroom.\n${TPL.en.sign}`
-        : `${greet} EMI for ${model} (${formatINR(price)} on-road) starts at about ${formatINR(emi)}/mo*. Final terms at the showroom.\n${TPL.en.sign}`,
+        ? `${greet} EMI for ${model} at ${formatINR(price)} (was ${formatINR(list)}) starts at about ${formatINR(emi)}/mo*. Estimate only. The lender decides approval and final terms.\n${TPL.en.sign}`
+        : `${greet} EMI for ${model} (${formatINR(price)} on-road) starts at about ${formatINR(emi)}/mo*. Estimate only. The lender decides approval and final terms.\n${TPL.en.sign}`,
     stock: ({ greet, model, stock }) =>
       `${greet} ${model} is ${stock} at our Chunakhali showroom. Come for a free test ride today — we are open all days 9 AM–8:30 PM.\n${TPL.en.sign}`,
     ride: ({ greet, model, date, time }) =>
@@ -73,7 +73,7 @@ const TPL = {
     service: ({ greet, kind, date, time }) =>
       `${greet} confirming your ${kind || 'service'} booking${date ? ` on ${date}` : ''}${time ? ` at ${time}` : ''} at Biswajit Power Hub. Please bring your scooter.\n${TPL.en.sign}`,
     follow: ({ greet }) =>
-      `${greet} this is Biswajit Power Hub regarding your enquiry. We have no-licence electric scooters from the showroom — when can we call you, or would you like to visit Chunakhali for a test ride?\n${TPL.en.sign}`,
+      `${greet} this is Biswajit Power Hub regarding your enquiry. We have low-speed electric scooters at the showroom — when can we call you, or would you like to visit Chunakhali for a test ride?\n${TPL.en.sign}`,
   },
   bn: {
     greet: (n) => (n ? `নমস্কার ${n},` : 'নমস্কার,'),

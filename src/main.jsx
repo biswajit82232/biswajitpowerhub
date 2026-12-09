@@ -1,6 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { BrowserRouter } from 'react-router-dom';
+import { BrowserRouter, useLocation } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import App from './App.jsx';
 import { AuthProvider } from '@/context/AuthContext';
@@ -12,6 +12,7 @@ import { SaleOffersProvider } from '@/context/SaleOffersContext';
 import { ToastProvider } from '@/components/ui/Toast';
 import { ErrorBoundary } from '@/components/common/ErrorBoundary';
 import { reportClientError } from '@/lib/clientError';
+import { registerShowroomOffline } from '@/lib/registerShowroomOffline';
 import './index.css';
 import './styles/homeHeroTextMotion.css';
 
@@ -26,6 +27,21 @@ let mounted = false;
 
 function onStylesheetLoad(event) {
   if (event.target?.tagName === 'LINK' && event.target.rel === 'stylesheet') mountApp();
+}
+
+function SiteDataProviders({ children }) {
+  const { pathname } = useLocation();
+  // Sign-in only needs authentication, not public catalogue, offers or photos.
+  if (/^\/admin\/login\/?$/i.test(pathname)) return children;
+  return (
+    <SiteSettingsProvider>
+      <FinanceSettingsProvider>
+        <SitePhotosProvider>
+          <SaleOffersProvider>{children}</SaleOffersProvider>
+        </SitePhotosProvider>
+      </FinanceSettingsProvider>
+    </SiteSettingsProvider>
+  );
 }
 
 function mountApp() {
@@ -44,17 +60,11 @@ function mountApp() {
           <BrowserRouter>
             <AuthProvider>
               <LocaleProvider>
-                <SiteSettingsProvider>
-                  <FinanceSettingsProvider>
-                    <SitePhotosProvider>
-                      <SaleOffersProvider>
-                        <ToastProvider>
-                          <App />
-                        </ToastProvider>
-                      </SaleOffersProvider>
-                    </SitePhotosProvider>
-                  </FinanceSettingsProvider>
-                </SiteSettingsProvider>
+                <ToastProvider>
+                  <SiteDataProviders>
+                    <App />
+                  </SiteDataProviders>
+                </ToastProvider>
               </LocaleProvider>
             </AuthProvider>
           </BrowserRouter>
@@ -66,3 +76,5 @@ function mountApp() {
 }
 
 if (!mountApp()) document.addEventListener('load', onStylesheetLoad, true);
+
+registerShowroomOffline();

@@ -65,7 +65,7 @@ function GalleryPanel({ scooter }) {
           loading="eager"
           width={900}
           height={720}
-          fit="contain"
+
           className="aspect-[3/2] w-full sm:aspect-[4/3]"
         />
         {!current && (
@@ -110,7 +110,7 @@ function GalleryPanel({ scooter }) {
                     hue={scooter.hue}
                     width={192}
                     height={144}
-                    fit="contain"
+
                     className="h-full w-full"
                   />
                   {i === active && (

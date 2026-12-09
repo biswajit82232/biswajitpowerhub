@@ -1,3 +1,5 @@
+import { EXCHANGE_PATH } from '../src/data/exchangePage.js';
+import { CUSTOMER_HANDOVER_PAGE } from '../src/data/customerHandoverPage.js';
 import { PRICE_COMPARISON, PRICE_EXAMPLES } from '../src/data/priceComparison.js';
 /**
  * Lightweight post-build SEO sanity check (no test runner in package.json).
@@ -23,6 +25,7 @@ const routes = [
   '/low-budget-electric-scooters-berhampore',
   '/no-licence-electric-scooters-west-bengal',
   '/battery-upgrade-berhampore',
+  '/service/battery',
   '/test-ride-berhampore',
   ...SERVICE_LOCATIONS.map((l) => l.path),
   '/guides',
@@ -35,12 +38,15 @@ const routes = [
   '/community',
   '/about',
   PRICE_COMPARISON.path,
+  EXCHANGE_PATH,
   '/wholesale',
   '/service',
   '/warranty-service-help',
   '/finance',
+  '/finance-terms',
   '/offers',
   '/gallery',
+  CUSTOMER_HANDOVER_PAGE.path,
   '/sales-terms',
   '/compare',
   '/accessories',
@@ -201,6 +207,19 @@ for (const needle of ['Disallow: /admin', 'Disallow: /ad-landing', 'Sitemap:']) 
   }
 }
 
+for (const [route, chunk] of [['/', 'Home'], ['/contact', 'Contact'], ['/finance', 'Finance'], ['/scooters', 'Scooters']]) {
+  const html = readFileSync(htmlPath(route), 'utf8');
+  const tags = [...html.matchAll(/<link rel="modulepreload" crossorigin href="([^"]+)" data-bph-route-preload>/g)];
+  if (tags.length !== 1 || !tags[0][1].startsWith(`/assets/${chunk}-`) || !existsSync(join(DIST, tags[0][1]))) {
+    log(`FAIL ${route} does not preload exactly its own public route asset`);
+    fail += 1;
+  }
+}
+if (appShell.includes('data-bph-route-preload')) {
+  log('FAIL admin/shared shell should not preload a public page');
+  fail += 1;
+}
+
 const homeHtml = readFileSync(join(DIST, 'index.html'), 'utf8');
 const guideHtml = readFileSync(htmlPath(PRICE_COMPARISON.path), 'utf8');
 const guideSitemap = readFileSync(join(DIST, 'sitemap.xml'), 'utf8');
@@ -212,6 +231,14 @@ if (!guideHtml.includes('data-seo-prerender="true"')
   || !guideSitemap.includes(`<loc>https://biswajitpowerhub.in${guidePath}</loc>`)
   || !homeHtml.match(/<footer[\s\S]*?electric-scooter-price-comparison-berhampore[\s\S]*?<\/footer>/)) {
   log('FAIL price comparison must be readable without JavaScript, sourced, in the sitemap, and linked in the footer');
+  fail += 1;
+}
+const handoverPage = readFileSync(htmlPath(CUSTOMER_HANDOVER_PAGE.path), 'utf8');
+if (!handoverPage.includes('data-seo-prerender="true"')
+  || !handoverPage.includes(CUSTOMER_HANDOVER_PAGE.title)
+  || !homeHtml.match(/<footer[\s\S]*?customer-handovers[\s\S]*?<\/footer>/)
+  || !guideSitemap.includes(`<loc>https://biswajitpowerhub.in${CUSTOMER_HANDOVER_PAGE.path}</loc>`)) {
+  log('FAIL customer handovers page must have a crawlable page, footer link, and sitemap entry');
   fail += 1;
 }
 const verificationTags = [...homeHtml.matchAll(/<meta\s+name="google-site-verification"\s+content="[^"]+"\s*\/?\s*>/gi)];
@@ -261,6 +288,67 @@ for (const route of ['/', '/scooters', '/no-licence-electric-scooters-west-benga
     console.error(`FAIL: unsupported exemption claim or missing cautious FAQ copy in ${route}`);
     fail += 1;
   }
+}
+
+// Follow only real anchors in generated fallback HTML. Sitemap and JSON-LD
+// discover URLs too, but neither is a usable navigation path without JS.
+const buildSitemap = readFileSync(join(DIST, 'sitemap.xml'), 'utf8');
+const crawlOrigin = 'https://biswajitpowerhub.in';
+const crawlTargets = new Set(
+  [...buildSitemap.matchAll(/<loc>([^<]+)<\/loc>/gi)].map(([, loc]) => new URL(loc).pathname),
+);
+// Keep the universal crawler policy simple: public pages are open to search
+// crawlers (including AI search); internal paths remain excluded.
+const robotPolicy = robots.split(/\r?\n/).map((line) => line.split('#')[0].trim()).filter(Boolean);
+const agents = robotPolicy.filter((line) => /^user-agent:/i.test(line)).map((line) => line.split(':')[1].trim());
+const exclusions = robotPolicy.filter((line) => /^disallow:/i.test(line)).map((line) => line.slice('Disallow:'.length).trim()).filter(Boolean);
+if (agents.length !== 1 || agents[0] !== '*' || !robotPolicy.includes(`Sitemap: ${crawlOrigin}/sitemap.xml`)) {
+  log('FAIL crawler policy must apply the same public access rules to all crawlers and advertise the production sitemap');
+  fail += 1;
+}
+if (!crawlTargets.has(EXCHANGE_PATH)) {
+  log('FAIL exchange page is missing from the sitemap');
+  fail += 1;
+}
+for (const path of crawlTargets) {
+  if (!existsSync(htmlPath(path))) continue;
+  const html = readFileSync(htmlPath(path), 'utf8');
+  const canonical = [...html.matchAll(/<link\s+rel="canonical"\s+href="([^"]+)"/gi)];
+  const robotsMeta = [...html.matchAll(/<meta\s+name="(?:robots|googlebot|bingbot)"\s+content="([^"]+)"/gi)];
+  if (exclusions.some((prefix) => path.startsWith(prefix))
+    || canonical.length !== 1 || canonical[0][1] !== crawlOrigin + path
+    || robotsMeta.some(([, directives]) => /\b(?:none|noindex|nofollow|nosnippet)\b/i.test(directives))) {
+    log(`FAIL sitemap route blocked or not self-canonical: ${path}`);
+    fail += 1;
+  }
+  const description = html.match(/<meta\s+name="description"\s+content="([^"]*)"/i)?.[1]?.trim();
+  if (!description || /^(?:undefined|null|&nbsp;|—|-)$/i.test(description)) {
+    log(`FAIL missing meaningful sitemap page description: ${path}`);
+    fail += 1;
+  }
+}
+const reached = new Set();
+const remaining = ['/'];
+while (remaining.length) {
+  const route = remaining.pop();
+  if (reached.has(route) || !existsSync(htmlPath(route))) continue;
+  const html = readFileSync(htmlPath(route), 'utf8');
+  const fallbackStart = html.indexOf('<div id="seo-static">');
+  if (fallbackStart === -1) continue;
+  reached.add(route);
+  const fallback = html.slice(fallbackStart, html.indexOf('</footer>', fallbackStart) + '</footer>'.length);
+  for (const [, href] of fallback.matchAll(/<a\b[^>]*\bhref="([^"]+)"/gi)) {
+    const target = new URL(href, crawlOrigin + route);
+    if (target.origin !== crawlOrigin) continue;
+    if (crawlTargets.has(target.pathname) && !reached.has(target.pathname)) remaining.push(target.pathname);
+  }
+}
+const unreachable = [...crawlTargets].filter((p) => !reached.has(p));
+if (unreachable.length) {
+  log(`FAIL HTML links from Home cannot reach: ${unreachable.join(', ')}`);
+  fail += 1;
+} else {
+  log(`OK all ${crawlTargets.size} sitemap pages reachable via fallback HTML links from Home`);
 }
 
 if (fail) {

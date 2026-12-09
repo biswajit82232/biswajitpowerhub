@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { CalendarCheck, CheckCircle2 } from 'lucide-react';
@@ -14,7 +15,7 @@ import { emiFrom } from '@/lib/finance';
 import { formatINR } from '@/lib/utils';
 import { getVerifiedStartingPrice, hasVerifiedPackPrices } from '@/lib/verifiedPricing';
 
-const TIME_SLOTS = ['10:00 AM', '11:30 AM', '1:00 PM', '3:00 PM', '4:30 PM', '6:00 PM'];
+import { initialShowroomSlot, isShowroomBookingDate, showroomBookingDate, showroomBookingTimes } from './showroomBookingTime';
 
 /**
  * @param {{ scooter?: object, scooters?: object[], onSuccess?: () => void }} props
@@ -25,12 +26,14 @@ export function TestRideForm({ scooter, scooters = [], onSuccess }) {
   const { t } = useLocale();
   const { settings } = useFinance();
   const { quote } = useSaleOffers();
-  const today = new Date().toISOString().split('T')[0];
+  const today = showroomBookingDate();
   const [modelId, setModelId] = useState(scooter?.id || '');
-  const [form, setForm] = useState({ name: '', phone: '', date: today, time: TIME_SLOTS[0], website: '' });
+  const [form, setForm] = useState(() => ({ name: '', phone: '', ...initialShowroomSlot(), website: '' }));
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
+  const availableTimes = showroomBookingTimes(form.date);
+  const selectedTime = availableTimes.includes(form.time) ? form.time : '';
 
   const selected = useMemo(() => {
     if (scooter) return scooter;
@@ -55,7 +58,9 @@ export function TestRideForm({ scooter, scooters = [], onSuccess }) {
     const e = {};
     if (!isValidName(form.name)) e.name = t('form.errName');
     if (!isValidPhone(form.phone)) e.phone = t('form.errPhone');
-    if (!form.date) e.date = t('form.errDate');
+    const now = new Date();
+    if (!isShowroomBookingDate(form.date, now)) e.date = t('form.errFutureDate');
+    else if (!showroomBookingTimes(form.date, now).includes(form.time)) e.time = t('form.errFutureTime');
     if (!scooter && scooters.length && !modelId) e.model = t('form.errModel');
     setErrors(e);
     if (Object.keys(e).length) {
@@ -166,17 +171,27 @@ export function TestRideForm({ scooter, scooters = [], onSuccess }) {
             value={form.date}
             error={errors.date}
             onChange={(e) => {
-              setForm({ ...form, date: e.target.value });
+              const date = e.target.value;
+              const times = showroomBookingTimes(date);
+              setForm({ ...form, date, time: times.includes(form.time) ? form.time : times[0] || '' });
               clearFieldError(setErrors, 'date');
+              clearFieldError(setErrors, 'time');
             }}
           />
         </Field>
-        <Field label={t('form.time')} htmlFor="tr-time">
-          <Select id="tr-time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })}>
-            {TIME_SLOTS.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
+        <Field label={t('form.time')} htmlFor="tr-time" required error={errors.time}>
+          <Select
+            id="tr-time"
+            name="time"
+            value={selectedTime}
+            onChange={(e) => {
+              setForm({ ...form, time: e.target.value });
+              clearFieldError(setErrors, 'time');
+            }}
+          >
+            {!selectedTime && <option value="">{t('form.pickTime')}</option>}
+            {availableTimes.map((slot) => (
+              <option key={slot} value={slot}>{slot}</option>
             ))}
           </Select>
         </Field>
@@ -187,6 +202,8 @@ export function TestRideForm({ scooter, scooters = [], onSuccess }) {
           {formatINR(selectedQuote.sale)} · EMI from {formatINR(selectedQuote.emi)}/mo*
         </p>
       )}
+      <p className="text-sm leading-relaxed text-muted">{t('safety.ride')}</p>
+      <p className="text-xs leading-relaxed text-muted">{t('safety.requestPrivacy')}{' '}<Link to="/privacy" className="underline">{t('footer.privacy')}</Link>.</p>
       <Button type="submit" variant="primary" fullWidth size="lg" loading={loading} icon={CalendarCheck}>
         {t('form.bookRide')}
       </Button>

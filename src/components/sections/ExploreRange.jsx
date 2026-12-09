@@ -8,7 +8,8 @@ import { useSite } from '@/context/SiteSettingsContext';
 import { useAsync } from '@/hooks/useAsync';
 import { getScooterInsights } from '@/features/analytics/popularityService';
 import { getScooterDiscoveryTags, sortScootersByFame } from '@/lib/catalogRank';
-import { compareStockAvailability } from '@/lib/shopperGuide';
+import { sortScootersByDisplayedPrice } from '@/lib/bundlePresentation';
+import { useSaleOffers } from '@/context/SaleOffersContext';
 import { DEFAULT_RANGE_TABS } from '@/config/site';
 import { cn } from '@/lib/utils';
 import { useLocale } from '@/context/LocaleContext';
@@ -16,24 +17,24 @@ import { RANGE_TAB_KEYS } from '@/i18n/messages';
 
 function matchesTab(scooter, tabId) {
   if (tabId === 'all') return true;
-  if (tabId === 'no-licence') return !!scooter.noLicence;
   if (tabId === 'budget') return !!scooter.isBudget;
   if (tabId === 'premium') return !!scooter.isPremium;
   return true;
 }
 
 /**
- * Explore Our Range — smart-sorted famous models first, with discovery badges.
+ * Explore Our Range with purchase prices first and optional discovery badges.
  */
 export function ExploreRange({ scooters = [], loading = false, title }) {
   const { t } = useLocale();
   const heading = title || t('home.explore');
   const { site } = useSite();
+  const { quote } = useSaleOffers();
   const tabs = useMemo(() => {
     const raw = Array.isArray(site.rangeTabs) && site.rangeTabs.length
       ? site.rangeTabs
       : DEFAULT_RANGE_TABS;
-    return raw.filter((t) => t.enabled !== false);
+    return raw.filter((t) => t.enabled !== false && t.id !== 'no-licence');
   }, [site.rangeTabs]);
 
   const [tab, setTab] = useState('all');
@@ -60,8 +61,8 @@ export function ExploreRange({ scooters = [], loading = false, title }) {
   const ranked = useMemo(() => {
     const list = scooters || [];
     const byFame = insights ? sortScootersByFame(list, insights) : list;
-    return [...byFame].sort(compareStockAvailability);
-  }, [scooters, insights]);
+    return sortScootersByDisplayedPrice(byFame, quote);
+  }, [scooters, insights, quote]);
 
   const filtered = useMemo(
     () => ranked.filter((s) => matchesTab(s, activeTab)),

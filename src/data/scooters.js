@@ -57,8 +57,8 @@ const SHARED = {
     'Home charging from any 5A socket',
   ],
   benefits: [
-    'No licence required for eligible riders',
-    'No registration paperwork',
+    'Check the exact model documents before riding',
+    'Ask about applicable registration',
     'Two battery options — pick what fits your budget',
     'Low running cost vs petrol',
   ],
@@ -76,7 +76,7 @@ export const SCOOTERS = [
     loadCapacity: '130 kg',
     featured: true,
     description:
-      'The Single Light is our most accessible electric scooter in Berhampore — perfect for short daily hops, school drops, and market runs across Murshidabad. Lightweight and easy to handle in narrow lanes, with no licence or RTO registration required for this low-speed model. Choose Standard or Lithium Pro battery at Biswajit Power Hub, Chunakhali.',
+      'The Single Light is our most accessible electric scooter in Berhampore — perfect for short daily hops, school drops, and market runs across Murshidabad. Lightweight and easy to handle in narrow lanes, for everyday town riding. Choose Standard or Lithium Pro battery at Biswajit Power Hub, Chunakhali.',
     variants: buildVariants(25999, 49999, 50, 65),
     ...SHARED,
     isBudget: true,
@@ -92,7 +92,7 @@ export const SCOOTERS = [
     loadCapacity: '140 kg',
     featured: true,
     description:
-      'The Double Light balances comfort and practicality for daily shop runs and town commutes in Berhampore and Murshidabad. Generous range on both battery options, with a planted ride that replaces petrol scooters effortlessly — no licence needed on this low-speed EV at Biswajit Power Hub.',
+      'The Double Light balances comfort and practicality for daily shop runs and town commutes in Berhampore and Murshidabad. Generous range on both battery options, with a planted ride that replaces petrol scooters effortlessly on this low-speed EV at Biswajit Power Hub.',
     variants: buildVariants(40999, 51999, 60, 75),
     ...SHARED,
     isBudget: true,
@@ -108,7 +108,7 @@ export const SCOOTERS = [
     loadCapacity: '150 kg',
     featured: true,
     description:
-      'The Activa Electric Scooter is built for riders in Berhampore who need serious range — Murshidabad district trips on a single charge. Spacious, comfortable, and dependable, with Standard or Lithium Pro batteries. No licence, no registration for this low-speed model. Test ride at Chunakhali Bus Stand.',
+      'The Activa Electric Scooter is built for riders in Berhampore who need serious range — Murshidabad district trips on a single charge. Spacious, comfortable, and dependable, with Standard or Lithium Pro batteries. Ask for the exact model documents before riding. Test ride at Chunakhali Bus Stand.',
     variants: buildVariants(45999, 57999, 80, 95),
     ...SHARED,
     isPremium: true,
@@ -125,7 +125,7 @@ export const SCOOTERS = [
     loadCapacity: '155 kg',
     featured: true,
     description:
-      'The Zoom Electric Scooter delivers a premium ride feel with strong pickup and smooth handling for office commutes across Berhampore. Choose Standard for value or Lithium Pro for maximum range. Low-speed, no licence required. Visit Biswajit Power Hub in Murshidabad for a free test ride.',
+      'The Zoom Electric Scooter delivers a premium ride feel with strong pickup and smooth handling for office commutes across Berhampore. Choose Standard for value or Lithium Pro for maximum range. Low-speed model. Visit Biswajit Power Hub in Murshidabad for a free test ride.',
     variants: buildVariants(42999, 54999, 70, 120),
     ...SHARED,
     isBudget: true,

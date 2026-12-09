@@ -89,7 +89,7 @@ export function WhatsAppCatalog() {
                       height={300}
                       loading="lazy"
                       className="aspect-[4/3] w-full bg-surface-alt"
-                      fit="cover"
+
                     />
                     <p className="mt-2 font-display text-sm font-normal tracking-tight text-ink">
                       {scooter.name}

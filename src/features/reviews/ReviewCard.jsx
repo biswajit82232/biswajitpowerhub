@@ -26,7 +26,7 @@ export function ReviewCard({ review, className }) {
                 e.currentTarget.src = review.photo;
               }
             }}
-            className="aspect-[4/3] w-full object-cover"
+            className="aspect-[4/3] w-full object-contain"
           />
         </div>
       )}

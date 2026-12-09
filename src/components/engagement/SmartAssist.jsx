@@ -37,14 +37,7 @@ const QUIZ_STEPS = [
       { id: 'long', label: 'Longer Murshidabad trips' },
     ],
   },
-  {
-    key: 'licence',
-    question: 'Need a no-licence model?',
-    options: [
-      { id: 'no', label: 'Yes — no licence' },
-      { id: 'any', label: 'Either is fine' },
-    ],
-  },
+
 ];
 
 function Shell({ children, onClose, title }) {

@@ -51,6 +51,18 @@ function FadeOutlet() {
   );
 }
 
+function PublicMain({ children }) {
+  return (
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="min-w-0 flex-1 overflow-x-clip pt-[var(--header-offset)] pb-6 outline-none"
+    >
+      {children}
+    </main>
+  );
+}
+
 export function PublicLayout() {
   usePageTracking();
   const { pathname } = useLocation();
@@ -67,20 +79,16 @@ export function PublicLayout() {
         Skip to content
       </a>
       <Navbar />
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="min-w-0 flex-1 overflow-x-clip pt-[var(--header-offset)] pb-6 outline-none"
-      >
-        <ErrorBoundary key={pathname}>
-          <Suspense fallback={<RouteLoader label="Loading page" />}>
+      <Suspense fallback={<PublicMain><RouteLoader label="Loading page" /></PublicMain>}>
+        <PublicMain>
+          <ErrorBoundary key={pathname}>
             <FadeOutlet />
-          </Suspense>
-        </ErrorBoundary>
-      </main>
-      <SoftBoundary>
-        <Footer />
-      </SoftBoundary>
+          </ErrorBoundary>
+        </PublicMain>
+        <SoftBoundary>
+          <Footer />
+        </SoftBoundary>
+      </Suspense>
       <SoftBoundary>
         <Suspense fallback={null}>
           <ActiveOfferPill />

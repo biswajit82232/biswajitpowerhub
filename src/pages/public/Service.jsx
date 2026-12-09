@@ -3,6 +3,7 @@ import { SEO } from '@/components/common/SEO';
 import { DealerPageHero } from '@/components/common/DealerPageHero';
 import { LocateUs } from '@/components/sections/LocateUs';
 import Button from '@/components/ui/Button';
+import { BATTERY_SERVICE_PATH } from '@/features/leads/batteryServiceBooking';
 import { ServiceBookingForm } from '@/features/leads/ServiceBookingForm';
 import { useAsync } from '@/hooks/useAsync';
 import { getScooters } from '@/features/scooters/scooterService';
@@ -45,9 +46,12 @@ export default function Service() {
         subtitle={t('svc.pageSub')}
         breadcrumbs={[{ name: t('crumb.home'), to: '/' }, { name: t('nav.service') }]}
       >
-        <div className="flex justify-center">
+        <div className="flex flex-wrap justify-center gap-2">
           <Button href="#book" target="_self" variant="dealerPrimary">
             {t('svc.bookOnlineCta')}
+          </Button>
+          <Button to={BATTERY_SERVICE_PATH} variant="dealerSecondary">
+            {t('batteryService.label')}
           </Button>
         </div>
       </DealerPageHero>

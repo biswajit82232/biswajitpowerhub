@@ -58,7 +58,7 @@ export default function BestElectricScooters() {
   return (
     <SeoLandingLayout
       title="Best Electric Scooters in Berhampore (2026) | Power Hub"
-      description={`Compare the best electric scooters in Berhampore${fromPrice ? ` from ${fromPrice}` : ''}. Live showroom prices. No licence models. Test ride at Chunakhali. Call the showroom.`}
+      description={`Compare the best electric scooters in Berhampore${fromPrice ? ` from ${fromPrice}` : ''}. Live showroom prices.  Test ride at Chunakhali. Call the showroom.`}
       path={path}
       h1="Best Electric Scooters in Berhampore (2026) — Top Models Compared"
       intro={`Compare models side-by-side (this page) for the best electric scooters in Berhampore — live prices and ranges from our showroom inventory${fromPrice ? ` (from ${fromPrice})` : ''}. For directions and “near me”, use our near-me hub; for town coverage see the Berhampore location page.`}
@@ -168,7 +168,7 @@ export default function BestElectricScooters() {
         {fromPrice ? ` from ${fromPrice}` : ''}.
       </p>
       <ul>
-        <li>Eligible low-speed models (≤25 km/h) — no licence / no RTO registration</li>
+        <li>Check licence and registration for the exact model before riding</li>
         <li>Home charging typically ₹0.30–₹0.50 per km versus petrol queues</li>
         <li>EMI options available at the Chunakhali showroom</li>
         <li>Custom battery upgrades if you outgrow stock range later</li>
@@ -185,7 +185,7 @@ export default function BestElectricScooters() {
         Also explore{' '}
         <Link to="/low-budget-electric-scooters-berhampore">low budget electric scooters in Berhampore</Link>{' '}
         and our{' '}
-        <Link to="/no-licence-electric-scooters-west-bengal">no licence electric scooters West Bengal</Link>{' '}
+        <Link to="/no-licence-electric-scooters-west-bengal">West Bengal scooter riding requirements</Link>{' '}
         guide. See{' '}
         <Link to="/electric-scooter-near-me-berhampore">electric scooter near me Berhampore</Link>,{' '}
         <Link to="/battery-scooty-berhampore">battery scooty in Berhampore</Link>, and{' '}

@@ -3,6 +3,8 @@
  * Includes static pages, SEO landings, location pages, guides, and SEO-ready scooters.
  * Accessory detail URLs with substantive seed copy are included; thin stubs stay out.
  */
+import { EXCHANGE_PATH } from '../src/data/exchangePage.js';
+import { CUSTOMER_HANDOVER_PAGE } from '../src/data/customerHandoverPage.js';
 import { PRICE_COMPARISON } from '../src/data/priceComparison.js';
 import { writeFileSync } from 'fs';
 import { isAccessoryIndexable, isScooterIndexable, SEO_READY_SCOOTER_IDS } from '../src/data/seoReady.js';
@@ -60,6 +62,7 @@ const STATIC_PAGES = [
   { path: '/areas-we-serve', priority: '0.85', changefreq: 'weekly' },
   { path: '/low-budget-electric-scooters-berhampore', priority: '0.85', changefreq: 'weekly' },
   { path: '/no-licence-electric-scooters-west-bengal', priority: '0.85', changefreq: 'weekly' },
+  { path: '/service/battery', priority: '0.7', changefreq: 'monthly' },
   { path: '/battery-upgrade-berhampore', priority: '0.8', changefreq: 'monthly' },
   { path: '/test-ride-berhampore', priority: '0.8', changefreq: 'monthly' },
   ...SERVICE_LOCATIONS.map((l) => ({ path: l.path, priority: '0.85', changefreq: 'weekly' })),
@@ -70,11 +73,14 @@ const STATIC_PAGES = [
   { path: '/compare', priority: '0.5', changefreq: 'monthly' },
   { path: '/about', priority: '0.6', changefreq: 'monthly' },
   { path: PRICE_COMPARISON.path, priority: '0.7', changefreq: 'monthly' },
+  { path: EXCHANGE_PATH, priority: '0.8', changefreq: 'monthly' },
   { path: '/wholesale', priority: '0.65', changefreq: 'monthly' },
   { path: '/service', priority: '0.7', changefreq: 'monthly' },
   { path: '/warranty-service-help', priority: '0.65', changefreq: 'monthly' },
   { path: '/finance', priority: '0.75', changefreq: 'monthly' },
+  { path: '/finance-terms', priority: '0.55', changefreq: 'monthly' },
   { path: '/offers', priority: '0.7', changefreq: 'weekly' },
+  { path: CUSTOMER_HANDOVER_PAGE.path, priority: '0.55', changefreq: 'weekly' },
   { path: '/gallery', priority: '0.55', changefreq: 'monthly' },
   { path: '/sales-terms', priority: '0.3', changefreq: 'yearly' },
   { path: '/contact', priority: '0.85', changefreq: 'monthly' },

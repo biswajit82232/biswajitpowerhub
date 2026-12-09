@@ -36,8 +36,12 @@ export function buildGoogleReviewsWidgetDocument() {
       if(!widget?.querySelector('.rotf-rw-text'))return;
       if(!widget.querySelector('[data-bph-review-flow]')){
         const css=document.createElement('style'); css.setAttribute('data-bph-review-flow','');
-        css.textContent='.rotf-rw-list .rotf-rw-cards{overflow:visible;max-height:none}.rotf-rw-list .rotf-rw-text{display:block;overflow:visible;max-height:none;-webkit-line-clamp:unset;overflow-wrap:anywhere}';
+        css.textContent='.rotf-rw-list .rotf-rw-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5em;overflow:visible;max-height:none}.rotf-rw-list .rotf-rw-card{min-width:0;padding:.6em}.rotf-rw-list .rotf-rw-text:not(.rotf-rw-text-open){-webkit-line-clamp:4;overflow-wrap:anywhere}.rotf-rw-list .rotf-rw-text-open{overflow-wrap:anywhere}@media(max-width:640px){.rotf-rw-list .rotf-rw-cards{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:47%;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x proximity;scrollbar-width:none}.rotf-rw-list .rotf-rw-cards::-webkit-scrollbar{display:none}.rotf-rw-list .rotf-rw-card{scroll-snap-align:start}}';
         widget.appendChild(css);
+      }
+      const cards=widget.querySelector('.rotf-rw-cards');
+      if(cards && !cards.hasAttribute('tabindex')){
+        cards.tabIndex=0; cards.setAttribute('role','region'); cards.setAttribute('aria-label','Selected Google reviews');
       }
       const available=document.documentElement.clientWidth;
       const height=Math.ceil(Math.max(root.getBoundingClientRect().height,root.scrollHeight))+2;

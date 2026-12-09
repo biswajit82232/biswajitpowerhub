@@ -5,6 +5,14 @@ export const DEFAULT_SITE_PHOTOS = {
     url: null,
     alt: 'Biswajit Power Hub electric scooter showroom at Chunakhali Bus Stand Berhampore Murshidabad',
   },
+  entrance: {
+    url: null,
+    alt: 'Biswajit Power Hub showroom entrance as seen from Chunakhali Bus Stand, Berhampore',
+  },
+  exchange: {
+    url: null,
+    alt: 'Petrol bike and electric scooty exchange at Biswajit Power Hub, Berhampore',
+  },
   gallery: [],
   customerHandovers: [],
   models: {
@@ -23,6 +31,21 @@ export function normalizeSitePhotos(raw) {
   const base = structuredClone(DEFAULT_SITE_PHOTOS);
   if (!raw || typeof raw !== 'object') return base;
   if (raw.hero) base.hero = { ...base.hero, ...raw.hero };
+  if (raw.entrance && typeof raw.entrance === 'object') {
+    base.entrance = {
+      url: typeof raw.entrance.url === 'string' && raw.entrance.url.trim() ? raw.entrance.url.trim() : null,
+      alt: typeof raw.entrance.alt === 'string' && raw.entrance.alt.trim()
+        ? raw.entrance.alt.trim()
+        : base.entrance.alt,
+    };
+  }
+  if (raw.exchange && typeof raw.exchange === 'object') {
+    base.exchange = {
+      url: typeof raw.exchange.url === 'string' && raw.exchange.url.trim() ? raw.exchange.url.trim() : null,
+      alt: typeof raw.exchange.alt === 'string' && raw.exchange.alt.trim()
+        ? raw.exchange.alt.trim() : base.exchange.alt,
+    };
+  }
   if (Array.isArray(raw.gallery)) {
     base.gallery = raw.gallery.map((item, i) => {
       const photo = typeof item === 'string' ? { url: item } : (item || {});

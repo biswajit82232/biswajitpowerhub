@@ -19,7 +19,24 @@
       #seo-static { background: #f6fbfe; color: #17191b; font: 1rem/1.6 system-ui, sans-serif; min-height: 100vh; overflow-wrap: anywhere; }
       #seo-static *, #seo-static *::before, #seo-static *::after { box-sizing: border-box; }
       #seo-static a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+      /* A decorative boot cue, detached from the readable static fallback. */
       @media (scripting: enabled) {
+        #root:has(> #seo-static)::before {
+          content: '';
+          position: absolute;
+          inset: 2px auto auto 0;
+          width: min(32%, 11rem);
+          height: 6px;
+          border-block: 2px solid #2d8785;
+          border-radius: 47% 53% 53% 47% / 45% 65% 35% 55%;
+          pointer-events: none;
+          visibility: hidden;
+          animation: public-boot-cue .82s step-end .18s 1 forwards;
+        }
+        @keyframes public-boot-cue {
+          0%, 99% { visibility: visible; }
+          100% { visibility: hidden; }
+        }
         #seo-static { animation: public-static-boot 1s step-end both; }
         @keyframes public-static-boot { from { visibility: hidden; } to { visibility: visible; } }
       }
@@ -31,7 +48,7 @@
     <title>Best Electric Scooter Dealer Berhampore | Biswajit Power Hub</title>
     <meta
       name="description"
-      content="Biswajit Power Hub — best electric scooters in Berhampore, Murshidabad. No licence. From ₹25,999. Call the showroom for test ride at Chunakhali."
+      content="Biswajit Power Hub — best electric scooters in Berhampore, Murshidabad. Call the showroom for test ride at Chunakhali."
     />
 
     <!-- Open Graph -->
@@ -41,7 +58,7 @@
     <meta property="og:title" content="Electric Scooter Dealer in Berhampore | Biswajit Power Hub" />
     <meta
       property="og:description"
-      content="Visit Biswajit Power Hub showroom in Berhampore. Call the showroom for a test ride. No licence, no registration for eligible models."
+      content="Visit Biswajit Power Hub showroom in Berhampore. Call the showroom for a test ride."
     />
     <meta property="og:locale" content="en_IN" />
     <meta property="og:image" content="https://biswajitpowerhub.in/og-image.png" />
@@ -53,7 +70,7 @@
     <meta name="twitter:title" content="Electric Scooter Dealer in Berhampore | Biswajit Power Hub" />
     <meta
       name="twitter:description"
-      content="Buy premium low-speed electric scooters in Berhampore, West Bengal. No licence, no registration."
+      content="Buy premium low-speed electric scooters in Berhampore, West Bengal."
     />
     <meta name="twitter:image" content="https://biswajitpowerhub.in/og-image.png" />
 
@@ -97,7 +114,7 @@
     <div id="root">
       <main id="seo-static" style="font-family: Montserrat, system-ui, sans-serif; max-width: 800px; min-height: 100vh; box-sizing: border-box; margin: 0 auto; padding: 60px 20px 20px; line-height: 1.6; color: #1a1a1a;">
         <h1 style="color:#00368F;letter-spacing:-0.015em;">Biswajit Power Hub — Best Electric Scooter Dealer in Berhampore, Murshidabad</h1>
-        <p>Premium low-speed electric scooters in Berhampore. No licence, no registration for eligible models. Call the showroom for a test ride at Chunakhali Bus Stand.</p>
+        <p>Premium low-speed electric scooters in Berhampore. Call the showroom for a test ride at Chunakhali Bus Stand.</p>
         <p><strong>Location:</strong> Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal 742102</p>
         <p><a href="/api/showroom-contact">Call or WhatsApp the showroom</a></p>
         <p>

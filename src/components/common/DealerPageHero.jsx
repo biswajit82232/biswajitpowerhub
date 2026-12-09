@@ -24,7 +24,7 @@ export function DealerPageHero({
         {eyebrow ? (
           <p
             className={cn(
-              'text-[10px] font-bold uppercase tracking-[0.2em] text-sky-800 sm:text-[11px]',
+              'storefront-hero-eyebrow text-[10px] font-bold uppercase tracking-[0.2em] text-sky-800 sm:text-[11px]',
               breadcrumbs?.length ? 'mt-5' : '',
             )}
           >
