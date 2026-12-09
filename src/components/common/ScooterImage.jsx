@@ -26,9 +26,10 @@ export function ScooterImage({
   const exhausted = failStage >= (canOptimize ? 2 : 1);
   const displayW = width || 800;
   const displayH = height || 600;
+  // Explicit contain is required: Supabase’s default cover can crop a width-only transform.
   const resolvedSrc =
     failStage === 0 && canOptimize
-      ? optimizedImageUrl(src, displayW, 75)
+      ? optimizedImageUrl(src, displayW, 75, { resize: 'contain' })
       : src;
   const showImage = Boolean(src) && !exhausted;
 
