@@ -4,7 +4,7 @@ import { makeShowroomContactHandler } from '../api/showroom-contact.js';
 
 const env = { VITE_SUPABASE_URL: 'https://mock.supabase.example', VITE_SUPABASE_ANON_KEY: 'test-anon-token' };
 
-async function invoke({ method = 'GET', fetcher, settings = env } = {}) {
+async function invoke({ method = 'GET', fetcher, settings = env, headers } = {}) {
   const out = { headers: {} };
   const response = {
     setHeader(k, v) { out.headers[k.toLowerCase()] = v; },
@@ -12,7 +12,7 @@ async function invoke({ method = 'GET', fetcher, settings = env } = {}) {
     send(body) { out.body = body; return this; },
   };
   const handler = makeShowroomContactHandler({ fetcher, env: settings });
-  await handler({ method, url: '/api/showroom-contact?phone=invalid&url=https://attacker.invalid' }, response);
+  await handler({ method, headers, url: '/api/showroom-contact?phone=invalid&url=https://attacker.invalid' }, response);
   return out;
 }
 
@@ -85,4 +85,17 @@ test('static storefront routes send customers to the current directory instead o
     assert.match(htmlSource, /href="\/api\/showroom-contact"/);
     assert.doesNotMatch(htmlSource, /href="tel:|href="https:\/\/wa\.me\/\d/);
   }
+});
+
+test('JSON recovery returns only validated showroom numbers in saved order', async () => {
+  const headers = { accept: 'application/json' };
+  const out = await invoke({ headers, fetcher: async () => ({
+    ok: true, json: async () => [{ phones: ['+91 90000 00000', '8000000000', '9000000000', '<img>'], whatsapp: '918000000000' }],
+  }) });
+  assert.equal(out.headers.vary, 'Accept');
+  assert.equal(out.headers['cache-control'], 'no-store');
+  assert.match(out.headers['content-type'], /^application\/json/);
+  assert.deepEqual(JSON.parse(out.body), { phones: ['9000000000', '8000000000'] });
+  const failed = await invoke({ headers, fetcher: async () => ({ ok: false }) });
+  assert.deepEqual(JSON.parse(failed.body), { phones: [] });
 });

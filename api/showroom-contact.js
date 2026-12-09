@@ -47,7 +47,9 @@ export function makeShowroomContactHandler({ fetcher = globalThis.fetch, env = p
       res.setHeader('Allow', 'GET');
       return res.status(405).send('Method Not Allowed');
     }
-    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    const prefersJson = String(req.headers?.accept || '').split(',').some((type) => type.trim() === 'application/json');
+    res.setHeader('Vary', 'Accept');
+    res.setHeader('Content-Type', prefersJson ? 'application/json; charset=utf-8' : 'text/html; charset=utf-8');
     res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
     let directory = {};
     try {
@@ -73,7 +75,7 @@ export function makeShowroomContactHandler({ fetcher = globalThis.fetch, env = p
     } catch {
       // No static phone fallback: the owner may have retired the previous number.
     }
-    return res.status(200).send(renderDirectory(directory));
+    return res.status(200).send(prefersJson ? JSON.stringify({ phones: directory.phones || [] }) : renderDirectory(directory));
   };
 }
 

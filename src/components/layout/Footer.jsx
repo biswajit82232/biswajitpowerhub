@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { EV_MISSION_PATH, evMissionLinks } from '@/data/evMissionLinks';
 import { EXCHANGE_PATH, exchangeCopy } from '@/data/exchangePage';
 import { CUSTOMER_HANDOVER_PAGE } from '@/data/customerHandoverPage';
@@ -43,9 +44,26 @@ function FooterLinkColumn({ title, links, extra, t }) {
 
 export function Footer() {
   const year = new Date().getFullYear();
-  const { site } = useSite();
+  const { site, loading, settingsVerified } = useSite();
   const { t, locale } = useLocale();
-  const phones = showroomPhones(site.phones);
+  const [directoryPhones, setDirectoryPhones] = useState(null);
+  useEffect(() => {
+    if (loading || settingsVerified) return undefined;
+    const controller = new AbortController();
+    fetch('/api/showroom-contact', {
+      signal: controller.signal,
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+    })
+      .then((res) => res.ok ? res.json() : null)
+      .then((data) => {
+        const verified = showroomPhones(data?.phones);
+        if (!controller.signal.aborted && verified.length) setDirectoryPhones(verified);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [loading, settingsVerified]);
+  const phones = settingsVerified || !directoryPhones ? showroomPhones(site.phones) : directoryPhones;
   const addressLine = formatShowroomAddress(site.address);
 
   return (
