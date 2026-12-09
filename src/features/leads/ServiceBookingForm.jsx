@@ -6,6 +6,7 @@ import { Field, Input, Select, Textarea } from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import { SERVICE_KINDS, getServiceKind } from '@/data/serviceKinds';
+import { useSubmissionAttempt } from './useSubmissionAttempt';
 import { submitServiceBooking } from './leadService';
 import { isValidPhone, isValidName, isHoneypotFilled, normalizeIndianMobile, clearFieldError, focusFirstError } from './validation';
 import { HoneypotField } from './HoneypotField';
@@ -31,6 +32,7 @@ export function ServiceBookingForm({ scooters = [], defaultKind = 'free_1', onSu
     website: '',
   }));
   const [errors, setErrors] = useState({});
+  const attempt = useSubmissionAttempt();
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
   const availableTimes = showroomBookingTimes(form.date);
@@ -45,6 +47,7 @@ export function ServiceBookingForm({ scooters = [], defaultKind = 'free_1', onSu
 
   const onSubmit = async (ev) => {
     ev.preventDefault();
+    if (attempt.pending) return;
     if (isHoneypotFilled(form.website)) {
       setDone(true);
       return;
@@ -64,7 +67,7 @@ export function ServiceBookingForm({ scooters = [], defaultKind = 'free_1', onSu
     }
     setLoading(true);
     try {
-      await submitServiceBooking({
+      await attempt.run(submitServiceBooking, {
         name: form.name.trim(),
         phone: normalizeIndianMobile(form.phone),
         serviceKind: form.serviceKind,

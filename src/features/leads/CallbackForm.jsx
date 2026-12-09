@@ -1,9 +1,10 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { PhoneCall, CheckCircle2 } from 'lucide-react';
 import { Field, Input } from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
+import { useSubmissionAttempt } from './useSubmissionAttempt';
 import { submitCallback } from './leadService';
 import { isValidPhone, isValidName, isHoneypotFilled, normalizeIndianMobile, clearFieldError, focusFirstError } from './validation';
 import { HoneypotField } from './HoneypotField';
@@ -14,13 +15,13 @@ export function CallbackForm({ compact = false }) {
   const { t } = useLocale();
   const [form, setForm] = useState({ name: '', phone: '', website: '' });
   const [errors, setErrors] = useState({});
+  const attempt = useSubmissionAttempt();
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
-  const submitLock = useRef(false);
 
   const onSubmit = async (ev) => {
     ev.preventDefault();
-    if (submitLock.current || loading || done) return;
+    if (attempt.pending) return;
     if (isHoneypotFilled(form.website)) {
       return;
     }
@@ -32,17 +33,15 @@ export function CallbackForm({ compact = false }) {
       focusFirstError(ev.currentTarget, e);
       return;
     }
-    submitLock.current = true;
     setLoading(true);
     try {
       const phone = normalizeIndianMobile(form.phone);
-      await submitCallback({ name: form.name.trim(), phone });
+      await attempt.run(submitCallback, { name: form.name.trim(), phone });
       setDone(true);
       toast(t('toast.callbackOk'), 'success');
     } catch {
       toast(t('toast.callbackFail'), 'error');
     } finally {
-      submitLock.current = false;
       setLoading(false);
     }
   };
