@@ -36,3 +36,9 @@ test('homepage preserves the exchange link below the main photo and shopping act
   assert.match(hero, /to="\/scooters"/);
   assert.match(hero, /to="\/contact"/);
 });
+
+test('missing comparison and gallery thumbnails keep a compact placeholder', () => {
+  const source = src('components/common/ScooterImage.jsx');
+  assert.match(source, /\) : thumbnail \? \([\s\S]+?h-\[var\(--photo-thumb,3rem\)\]/);
+  assert.match(src('pages/public/Compare.jsx'), /thumbnail\s+className="[^"]*--photo-thumb:/);
+});

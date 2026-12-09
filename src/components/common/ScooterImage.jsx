@@ -49,6 +49,15 @@ export function ScooterImage({
             ? 'h-auto w-auto max-h-[var(--photo-thumb,3rem)] max-w-full'
             : naturalFrame ? 'h-auto w-full' : 'h-full w-full')}
         />
+      ) : thumbnail ? (
+        <div
+          className="grid h-[var(--photo-thumb,3rem)] w-[var(--photo-thumb,3rem)] max-w-full place-items-center rounded-lg bg-[#edf0e8] text-[#45603a]"
+          aria-label={alt || undefined}
+          aria-hidden={alt ? undefined : true}
+          role={alt ? 'img' : undefined}
+        >
+          <Bike className="h-1/2 w-1/2" strokeWidth={1.4} aria-hidden="true" />
+        </div>
       ) : (
         <div
           data-model-hue={hue}
