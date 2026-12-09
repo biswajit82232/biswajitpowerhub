@@ -70,7 +70,7 @@ export async function uploadSitePhotoFile(file, folder = 'site') {
   try {
     // Hero: compress for LCP (CDN also serves resized variants on the public site).
     if (folder === 'hero') uploadFile = await resizeImageFile(file, 1280, 720);
-    else if (folder.startsWith('gallery') || folder === 'about')
+    else if (folder.startsWith('gallery') || ['about', 'entrance'].includes(folder))
       uploadFile = await resizeImageFile(file, 1200, 800);
     else if (folder.startsWith('model')) uploadFile = await resizeImageFile(file, 800, 600);
   } catch {

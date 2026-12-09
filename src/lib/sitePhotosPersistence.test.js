@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { syncSitePhotoDraft } from './sitePhotos.js';
+import { normalizeSitePhotos, buildSitePhotosUpdatePayload, syncSitePhotoDraft } from './sitePhotos.js';
 import { commitSitePhotos, createSitePhotosSaveQueue } from './sitePhotosPersistence.js';
 
 test('handover-only settings updates preserve unsaved Site Photos edits', () => {
@@ -69,4 +69,23 @@ test('a failed legacy hero fallback sync does not hide a successful canonical ph
     console.warn = warn;
   }
   assert.deepEqual(events, ['cloud', 'local']);
+});
+
+
+test('entrance has an independent slot and survives the save and read round trip', () => {
+  const portrait = { url: 'https://media.example/entrance.webp', alt: 'Our entrance from the bus stand' };
+  const settings = { hero: { url: 'https://media.example/hero.webp' }, entrance: portrait, gallery: [{ url: 'https://media.example/gallery.webp' }] };
+  const saved = buildSitePhotosUpdatePayload(settings);
+  assert.deepEqual(normalizeSitePhotos(saved.photos).entrance, portrait);
+  assert.equal(saved.photos.hero.url, settings.hero.url);
+  assert.equal(saved.photos.gallery[0].url, settings.gallery[0].url);
+  assert.equal(normalizeSitePhotos({ ...settings, entrance: { url: null } }).entrance.url, null);
+  assert.equal(normalizeSitePhotos({}).entrance.url, null);
+});
+
+test('publishing a handover while editing preserves the unsaved entrance photo', () => {
+  const previous = normalizeSitePhotos(null);
+  const next = { ...previous, customerHandovers: [{ id: 'example', published: true }] };
+  const draft = { ...previous, entrance: { url: 'entrance.webp', alt: 'Unsaved entrance' } };
+  assert.deepEqual(syncSitePhotoDraft(previous, next, draft).entrance, draft.entrance);
 });

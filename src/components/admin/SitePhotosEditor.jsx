@@ -180,7 +180,7 @@ export function SitePhotosEditor() {
         <div>
           <h3 className="font-display text-lg font-bold text-heading">Site Photos</h3>
           <p className="mt-1 text-sm text-muted">
-            Homepage, showroom gallery, and about page photos.
+            Homepage, entrance, showroom gallery, and About photos.
             {!isSupabaseConfigured ? ' Demo mode stores local previews until Supabase is connected.' : ''}
           </p>
         </div>
@@ -198,6 +198,17 @@ export function SitePhotosEditor() {
         maxH={600}
         guidance={{ dimensions: '1200 × 600 px', ratio: '2:1', formats: 'JPEG / PNG / WebP', size: 'under 20 MB; smaller is faster', destination: 'Home hero (with existing Finance hero fallback)', saveAction: 'Click Save Photos' }}
         onChange={(hero) => setDraft((d) => ({ ...d, hero }))}
+      />
+
+      <SlotEditor
+        title="Showroom entrance / How to find us"
+        hint="Use a real photo taken from Chunakhali Bus Stand, facing the entrance and sign."
+        slot={draft.entrance}
+        folder="entrance"
+        maxW={1200}
+        maxH={800}
+        guidance={{ dimensions: '1200 × 800 px recommended', ratio: 'Any original ratio', formats: 'JPEG / PNG / WebP', size: 'under 10 MB; smaller is faster', destination: 'How to find us on Contact and Test Ride', saveAction: 'Click Save Photos', crop: 'The entire photo is shown without cropping' }}
+        onChange={(entrance) => setDraft((d) => ({ ...d, entrance }))}
       />
 
       <div className="space-y-3">
@@ -231,7 +242,7 @@ export function SitePhotosEditor() {
               folder={`gallery/${i + 1}`}
               maxW={800}
               maxH={600}
-              guidance={{ dimensions: '1200 × 800 px', ratio: '3:2 source', formats: 'JPEG / PNG / WebP', size: 'under 10 MB; under 500 KB is practical', destination: '/gallery showroom photos; fallback on About and Contact', saveAction: 'Click Save Photos', crop: 'existing public frame crops to 4:3' }}
+              guidance={{ dimensions: '1200 × 800 px', ratio: '3:2 source', formats: 'JPEG / PNG / WebP', size: 'under 10 MB; under 500 KB is practical', destination: '/gallery showroom photos; fallback on About and Contact', saveAction: 'Click Save Photos', crop: 'The entire photo is shown without cropping' }}
               onChange={(next) =>
                 setDraft((d) => {
                   const gallery = [...d.gallery];
@@ -256,12 +267,12 @@ export function SitePhotosEditor() {
 
       <SlotEditor
         title="About page team photo"
-        hint="Recommended 1200×800 (About hero crops wide)"
+        hint="Recommended 1200×800. The full photo stays visible."
         slot={draft.about}
         folder="about"
         maxW={800}
         maxH={600}
-        guidance={{ dimensions: '1200 × 800 px', ratio: '3:2 source', formats: 'JPEG / PNG / WebP', size: 'under 10 MB; under 500 KB is practical', destination: '/about hero; fallback on Contact when no gallery or hero photo is set', saveAction: 'Click Save Photos', crop: 'About hero uses cover cropping' }}
+        guidance={{ dimensions: '1200 × 800 px', ratio: '3:2 source', formats: 'JPEG / PNG / WebP', size: 'under 10 MB; under 500 KB is practical', destination: '/about hero; fallback on Contact when no gallery or hero photo is set', saveAction: 'Click Save Photos', crop: 'The entire photo is shown without cropping' }}
         onChange={(about) => setDraft((d) => ({ ...d, about }))}
       />
     </section>

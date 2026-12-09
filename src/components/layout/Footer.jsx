@@ -44,7 +44,7 @@ function FooterLinkColumn({ title, links, extra, t }) {
 export function Footer() {
   const year = new Date().getFullYear();
   const { site } = useSite();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const phones = showroomPhones(site.phones);
   const addressLine = formatShowroomAddress(site.address);
 
@@ -133,6 +133,7 @@ export function Footer() {
             t={t}
             links={[
               { label: 'About', to: '/about' },
+              { label: locale === 'bn' ? 'আমাদের শোরুমের ঠিকানা' : 'How to find us', to: '/contact#how-to-find-us' },
               { label: 'Our Community', to: '/community' },
               { label: 'Social', to: '/social' },
             ]}

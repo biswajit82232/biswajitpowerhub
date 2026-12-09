@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useEffect, useMemo, useRef } from 'react';
 import { SeoLandingLayout } from '@/components/seo/SeoLandingLayout';
 import { TestRideForm } from '@/features/leads/TestRideForm';
+import { ShowroomDirections } from '@/components/common/ShowroomDirections';
 import { SITE_FAQS } from '@/data/seoContent';
 import { breadcrumbList, faqPageSchema } from '@/lib/schemaHelpers';
 import { SITE_URL } from '@/config/site';
@@ -64,6 +65,8 @@ export default function TestRide() {
           <TestRideForm scooters={scooters || []} />
         </div>
       </div>
+
+      <ShowroomDirections from="test-ride" className="my-6" />
 
       <h2>How to Book a Free Test Ride</h2>
       <p>

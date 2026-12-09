@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { MapPin, Clock, Send } from 'lucide-react';
 import { SEO } from '@/components/common/SEO';
 import { Reveal } from '@/components/common/Reveal';
-import { SiteImage } from '@/components/common/SiteImage';
+import { ShowroomDirections } from '@/components/common/ShowroomDirections';
 import { Field, Input, Textarea } from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import { SHOWROOM_PIN } from '@/config/businessFacts';
@@ -25,7 +25,6 @@ import { SITE, SITE_URL, siteSameAs } from '@/config/site';
 import { safeMapsEmbedUrl } from '@/lib/mapsEmbed';
 import { getPriorityLocations, getServiceAreaNames } from '@/data/locations';
 import { useSite } from '@/context/SiteSettingsContext';
-import { useSitePhotos } from '@/context/SitePhotosContext';
 import { breadcrumbList, postalAddressSchema, openingHoursSchema } from '@/lib/schemaHelpers';
 import { Breadcrumbs } from '@/components/common/Breadcrumbs';
 import { ShowroomCtaRow } from '@/components/seo/SeoLandingLayout';
@@ -167,13 +166,6 @@ export default function Contact() {
 
   const { site } = useSite();
   const { t } = useLocale();
-  const { photos } = useSitePhotos();
-  const landmarkPhoto = photos?.gallery?.[0]?.url || photos?.hero?.url || photos?.about?.url || null;
-  const landmarkAlt =
-    photos?.gallery?.[0]?.alt ||
-    photos?.hero?.alt ||
-    'Biswajit Power Hub showroom near Chunakhali Bus Stand, Berhampore';
-
   const contactJsonLd = useMemo(
     () => [
       breadcrumbList([
@@ -232,16 +224,7 @@ export default function Contact() {
             </div>
             <div className="mt-4 max-w-lg"><ShowroomCtaRow from="contact" /></div>
           </div>
-          <SiteImage
-            src={landmarkPhoto}
-            alt={landmarkAlt}
-            width={1600}
-            height={900}
-            loading="eager"
-            className="aspect-[2/1] w-full overflow-hidden rounded-2xl bg-surface-alt ring-1 ring-line sm:aspect-video"
-            imgClassName="object-contain object-center"
-            placeholderLabel="Find us at Chunakhali Bus Stand, Nimtala"
-          />
+          <ShowroomDirections from="contact" showExistingPhoto />
         </div>
       </section>
 
