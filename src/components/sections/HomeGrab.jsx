@@ -33,17 +33,13 @@ export function HomeGrab() {
   ];
 
   return (
-    <section className="border-b border-sky-100 bg-[#f4fbfe]" aria-label={t('home.grabLabel')}>
-      <ul className="container-px grid grid-cols-2 gap-2 py-3 sm:gap-3 sm:py-4 lg:grid-cols-4" role="list">
+    <section className="border-b border-line bg-white" aria-label={t('home.grabLabel')}>
+      <ul className="container-px flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 py-4 sm:gap-x-8 sm:py-5" role="list">
         {benefits.map(({ id, Icon, title, note }) => (
-          <li key={id} data-home-benefit={id} className="min-w-0 rounded-xl border border-sky-100 bg-white px-2.5 py-2.5 shadow-[0_2px_8px_rgba(16,87,111,0.05)] sm:flex sm:items-center sm:gap-3 sm:px-4 sm:py-3">
-            <span className="mb-1.5 inline-grid size-7 shrink-0 place-items-center rounded-lg bg-[#e2f4fa] text-[#15506a] sm:mb-0 sm:size-9">
-              <Icon className="size-4 sm:size-5" aria-hidden="true" />
-            </span>
-            <div className="min-w-0">
-              <p className="break-words text-xs font-bold leading-snug text-heading sm:text-sm">{title}</p>
-              <p className="mt-0.5 break-words text-xs leading-snug text-slate-600">{note}</p>
-            </div>
+          <li key={id} data-home-benefit={id} className="inline-flex min-w-0 max-w-full items-center gap-1.5 text-sm font-bold leading-snug text-[#174b60] sm:gap-2 sm:text-[15px]" title={note}>
+            <Icon className="size-4 shrink-0 text-[#20748a]" aria-hidden="true" />
+            <span className="min-w-0 break-words">{title}</span>
+            <span className="sr-only">. {note}</span>
           </li>
         ))}
       </ul>
