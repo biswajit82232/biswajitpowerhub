@@ -292,8 +292,21 @@
 .powerhub-home .showroom-exchange-kicker { font-size: .7rem; font-weight: 800; letter-spacing: .085em; text-transform: uppercase; }
 .powerhub-home .showroom-exchange-heading { font-size: clamp(1.45rem, 5.35vw, 2.55rem); line-height: 1.08; font-weight: 800; text-wrap: balance; }
 .powerhub-home .showroom-exchange-heading:lang(en) { font-family: 'Caveat', Georgia, serif; }
-.powerhub-home .showroom-exchange-underline { display: inline-block; position: relative; padding-bottom: .18rem; }
-.powerhub-home .showroom-exchange-underline .home-sketch-line { position: absolute; bottom: -.18rem; width: 100%; height: .42rem; }
+.powerhub-home .home-sketch-encircled {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  padding: .03em .25em .08em;
+}
+.powerhub-home .home-sketch-circle {
+  position: absolute;
+  inset: -.13em -.11em;
+  width: calc(100% + .22em);
+  height: calc(100% + .26em);
+  z-index: -1;
+  pointer-events: none;
+  color: #269386;
+}
 .powerhub-home .showroom-exchange-note { margin-top: .16rem; font-size: .8rem; line-height: 1.4; color: #334155; text-wrap: pretty; }
 .powerhub-home .showroom-exchange-heading > .home-sketch-arrow {
   display: inline-block;
@@ -305,6 +318,7 @@
 }
 .exchange-title-accent:lang(en) { font-family: 'Caveat', Georgia, serif; font-weight: 700; }
 @media (forced-colors: active) {
+  .powerhub-home .home-sketch-circle { color: Highlight; }
   .powerhub-home .showroom-exchange-link :is(.showroom-exchange-kicker,.showroom-exchange-heading) { color: LinkText; }
   .powerhub-home .showroom-exchange-link:focus-visible { outline-color: Highlight; }
 }

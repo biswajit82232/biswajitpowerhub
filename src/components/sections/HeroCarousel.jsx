@@ -13,7 +13,7 @@ import { usePublicOffers } from '@/hooks/usePublicOffers';
 import { hasOfferDiscount, offerMotionLabel } from '@/lib/offerPresentation';
 import { formatINR } from '@/lib/utils';
 import { EXCHANGE_PATH, exchangeCopy } from '@/data/exchangePage';
-import { HomeSketchArrow, HomeSketchLine } from './HomeSketch';
+import { HomeSketchArrow, HomeSketchCircle, HomeSketchLine } from './HomeSketch';
 import './showroomHero.css';
 
 function typedLetters(text, offset = 0) {
@@ -62,7 +62,7 @@ export function HeroCarousel({ heroImageUrl, fromPrice, pricePending = false, em
             <div className={`clean-hero-price-metrics${startingEmi || emiPending ? ' has-emi' : ''}`}>
               <div className="clean-hero-cash">
                 <span>{locale === 'bn' ? 'শুরুর দাম' : 'Starting from'}</span>
-                <strong>{fromPrice}</strong>
+                <strong><span className="home-sketch-encircled">{fromPrice}<HomeSketchCircle /></span></strong>
               </div>
               {startingEmi ? (
                 <div className="clean-hero-monthly" data-home-emi>
@@ -110,7 +110,7 @@ export function HeroCarousel({ heroImageUrl, fromPrice, pricePending = false, em
         <Link to={EXCHANGE_PATH} className="showroom-exchange-link">
           <span className="showroom-exchange-copy">
             <span className="showroom-exchange-kicker">{exchange.label}</span>
-            <span className="showroom-exchange-heading">{exchange.lead} <span className="showroom-exchange-underline">{exchange.accent}<HomeSketchLine /></span><HomeSketchArrow /></span>
+            <span className="showroom-exchange-heading">{exchange.lead} <span className="home-sketch-encircled">{exchange.accent}<HomeSketchCircle /></span><HomeSketchArrow /></span>
             <span className="showroom-exchange-note">{exchange.heroNote}</span>
           </span>
         </Link>

@@ -8,6 +8,15 @@ export function HomeSketchLine({ className = '' }) {
   );
 }
 
+export function HomeSketchCircle() {
+  return (
+    <svg aria-hidden="true" focusable="false" className="home-sketch-circle" viewBox="0 0 160 52" preserveAspectRatio="none" fill="none">
+      <path d="M118 8C93 1 41 3 16 13 1 19 0 33 17 41c22 11 71 11 106 3 24-6 36-17 33-27-2-7-14-11-28-12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      <path d="M16 43c14 7 43 9 66 7" stroke="currentColor" strokeWidth="1" strokeLinecap="round" opacity=".56" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
+
 export function HomeSketchArrow() {
   return (
     <svg aria-hidden="true" focusable="false" className="home-sketch-arrow" viewBox="0 0 28 25" fill="none">
