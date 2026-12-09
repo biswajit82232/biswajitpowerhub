@@ -1,4 +1,4 @@
-import { ArrowRight, Bike, ClipboardCheck, Fuel, MapPin, MessageCircle, Phone, Zap } from 'lucide-react';
+import { ArrowRight, ClipboardCheck, MapPin, MessageCircle, Phone, Zap } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Breadcrumbs } from '@/components/common/Breadcrumbs';
 import { SEO } from '@/components/common/SEO';
@@ -9,7 +9,7 @@ import { useSitePhotos } from '@/context/SitePhotosContext';
 import { telUrl, whatsappUrl } from '@/config/site';
 import { EXCHANGE_DESCRIPTION, EXCHANGE_PATH, EXCHANGE_TITLE, exchangeCopy } from '@/data/exchangePage';
 import { breadcrumbList } from '@/lib/schemaHelpers';
-import { HomeSketchArrow, HomeSketchLine } from '@/components/sections/HomeSketch';
+import { HomeSketchLine } from '@/components/sections/HomeSketch';
 import '@/components/sections/showroomHero.css';
 
 const button = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-center text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800';
@@ -50,11 +50,13 @@ export default function Exchange() {
               {photo?.url ? (
                 <SiteImage key={photo.url} src={photo.url} alt={photo.alt} width={1200} height={800} optimize={false} preserveRatio className="rounded-[1.75rem] border border-sky-200 bg-white/70 shadow-sm" imgClassName="!h-auto" />
               ) : (
-                <div className="flex min-h-44 flex-wrap items-center justify-center gap-4 rounded-[1.75rem] border border-sky-200 bg-white/65 p-4 text-center sm:min-h-64 sm:p-8" aria-label={copy.photo}>
-                  <div className="flex max-w-28 flex-col items-center gap-2 text-sm font-semibold text-slate-700"><Fuel className="h-10 w-10" aria-hidden="true" />{copy.old}</div>
-                  <span className="text-teal-700 [&>svg]:h-10 [&>svg]:w-10"><HomeSketchArrow /></span>
-                  <div className="flex max-w-28 flex-col items-center gap-2 text-sm font-bold text-teal-900"><Bike className="h-10 w-10" aria-hidden="true" />{copy.next}</div>
-                </div>
+                <figure className="overflow-hidden rounded-[1.75rem] border border-sky-200 bg-white shadow-sm">
+                  <img src="/exchange-petrol-to-electric.svg" alt="" width={720} height={388} className="block h-auto w-full" decoding="async" />
+                  <figcaption className="grid grid-cols-2 gap-3 border-t border-sky-100 px-4 py-3 text-center text-xs font-semibold sm:px-6 sm:text-sm">
+                    <span className="text-slate-700">{copy.old}</span>
+                    <span className="text-teal-900">{copy.next}</span>
+                  </figcaption>
+                </figure>
               )}
             </div>
           </div>

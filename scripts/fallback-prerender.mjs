@@ -1476,6 +1476,7 @@ ${homeLcp}
   <p>${desc}</p>
   ${['/contact', '/test-ride-berhampore'].includes(route.path) ? `<section id="how-to-find-us" style="scroll-margin-top:4.5rem;"><h2>How to find us</h2><p>Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal ${SHOWROOM_PIN}. <a href="${MAPS_URL}">Get directions on Google Maps</a>.</p></section>` : ''}
   ${['/', '/scooters', '/contact', '/finance', '/offers'].includes(route.path) ? `<p><a href="${EXCHANGE_PATH}">Bring your old ride. Go electric. Explore petrol bike and scooty exchange.</a></p>` : ''}
+  ${route.path === EXCHANGE_PATH ? `<img src="/exchange-petrol-to-electric.svg" alt="" width="720" height="388" style="display:block;width:100%;height:auto;border-radius:1.25rem;" decoding="async">` : ''}
   ${sectionsHtml(route)}
   ${fallbackLinkGroup(route)}
   ${showCards ? `<h2 style="font-size:1.35rem;color:#1a1a1a;margin-top:2rem;">Popular Models: Activa, Zoom, Single Light &amp; Double Light</h2>${modelCardsHtml(catalog, route._offers || [])}` : ''}

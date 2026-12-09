@@ -296,9 +296,30 @@ const crawlOrigin = 'https://biswajitpowerhub.in';
 const crawlTargets = new Set(
   [...buildSitemap.matchAll(/<loc>([^<]+)<\/loc>/gi)].map(([, loc]) => new URL(loc).pathname),
 );
+// Keep the universal crawler policy simple: public pages are open to search
+// crawlers (including AI search); internal paths remain excluded.
+const robotPolicy = robots.split(/\r?\n/).map((line) => line.split('#')[0].trim()).filter(Boolean);
+const agents = robotPolicy.filter((line) => /^user-agent:/i.test(line)).map((line) => line.split(':')[1].trim());
+const exclusions = robotPolicy.filter((line) => /^disallow:/i.test(line)).map((line) => line.slice('Disallow:'.length).trim()).filter(Boolean);
+if (agents.length !== 1 || agents[0] !== '*' || !robotPolicy.includes(`Sitemap: ${crawlOrigin}/sitemap.xml`)) {
+  log('FAIL crawler policy must apply the same public access rules to all crawlers and advertise the production sitemap');
+  fail += 1;
+}
+if (!crawlTargets.has(EXCHANGE_PATH)) {
+  log('FAIL exchange page is missing from the sitemap');
+  fail += 1;
+}
 for (const path of crawlTargets) {
   if (!existsSync(htmlPath(path))) continue;
   const html = readFileSync(htmlPath(path), 'utf8');
+  const canonical = [...html.matchAll(/<link\s+rel="canonical"\s+href="([^"]+)"/gi)];
+  const robotsMeta = [...html.matchAll(/<meta\s+name="(?:robots|googlebot|bingbot)"\s+content="([^"]+)"/gi)];
+  if (exclusions.some((prefix) => path.startsWith(prefix))
+    || canonical.length !== 1 || canonical[0][1] !== crawlOrigin + path
+    || robotsMeta.some(([, directives]) => /\b(?:none|noindex|nofollow|nosnippet)\b/i.test(directives))) {
+    log(`FAIL sitemap route blocked or not self-canonical: ${path}`);
+    fail += 1;
+  }
   const description = html.match(/<meta\s+name="description"\s+content="([^"]*)"/i)?.[1]?.trim();
   if (!description || /^(?:undefined|null|&nbsp;|—|-)$/i.test(description)) {
     log(`FAIL missing meaningful sitemap page description: ${path}`);
