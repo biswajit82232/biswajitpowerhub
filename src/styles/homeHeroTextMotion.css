@@ -2,7 +2,7 @@
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .showroom-hero-title .home-hero-typed-char {
     animation: bph-hero-type-character 1ms step-end 1 backwards;
-    animation-delay: calc(var(--bph-type-index) * 37ms);
+    animation-delay: calc(var(--bph-type-index) * 46ms);
   }
 
   @keyframes bph-hero-type-character {

@@ -607,6 +607,17 @@
 /* Public-only accents. Dashboard tokens and stock/sale feedback stay unchanged. */
 .public-site { background: #f5fbfe; }
 .header-wide-mark { display: block; flex: none; width: clamp(3.8rem, 14vw, 5.1rem); height: auto; border-radius: .32rem; }
+
+@media (max-width: 639px) {
+  .public-site .showroom-header-bar { padding-left: max(clamp(.5rem, 2.5vw, 1rem), env(safe-area-inset-left)); padding-right: max(clamp(.5rem, 2.5vw, 1rem), env(safe-area-inset-right)); }
+  .showroom-header-brand { gap: clamp(.25rem, 1.2vw, .375rem); }
+  .showroom-header-brand .header-wide-mark { width: clamp(2.375rem, 12vw, 4.5rem); }
+  .showroom-header-brand [data-brand-wordmark] {
+    white-space: nowrap;
+    font-size: clamp(.625rem, 3vw, .92rem);
+    letter-spacing: .018em;
+  }
+}
 .showroom-menu-trigger { background: #f3faff; }
 .showroom-menu-trigger[aria-expanded="true"] { background: #dff4fd; color: #143f56; }
 .showroom-menu-panel { background: linear-gradient(150deg, #fbfdff 40%, #e9f8fc); box-shadow: 0 12px 36px #21405220; }

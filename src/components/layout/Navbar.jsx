@@ -91,10 +91,10 @@ export function Navbar() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-black/5 bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur-md">
-      <div className="container-px flex h-[3.75rem] items-center justify-between gap-1 sm:h-16 sm:gap-3">
+      <div className="container-px showroom-header-bar flex h-[3.75rem] items-center justify-between gap-1 sm:h-16 sm:gap-3">
         <Link
           to="/"
-          className="inline-flex min-w-0 items-center gap-1.5 text-ink sm:gap-2.5"
+          className="showroom-header-brand inline-flex min-w-0 items-center gap-1.5 text-ink sm:gap-2.5"
           aria-label={SITE.name}
         >
           {/* Crop only the blank margins of the owner’s original square artwork. */}
@@ -135,7 +135,7 @@ export function Navbar() {
               href={telUrl(undefined, site)}
               aria-label={t('cta.callShowroom')}
               data-mobile-header-contact="call"
-              className="grid h-11 w-10 shrink-0 place-items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700"
+              className="grid size-11 shrink-0 place-items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700"
               onClick={() => trackEvent(EVENT.CALL_CLICK, { from: 'mobile-header' })}
             >
               <span className="grid size-8 place-items-center rounded-full bg-sky-100 text-sky-900">
@@ -148,7 +148,7 @@ export function Navbar() {
               data-mobile-header-contact="whatsapp"
               target="_blank"
               rel="noopener noreferrer"
-              className="grid h-11 w-10 shrink-0 place-items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700"
+              className="grid size-11 shrink-0 place-items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700"
               onClick={() => trackEvent(EVENT.WHATSAPP_CLICK, { from: 'mobile-header' })}
             >
               <span className="grid size-8 place-items-center rounded-full bg-emerald-100 text-emerald-900">
@@ -173,7 +173,7 @@ export function Navbar() {
           <button
             type="button"
             ref={menuButton}
-            className="showroom-menu-trigger tap-target flex h-10 w-10 items-center justify-center rounded-xl text-ink ring-1 ring-sky-200 lg:hidden"
+            className="showroom-menu-trigger tap-target flex size-11 items-center justify-center rounded-xl text-ink ring-1 ring-sky-200 lg:hidden"
             onClick={() => setOpen((value) => !value)}
             aria-label={open ? (bn ? 'মেনু বন্ধ করুন' : 'Close menu') : (bn ? 'মেনু খুলুন' : 'Open menu')}
             aria-expanded={open}
