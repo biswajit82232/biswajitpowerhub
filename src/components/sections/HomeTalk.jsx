@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { CheckCircle2 } from 'lucide-react';
 import { Field, Input } from '@/components/ui/Input';
 import { HoneypotField } from '@/features/leads/HoneypotField';
+import { useSubmissionAttempt } from '@/features/leads/useSubmissionAttempt';
 import { submitContact } from '@/features/leads/leadService';
 import { clearFieldError, focusFirstError, isHoneypotFilled, isValidName, isValidPhone, normalizeIndianMobile } from '@/features/leads/validation';
 import { useToast } from '@/components/ui/Toast';
@@ -32,6 +33,7 @@ export function HomeTalk({ scooters = [] }) {
     website: '',
   });
   const [errors, setErrors] = useState({});
+  const attempt = useSubmissionAttempt();
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
 
@@ -42,6 +44,7 @@ export function HomeTalk({ scooters = [] }) {
 
   async function onSubmit(event) {
     event.preventDefault();
+    if (attempt.pending) return;
     if (isHoneypotFilled(form.website)) {
       setDone(true);
       return;
@@ -67,7 +70,7 @@ export function HomeTalk({ scooters = [] }) {
     ].filter(Boolean).join('\n');
     setLoading(true);
     try {
-      await submitContact({
+      await attempt.run(submitContact, {
         name: form.name.trim(),
         phone: normalizeIndianMobile(form.phone),
         message,

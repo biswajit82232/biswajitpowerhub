@@ -11,6 +11,7 @@ import { callbackAnalyticsMetadata } from '@/features/leads/callbackPrompt';
 import { orderCallbacksForAdmin, runCallbackSubmission } from '@/features/leads/callbackFlow';
 import { withTimeout, FETCH_TIMEOUT_MS, MUTATION_TIMEOUT_MS } from '@/lib/utils';
 import { buildBatteryServiceRow, isSameBookingRetry } from '@/features/leads/batteryServiceBooking';
+import { isDuplicateSubmission } from './submissionAttempt.js';
 import { attributionPayload } from '@/lib/attribution';
 
 function isMissingAttributionColumn(error) {
@@ -104,26 +105,29 @@ async function upsertLead({ name, phone, source, scooter }) {
   return { readinessPercent, score: leadScore, classification };
 }
 
-export async function submitCallback({ name, phone, interest }) {
+export async function submitCallback({ name, phone, interest }, id) {
   const cleanName = String(name || '').trim();
   const cleanPhone = normalizeIndianMobile(phone);
   return runCallbackSubmission({
     persist: async () => {
       if (isSupabaseConfigured && supabase) {
         const { error } = await insertPublicRow('callbacks', {
+          ...(id ? { id } : {}),
           name: cleanName,
           phone: cleanPhone,
           visitor_id: getVisitorId(),
           attribution: attributionPayload(),
         });
-        if (error) throw error;
+        if (error && !isDuplicateSubmission(error, 'callbacks', id)) throw error;
         return true;
       }
       requirePersistence('Callback');
       await new Promise((r) => setTimeout(r, 600));
       return true;
     },
-    track: () => trackEvent(EVENT.CALLBACK_REQUEST, callbackAnalyticsMetadata({ interest })),
+    track: () => {
+      void trackEvent(EVENT.CALLBACK_REQUEST, callbackAnalyticsMetadata({ interest })).catch(() => {});
+    },
     updateLead: () => upsertLead({
       name: cleanName,
       phone: cleanPhone,
@@ -133,11 +137,12 @@ export async function submitCallback({ name, phone, interest }) {
   });
 }
 
-export async function submitTestRide({ name, phone, date, time, scooter, scooterId }) {
+export async function submitTestRide({ name, phone, date, time, scooter, scooterId }, id) {
   const cleanName = String(name || '').trim();
   const cleanPhone = normalizeIndianMobile(phone);
   if (isSupabaseConfigured && supabase) {
     const { error } = await insertPublicRow('test_rides', {
+      ...(id ? { id } : {}),
       name: cleanName,
       phone: cleanPhone,
       preferred_date: date,
@@ -147,7 +152,7 @@ export async function submitTestRide({ name, phone, date, time, scooter, scooter
       visitor_id: getVisitorId(),
       attribution: attributionPayload(),
     });
-    if (error) throw error;
+    if (error && !isDuplicateSubmission(error, 'test_rides', id)) throw error;
   } else {
     requirePersistence('Test ride');
     await new Promise((r) => setTimeout(r, 600));
@@ -166,11 +171,12 @@ export async function submitServiceBooking({
   time,
   scooter,
   scooterId,
-}) {
+}, id) {
   const cleanName = String(name || '').trim();
   const cleanPhone = normalizeIndianMobile(phone);
   if (isSupabaseConfigured && supabase) {
     const { error } = await insertPublicRow('service_bookings', {
+      ...(id ? { id } : {}),
       name: cleanName,
       phone: cleanPhone,
       service_kind: serviceKind,
@@ -182,7 +188,7 @@ export async function submitServiceBooking({
       visitor_id: getVisitorId(),
       attribution: attributionPayload(),
     });
-    if (error) throw error;
+    if (error && !isDuplicateSubmission(error, 'service_bookings', id)) throw error;
   } else {
     requirePersistence('Service booking');
     await new Promise((r) => setTimeout(r, 600));
@@ -203,11 +209,12 @@ export async function submitBatteryServiceBooking(input, id) {
   return { ok: true };
 }
 
-export async function submitContact({ name, phone, email, message, from = 'contact_form', scooter }) {
+export async function submitContact({ name, phone, email, message, from = 'contact_form', scooter }, id) {
   const cleanName = String(name || '').trim();
   const cleanPhone = normalizeIndianMobile(phone);
   if (isSupabaseConfigured && supabase) {
     const { error } = await insertPublicRow('contact_messages', {
+      ...(id ? { id } : {}),
       name: cleanName,
       phone: cleanPhone,
       email: email || null,
@@ -215,7 +222,7 @@ export async function submitContact({ name, phone, email, message, from = 'conta
       visitor_id: getVisitorId(),
       attribution: attributionPayload(),
     });
-    if (error) throw error;
+    if (error && !isDuplicateSubmission(error, 'contact_messages', id)) throw error;
   } else {
     requirePersistence('Message');
     await new Promise((r) => setTimeout(r, 600));

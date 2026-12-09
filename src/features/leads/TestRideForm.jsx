@@ -5,6 +5,7 @@ import { CalendarCheck, CheckCircle2 } from 'lucide-react';
 import { Field, Input, Select } from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
+import { useSubmissionAttempt } from './useSubmissionAttempt';
 import { submitTestRide } from './leadService';
 import { isValidPhone, isValidName, isHoneypotFilled, normalizeIndianMobile, clearFieldError, focusFirstError } from './validation';
 import { HoneypotField } from './HoneypotField';
@@ -30,6 +31,7 @@ export function TestRideForm({ scooter, scooters = [], onSuccess }) {
   const [modelId, setModelId] = useState(scooter?.id || '');
   const [form, setForm] = useState(() => ({ name: '', phone: '', ...initialShowroomSlot(), website: '' }));
   const [errors, setErrors] = useState({});
+  const attempt = useSubmissionAttempt();
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
   const availableTimes = showroomBookingTimes(form.date);
@@ -51,6 +53,7 @@ export function TestRideForm({ scooter, scooters = [], onSuccess }) {
 
   const onSubmit = async (ev) => {
     ev.preventDefault();
+    if (attempt.pending) return;
     if (isHoneypotFilled(form.website)) {
       setDone(true);
       return;
@@ -69,7 +72,7 @@ export function TestRideForm({ scooter, scooters = [], onSuccess }) {
     }
     setLoading(true);
     try {
-      await submitTestRide({
+      await attempt.run(submitTestRide, {
         name: form.name.trim(),
         phone: normalizeIndianMobile(form.phone),
         date: form.date,

@@ -10,6 +10,7 @@ import Button from '@/components/ui/Button';
 import { SHOWROOM_PIN } from '@/config/businessFacts';
 import { CallbackForm } from '@/features/leads/CallbackForm';
 import { useToast } from '@/components/ui/Toast';
+import { useSubmissionAttempt } from '@/features/leads/useSubmissionAttempt';
 import { submitContact } from '@/features/leads/leadService';
 import {
   isValidName,
@@ -35,10 +36,12 @@ function ContactMessageForm() {
   const { t } = useLocale();
   const [form, setForm] = useState({ name: '', phone: '', email: '', message: '', website: '' });
   const [errors, setErrors] = useState({});
+  const attempt = useSubmissionAttempt();
   const [loading, setLoading] = useState(false);
 
   const onSubmit = async (ev) => {
     ev.preventDefault();
+    if (attempt.pending) return;
     if (isHoneypotFilled(form.website)) {
       toast(t('toast.contactOk'), 'success');
       setForm({ name: '', phone: '', email: '', message: '', website: '' });
@@ -56,7 +59,7 @@ function ContactMessageForm() {
     }
     setLoading(true);
     try {
-      await submitContact({
+      await attempt.run(submitContact, {
         name: form.name.trim(),
         phone: normalizeIndianMobile(form.phone),
         email: form.email.trim(),
