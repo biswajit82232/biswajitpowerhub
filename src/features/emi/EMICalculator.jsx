@@ -8,14 +8,9 @@ import { calculateEMI } from '@/lib/finance';
 import { formatINR } from '@/lib/utils';
 import { FINANCE_DEFAULTS } from '@/config/finance';
 import { trackEvent, EVENT } from '@/lib/tracking';
-import {
-  getScooterVariants,
-  withVariant,
-  getStartingPrice,
-} from '@/lib/scooterVariants';
 import { useLocale } from '@/context/LocaleContext';
 import { useSaleOffers } from '@/context/SaleOffersContext';
-import { getVerifiedStartingPrice, hasVerifiedPackPrices } from '@/lib/verifiedPricing';
+import { financeCatalogueOptions, resolveFinanceCatalogueOption } from '@/lib/financeCatalogue';
 
 function Amount({ value, className }) {
   const display = useCountUp(value, { active: true, duration: 600 });
@@ -30,14 +25,13 @@ function Amount({ value, className }) {
 export function EMICalculator({ price: priceProp, settings, scooterId: scooterIdProp, scooters }) {
   const { t } = useLocale();
   const { quote, batteryRevision } = useSaleOffers();
-  const verifiedCatalog = useMemo(() => ({
-    revision: batteryRevision,
-    scooters: Array.isArray(scooters)
-      ? scooters.filter((s) => getVerifiedStartingPrice(s) != null)
-      : [],
-  }), [scooters, batteryRevision]);
-  const verifiedScooters = verifiedCatalog.scooters;
-  const showPicker = verifiedScooters.length > 0;
+  const catalogueOptions = useMemo(
+    () => financeCatalogueOptions(scooters, quote),
+    // Refresh after central battery settings hydrate.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [scooters, quote, batteryRevision],
+  );
+  const showPicker = catalogueOptions.length > 0;
   const tenureOptions = settings?.tenureOptions || [6, 12, 18, 24, 36];
   const [downPct, setDownPct] = useState(settings?.downPaymentPct ?? 20);
   const [rate, setRate] = useState(settings?.interestRate ?? 12);
@@ -53,36 +47,14 @@ export function EMICalculator({ price: priceProp, settings, scooterId: scooterId
     setTenure(settings.defaultTenure ?? 12);
   }, [settings]);
 
-  useEffect(() => {
-    if (!showPicker) return;
-    setScooterId((current) =>
-      current && verifiedScooters.some((s) => s.id === current) ? current : verifiedScooters[0].id
-    );
-  }, [showPicker, verifiedScooters]);
-
-  const scooter = showPicker ? verifiedScooters.find((s) => s.id === scooterId) ?? null : null;
-
-  const resolvedVariantState = useMemo(() => ({
-    revision: batteryRevision,
-    variants: hasVerifiedPackPrices(scooter) ? getScooterVariants(scooter) : [],
-  }), [scooter, batteryRevision]);
-  const variants = resolvedVariantState.variants;
-
-  useEffect(() => {
-    if (!scooter) return;
-    const list = resolvedVariantState.variants;
-    setVariantId((current) =>
-      current && list.some((v) => v.id === current) ? current : list[0]?.id || ''
-    );
-  }, [scooterId, scooter, resolvedVariantState]);
-
-  const selected = scooter && variantId ? withVariant(scooter, variantId) : scooter;
-
-  const listPrice = showPicker
-    ? (selected?.price ?? getStartingPrice(scooter) ?? 0)
-    : (priceProp ?? 0);
-  const trackScooterId = showPicker ? scooterId : scooterIdProp;
-  const priced = quote(listPrice, trackScooterId);
+  const selection = resolveFinanceCatalogueOption(catalogueOptions, scooterId, variantId);
+  const scooter = selection?.scooter;
+  const variants = selection?.packs || [];
+  const selectedVariant = selection?.pack;
+  const trackScooterId = scooter?.id ?? scooterIdProp;
+  const priced = selection
+    ? (selectedVariant ? quote(selectedVariant.price, scooter.id) : selection.starting.priced)
+    : quote(priceProp ?? 0, scooterIdProp);
   const price = priced.sale;
 
   const downPayment = Math.round((price * downPct) / 100);
@@ -98,7 +70,7 @@ export function EMICalculator({ price: priceProp, settings, scooterId: scooterId
     [price, downPayment, rate, tenure, settings?.fileCharges]
   );
 
-  if (Array.isArray(scooters) && !verifiedScooters.length && priceProp == null) {
+  if (Array.isArray(scooters) && !catalogueOptions.length && priceProp == null) {
     return (
       <div className="rounded-2xl bg-surface p-5 text-sm leading-relaxed text-muted ring-1 ring-line">
         {t('pdp.priceUnavailable')}
@@ -126,14 +98,15 @@ export function EMICalculator({ price: priceProp, settings, scooterId: scooterId
                 {t('fin.model')}
               </label>
               <Select
-                value={scooterId}
+                value={scooter?.id || ''}
                 className="h-11"
                 onChange={(e) => {
                   setScooterId(e.target.value);
+                  setVariantId('');
                   track();
                 }}
               >
-                {verifiedScooters.map((s) => (
+                {catalogueOptions.map(({ scooter: s }) => (
                   <option key={s.id} value={s.id}>
                     {s.name}
                   </option>
@@ -146,7 +119,7 @@ export function EMICalculator({ price: priceProp, settings, scooterId: scooterId
                   {t('fin.variant')}
                 </label>
                 <Select
-                  value={variantId}
+                  value={selectedVariant?.id || ''}
                   className="h-11"
                   onChange={(e) => {
                     setVariantId(e.target.value);
@@ -174,10 +147,10 @@ export function EMICalculator({ price: priceProp, settings, scooterId: scooterId
               ) : null}
             </span>
           </div>
-          {showPicker && selected && (
+          {showPicker && scooter && (
             <p className="text-xs text-muted">
-              {selected.name}
-              {selected.selectedVariant ? ` · ${selected.selectedVariant.name}` : ''}
+              {scooter.name}
+              {selectedVariant ? ` · ${selectedVariant.name}` : ''}
             </p>
           )}
         </div>
