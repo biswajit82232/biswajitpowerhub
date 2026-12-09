@@ -35,6 +35,7 @@ test('homepage preserves the exchange link below the main photo and shopping act
 test('scooter photos keep the original catalogue and detail frames without cropping', () => {
   const source = src('components/common/ScooterImage.jsx');
   assert.match(source, /h-full w-full object-contain object-center/);
+  assert.match(source, /optimizedImageUrl\(src, displayW, 75, \{ resize: 'contain' \}\)/);
   assert.match(src('features/scooters/DealerProductCard.jsx'), /aspect-\[4\/3\]/);
   assert.match(src('features/scooters/ScooterGallery.jsx'), /aspect-\[3\/2\].*sm:aspect-\[4\/3\]/);
   assert.match(src('components/sections/HomeModelPrices.jsx'), /aspect-\[4\/3\]/);
