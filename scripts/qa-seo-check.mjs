@@ -286,6 +286,37 @@ for (const route of ['/', '/scooters', '/no-licence-electric-scooters-west-benga
   }
 }
 
+// Follow only real anchors in generated fallback HTML. Sitemap and JSON-LD
+// discover URLs too, but neither is a usable navigation path without JS.
+const buildSitemap = readFileSync(join(DIST, 'sitemap.xml'), 'utf8');
+const crawlOrigin = 'https://biswajitpowerhub.in';
+const crawlTargets = new Set(
+  [...buildSitemap.matchAll(/<loc>([^<]+)<\/loc>/gi)].map(([, loc]) => new URL(loc).pathname),
+);
+const reached = new Set();
+const remaining = ['/'];
+while (remaining.length) {
+  const route = remaining.pop();
+  if (reached.has(route) || !existsSync(htmlPath(route))) continue;
+  const html = readFileSync(htmlPath(route), 'utf8');
+  const fallbackStart = html.indexOf('<div id="seo-static">');
+  if (fallbackStart === -1) continue;
+  reached.add(route);
+  const fallback = html.slice(fallbackStart, html.indexOf('</footer>', fallbackStart) + '</footer>'.length);
+  for (const [, href] of fallback.matchAll(/<a\b[^>]*\bhref="([^"]+)"/gi)) {
+    const target = new URL(href, crawlOrigin + route);
+    if (target.origin !== crawlOrigin) continue;
+    if (crawlTargets.has(target.pathname) && !reached.has(target.pathname)) remaining.push(target.pathname);
+  }
+}
+const unreachable = [...crawlTargets].filter((p) => !reached.has(p));
+if (unreachable.length) {
+  log(`FAIL HTML links from Home cannot reach: ${unreachable.join(', ')}`);
+  fail += 1;
+} else {
+  log(`OK all ${crawlTargets.size} sitemap pages reachable via fallback HTML links from Home`);
+}
+
 if (fail) {
   console.error(`\nQA failed: ${fail} issue(s)`);
   process.exit(1);

@@ -1409,6 +1409,42 @@ function modelCardsHtml(catalog = SCOOTERS, offers = []) {
     .join('')}</div>`;
 }
 
+const FALLBACK_LINK_GROUPS = {
+  '/': {
+    title: 'Explore the showroom',
+    links: [
+      { path: '/guides', label: 'Electric scooter guides' },
+      { path: '/areas-we-serve', label: 'Areas we serve' },
+      { path: '/warranty-service-help', label: 'Warranty and service help' },
+      { path: '/battery-scooty-berhampore', label: 'Battery scooty in Berhampore' },
+      { path: '/electric-scooter-near-me-berhampore', label: 'Find a showroom near Berhampore' },
+    ],
+  },
+  '/guides': {
+    title: 'Read our guides',
+    links: BLOG_POSTS.map(({ path, title }) => ({ path, label: title })),
+  },
+  '/areas-we-serve': {
+    title: 'Explore areas we serve',
+    links: SERVICE_LOCATIONS.map(({ path, name }) => ({ path, label: name })),
+  },
+  '/service': {
+    title: 'After-sales support',
+    links: [{ path: '/warranty-service-help', label: 'Warranty and service help' }],
+  },
+};
+
+function fallbackLinkGroup(route) {
+  const group = route.path === '/accessories'
+    ? { title: 'Browse parts and accessories', links: route._accessoryLinks || [] }
+    : (Object.hasOwn(FALLBACK_LINK_GROUPS, route.path) ? FALLBACK_LINK_GROUPS[route.path] : null);
+  if (!group?.links.length) return '';
+  const links = group.links.map(({ path, label }) =>
+    `<li><a href="${escapeHtml(path)}">${escapeHtml(label)}</a></li>`,
+  ).join('');
+  return `<nav aria-labelledby="seo-related-pages" style="margin-top:2rem;"><h2 id="seo-related-pages">${escapeHtml(group.title)}</h2><ul>${links}</ul></nav>`;
+}
+
 function crawlableBody(route, heroUrl = null) {
   const h1 = escapeHtml(route.h1 || route.title);
   const desc = escapeHtml(route.description);
@@ -1428,6 +1464,7 @@ ${homeLcp}
   <p>${desc}</p>
   ${['/contact', '/test-ride-berhampore'].includes(route.path) ? `<section id="how-to-find-us" style="scroll-margin-top:4.5rem;"><h2>How to find us</h2><p>Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal ${SHOWROOM_PIN}. <a href="${MAPS_URL}">Get directions on Google Maps</a>.</p></section>` : ''}
   ${sectionsHtml(route)}
+  ${fallbackLinkGroup(route)}
   ${showCards ? `<h2 style="font-size:1.35rem;color:#1a1a1a;margin-top:2rem;">Popular Models: Activa, Zoom, Single Light &amp; Double Light</h2>${modelCardsHtml(catalog, route._offers || [])}` : ''}
   <p style="margin-top:2rem;"><a href="${BASE}/scooters">Electric scooters in Berhampore</a> · <a href="${BASE}/best-electric-scooters-berhampore">Best electric scooters Berhampore</a> · <a href="${BASE}/contact">Visit showroom</a> · <a href="${BASE}/test-ride-berhampore">Free test ride</a></p>
 </main>
@@ -1590,6 +1627,10 @@ const allRoutes = [
   ...buildRoutes(liveCatalog, activeSales).map((r) => ({
     ...r,
     _catalog: liveCatalog,
+    ...(r.path === '/accessories' ? {
+      _accessoryLinks: catalogNoindex.filter((entry) => entry.path.startsWith('/accessories/'))
+        .map(({ path, h1 }) => ({ path, label: h1 })),
+    } : {}),
     ...(r.schema === 'product' ? { _enrichment: publicEnrichment } : {}),
     _offers: activeSales,
     _reviews: liveReviews,
