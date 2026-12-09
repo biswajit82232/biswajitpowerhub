@@ -66,8 +66,7 @@ function GalleryPanel({ scooter }) {
           width={900}
           height={720}
 
-          naturalFrame
-          className={`w-full${current ? '' : ' aspect-[3/2] sm:aspect-[4/3]'}`}
+          className="aspect-[3/2] w-full sm:aspect-[4/3]"
         />
         {!current && (
           <p className="border-t border-sky-100 bg-white/85 px-4 py-2.5 text-center text-xs leading-relaxed text-muted">
@@ -112,8 +111,7 @@ function GalleryPanel({ scooter }) {
                     width={192}
                     height={144}
 
-                    thumbnail
-                    className="h-full w-full [--photo-thumb:2.75rem] sm:[--photo-thumb:3.75rem]"
+                    className="h-full w-full"
                   />
                   {i === active && (
                     <span className="pointer-events-none absolute right-0.5 top-0.5 grid h-4 w-4 place-items-center rounded-full border border-teal-800 bg-white text-teal-900">

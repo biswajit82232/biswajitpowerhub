@@ -5,7 +5,7 @@ import test from 'node:test';
 const src = (path) => readFileSync(new URL('../src/' + path, import.meta.url), 'utf8');
 
 test('full-size storefront photo components use natural dimensions', () => {
-  for (const component of ['SiteImage', 'ScooterImage', 'AccessoryImage']) {
+  for (const component of ['SiteImage', 'AccessoryImage']) {
     const source = src(`components/common/${component}.jsx`);
     assert.match(source, /naturalFrame\s*\?/);
     assert.match(source, /h-auto/);
@@ -14,12 +14,7 @@ test('full-size storefront photo components use natural dimensions', () => {
   for (const page of ['About', 'Gallery', 'CustomerHandovers', 'Exchange', 'AccessoryDetails']) {
     assert.match(src(`pages/public/${page}.jsx`), /naturalFrame/, page);
   }
-  for (const component of ['HomeModelPrices', 'WhatsAppCatalog']) {
-    assert.match(src(`components/sections/${component}.jsx`), /naturalFrame/, component);
-  }
-  for (const component of ['DealerProductCard', 'ScooterGallery']) {
-    assert.match(src(`features/scooters/${component}.jsx`), /naturalFrame/, component);
-  }
+
 });
 
 test('offer graphics are resized by width and not cropped by the CDN', () => {
@@ -37,8 +32,11 @@ test('homepage preserves the exchange link below the main photo and shopping act
   assert.match(hero, /to="\/contact"/);
 });
 
-test('missing comparison and gallery thumbnails keep a compact placeholder', () => {
+test('scooter photos keep the original catalogue and detail frames without cropping', () => {
   const source = src('components/common/ScooterImage.jsx');
-  assert.match(source, /\) : thumbnail \? \([\s\S]+?h-\[var\(--photo-thumb,3rem\)\]/);
-  assert.match(src('pages/public/Compare.jsx'), /thumbnail\s+className="[^"]*--photo-thumb:/);
+  assert.match(source, /h-full w-full object-contain object-center/);
+  assert.match(src('features/scooters/DealerProductCard.jsx'), /aspect-\[4\/3\]/);
+  assert.match(src('features/scooters/ScooterGallery.jsx'), /aspect-\[3\/2\].*sm:aspect-\[4\/3\]/);
+  assert.match(src('components/sections/HomeModelPrices.jsx'), /aspect-\[4\/3\]/);
+  assert.match(src('pages/public/Compare.jsx'), /h-11 w-14/);
 });
