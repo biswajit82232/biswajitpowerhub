@@ -15,6 +15,7 @@
  * HTTP Header: Authorization: Bearer <ADMIN_NOTIFY_SECRET>
  */
 import webpush from 'web-push';
+import { describeServiceBooking } from '../src/features/leads/batteryServiceBooking.js';
 import { safeEqual } from '../src/lib/safeEqual.js';
 
 function maskPhone(phone) {
@@ -43,7 +44,9 @@ const EVENT_COPY = {
     title: 'New service booking',
     path: '/admin/service-bookings',
     tag: 'bph-service',
-    body: (r) => [r.name, maskPhone(r.phone), r.scooter_name || r.model].filter(Boolean).join(' · ') || 'A service booking arrived.',
+    body: (r) => describeServiceBooking(r).kind === 'battery'
+      ? 'A battery warranty check was requested.'
+      : [r.name, maskPhone(r.phone), r.scooter_name || r.model].filter(Boolean).join(' · ') || 'A service booking arrived.',
   },
   contact_messages: {
     title: 'New contact message',

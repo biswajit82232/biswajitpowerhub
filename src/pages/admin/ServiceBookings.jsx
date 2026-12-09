@@ -12,6 +12,7 @@ import { Select } from '@/components/ui/Input';
 import { useToast } from '@/components/ui/Toast';
 import { useAsync } from '@/hooks/useAsync';
 import { ADMIN_LIST_LIMIT, getServiceBookings, updateServiceBooking } from '@/features/leads/leadService';
+import { BATTERY_SERVICE_ADMIN_LABEL, describeServiceBooking } from '@/features/leads/batteryServiceBooking';
 import { getServiceKind, serviceKindLabel } from '@/data/serviceKinds';
 import { invalidateAdminBadges } from '@/lib/adminBadges';
 import { isSupabaseConfigured } from '@/lib/supabase';
@@ -30,6 +31,7 @@ const KIND_CHIPS = [
   { id: 'all', label: 'All types' },
   { id: 'free', label: 'Free' },
   { id: 'paid', label: 'Paid' },
+  { id: 'battery', label: BATTERY_SERVICE_ADMIN_LABEL },
   { id: 'free_1', label: '1st free' },
   { id: 'free_2', label: '2nd free' },
   { id: 'free_3', label: '3rd free' },
@@ -46,13 +48,14 @@ export default function ServiceBookings() {
     let rows = data || [];
     if (!showAll) rows = rows.filter((b) => (b.status || 'requested') === 'requested');
     if (kindFilter === 'free') rows = rows.filter((b) => String(b.service_kind).startsWith('free_'));
-    else if (kindFilter === 'paid') rows = rows.filter((b) => b.service_kind === 'paid');
-    else if (kindFilter !== 'all') rows = rows.filter((b) => b.service_kind === kindFilter);
+    else if (kindFilter !== 'all') rows = rows.filter((b) => describeServiceBooking(b).kind === kindFilter);
     const q = search.trim().toLowerCase();
     if (q) {
-      rows = rows.filter((b) =>
-        `${b.name || ''} ${b.phone || ''} ${b.scooter || ''} ${b.details || ''}`.toLowerCase().includes(q),
-      );
+      rows = rows.filter((b) => {
+        const request = describeServiceBooking(b);
+        return [b.name, b.phone, b.scooter, request.details, request.invoice, request.serial]
+          .filter(Boolean).join(' ').toLowerCase().includes(q);
+      });
     }
     return rows;
   }, [data, kindFilter, showAll, search]);
@@ -73,7 +76,7 @@ export default function ServiceBookings() {
       <AdminSEO title="Service Bookings" />
       <AdminHeader
         title="Service Bookings"
-        subtitle="Open requests first — free and paid workshop bookings."
+        subtitle="Open requests first: general service and battery warranty checks."
       />
 
       <AdminFilterBar
@@ -133,7 +136,10 @@ export default function ServiceBookings() {
       ) : (
         <div className="space-y-2 sm:space-y-3">
           {list.map((b) => {
-            const kind = getServiceKind(b.service_kind);
+            const request = describeServiceBooking(b);
+            const battery = request.kind === 'battery';
+            const kind = getServiceKind(request.kind);
+            const kindLabel = battery ? BATTERY_SERVICE_ADMIN_LABEL : serviceKindLabel(request.kind);
             return (
               <div
                 key={b.id}
@@ -147,7 +153,7 @@ export default function ServiceBookings() {
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="font-bold text-heading">{b.name}</p>
                       <Badge tone={kind?.tone || 'neutral'}>
-                        {serviceKindLabel(b.service_kind)}
+                        {kindLabel}
                       </Badge>
                     </div>
                     <p className="text-sm text-muted">
@@ -160,13 +166,28 @@ export default function ServiceBookings() {
                         </Badge>
                       )}
                       <Badge tone="neutral">
-                        {b.preferred_date} · {b.preferred_time}
+                        {[b.preferred_date, b.preferred_time].filter(Boolean).join(' · ')}
                       </Badge>
                     </div>
-                    {b.details && (
+                    {battery && (
+                      <p className="mt-2 text-sm font-semibold text-heading">
+                        {request.loaner ? 'Temporary battery requested. Confirm compatibility and availability.' : 'No temporary battery requested.'}
+                      </p>
+                    )}
+                    {battery && (request.address || request.invoice || request.serial) && (
+                      <dl className="mt-2 grid gap-1.5 text-sm text-body sm:grid-cols-3">
+                        {[['Address', request.address], ['Invoice number', request.invoice], ['Battery serial', request.serial]].filter(([, value]) => value).map(([name, value]) => (
+                          <div key={name} className="min-w-0">
+                            <dt className="font-semibold text-heading">{name}</dt>
+                            <dd className="break-words">{value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+                    {request.details && (
                       <p className="mt-2 text-sm text-body">
                         <span className="font-semibold text-heading">Details: </span>
-                        {b.details}
+                        {request.details}
                       </p>
                     )}
                   </div>
@@ -179,15 +200,17 @@ export default function ServiceBookings() {
                   >
                     <Phone className="h-4.5 w-4.5" />
                   </a>
-                  <WhatsAppQuoteMenu
-                    phone={b.phone}
-                    name={b.name}
-                    kind="service"
-                    scooterName={b.scooter}
-                    date={b.preferred_date}
-                    time={b.preferred_time}
-                    serviceKind={serviceKindLabel(b.service_kind)}
-                  />
+                  {!battery && (
+                    <WhatsAppQuoteMenu
+                      phone={b.phone}
+                      name={b.name}
+                      kind="service"
+                      scooterName={b.scooter}
+                      date={b.preferred_date}
+                      time={b.preferred_time}
+                      serviceKind={kindLabel}
+                    />
+                  )}
                   <Select
                     value={b.status || 'requested'}
                     onChange={(e) => onStatus(b.id, e.target.value)}

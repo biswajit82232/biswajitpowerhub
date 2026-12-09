@@ -1,0 +1,62 @@
+.shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #f0f5f7;
+}
+
+.navigationSurface {
+  background: #112d38;
+  color: #edf5f8;
+}
+
+.groupLabel {
+  color: #a8cad6;
+}
+
+.navLink,
+.tab {
+  color: #d9e8ed;
+}
+
+.navLink:hover,
+.tab:hover {
+  background: #204555;
+  color: #fff;
+}
+
+.navLink[aria-current='page'],
+.tab[aria-current='page'] {
+  background: #d4f0f1;
+  color: #112d38;
+}
+
+.navLink:focus-visible,
+.tab:focus-visible,
+.control:focus-visible {
+  outline: 2px solid #d4f0f1;
+  outline-offset: -2px;
+}
+
+.drawer {
+  height: 100dvh;
+  max-height: 100dvh;
+  width: min(21rem, 92vw);
+  max-width: none;
+  margin: 0;
+  overflow: hidden;
+}
+
+.drawer::backdrop {
+  background: rgb(8 24 31 / 65%);
+}
+
+.drawer[open] {
+  display: flex;
+}
+
+@media (forced-colors: active) {
+  .navLink[aria-current='page'],
+  .tab[aria-current='page'] {
+    border: 1px solid Highlight;
+  }
+}

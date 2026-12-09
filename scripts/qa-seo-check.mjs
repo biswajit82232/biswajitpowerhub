@@ -24,6 +24,7 @@ const routes = [
   '/low-budget-electric-scooters-berhampore',
   '/no-licence-electric-scooters-west-bengal',
   '/battery-upgrade-berhampore',
+  '/service/battery',
   '/test-ride-berhampore',
   ...SERVICE_LOCATIONS.map((l) => l.path),
   '/guides',

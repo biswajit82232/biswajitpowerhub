@@ -1,0 +1,27 @@
+/* Keep transparency decorative or on known light surfaces, never on form or price panels. */
+.public-site .storefront-hero-eyebrow {
+  width: fit-content;
+  max-width: 100%;
+  padding: .25rem .6rem;
+  border: 1px solid #c4dde8;
+  border-radius: .45rem;
+  background: #eff8fc;
+}
+.public-site .clean-showroom-hero .showroom-hero-secondary {
+  background-color: #f5fbfe;
+}
+.public-site .clean-showroom-hero .showroom-hero-secondary:hover {
+  background-color: #fff;
+}
+
+@media (prefers-reduced-transparency: no-preference) and (forced-colors: none) {
+  .public-site .storefront-hero-eyebrow {
+    background-color: rgb(229 248 250 / 62%);
+  }
+  .public-site .clean-showroom-hero .showroom-hero-secondary:not(:hover) {
+    background-color: rgb(255 255 255 / 60%);
+  }
+  .public-site .premium-menu-intro {
+    background: radial-gradient(ellipse at 96% 92%, rgb(170 230 229 / 36%), transparent 55%);
+  }
+}

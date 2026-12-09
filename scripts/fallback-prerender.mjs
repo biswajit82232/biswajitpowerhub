@@ -386,6 +386,14 @@ function buildRoutes(catalog, offers = []) {
     schema: 'crumbs',
   },
   {
+    path: '/service/battery',
+    title: 'Book a Battery Warranty Check in Berhampore | Biswajit Power Hub',
+    description: 'Request a warranty check for a battery bought at Biswajit Power Hub, Chunakhali. Ask about a compatible temporary battery while we inspect yours.',
+    h1: 'Book a battery warranty check',
+    schema: 'crumbs',
+    crawlText: 'For batteries purchased from Biswajit Power Hub. Book a workshop check for issues such as reduced range, and bring your original invoice or proof of purchase. Booking ahead gives the team time to check availability of a compatible temporary battery during inspection. Your appointment, any temporary battery and warranty eligibility are not guaranteed by this request.',
+  },
+  {
     path: '/warranty-service-help',
     title: 'Warranty & Service Help | Biswajit Power Hub',
     description: 'What to bring and where to start for manufacturer warranty claims or scooter service at Biswajit Power Hub, Berhampore.',
@@ -1477,7 +1485,7 @@ ${homeLcp}
     </div>
     <div>
       <p style="font-weight:700;font-size:0.875rem;color:#81C032;">Quick Links</p>
-      <p style="margin:0.5rem 0;"><a href="${BASE}/" style="color:#fff;">Home</a> · <a href="${BASE}/scooters" style="color:#fff;">Scooters</a> · <a href="${BASE}/best-electric-scooters-berhampore" style="color:#fff;">Best in Berhampore</a> · <a href="${BASE}/low-budget-electric-scooters-berhampore" style="color:#fff;">Low Budget</a> · <a href="${BASE}/no-licence-electric-scooters-west-bengal" style="color:#fff;">No Licence</a> · <a href="${BASE}/battery-upgrade-berhampore" style="color:#fff;">Battery Upgrade</a> · <a href="${BASE}/test-ride-berhampore" style="color:#fff;">Test Ride</a> · <a href="${BASE}/accessories" style="color:#fff;">Accessories</a> · <a href="${BASE}/compare" style="color:#fff;">Compare</a> · <a href="${BASE}/community" style="color:#fff;">Our Community</a> · <a href="${BASE}/offers" style="color:#fff;">Offers</a> · <a href="${BASE}${PRICE_COMPARISON.path}" style="color:#fff;">${PRICE_COMPARISON.linkLabel}</a> · <a href="${BASE}${CUSTOMER_HANDOVER_PAGE.path}" style="color:#fff;">Customer Handovers</a> · <a href="${BASE}/wholesale" style="color:#fff;">Wholesale</a> · <a href="${BASE}/finance" style="color:#fff;">Finance</a> · <a href="${BASE}/service" style="color:#fff;">Service</a> · <a href="${BASE}/about" style="color:#fff;">About</a> · <a href="${BASE}/contact" style="color:#fff;">Contact</a> · <a href="${BASE}/contact#how-to-find-us" style="color:#fff;">How to find us</a></p>
+      <p style="margin:0.5rem 0;"><a href="${BASE}/" style="color:#fff;">Home</a> · <a href="${BASE}/scooters" style="color:#fff;">Scooters</a> · <a href="${BASE}/best-electric-scooters-berhampore" style="color:#fff;">Best in Berhampore</a> · <a href="${BASE}/low-budget-electric-scooters-berhampore" style="color:#fff;">Low Budget</a> · <a href="${BASE}/no-licence-electric-scooters-west-bengal" style="color:#fff;">No Licence</a> · <a href="${BASE}/battery-upgrade-berhampore" style="color:#fff;">Battery Upgrade</a> · <a href="${BASE}/test-ride-berhampore" style="color:#fff;">Test Ride</a> · <a href="${BASE}/accessories" style="color:#fff;">Accessories</a> · <a href="${BASE}/compare" style="color:#fff;">Compare</a> · <a href="${BASE}/community" style="color:#fff;">Our Community</a> · <a href="${BASE}/offers" style="color:#fff;">Offers</a> · <a href="${BASE}${PRICE_COMPARISON.path}" style="color:#fff;">${PRICE_COMPARISON.linkLabel}</a> · <a href="${BASE}${CUSTOMER_HANDOVER_PAGE.path}" style="color:#fff;">Customer Handovers</a> · <a href="${BASE}/wholesale" style="color:#fff;">Wholesale</a> · <a href="${BASE}/finance" style="color:#fff;">Finance</a> · <a href="${BASE}/service" style="color:#fff;">Service</a> · <a href="${BASE}/service/battery" style="color:#fff;">Battery warranty check</a> · <a href="${BASE}/about" style="color:#fff;">About</a> · <a href="${BASE}/contact" style="color:#fff;">Contact</a> · <a href="${BASE}/contact#how-to-find-us" style="color:#fff;">How to find us</a></p>
     </div>
     <div>
       <p style="font-weight:700;font-size:0.875rem;color:#81C032;">Contact</p>
@@ -1650,19 +1658,8 @@ for (const route of allRoutes) {
   console.log(`[fallback-prerender] ${route.path}${route.noindex ? ' (noindex)' : ''}`);
 }
 
-/** True HTTP 404 document for unknown URLs (Vercel serves with 404 when no SPA catch-all). */
-const notFoundRoute = {
-  path: '/404',
-  title: 'Page Not Found | Biswajit Power Hub',
-  description: 'This page does not exist. Browse electric scooters or visit our Berhampore showroom.',
-  h1: 'Page Not Found',
-  schema: 'none',
-  noindex: true,
-  crawlText:
-    'Page not found. Browse electric scooters at Biswajit Power Hub, Chunakhali Bus Stand, Berhampore, or contact the showroom.',
-};
-writeFileSync(join(DIST, '404.html'), injectMeta(shell, notFoundRoute, { heroUrl: null }), 'utf8');
-console.log('[fallback-prerender] wrote /404.html');
+// Vite copies public/404.html as a standalone, no-JavaScript error document.
+console.log('[fallback-prerender] kept standalone /404.html');
 
 console.log(
   `[fallback-prerender] wrote ${count} routes for ${BASE} (${noindexCount} noindex stubs)`,

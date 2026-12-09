@@ -1,4 +1,4 @@
-import { forwardRef } from 'react';
+import { cloneElement, forwardRef, isValidElement, useId } from 'react';
 import { cn } from '@/lib/utils';
 
 const fieldBase =
@@ -19,16 +19,27 @@ export function Label({ children, htmlFor, required, className }) {
 }
 
 export function Field({ label, htmlFor, required, error, hint, children, className }) {
-  const errorId = htmlFor ? `${htmlFor}-error` : undefined;
-  const hintId = htmlFor ? `${htmlFor}-hint` : undefined;
+  const generatedId = useId();
+  const control = isValidElement(children) && [Input, Select, Textarea, 'input', 'select', 'textarea'].includes(children.type);
+  const controlId = control ? children.props.id || htmlFor || generatedId : htmlFor;
+  const errorId = controlId ? `${controlId}-error` : undefined;
+  const hintId = controlId ? `${controlId}-hint` : undefined;
+  const descriptions = control ? [...new Set([
+    children.props['aria-describedby'],
+    error ? errorId : hint ? hintId : undefined,
+  ].filter(Boolean))].join(' ') : '';
   return (
     <div className={cn('w-full', className)}>
       {label && (
-        <Label htmlFor={htmlFor} required={required}>
+        <Label htmlFor={controlId} required={required}>
           {label}
         </Label>
       )}
-      {children}
+      {control ? cloneElement(children, {
+        id: controlId,
+        ...(descriptions ? { 'aria-describedby': descriptions } : {}),
+        ...(error ? { 'aria-invalid': true } : {}),
+      }) : children}
       {hint && !error && (
         <p id={hintId} className="mt-1.5 text-xs text-muted">
           {hint}

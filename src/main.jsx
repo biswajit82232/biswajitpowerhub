@@ -12,6 +12,7 @@ import { SaleOffersProvider } from '@/context/SaleOffersContext';
 import { ToastProvider } from '@/components/ui/Toast';
 import { ErrorBoundary } from '@/components/common/ErrorBoundary';
 import { reportClientError } from '@/lib/clientError';
+import { registerShowroomOffline } from '@/lib/registerShowroomOffline';
 import './index.css';
 import './styles/homeHeroTextMotion.css';
 
@@ -75,3 +76,5 @@ function mountApp() {
 }
 
 if (!mountApp()) document.addEventListener('load', onStylesheetLoad, true);
+
+registerShowroomOffline();

@@ -7,6 +7,7 @@ import { ProtectedRoute } from '@/routes/ProtectedRoute';
 import { RouteLoader } from '@/components/ui/Loading';
 import { CUSTOMER_HANDOVER_PAGE } from '@/data/customerHandoverPage';
 import { PRICE_COMPARISON } from '@/data/priceComparison';
+import { BATTERY_SERVICE_PATH } from '@/features/leads/batteryServiceBooking';
 import { SERVICE_LOCATIONS } from '@/data/locations';
 
 // Public pages (lazy for code-splitting)
@@ -20,6 +21,7 @@ const Reviews = lazy(() => import('@/pages/public/Reviews'));
 const Contact = lazy(() => import('@/pages/public/Contact'));
 const About = lazy(() => import('@/pages/public/About'));
 const Service = lazy(() => import('@/pages/public/Service'));
+const BatteryService = lazy(() => import('@/pages/public/BatteryService'));
 const FinancePage = lazy(() => import('@/pages/public/Finance'));
 const OffersPage = lazy(() => import('@/pages/public/Offers'));
 const Terms = lazy(() => import('@/pages/public/Terms'));
@@ -84,6 +86,7 @@ export default function App() {
         <Route path={PRICE_COMPARISON.path} element={<PriceComparison />} />
         <Route path="wholesale" element={<Wholesale />} />
         <Route path="service" element={<Service />} />
+        <Route path={BATTERY_SERVICE_PATH} element={<BatteryService />} />
         <Route path="finance" element={<FinancePage />} />
         <Route path="offers" element={<OffersPage />} />
         <Route path="gallery" element={<Gallery />} />

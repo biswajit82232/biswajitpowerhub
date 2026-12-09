@@ -10,6 +10,7 @@ import { normalizeIndianMobile } from '@/features/leads/validation';
 import { callbackAnalyticsMetadata } from '@/features/leads/callbackPrompt';
 import { orderCallbacksForAdmin, runCallbackSubmission } from '@/features/leads/callbackFlow';
 import { withTimeout, FETCH_TIMEOUT_MS, MUTATION_TIMEOUT_MS } from '@/lib/utils';
+import { buildBatteryServiceRow, isSameBookingRetry } from '@/features/leads/batteryServiceBooking';
 import { attributionPayload } from '@/lib/attribution';
 
 function isMissingAttributionColumn(error) {
@@ -188,6 +189,17 @@ export async function submitServiceBooking({
     await new Promise((r) => setTimeout(r, 600));
   }
   await upsertLead({ name: cleanName, phone: cleanPhone, source: 'service', scooter });
+  return { ok: true };
+}
+
+export async function submitBatteryServiceBooking(input, id) {
+  if (!isSupabaseConfigured || !supabase) throw new Error('Booking is currently unavailable.');
+  const row = buildBatteryServiceRow(input, { id, visitorId: getVisitorId(), attribution: attributionPayload() });
+  const { error } = await insertPublicRow('service_bookings', row);
+  if (error && !isSameBookingRetry(error)) throw error;
+  if (!error) {
+    void trackEvent(EVENT.SERVICE_BOOKED, { serviceKind: 'battery' }).catch(() => {});
+  }
   return { ok: true };
 }
 

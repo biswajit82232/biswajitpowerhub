@@ -9,6 +9,7 @@ import { LanguageToggle } from '@/components/common/LanguageToggle';
 import { trackEvent, EVENT } from '@/lib/tracking';
 import { cn } from '@/lib/utils';
 import './premiumMobileMenu.css';
+import './storefrontAccents.css';
 
 const PILLS = [
   { to: '/scooters', key: 'nav.scooters' },

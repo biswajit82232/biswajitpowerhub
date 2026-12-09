@@ -6,6 +6,7 @@ import {
   updateServiceBooking,
   updateContactMessage,
 } from '@/features/leads/leadService';
+import { BATTERY_SERVICE_ADMIN_LABEL, describeServiceBooking } from '@/features/leads/batteryServiceBooking';
 import { setReviewStatus } from '@/features/reviews/reviewService';
 
 function hoursSince(iso) {
@@ -56,7 +57,7 @@ export async function getTodayQueue(limit = 80) {
     timed(
       supabase
         .from('service_bookings')
-        .select('id, name, phone, service_kind, scooter, created_at, status')
+        .select('id, name, phone, service_kind, details, scooter, preferred_date, preferred_time, created_at, status')
         .eq('status', 'requested')
         .order('created_at', { ascending: false })
         .limit(perType),
@@ -126,18 +127,21 @@ export async function getTodayQueue(limit = 80) {
   }
 
   for (const s of service.data || []) {
+    const request = describeServiceBooking(s);
+    const kind = request.kind === 'battery' ? BATTERY_SERVICE_ADMIN_LABEL : s.service_kind;
     const h = hoursSince(s.created_at);
     rows.push({
       id: `service:${s.id}`,
       recordId: s.id,
       kind: 'service',
       title: s.name,
-      subtitle: [s.service_kind, s.scooter].filter(Boolean).join(' · '),
+      subtitle: [kind, s.scooter].filter(Boolean).join(' · '),
       phone: s.phone,
       scooter: s.scooter,
       date: s.preferred_date,
       time: s.preferred_time,
-      serviceKind: s.service_kind,
+      serviceKind: kind,
+      privateBatteryBooking: request.kind === 'battery',
       href: '/admin/service-bookings',
       created_at: s.created_at,
       hours: h,

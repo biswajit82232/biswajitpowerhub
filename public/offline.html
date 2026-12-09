@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#edf8fd">
+  <title>You're offline | Biswajit Power Hub</title>
+  <style>
+    * { box-sizing: border-box; }
+    html { min-height: 100%; color-scheme: light; }
+    body {
+      margin: 0; min-height: 100vh; min-height: 100svh; display: grid; place-items: center;
+      padding: clamp(1rem, 5vw, 3rem);
+      background: radial-gradient(ellipse at 85% 14%, #d5edff 0, transparent 45%),
+        radial-gradient(ellipse at 12% 88%, #d6f5ec 0, transparent 48%), #f7fbfd;
+      color: #143441; font: 1rem/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    main {
+      width: min(100%, 35rem); padding: clamp(1.4rem, 6vw, 3.25rem); text-align: center;
+      background: #fff; border: 1px solid #cce3eb; border-radius: clamp(1.25rem, 4vw, 2rem);
+      box-shadow: 0 24px 70px #24596b19;
+    }
+    .brand { margin: 0; font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #215467; }
+    .status { display: inline-flex; margin: 1.2rem 0 .65rem; padding: .3rem .8rem; border: 1px solid #a5ced6;
+      border-radius: 999px; font-size: .82rem; font-weight: 700; color: #185262; background: #e6f8f4; }
+    h1 { margin: 0; color: #112f3d; font-size: clamp(2.15rem, 8vw, 3.5rem); line-height: 1.05; letter-spacing: -.048em; }
+    .explain { max-width: 34ch; margin: .95rem auto 1.4rem; color: #345966; }
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .65rem; }
+    a.action {
+      min-height: 48px; display: inline-flex; justify-content: center; align-items: center; padding: .65rem 1.1rem;
+      border-radius: 999px; border: 1px solid #829fa8; background: #fff; color: #144656; font-weight: 700;
+      text-decoration: none; text-align: center;
+    }
+    a.primary { background: #155a71; color: #fff; border-color: #155a71; }
+    a.action:hover { text-decoration: underline; text-underline-offset: .18em; }
+    a.action:focus-visible { outline: 3px solid #087e8f; outline-offset: 4px; }
+    .location { margin: 1.3rem 0 0; color: #486674; font-size: .88rem; }
+    @media (max-width: 360px) { .actions > a { width: 100%; } }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="brand">Biswajit Power Hub</p>
+    <p class="status">No internet connection</p>
+    <h1>You’re offline.</h1>
+    <p class="explain">Try again when you’re back online. If you need help now and have mobile service, you can call our showroom.</p>
+    <div class="actions">
+      <a class="action primary" href="/">Retry website</a>
+      <a class="action" href="tel:+919635505436">Call showroom</a>
+    </div>
+    <p class="location">Chunakhali, Berhampore</p>
+  </main>
+</body>
+</html>

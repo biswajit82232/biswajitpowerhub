@@ -121,6 +121,7 @@ export function Footer() {
             t={t}
             links={[
               { label: 'Service', to: '/service' },
+              { label: 'Battery warranty check', to: '/service/battery' },
               { label: 'Warranty & Service Help', to: '/warranty-service-help' },
               { label: 'Battery upgrade', to: '/battery-upgrade-berhampore' },
               { label: 'Battery guide', to: '/guides/battery-upgrade-guide-berhampore' },

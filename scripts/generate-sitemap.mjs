@@ -61,6 +61,7 @@ const STATIC_PAGES = [
   { path: '/areas-we-serve', priority: '0.85', changefreq: 'weekly' },
   { path: '/low-budget-electric-scooters-berhampore', priority: '0.85', changefreq: 'weekly' },
   { path: '/no-licence-electric-scooters-west-bengal', priority: '0.85', changefreq: 'weekly' },
+  { path: '/service/battery', priority: '0.7', changefreq: 'monthly' },
   { path: '/battery-upgrade-berhampore', priority: '0.8', changefreq: 'monthly' },
   { path: '/test-ride-berhampore', priority: '0.8', changefreq: 'monthly' },
   ...SERVICE_LOCATIONS.map((l) => ({ path: l.path, priority: '0.85', changefreq: 'weekly' })),
