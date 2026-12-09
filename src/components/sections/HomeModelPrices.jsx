@@ -40,7 +40,7 @@ function ModelCard({ selected, guide, t, locale, quote, settings, photos }) {
     : '';
   return (
     <article data-model-card className="flex min-w-0 snap-start flex-col overflow-hidden rounded-3xl border border-sky-100 bg-white shadow-sm">
-      <div className="bg-gradient-to-br from-sky-50 to-teal-50 p-2">
+      <div className="aspect-[4/3] bg-gradient-to-br from-sky-50 to-teal-50 p-2">
         <ScooterImage
           key={modelImage}
           src={modelImage}
@@ -50,8 +50,7 @@ function ModelCard({ selected, guide, t, locale, quote, settings, photos }) {
           width={1000}
           height={750}
           loading="lazy"
-          naturalFrame
-          className={`w-full rounded-2xl${modelImage ? '' : ' aspect-[4/3]'}`}
+          className="h-full w-full rounded-2xl"
         />
       </div>
       <div className="flex flex-1 flex-col px-4 pb-4 pt-3 sm:px-5">

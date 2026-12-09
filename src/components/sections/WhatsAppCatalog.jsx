@@ -88,8 +88,7 @@ export function WhatsAppCatalog() {
                       width={400}
                       height={300}
                       loading="lazy"
-                      naturalFrame
-                      className={`w-full bg-surface-alt${img ? '' : ' aspect-[4/3]'}`}
+                      className="aspect-[4/3] w-full bg-surface-alt"
 
                     />
                     <p className="mt-2 font-display text-sm font-normal tracking-tight text-ink">

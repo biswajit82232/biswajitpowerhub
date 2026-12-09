@@ -156,7 +156,7 @@ export function ScooterImageUpload({ images = [], onChange, scooterId }) {
           First photo is the cover. Hover a photo and tap ⠿ to promote it.
         </p>
       )}
-      <ImageUploadGuidance dimensions="1600 × 1200 px max" ratio="any ratio; upload preserves it" formats="JPEG / PNG / WebP" size="8 MB per original; under 500 KB is practical" destination="Inventory model cover and product photo gallery on public scooter pages" saveAction="After upload, click Save Scooter in Inventory" crop="cards fit the whole photo without cropping; upload consistent ratios for even spacing" />
+      <ImageUploadGuidance dimensions="1600 × 1200 px max" ratio="any ratio; upload preserves it" formats="JPEG / PNG / WebP" size="8 MB per original; under 500 KB is practical" destination="Inventory model cover and product photo gallery on public scooter pages" saveAction="After upload, click Save Scooter in Inventory" crop="cards use fixed frames and show the full photo without cropping" />
     </div>
   );
 }
