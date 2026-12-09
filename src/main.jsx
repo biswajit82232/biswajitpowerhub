@@ -17,8 +17,8 @@ import './index.css';
 import './styles/homeHeroTextMotion.css';
 
 if (typeof window !== 'undefined') {
-  window.addEventListener('unhandledrejection', (event) => {
-    reportClientError(event.reason, { source: 'unhandledrejection' });
+  window.addEventListener('unhandledrejection', () => {
+    reportClientError({ source: 'unhandledrejection' });
   });
 }
 

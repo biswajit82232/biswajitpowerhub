@@ -17,10 +17,7 @@ export class ErrorBoundary extends Component {
 
   componentDidCatch(error, info) {
     console.error('[ErrorBoundary]', error, info?.componentStack);
-    reportClientError(error, {
-      source: 'error-boundary',
-      path: typeof window !== 'undefined' ? window.location.pathname : '',
-    });
+    reportClientError({ source: 'error-boundary' });
   }
 
   handleReload = () => {

@@ -3,6 +3,8 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ArrowUpRight, MessageCircle } from 'lucide-react';
 import { SEO } from '@/components/common/SEO';
+import { LoadingRegion } from '@/components/ui/Loading';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { DealerPageHero } from '@/components/common/DealerPageHero';
 import { ShowroomCtaRow } from '@/components/seo/SeoLandingLayout';
 import { LocateUs } from '@/components/sections/LocateUs';
@@ -23,9 +25,9 @@ const BAJAJ_LIMIT_URL =
   'https://www.bajajfinserv.in/qr-code-web-page?xc=lGtTDSzKYqFXZhMtJJEVnv3zi9F5Y7oM6absbAXUi5OE2sMQD0+7PZ0S48HVL63m&utm_source=ACMS';
 
 export default function FinancePage() {
-  const { data: scooters, loading } = useAsync(() => getScooters(), []);
+  const { data: scooters, loading, error, refetch } = useAsync(() => getScooters(), []);
   const { settings } = useFinance();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const { site } = useSite();
   const list = scooters || [];
   const { hash } = useLocation();
@@ -68,7 +70,20 @@ export default function FinancePage() {
           <div className="finance-stage">
             <div id="emi-calculator" tabIndex={-1} className="finance-calculator-panel scroll-mt-[calc(var(--header-offset)+1rem)]">
               <p className="eyebrow">{t('fin.emiHint')}</p>
-              <EMICalculator scooters={list} settings={settings} />
+              {
+                loading ? (
+                  <LoadingRegion label={locale === 'bn' ? 'দাম লোড হচ্ছে…' : 'Loading scooter prices…'}>
+                    <Skeleton className="my-4 h-36 w-full" />
+                  </LoadingRegion>
+                ) : error ? (
+                  <div className="mt-3 space-y-2 text-sm" role="status">
+                    <p>{locale === 'bn' ? 'স্কুটারের দাম লোড করা যায়নি।' : 'Scooter prices couldn’t load.'}</p>
+                    <button type="button" className="min-h-11 font-semibold underline" onClick={() => { void refetch(); }}>
+                      {locale === 'bn' ? 'আবার চেষ্টা করুন' : 'Try again'}
+                    </button>
+                  </div>
+                ) : <EMICalculator scooters={list} settings={settings} />
+              }
             </div>
             <div className="finance-stage-story">
               <p className="eyebrow">{t('fin.eyebrow')}</p>

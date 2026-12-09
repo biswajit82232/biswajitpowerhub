@@ -23,6 +23,7 @@ export function SiteImage({
   sizes,
   /** Optional responsive widths for CDN srcset (e.g. [640, 960, 1280]). */
   srcSetWidths,
+  preferredSrcWidth,
   /** Let the caller supply the frame dimensions without an inline aspect-ratio. */
   preserveRatio = false,
   /** Let full-size editorial photos set their own frame height. */
@@ -37,7 +38,7 @@ export function SiteImage({
   let resolvedSrc = src;
   let resolvedSrcSet;
   if (failStage === 0 && canOptimize) {
-    const w = Math.min(width || 800, 1280);
+    const w = Math.min(preferredSrcWidth || width || 800, 1280);
     resolvedSrc = optimizedImageUrl(src, w, quality);
     if (Array.isArray(srcSetWidths) && srcSetWidths.length > 1 && width > 0 && height > 0) {
       resolvedSrcSet = srcSetWidths

@@ -12,6 +12,8 @@ import { getFinanceSettings, saveFinanceSettings } from '@/features/finance/fina
 import { useFinance } from '@/context/FinanceSettingsContext';
 import { isSupabaseConfigured } from '@/lib/supabase';
 
+const parseRequiredNumber = (value) => String(value ?? '').trim() === '' ? NaN : Number(value);
+
 export default function Finance() {
   const { toast } = useToast();
   const { refresh: refreshFinanceSettings } = useFinance();
@@ -35,16 +37,16 @@ export default function Finance() {
     try {
       await saveFinanceSettings({
         ...form,
-        interestRate: Number(form.interestRate),
-        downPaymentPct: Number(form.downPaymentPct),
-        defaultTenure: Number(form.defaultTenure),
-        minDownPaymentPct: Number(form.minDownPaymentPct),
-        maxDownPaymentPct: Number(form.maxDownPaymentPct),
-        tenureOptions: form.tenureText.split(',').map((t) => Number(t.trim())).filter(Boolean),
-        petrolPricePerLitre: Number(form.petrolPricePerLitre),
-        petrolMileageKmPerLitre: Number(form.petrolMileageKmPerLitre),
-        electricityRatePerUnit: Number(form.electricityRatePerUnit),
-        fileCharges: Number(form.fileCharges),
+        interestRate: parseRequiredNumber(form.interestRate),
+        downPaymentPct: parseRequiredNumber(form.downPaymentPct),
+        defaultTenure: parseRequiredNumber(form.defaultTenure),
+        minDownPaymentPct: parseRequiredNumber(form.minDownPaymentPct),
+        maxDownPaymentPct: parseRequiredNumber(form.maxDownPaymentPct),
+        tenureOptions: form.tenureText.split(',').map((t) => parseRequiredNumber(t.trim())),
+        petrolPricePerLitre: parseRequiredNumber(form.petrolPricePerLitre),
+        petrolMileageKmPerLitre: parseRequiredNumber(form.petrolMileageKmPerLitre),
+        electricityRatePerUnit: parseRequiredNumber(form.electricityRatePerUnit),
+        fileCharges: parseRequiredNumber(form.fileCharges),
       });
       await refreshFinanceSettings();
       refetch();

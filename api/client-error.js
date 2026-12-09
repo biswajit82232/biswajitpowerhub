@@ -5,6 +5,10 @@
 const recent = new Map();
 const WINDOW_MS = 60_000;
 const MAX_PER_IP = 20;
+const MAX_IPS = 1024;
+const MAX_REPORTS_PER_WINDOW = 100;
+let globalWindow = 0;
+let globalCount = 0;
 
 function clientIp(req) {
   const headers = req?.headers || {};
@@ -22,13 +26,21 @@ function clientIp(req) {
 
 function allow(ip) {
   const now = Date.now();
-  const hits = (recent.get(ip) || []).filter((t) => now - t < WINDOW_MS);
-  if (hits.length >= MAX_PER_IP) {
-    recent.set(ip, hits);
-    return false;
+  if (now - globalWindow >= WINDOW_MS) {
+    globalWindow = now;
+    globalCount = 0;
+    for (const [key, bucket] of recent) {
+      if (now >= bucket.until) recent.delete(key);
+    }
   }
-  hits.push(now);
-  recent.set(ip, hits);
+  if (globalCount >= MAX_REPORTS_PER_WINDOW) return false;
+  const existing = recent.get(ip);
+  const bucket = existing && now < existing.until ? existing : { until: now + WINDOW_MS, count: 0 };
+  if (bucket.count >= MAX_PER_IP) return false;
+  if (!existing && recent.size >= MAX_IPS) return false;
+  bucket.count += 1;
+  globalCount += 1;
+  recent.set(ip, bucket);
   return true;
 }
 
@@ -39,6 +51,10 @@ export default async function handler(req, res) {
   const ip = clientIp(req);
   if (!allow(ip)) return res.status(429).json({ error: 'rate limited' });
 
+  if (typeof req.body === 'string' && Buffer.byteLength(req.body) > 4096) {
+    return res.status(413).json({ error: 'Report too large' });
+  }
+
   let body = {};
   try {
     body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
@@ -46,14 +62,10 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Invalid JSON' });
   }
 
-  const payload = {
-    message: String(body.message || '').slice(0, 240),
-    stack: String(body.stack || '').slice(0, 800),
-    path: String(body.path || '').slice(0, 160),
-    source: String(body.source || '').slice(0, 40),
-  };
-
-  if (!payload.message) return res.status(204).end();
+  const source = body?.source;
+  if (source !== 'error-boundary' && source !== 'unhandledrejection') return res.status(204).end();
+  const area = body?.area === 'admin' ? 'admin' : body?.area === 'storefront' ? 'storefront' : 'unknown';
+  const payload = { source, area };
 
   console.error('[client-error]', JSON.stringify(payload));
   return res.status(204).end();

@@ -1,5 +1,5 @@
-/* BPH Admin PWA v7 — scope covers /admin (no trailing slash) + Web Push */
-const CACHE = 'bph-admin-v7';
+/* BPH Admin PWA v8 — scope covers /admin (no trailing slash) + Web Push */
+const CACHE = 'bph-admin-v8';
 const PRECACHE = [
   '/admin/manifest.webmanifest',
   '/admin/icon-192.png',
@@ -23,7 +23,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => /^bph-admin-v\d+$/.test(k) && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -36,46 +36,18 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   const isAdmin = url.pathname === '/admin' || url.pathname.startsWith('/admin/');
-  if (!isAdmin && request.mode !== 'navigate') return;
-
-  // Always network-first for navigations / JS / CSS so deploys aren't sticky
-  const isShell =
-    request.mode === 'navigate'
-    || url.pathname.startsWith('/assets/')
-    || url.pathname.endsWith('.js')
-    || url.pathname.endsWith('.css')
-    || url.pathname === '/'
-    || url.pathname === '/index.html';
-
-  if (request.mode === 'navigate' && isAdmin) {
-    event.respondWith(
-      fetch(request)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put('/admin', copy)).catch(() => {});
-          return res;
-        })
-        .catch(() => caches.match('/admin') || caches.match('/') || caches.match('/index.html'))
-    );
-    return;
-  }
-
   if (!isAdmin) return;
 
-  if (isShell) {
-    event.respondWith(
-      fetch(request)
-        .then((res) => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
-          }
-          return res;
-        })
-        .catch(() => caches.match(request))
-    );
+  if (request.mode === 'navigate') {
+    // Never cache authenticated navigation. Keep the storefront worker separate.
+    event.respondWith(fetch(request).catch(() => new Response(
+      '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Power Hub Admin offline</title><main><h1>You’re offline</h1><p>Reconnect and reload to open Power Hub Admin.</p></main></html>',
+      { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } },
+    )));
     return;
   }
+
+  if (!PRECACHE.includes(url.pathname)) return;
 
   // Icons / manifest — cache-first
   event.respondWith(

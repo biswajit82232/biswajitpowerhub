@@ -13,20 +13,16 @@ function allow() {
   return true;
 }
 
-export function reportClientError(error, info = {}) {
-  if (typeof window === 'undefined') return;
-  if (!allow()) return;
-
-  const message = String(error?.message || error || 'unknown').slice(0, 240);
-  const stack = String(error?.stack || '').split('\n').slice(0, 6).join('\n').slice(0, 800);
-  const path = String(info.path || window.location?.pathname || '').slice(0, 160);
-  const source = String(info.source || 'unknown').slice(0, 40);
+export function reportClientError(info = {}) {
+  if (typeof window === 'undefined' || !allow()) return;
 
   try {
-    const body = JSON.stringify({ message, stack, path, source });
+    // Never transmit errors, stack traces, URLs, or form values.
+    const source = info.source === 'error-boundary' ? 'error-boundary' : 'unhandledrejection';
+    const area = /^\/admin(?:\/|$)/.test(window.location.pathname) ? 'admin' : 'storefront';
+    const body = JSON.stringify({ source, area });
     if (navigator.sendBeacon) {
-      navigator.sendBeacon('/api/client-error', new Blob([body], { type: 'application/json' }));
-      return;
+      if (navigator.sendBeacon('/api/client-error', new Blob([body], { type: 'application/json' }))) return;
     }
     fetch('/api/client-error', {
       method: 'POST',

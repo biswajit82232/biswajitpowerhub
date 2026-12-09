@@ -136,7 +136,6 @@ export async function submitCallback({ name, phone, interest }) {
 export async function submitTestRide({ name, phone, date, time, scooter, scooterId }) {
   const cleanName = String(name || '').trim();
   const cleanPhone = normalizeIndianMobile(phone);
-  await trackEvent(EVENT.TEST_RIDE_BOOKED, { scooter, scooterId });
   if (isSupabaseConfigured && supabase) {
     const { error } = await insertPublicRow('test_rides', {
       name: cleanName,
@@ -153,6 +152,7 @@ export async function submitTestRide({ name, phone, date, time, scooter, scooter
     requirePersistence('Test ride');
     await new Promise((r) => setTimeout(r, 600));
   }
+  void trackEvent(EVENT.TEST_RIDE_BOOKED, { scooter, scooterId }).catch(() => {});
   await upsertLead({ name: cleanName, phone: cleanPhone, source: 'test_ride', scooter });
   return { ok: true };
 }
@@ -169,7 +169,6 @@ export async function submitServiceBooking({
 }) {
   const cleanName = String(name || '').trim();
   const cleanPhone = normalizeIndianMobile(phone);
-  await trackEvent(EVENT.SERVICE_BOOKED, { serviceKind, scooter, scooterId });
   if (isSupabaseConfigured && supabase) {
     const { error } = await insertPublicRow('service_bookings', {
       name: cleanName,
@@ -188,6 +187,7 @@ export async function submitServiceBooking({
     requirePersistence('Service booking');
     await new Promise((r) => setTimeout(r, 600));
   }
+  void trackEvent(EVENT.SERVICE_BOOKED, { serviceKind, scooter, scooterId }).catch(() => {});
   await upsertLead({ name: cleanName, phone: cleanPhone, source: 'service', scooter });
   return { ok: true };
 }
@@ -206,7 +206,6 @@ export async function submitBatteryServiceBooking(input, id) {
 export async function submitContact({ name, phone, email, message, from = 'contact_form', scooter }) {
   const cleanName = String(name || '').trim();
   const cleanPhone = normalizeIndianMobile(phone);
-  await trackEvent(EVENT.CONTACT_FORM, { from });
   if (isSupabaseConfigured && supabase) {
     const { error } = await insertPublicRow('contact_messages', {
       name: cleanName,
@@ -221,6 +220,7 @@ export async function submitContact({ name, phone, email, message, from = 'conta
     requirePersistence('Message');
     await new Promise((r) => setTimeout(r, 600));
   }
+  void trackEvent(EVENT.CONTACT_FORM, { from }).catch(() => {});
   await upsertLead({ name: cleanName, phone: cleanPhone, source: 'contact', scooter: scooter || null });
   return { ok: true };
 }

@@ -1,5 +1,6 @@
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { fetchWithCache, clearCache } from '@/lib/cache';
+import { validateFinanceSettings } from '@/lib/finance';
 import { FINANCE_DEFAULTS } from '@/config/finance';
 import { compressForUpload } from '@/lib/resizeImage';
 import { withTimeout, FETCH_TIMEOUT_MS, MUTATION_TIMEOUT_MS, UPLOAD_TIMEOUT_MS } from '@/lib/utils';
@@ -95,6 +96,7 @@ export async function getFinanceSettings({ bypassCache = false } = {}) {
 }
 
 export async function saveFinanceSettings(settings) {
+  validateFinanceSettings(settings);
   if (!isSupabaseConfigured || !supabase) throw new Error('Supabase not configured.');
   const row = {
     id: ROW_ID,
