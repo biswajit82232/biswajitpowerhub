@@ -180,7 +180,7 @@ export function SitePhotosEditor() {
         <div>
           <h3 className="font-display text-lg font-bold text-heading">Site Photos</h3>
           <p className="mt-1 text-sm text-muted">
-            Homepage, entrance, showroom gallery, and About photos.
+            Homepage, entrance, exchange, showroom gallery, and About photos.
             {!isSupabaseConfigured ? ' Demo mode stores local previews until Supabase is connected.' : ''}
           </p>
         </div>
@@ -209,6 +209,17 @@ export function SitePhotosEditor() {
         maxH={800}
         guidance={{ dimensions: '1200 × 800 px recommended', ratio: 'Any original ratio', formats: 'JPEG / PNG / WebP', size: 'under 10 MB; smaller is faster', destination: 'How to find us on Contact and Test Ride', saveAction: 'Click Save Photos', crop: 'The entire photo is shown without cropping' }}
         onChange={(entrance) => setDraft((d) => ({ ...d, entrance }))}
+      />
+
+      <SlotEditor
+        title="Petrol bike & scooty exchange"
+        hint="Use a real landscape photo showing the old petrol ride and new electric scooty."
+        slot={draft.exchange}
+        folder="exchange"
+        maxW={1200}
+        maxH={800}
+        guidance={{ dimensions: '1200 × 800 px recommended', ratio: 'Any original ratio', formats: 'JPEG / PNG / WebP', size: 'under 10 MB; smaller is faster', destination: 'Petrol bike & scooty exchange page', saveAction: 'Click Save Photos', crop: 'The entire photo is shown without cropping' }}
+        onChange={(exchange) => setDraft((d) => ({ ...d, exchange }))}
       />
 
       <div className="space-y-3">

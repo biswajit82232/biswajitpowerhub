@@ -1,3 +1,4 @@
+import { ExchangeLink } from '@/components/common/ExchangeLink';
 import { SEO } from '@/components/common/SEO';
 import { DealerPageHero } from '@/components/common/DealerPageHero';
 import { PromotionalOffers } from '@/components/sections/PromotionalOffers';
@@ -34,6 +35,8 @@ export default function Offers() {
           <ShowroomCtaRow from="offers-page" />
         </div>
       </DealerPageHero>
+
+      <div className="container-px flex justify-center py-3"><ExchangeLink /></div>
 
       <PromotionalOffers showEmpty />
       <ShowroomPriceBoard />

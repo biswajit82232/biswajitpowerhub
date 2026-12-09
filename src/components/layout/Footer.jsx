@@ -1,3 +1,4 @@
+import { EXCHANGE_PATH, exchangeCopy } from '@/data/exchangePage';
 import { CUSTOMER_HANDOVER_PAGE } from '@/data/customerHandoverPage';
 import { PRICE_COMPARISON } from '@/data/priceComparison';
 import { Link } from 'react-router-dom';
@@ -112,6 +113,7 @@ export function Footer() {
               { label: 'Compare', to: '/compare' },
               { label: 'Test ride', to: '/test-ride-berhampore' },
               { label: 'Offers', to: '/offers' },
+              { label: exchangeCopy(locale).label, to: EXCHANGE_PATH },
               { label: PRICE_COMPARISON.linkLabel, to: PRICE_COMPARISON.path },
               { label: 'Wholesale', to: '/wholesale' },
             ]}

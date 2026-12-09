@@ -1,3 +1,4 @@
+import { ExchangeLink } from '@/components/common/ExchangeLink';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { MapPin, Clock, Send } from 'lucide-react';
@@ -227,6 +228,8 @@ export default function Contact() {
           <ShowroomDirections from="contact" showExistingPhoto />
         </div>
       </section>
+
+      <div className="container-px flex justify-center py-3"><ExchangeLink /></div>
 
       <section className="border-b border-line bg-white py-8 sm:py-10" aria-labelledby="contact-form-heading">
         <div className="container-px">

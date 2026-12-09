@@ -12,6 +12,7 @@ import { useSaleOffers } from '@/context/SaleOffersContext';
 import { usePublicOffers } from '@/hooks/usePublicOffers';
 import { hasOfferDiscount, offerMotionLabel } from '@/lib/offerPresentation';
 import { formatINR } from '@/lib/utils';
+import { EXCHANGE_PATH, exchangeCopy } from '@/data/exchangePage';
 import { HomeSketchArrow, HomeSketchLine } from './HomeSketch';
 import './showroomHero.css';
 
@@ -27,6 +28,7 @@ function typedLetters(text, offset = 0) {
 export function HeroCarousel({ heroImageUrl, fromPrice, pricePending = false, emiPending = false, startingEmi, offers = [] }) {
   const { site } = useSite();
   const { t, locale } = useLocale();
+  const exchange = exchangeCopy(locale);
   const headline = site.tagline;
   const tagline = typeof headline === 'string' ? headline.trim() : '';
   const typeHeadline = tagline.toLowerCase() === 'powering every ride';
@@ -102,6 +104,14 @@ export function HeroCarousel({ heroImageUrl, fromPrice, pricePending = false, em
           <Link to="/scooters" className="showroom-hero-secondary">{t('home.ourModels')}</Link>
           <Link to="/contact" className="showroom-hero-secondary">{t('nav.contact')}</Link>
         </nav>
+        <Link to={EXCHANGE_PATH} className="showroom-exchange-link">
+          <span className="showroom-exchange-copy">
+            <span className="showroom-exchange-kicker">{exchange.label}</span>
+            <span className="showroom-exchange-heading">{exchange.lead} <span className="showroom-exchange-underline">{exchange.accent}<HomeSketchLine /></span></span>
+            <span className="showroom-exchange-note">{exchange.heroNote}</span>
+          </span>
+          <HomeSketchArrow />
+        </Link>
       </div>
 
       <div className="clean-hero-visual">

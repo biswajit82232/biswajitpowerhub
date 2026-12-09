@@ -10,6 +10,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { isAccessoryIndexable, isScooterIndexable } from '../src/data/seoReady.js';
+import { EXCHANGE_PATH, EXCHANGE_TITLE, EXCHANGE_DESCRIPTION, exchangeCopy } from '../src/data/exchangePage.js';
 import { CUSTOMER_HANDOVER_PAGE } from '../src/data/customerHandoverPage.js';
 import { PRICE_COMPARISON, PRICE_EXAMPLES, PRICE_CHECKLIST, priceGap } from '../src/data/priceComparison.js';
 import { SCOOTERS } from '../src/data/scooters.js';
@@ -363,6 +364,7 @@ function buildRoutes(catalog, offers = []) {
     h1: PRICE_COMPARISON.heading,
     description: PRICE_COMPARISON.description,
   },
+  { path: EXCHANGE_PATH, title: EXCHANGE_TITLE, description: EXCHANGE_DESCRIPTION, h1: 'Petrol Bike & Scooty Exchange in Berhampore', schema: 'crumb', crawlText: exchangeCopy('en').intro },
   {
     path: '/wholesale',
     title: 'Electric Scooter, Battery & Parts Wholesale | Biswajit Power Hub',
@@ -1302,6 +1304,7 @@ function pageH2s(catalog = SCOOTERS, offers = []) {
       p: 'Bought from our Chunakhali showroom? Your Google review helps other Berhampore and Murshidabad riders find Biswajit Power Hub. Search Biswajit Power Hub Berhampore on Google and leave a review after your visit, or share your story with Our Community on this page. We appreciate honest feedback about models, EMI, and after-sales support.',
     },
   ],
+  [EXCHANGE_PATH]: [...exchangeCopy('en').steps, [exchangeCopy('en').value, exchangeCopy('en').valueBody], [exchangeCopy('en').electric, exchangeCopy('en').electricBody], ...exchangeCopy('en').faqs].map(([h2, p]) => ({ h2, p })),
   '/wholesale': [
     {
       h2: 'Electric scooters, batteries and spare parts',
@@ -1472,6 +1475,7 @@ ${homeLcp}
   <h1 style="color:#212121;font-size:2rem;font-weight:400;line-height:1.1;letter-spacing:-0.03em;">${h1}</h1>
   <p>${desc}</p>
   ${['/contact', '/test-ride-berhampore'].includes(route.path) ? `<section id="how-to-find-us" style="scroll-margin-top:4.5rem;"><h2>How to find us</h2><p>Chunakhali Bus Stand, Nimtala, Berhampore, Murshidabad, West Bengal ${SHOWROOM_PIN}. <a href="${MAPS_URL}">Get directions on Google Maps</a>.</p></section>` : ''}
+  ${['/', '/scooters', '/contact', '/finance', '/offers'].includes(route.path) ? `<p><a href="${EXCHANGE_PATH}">Bring your old ride. Go electric. Explore petrol bike and scooty exchange.</a></p>` : ''}
   ${sectionsHtml(route)}
   ${fallbackLinkGroup(route)}
   ${showCards ? `<h2 style="font-size:1.35rem;color:#1a1a1a;margin-top:2rem;">Popular Models: Activa, Zoom, Single Light &amp; Double Light</h2>${modelCardsHtml(catalog, route._offers || [])}` : ''}
@@ -1486,7 +1490,7 @@ ${homeLcp}
     </div>
     <div>
       <p style="font-weight:700;font-size:0.875rem;color:#81C032;">Quick Links</p>
-      <p style="margin:0.5rem 0;"><a href="${BASE}/" style="color:#fff;">Home</a> · <a href="${BASE}/scooters" style="color:#fff;">Scooters</a> · <a href="${BASE}/best-electric-scooters-berhampore" style="color:#fff;">Best in Berhampore</a> · <a href="${BASE}/low-budget-electric-scooters-berhampore" style="color:#fff;">Low Budget</a> · <a href="${BASE}/no-licence-electric-scooters-west-bengal" style="color:#fff;">No Licence</a> · <a href="${BASE}/battery-upgrade-berhampore" style="color:#fff;">Battery Upgrade</a> · <a href="${BASE}/test-ride-berhampore" style="color:#fff;">Test Ride</a> · <a href="${BASE}/accessories" style="color:#fff;">Accessories</a> · <a href="${BASE}/compare" style="color:#fff;">Compare</a> · <a href="${BASE}/community" style="color:#fff;">Our Community</a> · <a href="${BASE}/offers" style="color:#fff;">Offers</a> · <a href="${BASE}${PRICE_COMPARISON.path}" style="color:#fff;">${PRICE_COMPARISON.linkLabel}</a> · <a href="${BASE}${CUSTOMER_HANDOVER_PAGE.path}" style="color:#fff;">Customer Handovers</a> · <a href="${BASE}/wholesale" style="color:#fff;">Wholesale</a> · <a href="${BASE}/finance" style="color:#fff;">Finance</a> · <a href="${BASE}/service" style="color:#fff;">Service</a> · <a href="${BASE}/service/battery" style="color:#fff;">Battery warranty check</a> · <a href="${BASE}/about" style="color:#fff;">About</a> · <a href="${BASE}/contact" style="color:#fff;">Contact</a> · <a href="${BASE}/contact#how-to-find-us" style="color:#fff;">How to find us</a></p>
+      <p style="margin:0.5rem 0;"><a href="${BASE}/" style="color:#fff;">Home</a> · <a href="${BASE}/scooters" style="color:#fff;">Scooters</a> · <a href="${BASE}/best-electric-scooters-berhampore" style="color:#fff;">Best in Berhampore</a> · <a href="${BASE}/low-budget-electric-scooters-berhampore" style="color:#fff;">Low Budget</a> · <a href="${BASE}/no-licence-electric-scooters-west-bengal" style="color:#fff;">No Licence</a> · <a href="${BASE}/battery-upgrade-berhampore" style="color:#fff;">Battery Upgrade</a> · <a href="${BASE}/test-ride-berhampore" style="color:#fff;">Test Ride</a> · <a href="${BASE}/accessories" style="color:#fff;">Accessories</a> · <a href="${BASE}/compare" style="color:#fff;">Compare</a> · <a href="${BASE}/community" style="color:#fff;">Our Community</a> · <a href="${BASE}/offers" style="color:#fff;">Offers</a> · <a href="${BASE}${PRICE_COMPARISON.path}" style="color:#fff;">${PRICE_COMPARISON.linkLabel}</a> · <a href="${BASE}${CUSTOMER_HANDOVER_PAGE.path}" style="color:#fff;">Customer Handovers</a> · <a href="${BASE}${EXCHANGE_PATH}" style="color:#fff;">Petrol bike &amp; scooty exchange</a> · <a href="${BASE}/wholesale" style="color:#fff;">Wholesale</a> · <a href="${BASE}/finance" style="color:#fff;">Finance</a> · <a href="${BASE}/service" style="color:#fff;">Service</a> · <a href="${BASE}/service/battery" style="color:#fff;">Battery warranty check</a> · <a href="${BASE}/about" style="color:#fff;">About</a> · <a href="${BASE}/contact" style="color:#fff;">Contact</a> · <a href="${BASE}/contact#how-to-find-us" style="color:#fff;">How to find us</a></p>
     </div>
     <div>
       <p style="font-weight:700;font-size:0.875rem;color:#81C032;">Contact</p>

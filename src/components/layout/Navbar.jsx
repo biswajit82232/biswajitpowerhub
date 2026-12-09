@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ArrowUpRight, Bike, CalendarDays, MapPin, Menu, Phone, Tag, Wallet, Wrench, X } from 'lucide-react';
+import { Repeat2, ArrowUpRight, Bike, CalendarDays, MapPin, Menu, Phone, Tag, Wallet, Wrench, X } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import { SITE, telUrl, whatsappUrl } from '@/config/site';
 import { useSite } from '@/context/SiteSettingsContext';
@@ -8,6 +8,7 @@ import { useLocale } from '@/context/LocaleContext';
 import { LanguageToggle } from '@/components/common/LanguageToggle';
 import { trackEvent, EVENT } from '@/lib/tracking';
 import { cn } from '@/lib/utils';
+import { EXCHANGE_PATH, exchangeCopy } from '@/data/exchangePage';
 import './premiumMobileMenu.css';
 import './storefrontAccents.css';
 
@@ -23,6 +24,7 @@ const PILLS = [
 const MOBILE_LINKS = [
   { ...PILLS[0], icon: Bike },
   { to: '/offers', key: 'short.offers', icon: Tag },
+  { to: EXCHANGE_PATH, en: exchangeCopy('en').short, bn: exchangeCopy('bn').short, icon: Repeat2 },
   { to: '/finance', en: 'Finance & EMI', bn: 'ফিন্যান্স ও ইএমআই', icon: Wallet },
   { to: '/accessories', key: 'acc.h1', icon: Wrench },
   { ...PILLS[4], icon: Wrench },

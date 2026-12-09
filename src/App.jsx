@@ -6,6 +6,7 @@ import { BareAdsLayout } from '@/components/layout/BareAdsLayout';
 import { ProtectedRoute } from '@/routes/ProtectedRoute';
 import { RouteLoader } from '@/components/ui/Loading';
 import { CUSTOMER_HANDOVER_PAGE } from '@/data/customerHandoverPage';
+import { EXCHANGE_PATH } from '@/data/exchangePage';
 import { PRICE_COMPARISON } from '@/data/priceComparison';
 import { BATTERY_SERVICE_PATH } from '@/features/leads/batteryServiceBooking';
 import { SERVICE_LOCATIONS } from '@/data/locations';
@@ -44,6 +45,7 @@ const Gallery = lazy(() => import('@/pages/public/Gallery'));
 const CustomerHandovers = lazy(() => import('@/pages/public/CustomerHandovers'));
 const SalesTerms = lazy(() => import('@/pages/public/SalesTerms'));
 const PriceComparison = lazy(() => import('@/pages/public/PriceComparison'));
+const Exchange = lazy(() => import('@/pages/public/Exchange'));
 const Wholesale = lazy(() => import('@/pages/public/Wholesale'));
 const WarrantyServiceHelp = lazy(() => import('@/pages/public/WarrantyServiceHelp'));
 
@@ -84,6 +86,7 @@ export default function App() {
         <Route path="reviews" element={<Navigate to="/community" replace />} />
         <Route path="about" element={<About />} />
         <Route path={PRICE_COMPARISON.path} element={<PriceComparison />} />
+        <Route path={EXCHANGE_PATH} element={<Exchange />} />
         <Route path="wholesale" element={<Wholesale />} />
         <Route path="service" element={<Service />} />
         <Route path={BATTERY_SERVICE_PATH} element={<BatteryService />} />

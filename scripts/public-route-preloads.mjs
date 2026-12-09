@@ -1,3 +1,4 @@
+import { EXCHANGE_PATH } from '../src/data/exchangePage.js';
 import { CUSTOMER_HANDOVER_PAGE } from '../src/data/customerHandoverPage.js';
 import { PRICE_COMPARISON } from '../src/data/priceComparison.js';
 import { SERVICE_LOCATIONS } from '../src/data/locations.js';
@@ -10,6 +11,7 @@ const pages = new Map([
   ['/warranty-service-help', 'WarrantyServiceHelp'], ['/contact', 'Contact'],
   ['/guides', 'Guides'], ['/terms', 'Terms'], ['/privacy', 'Privacy'], ['/social', 'Social'],
   [PRICE_COMPARISON.path, 'PriceComparison'],
+  [EXCHANGE_PATH, 'Exchange'],
   [CUSTOMER_HANDOVER_PAGE.path, 'CustomerHandovers'],
   ['/ad-landing', 'AdLanding'],
   ['/areas-we-serve', 'AreasWeServe'],

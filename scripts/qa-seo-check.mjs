@@ -1,3 +1,4 @@
+import { EXCHANGE_PATH } from '../src/data/exchangePage.js';
 import { CUSTOMER_HANDOVER_PAGE } from '../src/data/customerHandoverPage.js';
 import { PRICE_COMPARISON, PRICE_EXAMPLES } from '../src/data/priceComparison.js';
 /**
@@ -37,6 +38,7 @@ const routes = [
   '/community',
   '/about',
   PRICE_COMPARISON.path,
+  EXCHANGE_PATH,
   '/wholesale',
   '/service',
   '/warranty-service-help',

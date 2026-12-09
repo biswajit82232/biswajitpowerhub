@@ -9,6 +9,10 @@ export const DEFAULT_SITE_PHOTOS = {
     url: null,
     alt: 'Biswajit Power Hub showroom entrance as seen from Chunakhali Bus Stand, Berhampore',
   },
+  exchange: {
+    url: null,
+    alt: 'Petrol bike and electric scooty exchange at Biswajit Power Hub, Berhampore',
+  },
   gallery: [],
   customerHandovers: [],
   models: {
@@ -33,6 +37,13 @@ export function normalizeSitePhotos(raw) {
       alt: typeof raw.entrance.alt === 'string' && raw.entrance.alt.trim()
         ? raw.entrance.alt.trim()
         : base.entrance.alt,
+    };
+  }
+  if (raw.exchange && typeof raw.exchange === 'object') {
+    base.exchange = {
+      url: typeof raw.exchange.url === 'string' && raw.exchange.url.trim() ? raw.exchange.url.trim() : null,
+      alt: typeof raw.exchange.alt === 'string' && raw.exchange.alt.trim()
+        ? raw.exchange.alt.trim() : base.exchange.alt,
     };
   }
   if (Array.isArray(raw.gallery)) {

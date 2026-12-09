@@ -1,3 +1,4 @@
+import { ExchangeLink } from '@/components/common/ExchangeLink';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ArrowUpRight, MessageCircle } from 'lucide-react';
@@ -61,6 +62,8 @@ export default function FinancePage() {
             <ShowroomCtaRow from="finance-page" whatsappMessage={FINANCE_WA} />
           </div>
       </DealerPageHero>
+
+      <div className="container-px flex justify-center py-3"><ExchangeLink /></div>
 
       <section className="finance-stage-wrap">
         <div className="container-px">
