@@ -1,3 +1,4 @@
+import { imageLoadStage } from '@/lib/imageLoadStage';
 import { useState } from 'react';
 import { ImageIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -27,7 +28,7 @@ export function SiteImage({
 }) {
   // Fallback chain: optimized CDN variant -> original URL -> placeholder.
   const [failure, setFailure] = useState(null);
-  const failStage = failure?.src === src ? failure.stage : 0;
+  const failStage = imageLoadStage(failure, src);
   const canOptimize = optimize && isSupabaseStorageUrl(src);
   const exhausted = failStage >= (canOptimize ? 2 : 1);
 
@@ -62,7 +63,7 @@ export function SiteImage({
           loading={loading}
           decoding="async"
           fetchPriority={fetchPriority}
-          onError={() => setFailure((previous) => ({ src, stage: (previous?.src === src ? previous.stage : 0) + 1 }))}
+          onError={() => setFailure((previous) => ({ src, stage: imageLoadStage(previous, src) + 1 }))}
           className={cn('h-full w-full max-w-full object-contain object-center', imgClassName)}
         />
       ) : (
