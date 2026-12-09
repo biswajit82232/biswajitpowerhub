@@ -90,7 +90,7 @@ test('draft shopper categories reach the public budget and premium model project
   assert.match(admin, /isBudget: false, isPremium: false/);
   assert.match(admin, /key: 'isBudget', label: 'Budget'/);
   assert.match(admin, /key: 'isPremium', label: 'Premium'/);
-  assert.match(emi, /Array\.isArray\(scooters\) && !verifiedScooters\.length && priceProp == null/);
+  assert.match(emi, /Array\.isArray\(scooters\) && !catalogueOptions\.length && priceProp == null/);
   assert.match(simulator, /getScooterVariants\(model\)\.some\(\(variant\) => hasSimulatorInputs/);
   assert.match(simulator, /getScooterVariants\(scooter\)\.filter\(\(variant\) => hasSimulatorInputs/);
   assert.match(simulator, /No currently available battery has both capacity and range details/);
