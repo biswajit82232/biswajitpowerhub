@@ -68,6 +68,7 @@ export function HeroCarousel({ heroImageUrl, fromPrice, pricePending = false, em
                 <div className="clean-hero-monthly" data-home-emi>
                   <span>{t('home.emiEstimateLabel')}</span>
                   <strong>{t('home.emiMonthlyAmount', { amount: formatINR(startingEmi.emi) })}</strong>
+                  <small>{t('home.emiDownPayment', { down: formatINR(startingEmi.downPayment) })}</small>
                 </div>
               ) : emiPending ? (
                 <div className="clean-hero-monthly space-y-1.5">
@@ -77,16 +78,6 @@ export function HeroCarousel({ heroImageUrl, fromPrice, pricePending = false, em
               ) : null}
             </div>
             <div className="clean-hero-price-detail">
-              {startingEmi ? (
-                <p>
-                  {t('home.emiTerms', {
-                    down: formatINR(startingEmi.downPayment),
-                    months: startingEmi.tenureMonths,
-                    rate: startingEmi.annualRate,
-                  })}
-                  {' · '}{t('home.emiApproval')}
-                </p>
-              ) : null}
               <Link to="/finance#emi-calculator">{t('home.emiCalculator')}</Link>
             </div>
           </div>
