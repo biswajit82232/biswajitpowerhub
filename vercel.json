@@ -45,7 +45,7 @@
     }
   ],
   "functions": {
-    "api/scooter-route.js": { "includeFiles": "dist/{app-shell,404}.html" }
+    "api/scooter-route.js": { "includeFiles": "dist/app-shell.html" }
   },
   "rewrites": [
     {
