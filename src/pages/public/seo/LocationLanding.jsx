@@ -2,7 +2,7 @@ import { useSite } from '@/context/SiteSettingsContext';
 import { Link } from 'react-router-dom';
 import { useMemo } from 'react';
 import { SeoLandingLayout } from '@/components/seo/SeoLandingLayout';
-import { getNearbyLocations } from '@/data/locations';
+import { getNearbyLocations, showroomDirectionsFrom } from '@/data/locations';
 import { breadcrumbList, faqPageSchema, postalAddressSchema } from '@/lib/schemaHelpers';
 import { SITE_URL, SITE } from '@/config/site';
 import { useAsync } from '@/hooks/useAsync';
@@ -114,7 +114,7 @@ export default function LocationLanding({ location }) {
         </>
       )}
 
-      <h2>Models popular with {location.name} buyers</h2>
+      <h2>Models to compare before visiting</h2>
       <p>
         Compare{' '}
         <Link to="/scooters/activa">Activa</Link>, <Link to="/scooters/zoom">Zoom</Link>,{' '}
@@ -133,6 +133,11 @@ export default function LocationLanding({ location }) {
         <Link to="/test-ride-berhampore">free test ride</Link> before you travel. Need more range for{' '}
         {location.name} routes? Ask about a{' '}
         <Link to="/battery-upgrade-berhampore">battery upgrade</Link>.
+      </p>
+
+      <p>
+        There is one showroom, at Chunakhali Bus Stand in Berhampore.{' '}
+        <a href={showroomDirectionsFrom(location.name)}>Get directions from {location.name}</a>.
       </p>
 
       <h2>Nearby areas we also serve</h2>

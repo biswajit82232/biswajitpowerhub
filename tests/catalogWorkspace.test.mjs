@@ -116,8 +116,8 @@ test('a lowest-priced low-stock pack is the default selection, From price, and v
   assert.match(admin, /Selected In stock and Low stock batteries are offered to buyers/);
   assert.match(admin, /still selectable/);
   assert.match(admin, /batteries\.filter\(isBatteryAvailable\)/);
-  assert.match(prerender, /const listPrices = resolveVerifiedListPrices\(live\)/);
-  assert.match(prerender, /const availability = stockStatus === 'out_of_stock'/);
+  assert.match(prerender, /const low = startingPriceOf\(live, saleOffers\)/);
+  assert.match(prerender, /const offers = low == null \? null/);
 });
 
 test('pack selection, starting price and verified price share the published totals', () => {

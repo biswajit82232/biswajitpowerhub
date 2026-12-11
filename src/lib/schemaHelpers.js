@@ -1,9 +1,8 @@
 import { DAY_KEYS, DAY_LABELS, SITE, SITE_URL } from '@/config/site';
-import { getScooterVariants, getStartingPrice } from '@/lib/scooterVariants';
+import { lowestAvailableBundle } from '@/lib/bundlePresentation';
 import { quoteScooterPrice } from '@/lib/salePrice';
 import { SITE_FAQS, MODEL_SEO_META } from '@/data/seoContent';
 import { SEO_READY_SCOOTER_IDS } from '@/data/seoReady';
-import { getVerifiedStartingPrice, hasVerifiedPackPrices } from '@/lib/verifiedPricing';
 
 const SCHEMA_DAYS = {
   mon: 'Monday',
@@ -137,31 +136,6 @@ export function buildProductOffer({ url, price, priceCurrency = 'INR', stock = '
     priceCurrency,
     availability: productAvailability(stock),
     itemCondition: 'https://schema.org/NewCondition',
-    priceValidUntil: '2026-12-31',
-    ...(seller ? { seller } : {}),
-  };
-}
-
-/** AggregateOffer for scooters with battery variants */
-export function buildAggregateProductOffer({
-  url,
-  lowPrice,
-  highPrice,
-  offerCount,
-  stock = 'in_stock',
-  seller,
-}) {
-  return {
-    '@type': 'AggregateOffer',
-    url,
-    price: String(lowPrice),
-    lowPrice: String(lowPrice),
-    highPrice: String(highPrice),
-    offerCount: String(offerCount),
-    priceCurrency: 'INR',
-    availability: productAvailability(stock),
-    itemCondition: 'https://schema.org/NewCondition',
-    priceValidUntil: '2026-12-31',
     ...(seller ? { seller } : {}),
   };
 }
@@ -193,46 +167,22 @@ export function productReviewsSchema(reviews, scooterName, limit = 5) {
  * Valid Product schema for a scooter — includes required offers and optional
  * aggregateRating / review when review data is available.
  */
-function payableVariantPrices(scooter, saleOffers) {
-  const variants = getScooterVariants(scooter);
-  if (!variants.length) {
-    return [quoteScooterPrice(getStartingPrice(scooter), scooter?.id, saleOffers, scooter).sale];
-  }
-  return variants.map((variant) => quoteScooterPrice(variant.price, scooter.id, saleOffers, scooter).sale);
+function publicScooterQuote(scooter, saleOffers = []) {
+  return ['in_stock', 'low_stock'].includes(scooter.stock)
+    ? lowestAvailableBundle(scooter, (price, id) => quoteScooterPrice(price, id, saleOffers, scooter))
+    : null;
 }
 
 export function buildScooterProductSchema(scooter, { reviews, site, offers: saleOffers } = {}) {
   if (!scooter) return null;
   const seller = localBusinessRef(site);
-  const variants = getScooterVariants(scooter);
   const url = `${SITE_URL}/scooters/${scooter.id}`;
   const productImages = (scooter.images || []).filter(Boolean);
   const aggregateRating = reviews ? productAggregateRating(reviews, scooter.name) : null;
   const review = reviews ? productReviewsSchema(reviews, scooter.name) : undefined;
 
-  let offers;
-  if (hasVerifiedPackPrices(scooter) && variants.length) {
-    const prices = payableVariantPrices(scooter, saleOffers)
-      .map((p) => Number(p))
-      .filter((p) => Number.isFinite(p) && p > 0);
-    const fallback = Number(quoteScooterPrice(getStartingPrice(scooter), scooter.id, saleOffers, scooter).sale);
-    const safe = prices.length ? prices : [Number.isFinite(fallback) && fallback > 0 ? fallback : 0];
-    offers = buildAggregateProductOffer({
-      url,
-      lowPrice: Math.min(...safe),
-      highPrice: Math.max(...safe),
-      offerCount: variants.length,
-      stock: scooter.stock,
-      seller,
-    });
-  } else if (getVerifiedStartingPrice(scooter) != null) {
-    offers = buildProductOffer({
-      url,
-      price: quoteScooterPrice(getVerifiedStartingPrice(scooter), scooter.id, saleOffers, scooter).sale,
-      stock: scooter.stock,
-      seller,
-    });
-  }
+  const quote = publicScooterQuote(scooter, saleOffers);
+  const offers = quote ? buildProductOffer({ url, price: quote.priced.sale, stock: scooter.stock, seller }) : null;
 
   return {
     '@context': 'https://schema.org',
@@ -255,33 +205,12 @@ export function buildScooterOfferCatalogItems(scooters, site) {
   if (!Array.isArray(scooters)) return [];
   const seller = localBusinessRef(site);
   const ready = new Set(SEO_READY_SCOOTER_IDS);
-  return scooters.filter((scooter) => ready.has(scooter.id) && getVerifiedStartingPrice(scooter) != null).map((scooter) => {
+  return scooters.filter((scooter) => ready.has(scooter.id)).flatMap((scooter) => {
+    const quote = publicScooterQuote(scooter);
+    if (!quote) return [];
     const url = `${SITE_URL}/scooters/${scooter.id}`;
-    const variants = getScooterVariants(scooter);
-    const startingPrice = getVerifiedStartingPrice(scooter);
-    const offer =
-      hasVerifiedPackPrices(scooter) && variants.length > 1
-        ? buildAggregateProductOffer({
-            url,
-            lowPrice: (() => {
-              const priced = variants.map((v) => Number(v.price)).filter((p) => Number.isFinite(p) && p > 0);
-              return priced.length ? Math.min(...priced) : startingPrice;
-            })(),
-            highPrice: (() => {
-              const priced = variants.map((v) => Number(v.price)).filter((p) => Number.isFinite(p) && p > 0);
-              return priced.length ? Math.max(...priced) : startingPrice;
-            })(),
-            offerCount: variants.length,
-            stock: scooter.stock,
-            seller,
-          })
-        : buildProductOffer({
-            url,
-            price: startingPrice,
-            stock: scooter.stock,
-            seller,
-          });
-    return {
+    const offer = buildProductOffer({ url, price: quote.priced.sale, stock: scooter.stock, seller });
+    return [{
       ...offer,
       itemOffered: {
         '@type': 'Product',
@@ -289,7 +218,7 @@ export function buildScooterOfferCatalogItems(scooters, site) {
         url,
         offers: offer,
       },
-    };
+    }];
   });
 }
 
@@ -320,7 +249,7 @@ export function buildAccessoryProductSchema(accessory, { site } = {}) {
 export function buildReviewedProductRef(scooter) {
   if (!scooter) return null;
   const url = `${SITE_URL}/scooters/${scooter.id}`;
-  const startingPrice = getVerifiedStartingPrice(scooter);
+  const startingPrice = publicScooterQuote(scooter)?.priced.sale;
   return {
     '@type': 'Product',
     name: `${scooter.name} Electric Scooter`,

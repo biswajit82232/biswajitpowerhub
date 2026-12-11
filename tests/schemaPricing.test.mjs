@@ -18,17 +18,20 @@ const aliasLoader = `
   }
 `;
 register('data:text/javascript,' + encodeURIComponent(aliasLoader), import.meta.url);
-const { buildScooterProductSchema } = await import('../src/lib/schemaHelpers.js');
+const { buildScooterProductSchema, buildReviewedProductRef } = await import('../src/lib/schemaHelpers.js');
 
-test('typed showroom offer Product schema preserves the battery-pack price difference', () => {
+test('Product schema uses the cheapest selectable bundle as one Offer', () => {
   const scooter = {
     id: 'activa',
     name: 'Activa Pro',
+    stock: 'in_stock',
+    publishedCatalog: true,
     pricingVerified: true,
     verifiedVariantPrices: true,
+    componentPricingMode: true,
     price: 45000,
     variants: [
-      { id: 'std', name: 'Standard', price: 45000 },
+      { id: 'std', name: 'Standard', price: 45000, stockStatus: 'out_of_stock' },
       { id: 'pro', name: 'Lithium Pro', price: 52000 },
     ],
   };
@@ -41,8 +44,11 @@ test('typed showroom offer Product schema preserves the battery-pack price diffe
     salePrices: { activa: 39999 },
   }];
   const schema = buildScooterProductSchema(scooter, { offers });
-  assert.equal(schema.offers['@type'], 'AggregateOffer');
-  assert.equal(schema.offers.lowPrice, '39999');
-  assert.equal(schema.offers.highPrice, '46999');
-  assert.equal(schema.offers.offerCount, '2');
+  assert.equal(schema.offers['@type'], 'Offer');
+  assert.equal(schema.offers.price, '46999');
+  assert.equal(schema.offers.availability, 'https://schema.org/InStock');
+  assert.equal(buildScooterProductSchema({ ...scooter, stock: 'out_of_stock' }).offers, undefined);
+  assert.equal(buildScooterProductSchema({ ...scooter, stock: undefined }).offers, undefined);
+  assert.equal(buildReviewedProductRef(scooter).offers.price, '52000');
+  assert.equal(buildReviewedProductRef({ ...scooter, stock: 'out_of_stock' }).offers, undefined);
 });
