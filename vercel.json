@@ -44,6 +44,9 @@
       "permanent": true
     }
   ],
+  "functions": {
+    "api/scooter-route.js": { "includeFiles": "dist/{app-shell,404}.html" }
+  },
   "rewrites": [
     {
       "source": "/crm",
@@ -63,7 +66,7 @@
     },
     {
       "source": "/scooters/:id",
-      "destination": "/app-shell.html"
+      "destination": "/api/scooter-route?slug=:id"
     },
     {
       "source": "/accessories/:id",

@@ -16,7 +16,7 @@ import { FINANCE_TERMS_PATH, FINANCE_TERMS_TITLE, FINANCE_TERMS_DESCRIPTION, FIN
 import { CUSTOMER_HANDOVER_PAGE } from '../src/data/customerHandoverPage.js';
 import { PRICE_COMPARISON, PRICE_EXAMPLES, PRICE_CHECKLIST, priceGap } from '../src/data/priceComparison.js';
 import { SCOOTERS } from '../src/data/scooters.js';
-import { SERVICE_LOCATIONS } from '../src/data/locations.js';
+import { SERVICE_LOCATIONS, showroomDirectionsFrom } from '../src/data/locations.js';
 import { BLOG_POSTS } from '../src/data/blogPosts.js';
 import { ACCESSORIES } from '../src/data/accessories.js';
 import { SHOWROOM_PIN } from '../src/config/businessFacts.js';
@@ -24,6 +24,7 @@ import { GOOGLE_SITE_VERIFICATION } from '../src/config/businessFacts.js';
 import { normalizeScooterBatteryConfig, normalizeUniversalPacks, resolveVariantsFromCatalog, setUniversalBatteryState } from '../src/lib/universalBatteryPacks.js';
 import { quotePrice, saleForScooter } from '../src/lib/salePrice.js';
 import { filterCurrentOffers } from '../src/lib/offerValidity.js';
+import { selectableBundlePacks } from '../src/lib/bundlePresentation.js';
 import { resolveVerifiedListPrices } from '../src/lib/verifiedPricing.js';
 import { loadEnv } from './load-env.mjs';
 import { addPublicRoutePreload, stripPublicRoutePreloads } from './public-route-preloads.mjs';
@@ -95,9 +96,25 @@ function quotedPriceOf(scooter, price, offers = []) {
   return Number.isFinite(Number(quote.sale)) && Number(quote.sale) > 0 ? Number(quote.sale) : Number(price);
 }
 
+function stockOf(scooter) {
+  return scooter?.stock_status || scooter?.stock;
+}
+
+function availableQuotes(scooter, offers = []) {
+  const stock = stockOf(scooter);
+  if (!['in_stock', 'low_stock'].includes(stock)) return [];
+  if (!scooter.variants?.length) {
+    const list = listStartingPriceOf(scooter);
+    return list == null ? [] : [{ price: quotedPriceOf(scooter, list, offers) }];
+  }
+  const packs = selectableBundlePacks({ ...scooter, stock, variants: scooter.variants });
+  if (!resolveVerifiedListPrices({ variants: packs, componentPricingMode: true }).length) return [];
+  return packs.map((pack) => ({ name: pack.name, price: quotedPriceOf(scooter, pack.price, offers) }))
+    .sort((a, b) => a.price - b.price);
+}
+
 function startingPriceOf(scooter, offers = []) {
-  const list = listStartingPriceOf(scooter);
-  return list == null ? null : quotedPriceOf(scooter, list, offers);
+  return availableQuotes(scooter, offers)[0]?.price ?? null;
 }
 
 /** Merge seed scooters with live Supabase enrichment (admin inventory). */
@@ -131,11 +148,14 @@ function mergeCatalog(enrichment = {}, { packs = [], scooterConfig = {}, compone
       name: live?.name || seed.name || humanizeId(id),
       // Never publish a seeded/demo price in prerendered production HTML.
       price: componentPricingMode ? null : (live?.price ?? null),
+      stock: live?.stock_status || live?.stock || null,
       componentPricingMode,
       variants,
       description: live?.description || seed.description || '',
     };
-  }).sort((a, b) => (startingPriceOf(a) || 0) - (startingPriceOf(b) || 0));
+  }).sort((a, b) => (stockOf(a) === 'out_of_stock') - (stockOf(b) === 'out_of_stock')
+    || (startingPriceOf(a) ?? Infinity) - (startingPriceOf(b) ?? Infinity)
+    || a.name.localeCompare(b.name));
 }
 
 function catalogFromPrice(catalog, offers = []) {
@@ -161,7 +181,9 @@ function buildScooterSeo(id, catalog, offers = []) {
   const short = (scooter.name || meta.name || 'Scooter').replace(/\s*Electric Scooter$/i, '');
   return {
     title: meta.title || `${short} Electric Scooter Berhampore — Price & Test Ride`,
-    description: `Buy ${short} at Biswajit Power Hub, Chunakhali, Berhampore.${price ? ` From ${price}.` : ''} Book test ride. Call the showroom.`,
+    description: stockOf(scooter) === 'out_of_stock'
+      ? `${short} is currently out of stock at Biswajit Power Hub. Ask our Berhampore showroom about alternatives.`
+      : `Find ${short} at Biswajit Power Hub, Chunakhali, Berhampore.${price ? ` From ${price}.` : ''} Book test ride. Call the showroom.`,
     name: meta.name || `${short} Electric Scooter`,
     h1: meta.h1 || `${short} Electric Scooter in Berhampore — Price, Features & Test Ride`,
   };
@@ -972,45 +994,21 @@ function productSchema(route, enrichment = {}, reviews = [], saleOffers = []) {
   const name = route.productName || live.name || seed.name || 'Electric Scooter';
   const shortName = (live.name || seed.name || name).replace(/\s*Electric Scooter$/i, '');
   // Prefer live Supabase catalog when available so admin price updates match schema.
-  const listPrices = resolveVerifiedListPrices(live);
-  const anchor = listPrices.length ? Math.min(...listPrices) : 0;
-  const prices = listPrices.map((value) => {
-    const sale = saleForScooter(id, saleOffers, value, anchor);
-    return Number(quotePrice(value, sale, { anchorList: anchor, scooterId: id }).sale);
-  }).filter((value) => Number.isFinite(value) && value > 0);
-  const low = prices.length ? Math.min(...prices) : 0;
-  const high = prices.length ? Math.max(...prices) : 0;
+  const low = startingPriceOf(live, saleOffers);
   const images = (live.publishedCatalog ? (Array.isArray(live.images) ? live.images : [])
     : (Array.isArray(live.images) ? live.images : seed.images || [])).filter(Boolean);
   const rating = ratingForScooter(reviews, shortName);
   const review = reviewsForScooter(reviews, shortName);
   const seller = sellerRef();
 
-  const stockStatus = live.stock_status || live.stock;
-  const stockKnown = ['in_stock', 'low_stock', 'out_of_stock'].includes(stockStatus);
-  const availability = stockStatus === 'out_of_stock' ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock';
-  const offers = low > 0 && stockKnown
-    ? prices.length > 1
-      ? {
-          '@type': 'AggregateOffer',
-          url: canonicalFor(route.path),
-          priceCurrency: 'INR',
-          price: String(low),
-          lowPrice: String(low),
-          highPrice: String(high),
-          offerCount: String(prices.length),
-          availability,
-          seller,
-        }
-      : {
-          '@type': 'Offer',
-          url: canonicalFor(route.path),
-          priceCurrency: 'INR',
-          price: String(low),
-          availability,
-          seller,
-        }
-    : null;
+  const offers = low == null ? null : {
+    '@type': 'Offer',
+    url: canonicalFor(route.path),
+    priceCurrency: 'INR',
+    price: String(low),
+    availability: 'https://schema.org/InStock',
+    seller,
+  };
 
   return {
     '@context': 'https://schema.org',
@@ -1206,7 +1204,8 @@ function pageH2s(catalog = SCOOTERS, offers = []) {
   const modelNames = publishedCatalog
     ? catalog.map((scooter) => scooter.name).join(', ')
     : 'Activa, Zoom, Single Light, and Double Light';
-  const entry = catalog[0];
+  const entry = catalog.filter((model) => startingPriceOf(model, offers) != null)
+    .sort((a, b) => startingPriceOf(a, offers) - startingPriceOf(b, offers))[0];
   const entryLine = entry
     ? `${entry.name}${formatINR(startingPriceOf(entry, offers)) ? ` from ${formatINR(startingPriceOf(entry, offers))}` : ''}`
     : 'our entry model';
@@ -1243,7 +1242,7 @@ function pageH2s(catalog = SCOOTERS, offers = []) {
   '/best-electric-scooters-berhampore': [
     {
       h2: 'Top Electric Scooters Compared',
-      p: `Shoppers searching for the best electric scooters in Berhampore usually want three things: a clear price, confidence in model documentation, and a showroom they can trust in Murshidabad. Biswajit Power Hub specialises in low-speed electric scooters that meet those needs. ${pricesPhrase ? `Current starting prices: ${pricesPhrase}.` : 'Ask our team for current model and battery-pack pricing.'} Every eligible model is built for no-licence use across West Bengal.`,
+      p: `Shoppers searching for the best electric scooters in Berhampore usually want three things: a clear price, confidence in model documentation, and a showroom they can trust in Murshidabad. Biswajit Power Hub specialises in low-speed electric scooters that meet those needs. ${pricesPhrase ? `Current starting prices: ${pricesPhrase}.` : 'Ask our team for current model and battery-pack pricing.'} Check the documents for the exact scooter before riding.`,
     },
     {
       h2: 'Which Model is Best for You?',
@@ -1380,6 +1379,14 @@ function sectionsHtml(route) {
       <section><h2>Before you compare two quotes</h2>
       <ul>${PRICE_CHECKLIST.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul></section>`;
   }
+  const location = SERVICE_LOCATIONS.find(({ path }) => path === route.path);
+  if (location) {
+    return `<section><h2>Visit from ${escapeHtml(location.name)}</h2>
+      <p>${escapeHtml(location.intro)}</p><p>${escapeHtml(location.localNote)}</p>
+      <p>Our only showroom is at Chunakhali Bus Stand, Nimtala, Berhampore ${SHOWROOM_PIN}.
+      <a href="${escapeHtml(showroomDirectionsFrom(location.name))}">Get directions from ${escapeHtml(location.name)}</a>.
+      Call before travelling to confirm stock and test-ride availability.</p></section>`;
+  }
   const catalog = route._catalog || SCOOTERS;
   let sections = pageH2s(catalog, route._offers || [])[route.path];
   if (!sections && route.path?.startsWith('/scooters/') && route.schema === 'product') {
@@ -1387,6 +1394,15 @@ function sectionsHtml(route) {
       h2: s.h2.replace('this model', route.productName || 'this scooter'),
       p: s.p,
     }));
+    const model = catalog.find(({ id }) => route.path === `/scooters/${id}`);
+    const quotes = model ? availableQuotes(model, route._offers) : [];
+    if (stockOf(model) === 'out_of_stock') {
+      sections[0].p = 'This model is marked out of stock. Contact the showroom about restocking or available alternatives.';
+      sections[1].p = 'A current purchase price is not displayed for this unavailable model.';
+    } else if (quotes.length) {
+      sections[1].p = quotes.map(({ name, price }) => `${name || 'Configured scooter'}: ${formatINR(price)}`).join(' · ')
+        + '. Confirm pack availability and the final written quote before visiting.';
+    }
   }
   if (!sections) {
     sections = [
@@ -1414,13 +1430,14 @@ function modelCardsHtml(catalog = SCOOTERS, offers = []) {
   const models = catalog.map((s) => ({
     id: s.id,
     name: s.name,
-    price: formatINR(startingPriceOf(s, offers)) || 'Ask showroom',
+    price: formatINR(startingPriceOf(s, offers)),
+    soldOut: stockOf(s) === 'out_of_stock',
   }));
   return `<div style="display:grid;gap:1rem;margin:1.5rem 0;">${models
     .map(
       (m) => `<article style="border:1px solid #e5e5e5;border-radius:12px;padding:1rem;background:#fff;">
       <p style="margin:0.75rem 0 0;font-weight:700;">${escapeHtml(m.name)}</p>
-      <p style="margin:0.35rem 0;">From ${escapeHtml(m.price)}</p>
+      <p style="margin:0.35rem 0;">${m.soldOut ? 'Out of stock' : m.price ? `From ${escapeHtml(m.price)}` : 'Ask the showroom for a price'}</p>
       <p style="margin:0;"><a href="${BASE}/scooters/${m.id}">View Details</a></p>
     </article>`,
     )

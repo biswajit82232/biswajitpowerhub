@@ -184,11 +184,15 @@ if (!/<div id="root"><\/div>/.test(appShell)
   fail += 1;
 }
 const { rewrites } = JSON.parse(readFileSync('vercel.json', 'utf8'));
-for (const source of ['/admin', '/admin/(.*)', '/scooters/:id', '/accessories/:id']) {
+for (const source of ['/admin', '/admin/(.*)', '/accessories/:id']) {
   if (!rewrites.some((rule) => rule.source === source && rule.destination === '/app-shell.html')) {
     log(`FAIL ${source} should use the empty app shell when no static page exists`);
     fail += 1;
   }
+}
+if (!rewrites.some((rule) => rule.source === '/scooters/:id' && rule.destination === '/api/scooter-route?slug=:id')) {
+  log('FAIL missing model paths must use the catalog-aware fallback');
+  fail += 1;
 }
 for (const route of ['/', '/accessories', '/scooters', '/contact']) {
   const html = readFileSync(htmlPath(route), 'utf8');

@@ -5,6 +5,15 @@
 
 import { SHOWROOM_PIN } from '../config/businessFacts.js';
 
+export function showroomDirectionsFrom(name) {
+  const params = new URLSearchParams({
+    api: '1',
+    origin: `${name}, Murshidabad, West Bengal`,
+    destination: `Chunakhali Bus Stand, Nimtala, Berhampore, West Bengal ${SHOWROOM_PIN}`,
+  });
+  return `https://www.google.com/maps/dir/?${params}`;
+}
+
 function buildLocation({
   slug,
   name,
