@@ -167,6 +167,12 @@ export function productReviewsSchema(reviews, scooterName, limit = 5) {
  * Valid Product schema for a scooter — includes required offers and optional
  * aggregateRating / review when review data is available.
  */
+function publicScooterQuote(scooter, saleOffers = []) {
+  return ['in_stock', 'low_stock'].includes(scooter.stock)
+    ? lowestAvailableBundle(scooter, (price, id) => quoteScooterPrice(price, id, saleOffers, scooter))
+    : null;
+}
+
 export function buildScooterProductSchema(scooter, { reviews, site, offers: saleOffers } = {}) {
   if (!scooter) return null;
   const seller = localBusinessRef(site);
@@ -175,9 +181,7 @@ export function buildScooterProductSchema(scooter, { reviews, site, offers: sale
   const aggregateRating = reviews ? productAggregateRating(reviews, scooter.name) : null;
   const review = reviews ? productReviewsSchema(reviews, scooter.name) : undefined;
 
-  const quote = ['in_stock', 'low_stock'].includes(scooter.stock)
-    ? lowestAvailableBundle(scooter, (price, id) => quoteScooterPrice(price, id, saleOffers, scooter))
-    : null;
+  const quote = publicScooterQuote(scooter, saleOffers);
   const offers = quote ? buildProductOffer({ url, price: quote.priced.sale, stock: scooter.stock, seller }) : null;
 
   return {
@@ -202,9 +206,7 @@ export function buildScooterOfferCatalogItems(scooters, site) {
   const seller = localBusinessRef(site);
   const ready = new Set(SEO_READY_SCOOTER_IDS);
   return scooters.filter((scooter) => ready.has(scooter.id)).flatMap((scooter) => {
-    const quote = ['in_stock', 'low_stock'].includes(scooter.stock)
-      ? lowestAvailableBundle(scooter, (price, id) => quoteScooterPrice(price, id, [], scooter))
-      : null;
+    const quote = publicScooterQuote(scooter);
     if (!quote) return [];
     const url = `${SITE_URL}/scooters/${scooter.id}`;
     const offer = buildProductOffer({ url, price: quote.priced.sale, stock: scooter.stock, seller });
@@ -247,7 +249,7 @@ export function buildAccessoryProductSchema(accessory, { site } = {}) {
 export function buildReviewedProductRef(scooter) {
   if (!scooter) return null;
   const url = `${SITE_URL}/scooters/${scooter.id}`;
-  const startingPrice = getVerifiedStartingPrice(scooter);
+  const startingPrice = publicScooterQuote(scooter)?.priced.sale;
   return {
     '@type': 'Product',
     name: `${scooter.name} Electric Scooter`,

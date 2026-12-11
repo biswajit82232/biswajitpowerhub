@@ -18,7 +18,7 @@ const aliasLoader = `
   }
 `;
 register('data:text/javascript,' + encodeURIComponent(aliasLoader), import.meta.url);
-const { buildScooterProductSchema } = await import('../src/lib/schemaHelpers.js');
+const { buildScooterProductSchema, buildReviewedProductRef } = await import('../src/lib/schemaHelpers.js');
 
 test('Product schema uses the cheapest selectable bundle as one Offer', () => {
   const scooter = {
@@ -49,4 +49,6 @@ test('Product schema uses the cheapest selectable bundle as one Offer', () => {
   assert.equal(schema.offers.availability, 'https://schema.org/InStock');
   assert.equal(buildScooterProductSchema({ ...scooter, stock: 'out_of_stock' }).offers, undefined);
   assert.equal(buildScooterProductSchema({ ...scooter, stock: undefined }).offers, undefined);
+  assert.equal(buildReviewedProductRef(scooter).offers.price, '52000');
+  assert.equal(buildReviewedProductRef({ ...scooter, stock: 'out_of_stock' }).offers, undefined);
 });
